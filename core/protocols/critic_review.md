@@ -39,7 +39,7 @@ Before the user signs off on a plan, Gambini attacks it: the why, the how, the g
    CONTRARIAN points (C-ids) need no response; respond only if one changed your mind. Do not argue with Gambini or consult it again: one round only.
 4. If you accepted any finding that changes the plan or the task list, update `project-specs.md` (or `project-plan.md`) and re-validate the task list (the tasks_set tool, or `workstreams.json` in PM mode) before the gate.
 5. Record the exchange in the plan document under the current phase (template below).
-6. Add one line to the gate `summary`: "Gambini raised N points: A accepted, R rebutted, D deferred. Biggest worry: <G-id, one sentence>." Then ask for sign-off as usual. The user can overrule any response.
+6. Add one line to the gate `summary`: "Gambini raised N points: A accepted, R rebutted, D deferred. Biggest worry: <G-id, one sentence>." Then ask for sign-off as usual. The user can overrule any response. If you propose a DIVERGE fork after the critique, put this line in the DIVERGE Proposal Gate summary too, so the user sees the critique before choosing to fork.
 
 ## Record in specs
 
