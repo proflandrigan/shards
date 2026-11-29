@@ -11,7 +11,10 @@ Before the user signs off on a plan, Gambini attacks it: the why, the how, the g
 ## When to run it
 
 - At the end of the last planning phase, after the plan is written and the task list is validated, and before that phase's gate. Run it once per plan.
-- Skip it, and say so in one line, when: you are running as a workstream lead or worker under Syn's PM mode (Syn already ran it on the project plan, and leads do not consult further); the user explicitly asked to skip the critique for this plan (record "Critic review skipped at user request" in the specs); or the gate policy (`gates.policy`) lets this phase's gate pass without asking — still run the critique and record it, just do not wait for the user.
+- Skip it, and say so in one line, in these cases:
+  - You are a workstream lead or worker under Syn's PM mode. Syn already ran it on the project plan.
+  - The user asked to skip it for this plan. Record "Critic review skipped at user request" in the specs.
+- If `gates.policy` lets this phase's gate pass without asking, still run the critique and record it. Just do not wait for the user.
 
 ## Steps
 
@@ -34,7 +37,7 @@ Before the user signs off on a plan, Gambini attacks it: the why, the how, the g
    - **Defer** — keep the plan as is, record it as a known risk or follow-up, with an owner.
 
    CONTRARIAN points (C-ids) need no response; respond only if one changed your mind. Do not argue with Gambini or consult it again: one round only.
-4. If you accepted any finding that changes the plan or the task list, update `project-specs.md` (or `project-plan.md`) and re-validate the task list with the tasks_set tool before the gate.
+4. If you accepted any finding that changes the plan or the task list, update `project-specs.md` (or `project-plan.md`) and re-validate the task list (the tasks_set tool, or `workstreams.json` in PM mode) before the gate.
 5. Record the exchange in the plan document under the current phase (template below).
 6. Add one line to the gate `summary`: "Gambini raised N points: A accepted, R rebutted, D deferred. Biggest worry: <G-id, one sentence>." Then ask for sign-off as usual. The user can overrule any response.
 

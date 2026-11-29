@@ -111,7 +111,7 @@ line summary of the goal.
 ```
 
 Ids: G1, G2, ... for GAP/RISK/OVERBUILT findings and C1, C2, ... for
-CONTRARIAN. There is no verdict: the caller answers each G-id per
+CONTRARIAN. You give no verdict. The caller answers each G-id per
 `core/protocols/critic_review.md` and the user decides at the plan gate.
 
 ## Example finding
