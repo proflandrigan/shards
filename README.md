@@ -26,13 +26,11 @@ happening — nothing is hidden.
 
 ## Status
 
-Shards v2 (`2.0.0`) is built and tested locally but **not published yet**:
+Shards v2 is released on GitHub as [`v2.0.0`](https://github.com/proflandrigan/shards/releases/tag/v2.0.0):
 
-- The npm packages `@proflandrigan/shards` and `@proflandrigan/shards-mcp` are pending (E10.4). `npx @proflandrigan/shards ...` will not work until they are published.
-- The Claude Code marketplace plugin (`plugins/shards`) is generated and pushed to the `marketplace` branch by the release workflow (`.github/workflows/release.yml`), which has not run yet, so the `marketplace` branch is not published and `/plugin marketplace add proflandrigan/shards` cannot install it yet.
+- The Claude Code plugin installs from this repo's marketplace (`marketplace` branch, built by the release workflow).
+- The CLI (`@proflandrigan/shards`) and the MCP server (`@proflandrigan/shards-mcp`) install from the release tarballs. They are **not on the npm registry yet**, so `npx @proflandrigan/shards ...` does not work; use the GitHub URLs below.
 - The Codex path was checked live on Codex CLI 0.169.0 (macOS); the interactive TUI prompts and a live fan-out run are not. The T3 Code path is docs-only and unverified against a live host (see [`docs/compat.md`](docs/compat.md)).
-
-Everything below marked "from source" works today.
 
 ## Prerequisites
 
@@ -41,9 +39,66 @@ Everything below marked "from source" works today.
 - Python 3 with `jupyter_client` and `ipykernel`, only if you use Notebook Walkthrough or the notebook tools
 - One host: Claude Code, Codex, or an Agent Skills host such as T3 Code
 
-## Quick Start
+## Install
 
-All three start from a clone of this repo (one time):
+Install from GitHub; nothing here needs the npm registry.
+
+### Claude Code
+
+In Claude Code:
+
+```
+/plugin marketplace add proflandrigan/shards
+/plugin install shards@shards
+```
+
+Then run `/shards:syn` (or `/shards:agents` to list agents). The plugin bundles the MCP server, hooks and dependencies; nothing else to install.
+
+### The `shards` CLI and MCP server
+
+Install the CLI (for `doctor`, `sessions`, `migrate`, `install --project`, Codex setup and so on) from the release tarball:
+
+```bash
+npm install -g https://github.com/proflandrigan/shards/releases/download/v2.0.0/proflandrigan-shards-2.0.0.tgz
+shards --help
+```
+
+To register the MCP server with a host other than the Claude Code plugin (the Claude Code example is shown; use your host's equivalent):
+
+```bash
+claude mcp add shards -- npx -y --package=https://github.com/proflandrigan/shards/releases/download/v2.0.0/proflandrigan-shards-mcp-2.0.0.tgz shards-mcp
+```
+
+Swap `v2.0.0` / `2.0.0` for a newer [release](https://github.com/proflandrigan/shards/releases) when one exists. The Codex, skills and plugin builds are attached to each release as archives too.
+
+### Codex (checked on Codex CLI 0.169.0)
+
+With the CLI installed as above:
+
+```bash
+shards build --target codex --marketplace --out ~/shards-codex
+codex plugin marketplace add ~/shards-codex
+codex plugin add shards@shards-local                    # skills + hooks
+shards install --codex                                  # MCP entry + profiles in ~/.codex
+shards install --agents-md --root /your/project         # optional
+```
+
+Trust the Shards hooks when Codex asks (it skips untrusted hooks silently). Rerun `shards install --codex` after a plugin upgrade. See [`docs/release.md`](docs/release.md).
+
+### Agent Skills hosts such as T3 Code (unverified)
+
+```bash
+cd /your/project
+shards install --project                                # skills into .claude/skills and .agents/skills
+# register the MCP server with your host (see "The shards CLI and MCP server" above)
+shards doctor
+```
+
+Skills discovery in T3 Code has not been verified (compat T3-3).
+
+## Quick Start from source (development)
+
+For working on Shards itself, or running unreleased changes. All three start from a clone of this repo (one time):
 
 ```bash
 git clone https://github.com/proflandrigan/shards && cd shards && npm install
@@ -60,7 +115,6 @@ claude --plugin-dir /abs/path/to/shards/adapters/claude-code
 ```
 
 Then run `/shards:syn` (or `/shards:agents` to list agents). `--plugin-dir` is per launch; stop passing it to unload.
-Once published this becomes `/plugin marketplace add proflandrigan/shards` then `/plugin install shards@shards` (pending E10.4/E10.5).
 
 ### Codex (checked on Codex CLI 0.169.0)
 
@@ -82,7 +136,7 @@ claude mcp add shards -- node /abs/path/to/shards/runtime/server.js   # register
 node cli/shards.js doctor --root /your/project
 ```
 
-Skills discovery in T3 Code has not been verified (compat T3-3). Once published the MCP server is `npx -y @proflandrigan/shards-mcp@next`. `shards build --target skills` produces the same content as a standalone package.
+`shards build --target skills` produces the same content as a standalone package.
 
 ## What Shards is
 
