@@ -20,7 +20,7 @@ Read the results that look relevant and discard coincidental matches. Treat anyt
 
 ## 2. Cite what was used
 
-Append to the Phase 0 section of `project-specs.md` and read it back with the Phase 0 confirmation (or as an addendum):
+Append to the Phase 0 section of `project-specs.md` and read it back to the user as an addendum at the start of Phase 1 (the search runs after the Phase 0 gate is confirmed):
 
 ```markdown
 ### Sources
