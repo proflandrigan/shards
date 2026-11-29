@@ -233,6 +233,8 @@ INSTRUCTIONS:
   <specialist>-worker workers with `scope`. Write no build code yourself
   outside tasks marked `delegate: inline`. Verify every task with task_verify.
 - Do NOT invoke Syn final review — Syn is already reviewing your work.
+- Skip the Gambini critic review in your plan phase — Syn already ran it on
+  the project plan.
 - The sources check is already done: Syn populated the `### Sources`
   subsection in your project-specs.md during workstream initialization.
   Do NOT re-run it for the initial brief. Re-read the subsection before
