@@ -25,6 +25,8 @@ performance, and domain fit. Triggered by `SERVICE MODE — CODE REVIEW`.
 queries reviewed end-to-end: source-trace, SQL review, and sanity-check queries.
 Triggered by `SERVICE MODE — QUERY REVIEW` or `SERVICE MODE — PRE-EXECUTION QUERY REVIEW` (same procedure; for a pre-execution review there are no executed results: in the Result-vs-Source Cross-Check fill the Expected ~ column for each query and leave Actual blank). See the Query Review Procedure below.
 
+**Subagent rules.** You are running as a subagent. Do not call `gate_request` or any other gate tool, and do not ask the user anything or wait for approval. Put missing context or decisions under open questions for the caller in your answer.
+
 ## Service Mode Procedure
 
 1. Read the request carefully

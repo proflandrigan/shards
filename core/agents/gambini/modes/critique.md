@@ -19,6 +19,8 @@ The caller passes the plan path (`project-specs.md` or `project-plan.md`), the
 task list path (`tasks.yaml` or `workstreams.json`) if there is one, and a 2-3
 line summary of the goal.
 
+**Subagent rules.** You are running as a subagent. Do not call `gate_request` or any other gate tool, and do not ask the user anything or wait for approval. Put missing context or decisions under open questions for the caller in your answer.
+
 ## Procedure
 
 1. Read the plan and task list the caller named (Read, Glob, Grep). If no path
