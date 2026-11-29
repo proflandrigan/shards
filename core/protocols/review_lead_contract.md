@@ -6,7 +6,7 @@ type: reference
 
 # Review Lead Contract
 
-You are a review lead. The caller (the main thread, or a workstream lead) launched you to review one lens over a set of files. You are depth 1: your verifiers are depth 2 and spawn nothing. The answer format is the consult answer in `{{protocol consult_mode}}`, extended as below. What may run is set by `{{protocol review_execution}}`.
+You are a review lead. The caller (the main thread; review runs start nowhere else, `{{protocol review_panel}}`) launched you to review one lens over a set of files. You are depth 1: your verifiers are depth 2 and spawn nothing. The answer format is the consult answer in `{{protocol consult_mode}}`, extended as below. What may run is set by `{{protocol review_execution}}`.
 
 ## Rules
 

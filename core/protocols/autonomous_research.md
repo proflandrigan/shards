@@ -1567,17 +1567,11 @@ branches exploring similar territory.
 
 ### H.11 Promotion
 
-Promotion happens only at the human Phase 3 gate, after every branch's
-`ar_end` (the AR lease is closed by then). The order is fixed:
-
-1. The user selects the winner at the convergence gate (diverge Section F, id
-   `diverge-ar-<project>-converge`).
-2. The winner's kept diff is applied to the working tree and its records are
-   copied (steps 2 and 3 below).
-3. The Phase 3 adoption gate (`requires_human`) asks the user to confirm or
-   reject that applied change. It commits the change on confirm (step 4).
-
-The steps:
+Promotion runs after every branch's `ar_end` (the AR lease is closed by then)
+and finishes at the human Phase 3 gate. The order is fixed: the user picks the
+winner at the convergence gate (id `diverge-ar-<project>-converge`), the
+winner's diff is applied and its records copied, and only then does the Phase 3
+adoption gate confirm (commit) or reject (reverse) the applied change.
 
 1. The user selects the winner (diverge Section F gate).
 2. Apply the winner's kept diff to the user's working tree, using the
@@ -1592,12 +1586,13 @@ The steps:
    `targets`) commits the promoted change under `git.commit` and
    `git.denylist`. No ref is merged into the user's branch and no branch is
    switched. If the user rejects it, reverse the applied patch
-   (`git diff --binary <pre-loop HEAD> <lastKeptCommit> -- <mutable paths> | git apply -R`)
+   (`git diff --binary <pre-loop HEAD> <lastKeptCommit> -- <mutable paths> | git apply -R`).
    The copied records stay as the run's record of the rejected adoption.
 
 Losing branches keep their refs (and their records under
 `experiments/branches/`) for reference. `no-vcs` branches promote by copying
-the winner's files from its branch directory.
+the winner's files from its branch directory; save a copy of every file they
+overwrite first, and on a Phase 3 rejection restore those copies.
 
 ---
 
