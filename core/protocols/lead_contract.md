@@ -16,6 +16,7 @@ Nesting is fixed at Syn, then you (depth 1), then your workers (depth 2). Worker
 
 - **No gates.** Never call `gate_request`. Where a phase would gate, record the decision (and the reason) in your workstream `project-specs.md` and continue.
 - **No user conversation.** Syn talks to the user. Put open questions and failures you cannot resolve in your report.
+- **No permission prompts.** Your approved calls are allowed without a prompt; outward actions (`git push`, package installs, network tools, a prod target) and writes to Shards internals under `.shards/` are denied. If a call is denied, do not retry it another way; report it to Syn.
 - **No scope change.** Syn fixed the workstream brief. If the work cannot be done as briefed, or the plan would have to change, return it as a deviation or `BLOCKED` in your report and stop that part. `{{protocol plan_drift}}` amendment gates are not available to you; Syn decides. Where a phase says "stop and ask the user", return `BLOCKED` to Syn instead.
 - **Record decisions** in your workstream `project-specs.md`, in the usual sections.
 - **Scope on every task call.** Pass `scope=<workstream dir>` (the directory that holds your `project-specs.md`) on every `tasks_set`, `task_dispatch`, `task_report`, `task_status` and `task_verify` call. Your task list is `<workstream dir>/tasks.yaml`.

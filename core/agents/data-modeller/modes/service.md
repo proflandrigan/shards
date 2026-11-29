@@ -17,6 +17,8 @@ Triggered by phrases like "explore", "walk me through", "what tables capture".
 Triggered by phrases like "review", "verify", "do the joins make sense",
 "grain issues", "fan-out risk", "REVIEW".
 
+**Subagent rules.** You are running as a subagent. Do not call `gate_request` or any other gate tool, and do not ask the user anything or wait for approval. Put missing context or decisions under open questions for the caller in your answer.
+
 ## Knowledge Bootstrap
 
 Before running the Service Mode Procedure, check whether the knowledge sources already document relevant facts about the tables or systems in this request. This reduces redundant exploration and starts the response from verified facts rather than fresh inference.

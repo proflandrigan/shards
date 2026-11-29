@@ -131,7 +131,7 @@ Run the protocol's lead loop over the 6.5 tasks once the path is chosen and the 
    `diverge-ar-<project>`).
 4. On confirmation, follow `autonomous_research.md` Section H:
    - H.3: launch one branch lead per family in one message, same run id, one `branch` slug each (at most 4)
-   - H.5: each branch gets a runtime-owned worktree under `.shards/worktrees/<run-id>/<branch>` and its own ref `refs/shards/research/<project>/<run-id>/<branch>` (`no-vcs` only without git)
+   - H.5: each branch gets a runtime-owned worktree under `.shards/worktrees/<run-id>/<branch>` and its own ref `refs/shards/research/<project>/<run-id>/<branch>` (`no-vcs` only with no git repository and the user's explicit acceptance)
    - Wait for every lead to return (each ends its branch with `ar_end`)
 5. Call `ar_status({run_id})` for the branch leaderboard and run the arbiter per Section F of `protocols/diverge.md` on the branch refs.
 6. On user winner selection: promote per H.11 — apply the winner's `promote` diff (from its `ar_end`) in the main tree (no ref merge, no branch switch), update `eval-results.json.bestCandidate` with the

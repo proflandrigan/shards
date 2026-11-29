@@ -365,6 +365,8 @@ Ask the user:
 - Do you want to run another budget?
 - Or should we stop here?
 
+For a fan-out run, the winner's diff is already applied (`autonomous_research.md` Section H.11): present the applied change, the holdout result and each deferred item, and ask the user to confirm or reject them; a rejection reverses the patch.
+
 {{gate kind=final phase=3 validates=data-scientist id=data-scientist-research-phase-3 requires_human=true}}
 
 ### If adopting

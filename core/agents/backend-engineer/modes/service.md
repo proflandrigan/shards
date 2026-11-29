@@ -16,6 +16,8 @@ file list, return a one-line note — "Notebook review is owned by
 data-scientist / ml-engineer — skipping `<path>`" — and review only the `.py`
 files.
 
+**Subagent rules.** You are running as a subagent. Do not call `gate_request` or any other gate tool, and do not ask the user anything or wait for approval. Put missing context or decisions under open questions for the caller in your answer.
+
 **In service mode:**
 
 1. Read `project-specs.md` first to understand the business context, what was

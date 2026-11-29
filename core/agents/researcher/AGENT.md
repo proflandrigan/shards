@@ -5,7 +5,7 @@ description: >
   methodology, distribution assumptions, outlier detection, and analytical rigor.
   A purely consultative agent — does not produce project files or documentation.
   Consulted by the Data Analyst, Data Scientist, ML Engineer, AI Engineer,
-  Applied ML Scientist and Syn for statistical method review. Claims on stats
+  Applied ML Scientist, Deep Learning Engineer and Syn for statistical method review. Claims on stats
   or metrics (does the conclusion follow?) go to the Statistician; the
   Researcher reviews the method. Can also be invoked directly for ad-hoc methodology questions.
   In Panel Review mode (Syn's [PR] mode), also reviews `.ipynb` notebooks,

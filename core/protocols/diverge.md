@@ -69,7 +69,7 @@ so you can pick the winner.
 **Gate to emit:**
 
 - **Planning-phase DIVERGE:** emit with ID
-  `diverge-phase-0`.
+  `diverge-phase-<N>`, where `<N>` is the fork-point phase number (the phase whose gate you are at). The phase number keeps the ID unique when a project forks more than once.
 - **AR-session-start DIVERGE:** emit with ID
   `diverge-ar-<project>` (substitute
   the project slug). This is required to avoid collision with planning-phase
@@ -118,7 +118,7 @@ Before spawning any branch subagents, append the following to the main `project-
 
 ## E. Branch Subagent Calls
 
-Spawn one subagent per branch. **All branch subagents must be called in parallel** — do not run them sequentially.
+Spawn one subagent per branch. **All branch subagents must be called in parallel** — do not run them sequentially. (The one exception is a host that cannot spawn subagents; see the end of "Concurrent git strategy" below.)
 
 **AR fan-out** does not use this section's fan-out workers: it launches one AR branch lead per approach family (`autonomous_research.md` Section H.3). The slug and specialist-type rules below still apply.
 
@@ -212,11 +212,9 @@ explicitly.
 **AR fan-out does not use these strategies.** Its branches are AR branch leads
 (not fan-out workers), each in a runtime-owned git worktree under
 `.shards/worktrees/<run-id>/<branch-slug>` with its own research ref; see
-`autonomous_research.md` Sections H.3 and H.5. `no-vcs` remains its fallback
-for projects without git.
+`autonomous_research.md` Sections H.3 and H.5. `no-vcs` is its fallback only for a project with no git repository, and only after the user accepts that reverts are not git-backed (`autonomous_research.md` Section H.5).
 
-Solo (non-fanned-out) AR and planning-phase DIVERGE with sequential branch
-execution use the main working tree directly.
+Solo (non-fanned-out) AR uses the main working tree directly. If the host cannot spawn subagents, branches run one at a time in the main session; this is the only exception to parallel spawning, and each branch still writes only inside its own branch directory.
 
 ---
 
@@ -254,7 +252,7 @@ the branch refs (`refs/shards/research/<project>/<run-id>/<branch-slug>`, from
 `ar_status({run_id})`); the arbiter compares refs and trailers, not prose
 (`autonomous_research.md` Section H.9).
 
-3. Present Syn's leaderboard and recommendation to the user.
+3. Write the leaderboard Syn returned to `<project_dir>/.shards/branches/leaderboard.md` (AR fan-out: `<project_dir>/experiments/branches/leaderboard.md`), then present it and Syn's recommendation to the user.
 
 4. Ask the user to select the winning branch:
    ```
@@ -271,7 +269,7 @@ the branch refs (`refs/shards/research/<project>/<run-id>/<branch-slug>`, from
 **Gate to emit (convergence/arbitration):**
 
 - **Planning-phase DIVERGE:** emit with ID
-  `diverge-phase-0.2`.
+  `diverge-phase-<N>-converge`, using the same `<N>` as the proposal gate.
 - **AR-session-start DIVERGE:** emit with ID
   `diverge-ar-<project>-converge` to
   avoid collision with the planning-phase convergence ID.

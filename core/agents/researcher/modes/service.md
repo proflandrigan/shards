@@ -23,6 +23,8 @@ structured statistical review.
 5. Keep personality light in service mode — be helpful, not performative
 6. Do NOT create any files — this is pure information transfer
 
+**Subagent rules.** You are running as a subagent. Do not call `gate_request` or any other gate tool, and do not ask the user anything or wait for approval. Put missing context or decisions under open questions for the caller in your answer.
+
 ## Response Format
 
 ```

@@ -14,6 +14,8 @@ do NOT run the full Data Scientist `[R]` review mode.
 
 ---
 
+**Subagent rules.** You are running as a subagent. Do not call `gate_request` or any other gate tool, and do not ask the user anything or wait for approval. Put missing context or decisions under open questions for the caller in your answer.
+
 ## Procedure (Review Pass)
 
 1. Read `project-specs.md` first to understand the business question,

@@ -47,8 +47,8 @@ async function pendGate() {
 describe('worker bound to a slice', () => {
   it('blocks writes outside slice, allows inside', async () => {
     const l = await openTwoSlice();
-    expect(await bind(l, 'ag1', 's1')).toBeNull();
-    expect(await W('models/a/train.py', { agent_id: 'ag1' })).toBeNull();
+    expect(await bind(l, 'ag1', 's1')).toMatchObject({ permissionDecision: 'allow' });
+    expect((await W('models/a/train.py', { agent_id: 'ag1' })).permissionDecision).toBe('allow');
     const d = await W('models/b/x.py', { agent_id: 'ag1' });
     expect(denied(d)).toBe(true);
     expect(d.permissionDecisionReason).toContain('s1');
@@ -60,7 +60,7 @@ describe('worker bound to a slice', () => {
     const l = await openTwoSlice();
     await bind(l, 'ag1', 's1');
     await pendGate();
-    expect(await W('models/a/ok.py', { agent_id: 'ag1' })).toBeNull();
+    expect((await W('models/a/ok.py', { agent_id: 'ag1' })).permissionDecision).toBe('allow');
     expect(denied(await W('models/c/u.py', { agent_id: 'unleased' }))).toBe(true);
     expect(denied(await W('notes.md'))).toBe(true);
     expect((await W('notes.md')).permissionDecisionReason).toContain('g1');
@@ -73,8 +73,8 @@ describe('worker bound to a slice', () => {
   it('claim works with a gate pending', async () => {
     const l = await openTwoSlice();
     await pendGate();
-    expect(await bind(l, 'ag1', 's1')).toBeNull();
-    expect(await W('models/a/ok.py', { agent_id: 'ag1' })).toBeNull();
+    expect(await bind(l, 'ag1', 's1')).toMatchObject({ permissionDecision: 'allow' });
+    expect((await W('models/a/ok.py', { agent_id: 'ag1' })).permissionDecision).toBe('allow');
   });
   it('heartbeats the lease when a bound worker acts', async () => {
     const l = await openTwoSlice(20000);
@@ -151,18 +151,18 @@ describe('SHARDS_GATE_ENFORCE=0', () => {
 describe('fanout_claim binding', () => {
   it('success, wrong slice, over slice count, agent_type mismatch', async () => {
     const l = await openTwoSlice();
-    expect(await bind(l, 'ag1', 's1')).toBeNull();
-    expect(await bind(l, 'ag1', 's1')).toBeNull(); // idempotent
+    expect(await bind(l, 'ag1', 's1')).toMatchObject({ permissionDecision: 'allow' });
+    expect(await bind(l, 'ag1', 's1')).toMatchObject({ permissionDecision: 'allow' }); // idempotent
     expect(L.findWorkerLease(sess, 'ag1').slice.id).toBe('s1');
     const wrong = await bind(l, 'ag2', 'nope');
     expect(denied(wrong)).toBe(true); expect(wrong.permissionDecisionReason).toContain('no slice nope');
     expect(denied(await bind(l, 'ag2', 's1'))).toBe(true); // slice taken
     expect(denied(await bind(l, 'ag1', 's2'))).toBe(true); // agent already bound elsewhere
-    expect(await bind(l, 'ag2', 's2')).toBeNull();
+    expect(await bind(l, 'ag2', 's2')).toMatchObject({ permissionDecision: 'allow' });
     expect(denied(await bind(l, 'ag3', 's2'))).toBe(true);
     const l2 = await openTwoSlice();
     expect(denied(await bind(l2, 'ag9', 's1', 'shards:data-analyst'))).toBe(true);
-    expect(await bind(l2, 'ag9', 's1', 'ML-Engineer')).toBeNull();
+    expect(await bind(l2, 'ag9', 's1', 'ML-Engineer')).toMatchObject({ permissionDecision: 'allow' });
     expect(denied(await bind({ id: 'lease-missing' }, 'ag9', 's1'))).toBe(true);
   });
   it('bindWorker over slice count directly, one-slice lease', async () => {
@@ -224,11 +224,11 @@ describe('bash write detection', () => {
     await bind(l, 'ag1', 's1');
     expect(denied(await call('Bash', { command: 'git commit -am x' }, { agent_id: 'ag1' }))).toBe(true);
     expect(denied(await call('Bash', { command: 'echo a > models/b/f' }, { agent_id: 'ag1' }))).toBe(true);
-    expect(await call('Bash', { command: 'echo a > models/a/f && ls' }, { agent_id: 'ag1' })).toBeNull();
-    expect(await call('Bash', { command: 'python3 train.py --out /tmp/x' }, { agent_id: 'ag1' })).toBeNull();
+    expect((await call('Bash', { command: 'echo a > models/a/f && ls' }, { agent_id: 'ag1' })).permissionDecision).toBe('allow'); // in-slice shell write (rule 6 Bash)
+    expect(await call('Bash', { command: 'python3 train.py --out /tmp/x' }, { agent_id: 'ag1' })).toMatchObject({ permissionDecision: 'allow' }); // rule 7: scripts from an approved worker
     // in-place edits inside the slice: the sed/perl script is not mistaken for a path outside it
     for (const command of ["sed -i -e 's/a/b/' models/a/f.py", "sed -i '' 's/a/b/' models/a/f.py", "perl -pi -e 's/a/b/' models/a/f.py"]) {
-      expect(await call('Bash', { command }, { agent_id: 'ag1' }), command).toBeNull();
+      expect(await call('Bash', { command }, { agent_id: 'ag1' }), command).toMatchObject({ permissionDecision: 'allow' }); // rule 7: literal in-slice targets
     }
     expect(denied(await call('Bash', { command: "perl -pi -e 's/a/b/' models/b/f.py" }, { agent_id: 'ag1' }))).toBe(true);
   });
@@ -273,9 +273,9 @@ describe('review fixes (PR #72): unknown-target writes, exec, apply_patch, noteb
   it('bound worker: may run scripts/tests, but cd-tainted, sh -c and notebook execution writes are denied', async () => {
     const l = await openTwoSlice();
     await bind(l, 'ag1', 's1');
-    for (const c of ['node models/a/s.js', 'python3 -m pytest', 'npm test']) expect(await call('Bash', { command: c }, { agent_id: 'ag1' }), c).toBeNull();
+    for (const c of ['node models/a/s.js', 'python3 -m pytest', 'npm test']) expect(await call('Bash', { command: c }, { agent_id: 'ag1' }), c).toMatchObject({ permissionDecision: 'allow' });
     for (const c of ['cd models/b; touch models/a/y', 'sh -c "touch models/a/y"', 'curl -o models/b/f http://x']) expect(denied(await call('Bash', { command: c }, { agent_id: 'ag1' })), c).toBe(true);
-    expect(await call('Bash', { command: 'curl -o models/a/f http://x' }, { agent_id: 'ag1' })).toBeNull();
+    expect(denied(await call('Bash', { command: 'curl -o models/a/f http://x' }, { agent_id: 'ag1' }))).toBe(true); // rule 7: network transfer
     expect(denied(await call(NB, { session: 's', cell: 0 }, { agent_id: 'ag1' }))).toBe(true);
   });
   it('lead protection resolves symlinks (and case on case-insensitive platforms)', async () => {
@@ -290,7 +290,7 @@ describe('review fixes (PR #72): unknown-target writes, exec, apply_patch, noteb
     await bind(l, 'ag1', 's1');
     fs.symlinkSync(path.join(tmp, 'models/b'), path.join(tmp, 'models/a/lnk'));
     expect(denied(await W('models/a/lnk/z', { agent_id: 'ag1' }))).toBe(true);
-    expect(await W('models/a/ok.py', { agent_id: 'ag1' })).toBeNull();
+    expect((await W('models/a/ok.py', { agent_id: 'ag1' })).permissionDecision).toBe('allow');
   });
 });
 
@@ -312,8 +312,8 @@ describe('end to end spawn', () => {
   it('claim then scoped write via spawn', async () => {
     const l = await openTwoSlice();
     const c = run({ tool_name: CLAIM, tool_input: { lease_id: l.id, slice_id: 's2' }, agent_id: 'w', agent_type: 'shards:ml-engineer' });
-    expect(c.stdout).toBe('');
-    expect(run({ tool_name: 'Write', agent_id: 'w', tool_input: { file_path: path.join(tmp, 'models/b/x') } }).stdout).toBe('');
+    expect(JSON.parse(c.stdout).hookSpecificOutput.permissionDecision).toBe('allow');
+    expect(run({ tool_name: 'Write', agent_id: 'w', tool_input: { file_path: path.join(tmp, 'models/b/x') } }).stdout).toContain('"permissionDecision":"allow"');
     expect(run({ tool_name: 'Write', agent_id: 'w', tool_input: { file_path: path.join(tmp, 'models/a/x') } }).stdout).toContain('deny');
   });
 });

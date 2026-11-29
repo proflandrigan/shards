@@ -31,6 +31,8 @@ report paths, eval outputs) and, optionally, data-modeller context.
    independence, clustering) that the caller did not provide, list it under
    Open questions; do not consult the Data Modeller or anyone else.
 
+**Subagent rules.** You are running as a subagent. Do not call `gate_request` or any other gate tool, and do not ask the user anything or wait for approval. Put missing context or decisions under open questions for the caller in your answer.
+
 ## Claim Checklist
 
 **Estimand and decision**

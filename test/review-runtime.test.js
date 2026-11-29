@@ -145,8 +145,8 @@ describe('review leases and enforcement', () => {
   });
   it('a bound verifier is confined to its slice', async () => {
     const l = await openReview();
-    expect(await hook(CLAIM, { lease_id: l.id, slice_id: 's1' }, { agent_id: 'v1', agent_type: 'shards:researcher-verify' })).toBeNull();
-    expect(await hook('Write', { file_path: path.join(tmp, `.shards/review/${RUN}/s1/repro.py`) }, { agent_id: 'v1' })).toBeNull();
+    expect(await hook(CLAIM, { lease_id: l.id, slice_id: 's1' }, { agent_id: 'v1', agent_type: 'shards:researcher-verify' })).toMatchObject({ permissionDecision: 'allow' });
+    expect((await hook('Write', { file_path: path.join(tmp, `.shards/review/${RUN}/s1/repro.py`) }, { agent_id: 'v1' })).permissionDecision).toBe('allow');
     const d = await hook('Write', { file_path: path.join(tmp, `.shards/review/${RUN}/s2/repro.py`) }, { agent_id: 'v1' });
     expect(denied(d)).toBe(true);
     expect(denied(await hook('Write', { file_path: path.join(tmp, 'src/a.py') }, { agent_id: 'v1' }))).toBe(true);

@@ -116,6 +116,7 @@ Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
 | **deep** | `greenfield` (new architecture / training setup) | DL-01, DL-02, DL-04, DL-05, DL-06, DL-08, DL-09, DL-10 | DL-03, DL-07 | — |
 | **deep** | `iteration` (modify existing model) | DL-04, DL-05, DL-06, DL-08, DL-09, DL-10 | DL-01 (if architecture changed), DL-02, DL-03, DL-07 | — |
 | **deep** | `create` (novel DL framework) | DL-01, DL-02, DL-03, DL-04, DL-06, DL-08, DL-09 | DL-05, DL-07, DL-10 | — |
+| **deep** | `research` (AR Phase 3 consolidation) | DL-04, DL-09 aggregated across kept iterations, headline metric baseline → final, sealed holdout delta if configured | — | rest |
 | **quick** | `experiment` (kept `[X]` iteration) | DL-04 + diff vs prior | DL-03 | most |
 | **fixer** | (Mode omitted) | DL-09 + DL-04 diff if the fix touches model outputs | DL-10 | rest |
 

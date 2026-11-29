@@ -148,6 +148,7 @@ Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
 |-------|------|----------|-------------|-----------|
 | **deep** | `greenfield` (full study) | DS-01, DS-02, DS-03, DS-04, DS-05, DS-06, DS-07, DS-08, DS-11, DS-12 + DS-09 / DS-10 if modeling | — | — |
 | **deep** | `handoff` (greenfield-data / ML-engineer handoff) | DS-01, DS-02, DS-03, DS-04, DS-11 | DS-05, DS-12 | DS-06, DS-07, DS-08, DS-09, DS-10 |
+| **deep** | `research` (AR Phase 3 consolidation) | DS-11, DS-12 aggregated across kept iterations, headline metric baseline → final, sealed holdout delta if configured | — | rest |
 | **quick** | `adhoc` (escalated from Data Analyst) | DS-01, DS-02, DS-11, DS-12 | DS-03, DS-07 | rest |
 | **quick** | `experiment` (kept `[X]` iteration) | DS-11 + headline metric diff vs prior | DS-12 | rest |
 | **fixer** | (Mode omitted) | DS-11, DS-12 + "what changed, what didn't break" | — | rest |

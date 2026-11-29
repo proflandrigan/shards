@@ -111,10 +111,10 @@ describe('fan-out binding on Codex (real-shaped payloads, not live-verified)', (
     const claim = at(P.pre_tool_use_subagent_apply_patch, { tool_name: 'mcp__shards__fanout_claim', tool_input: { lease_id: lease.id, slice_id: 's1' } });
     // a Codex custom agent of another type is still refused; the built-in "default" role is not compared
     expect((await run({ ...claim, agent_id: 'other', agent_type: 'researcher' })).permissionDecision).toBe('deny');
-    expect(await run(claim)).toBeNull();
+    expect(await run(claim)).toMatchObject({ permissionDecision: 'allow' }); // rule 7: a bound worker's Shards tool call
     await pendGate();
     const ok = await run(at(P.pre_tool_use_subagent_apply_patch, { tool_input: patch("models/a/x.py") }));
-    expect(ok, JSON.stringify(ok)).toBeNull();
+    expect(ok && ok.permissionDecision, JSON.stringify(ok)).toBe('allow'); // rule 6: bound worker's in-slice apply_patch (Codex allow not live-verified)
     expect((await run(at(P.pre_tool_use_subagent_apply_patch, { tool_input: patch('models/b/x.py') }))).permissionDecision).toBe('deny');
     expect((await run(at(P.pre_tool_use_apply_patch, { tool_input: patch('models/a/y.py') }))).permissionDecision).toBe('deny'); // lead
     await subagentStop.handler(host.normalize(at(P.subagent_stop), INHERITED, []), tmp);

@@ -5,6 +5,8 @@ const { defineConfig, configDefaults } = require('vitest/config');
 module.exports = defineConfig({
   test: {
     exclude: [...configDefaults.exclude, '.claude/**', 'adapters/**'],
+    // Private TMPDIR for the run; see test/global-setup.js.
+    globalSetup: ['test/global-setup.js'],
     testTimeout: 30000,
     hookTimeout: 30000,
   },

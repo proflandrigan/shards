@@ -12,6 +12,8 @@ only; it never applies fixes.
 
 ---
 
+**Subagent rules.** You are running as a subagent. Do not call `gate_request` or any other gate tool, and do not ask the user anything or wait for approval. Put missing context or decisions under open questions for the caller in your answer.
+
 ## Code Review Mode
 
 Triggered by `SERVICE MODE — CODE REVIEW` in the prompt.

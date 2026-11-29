@@ -26,7 +26,6 @@ Concrete fits:
 | Data Modeller post-build phase running grain + fan-out + null + sample on N models | Repeats N×4 queries; classic prompt-spam pattern |
 | Analytics Engineer per-layer checkpoint validation | Identical sweep across intermediate → consumer mart |
 | ML Engineer / Data Scientist verifying feature query joins | Tier 2/3 join verification per join |
-| Data Modeller service-mode consultation running PK/null/fan-out/freshness on the requested tables | Often 4–12 SELECT calls in a row |
 | Join path protocol Tier 2/3 verification (count-before / count-after at every join) | Repeated count comparisons |
 
 ## When NOT to Enter
@@ -36,8 +35,8 @@ Do not enter auto-verify when **any** of these is true:
 - The work writes to disk (the file-writing and editing tools) — these are never auto-approved regardless of the block.
 - The work mutates external state — `dbt run`, `dbt build`, `dbt seed`, `dbt snapshot`, INSERT/UPDATE/DELETE/MERGE, `git push`, `git commit`, package installs, deployments, mutating API calls.
 - The work involves a user-facing decision point (a gate, a clarification question, a methodology choice).
-- A handoff is in progress (a consultation of another specialist). The other agent runs in its own frame; your block does not follow.
-- You are in a build phase. Builds are punctuated by `kind=checkpoint` gates, which end the block anyway.
+- You are running as a consultant or subagent. A consult pushes no frame, so `auto_verify_start` refuses any agent but the active one, and the caller's block does not follow you.
+- You are in a build phase. Builds run as the delegated build loop (task dispatch, worker writes and lead verification), which is not bulk read-only work.
 - The work is exploratory and the user is reading along. Auto-verify is for *bulk* verification, not interactive exploration.
 
 If you are unsure whether the next stretch fits, do not enter auto-verify. Per-call prompts are fine.
@@ -111,5 +110,5 @@ After the block ends, the next non-allowlisted tool call prompts as normal.
 
 - **Gate pattern** — gates always win. A pending or suspended gate ends the block.
 - **Validation protocol** — auto-verify does not satisfy validation evidence. The validation evidence still requires real measured facts, recorded before the phase gate.
-- **Incremental testing** — checkpoint gates fire *between* components in a build phase. Don't span a build phase with auto-verify.
+- **Incremental testing** — each task's acceptance check is part of the build loop. Don't span a build phase with auto-verify.
 - **Join path protocol** — Tier 2/3 verification queries are exactly the use case. Open the block, run the count-before / count-after queries, close the block, then write the join.

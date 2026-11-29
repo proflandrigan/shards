@@ -240,7 +240,8 @@ describe('2. leased vs unleased workers in a long session', () => {
     expect(falseBlocks).toBe(0);
     expect(leaks).toBe(0);
     // reads for everyone
-    for (const agent of [undefined, 'w1', 'bg-unleased']) expect(await call(SA, 'Read', { file_path: 'x' }, agent ? { agent_id: agent } : {})).toBeNull();
+    for (const agent of [undefined, 'bg-unleased']) expect(await call(SA, 'Read', { file_path: 'x' }, agent ? { agent_id: agent } : {})).toBeNull();
+    expect(await call(SA, 'Read', { file_path: 'x' }, { agent_id: 'w1' })).toMatchObject({ permissionDecision: 'allow' }); // rule 7: bound worker
   });
 
   it("A's leases and gate never restrict session B (same paths, same agent ids)", async () => {
@@ -259,7 +260,7 @@ describe('2. leased vs unleased workers in a long session', () => {
     const lease = await openLeases(SA, 60000);
     await bind(SA, lease, 'w1', 's1');
     await pend(SA);
-    expect(await W(SA, 'models/a/ok.py', { agent_id: 'w1' })).toBeNull();
+    expect((await W(SA, 'models/a/ok.py', { agent_id: 'w1' })).permissionDecision).toBe('allow');
     expect(denied(await W(SA, 'models/a/lead.py'))).toBe(true);
     age(SA, lease.id, -1000);
     const d = await W(SA, 'models/a/after.py', { agent_id: 'w1' });
@@ -277,7 +278,7 @@ describe('2. leased vs unleased workers in a long session', () => {
     await bind(SA, lease, 'w1', 's1');
     for (let i = 0; i < 5; i++) {
       age(SA, lease.id, 3000); // about to lapse...
-      expect(await W(SA, `models/a/f${i}.py`, { agent_id: 'w1' })).toBeNull(); // ...touch renews it
+      expect((await W(SA, `models/a/f${i}.py`, { agent_id: 'w1' })).permissionDecision).toBe('allow'); // ...touch renews it
       expect(Date.parse(sessOf(SA).state.read('leases').leases[lease.id].expires_at)).toBeGreaterThan(Date.now() + 15000);
     }
     expect(L.findWorkerLease(sessOf(SA), 'w1')).not.toBeNull();
@@ -508,7 +509,7 @@ describe('4. violation logging', () => {
     expect(denied(bad)).toBe(true);
     expect(bad.permissionDecisionReason).toContain('no slice zzz');
     const ok = await call(SA, CLAIM, { lease_id: lease.id, slice_id: 's1' }, { agent_id: 'w', agent_type: 'shards:ml-engineer' });
-    expect(ok).toBeNull();
+    expect(ok).toMatchObject({ permissionDecision: 'allow' });
   });
 });
 

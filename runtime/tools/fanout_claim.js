@@ -5,7 +5,7 @@ const fanout = require('../fanout');
 
 module.exports = defineTool({
   name: 'fanout_claim',
-  description: 'Fan-out worker only: claim your slice. Call this first with the lease_id and slice_id from your card; returns the slice contract (owned_paths, acceptance, rules). Write only inside owned_paths.',
+  description: 'Worker only (fan-out card or task card with a lease_id): claim your slice. Call this first with the lease_id and slice_id from your card (for a task card, slice_id is the task id); returns the slice contract (owned_paths, acceptance, rules). Write only inside owned_paths.',
   inputSchema: {
     type: 'object', additionalProperties: false, required: ['lease_id', 'slice_id'],
     properties: { lease_id: { type: 'string', minLength: 1 }, slice_id: { type: 'string', minLength: 1 } },
