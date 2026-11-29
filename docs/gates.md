@@ -287,9 +287,12 @@ The PreToolUse hook denies any call with `agent_id` set (a subagent) to `gate_re
 questions for the caller" and return them. The runtime `gate_request` also refuses when no switched frame exists. Set
 `SHARDS_GATE_ENFORCE=0` to disable the hook rule.
 
-On Claude, a subagent's `Write`, `Edit`, `MultiEdit` or `NotebookEdit` is answered `allow` (no host prompt) when every
-target path is inside its bound fan-out slice or inside the owned paths of an active task lease. Bash is never auto-allowed,
-and any deny above (including a pending gate) still wins.
+Rule 6 auto-approves calls from a bound worker only (fan-out, task or review lease; see `delegation.md` section 3.1).
+On Claude, the hook answers `allow` (no host prompt) for: `Write`, `Edit`, `MultiEdit`, `NotebookEdit` or `apply_patch`
+whose every target is inside the worker's slice; Bash that is exactly the slice's acceptance command (or `cd <acceptance cwd> && <command>`);
+Bash that only writes inside the slice with all targets known, using plain file commands only (`mkdir`, `touch`, `cp`, `mv`, `rm`, `echo`, `printf`, `cat`, `tee`, `ls`, `pwd`; never `sed`, `perl`, `curl`, `wget`, `ln` or command substitution); and read-only single Bash commands from the auto-verify allowlist.
+Other Bash, such as running a script, still follows the host's permission settings. Unbound subagents get no auto-allow.
+On Codex the hook also returns `allow` (`docs/compat.md`, CX-6). Any deny above (including a pending gate) still wins.
 
 ## 9. `load_phase` gate enforcement (E2.3)
 

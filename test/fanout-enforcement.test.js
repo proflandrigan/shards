@@ -224,11 +224,11 @@ describe('bash write detection', () => {
     await bind(l, 'ag1', 's1');
     expect(denied(await call('Bash', { command: 'git commit -am x' }, { agent_id: 'ag1' }))).toBe(true);
     expect(denied(await call('Bash', { command: 'echo a > models/b/f' }, { agent_id: 'ag1' }))).toBe(true);
-    expect(await call('Bash', { command: 'echo a > models/a/f && ls' }, { agent_id: 'ag1' })).toBeNull();
+    expect((await call('Bash', { command: 'echo a > models/a/f && ls' }, { agent_id: 'ag1' })).permissionDecision).toBe('allow'); // in-slice shell write (rule 6 Bash)
     expect(await call('Bash', { command: 'python3 train.py --out /tmp/x' }, { agent_id: 'ag1' })).toBeNull();
     // in-place edits inside the slice: the sed/perl script is not mistaken for a path outside it
     for (const command of ["sed -i -e 's/a/b/' models/a/f.py", "sed -i '' 's/a/b/' models/a/f.py", "perl -pi -e 's/a/b/' models/a/f.py"]) {
-      expect(await call('Bash', { command }, { agent_id: 'ag1' }), command).toBeNull();
+      expect(await call('Bash', { command }, { agent_id: 'ag1' }), command).toBeNull(); // sed/perl can run code: no auto-allow
     }
     expect(denied(await call('Bash', { command: "perl -pi -e 's/a/b/' models/b/f.py" }, { agent_id: 'ag1' }))).toBe(true);
   });
@@ -275,7 +275,7 @@ describe('review fixes (PR #72): unknown-target writes, exec, apply_patch, noteb
     await bind(l, 'ag1', 's1');
     for (const c of ['node models/a/s.js', 'python3 -m pytest', 'npm test']) expect(await call('Bash', { command: c }, { agent_id: 'ag1' }), c).toBeNull();
     for (const c of ['cd models/b; touch models/a/y', 'sh -c "touch models/a/y"', 'curl -o models/b/f http://x']) expect(denied(await call('Bash', { command: c }, { agent_id: 'ag1' })), c).toBe(true);
-    expect(await call('Bash', { command: 'curl -o models/a/f http://x' }, { agent_id: 'ag1' })).toBeNull();
+    expect(await call('Bash', { command: 'curl -o models/a/f http://x' }, { agent_id: 'ag1' })).toBeNull(); // network tool: no auto-allow
     expect(denied(await call(NB, { session: 's', cell: 0 }, { agent_id: 'ag1' }))).toBe(true);
   });
   it('lead protection resolves symlinks (and case on case-insensitive platforms)', async () => {

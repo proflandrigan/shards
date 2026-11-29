@@ -274,18 +274,6 @@ function findSliceOwning(session, filePath, now = Date.now()) {
   return null;
 }
 
-// Active task-owned slice whose paths contain rel (a file inside an owned path), or null. Used by the hook to
-// auto-allow a subagent's edit inside its approved task lease paths.
-function findTaskSliceCovering(session, filePath, now = Date.now()) {
-  const rel = relOf(session, filePath);
-  if (!rel) return null;
-  for (const l of listActive(session, now)) {
-    if (l.owner !== 'task') continue;
-    for (const sl of l.slices) for (const p of sl.paths) if (inside(rel, p)) return { lease: l, slice: sl, rel };
-  }
-  return null;
-}
-
 function isPathAllowed(session, agentId, filePath, now = Date.now()) {
   const bound = findWorkerLease(session, agentId, now);
   // Review leases never restrict other callers (only their own bound verifiers, handled above).
@@ -483,4 +471,4 @@ function isArImmutable(session, lease, filePath) {
   return (lease.ar.immutable || []).some((e) => entryCovers(e, rel) || entryUnder(e, rel));
 }
 
-module.exports = { allLeases, typeAccepted, openArLease, closeArLease, getActiveArLease, touchArLease, checkArWrite, isArImmutable, entryCovers, globBase, AR_OWNER, AR_DEFAULT_TTL_MS, releaseWorker, bindWorker, findWorkerLease, touchWorker, findSliceOwning, findTaskSliceCovering, openLease, heartbeat, closeLease, listActive, expireStale, isPathAllowed, pathsOverlap, normalizeRel, OWNERS, DEFAULT_TTL_MS };
+module.exports = { allLeases, typeAccepted, openArLease, closeArLease, getActiveArLease, touchArLease, checkArWrite, isArImmutable, entryCovers, globBase, AR_OWNER, AR_DEFAULT_TTL_MS, releaseWorker, bindWorker, findWorkerLease, touchWorker, findSliceOwning, openLease, heartbeat, closeLease, listActive, expireStale, isPathAllowed, pathsOverlap, normalizeRel, OWNERS, DEFAULT_TTL_MS };

@@ -114,7 +114,7 @@ describe('fan-out binding on Codex (real-shaped payloads, not live-verified)', (
     expect(await run(claim)).toBeNull();
     await pendGate();
     const ok = await run(at(P.pre_tool_use_subagent_apply_patch, { tool_input: patch("models/a/x.py") }));
-    expect(ok, JSON.stringify(ok)).toBeNull();
+    expect(ok && ok.permissionDecision, JSON.stringify(ok)).toBe('allow'); // rule 6: bound worker's in-slice apply_patch (Codex allow not live-verified)
     expect((await run(at(P.pre_tool_use_subagent_apply_patch, { tool_input: patch('models/b/x.py') }))).permissionDecision).toBe('deny');
     expect((await run(at(P.pre_tool_use_apply_patch, { tool_input: patch('models/a/y.py') }))).permissionDecision).toBe('deny'); // lead
     await subagentStop.handler(host.normalize(at(P.subagent_stop), INHERITED, []), tmp);

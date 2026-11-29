@@ -116,22 +116,83 @@ describe('subagent edit auto-allow (rule 6)', () => {
     await st.update('gates', () => ({ gates: { g1: { id: 'g1', frame: 'f1-syn', agent: 'syn', status: 'pending' } } }));
   }
 
-  it('allows a subagent Write inside an active task lease path, and only that', async () => {
-    await L.openLease(sess, { owner: 'task', worker_type: 'ml-engineer', slices: [{ id: 't1', paths: ['models/a'] }] });
+  const taskLease = () => L.openLease(sess, {
+    owner: 'task', worker_type: 'ml-engineer', slices: [{ id: 't1', paths: ['models/a'] }],
+    meta: { acceptance: { t1: 'pytest models/a' }, acceptance_cwd: {} },
+  });
+  const B = (command, extra) => call('Bash', { command }, extra);
+
+  it('an unbound subagent Write inside a task lease path is not allowed', async () => {
+    await taskLease();
+    expect(allowed(await W('models/a/x.py', { agent_id: 'w1' }))).toBe(false);
+    expect(allowed(await W('models/a/x.py'))).toBe(false);
+  });
+
+  it('a task worker bound via fanout_claim may write its owned paths only', async () => {
+    const l = await taskLease();
+    expect(await bind(l, 'w1', 't1', 'shards:ml-engineer-worker')).toBeNull();
     const ok = await W('models/a/x.py', { agent_id: 'w1' });
     expect(allowed(ok)).toBe(true);
     expect(ok.permissionDecisionReason).toContain('t1');
-    const out = await W('models/b/x.py', { agent_id: 'w1' });
-    expect(allowed(out)).toBe(false);
-    expect(out === null || out.permissionDecision !== 'allow').toBe(true);
-    expect(allowed(await W('models/a/x.py'))).toBe(false);
-    expect(await W('models/a/x.py')).toBeNull();
+    expect(denied(await W('models/b/x.py', { agent_id: 'w1' }))).toBe(true);
+    expect(allowed(await W('models/a/y.py', { agent_id: 'w2' }))).toBe(false);
   });
 
-  it('never auto-allows Bash from a subagent', async () => {
-    await L.openLease(sess, { owner: 'task', worker_type: 'ml-engineer', slices: [{ id: 't1', paths: ['models/a'] }] });
-    const o = await call('Bash', { command: 'echo x > models/a/y' }, { agent_id: 'w1' });
-    expect(allowed(o)).toBe(false);
+  it('a bound task worker runs its acceptance command and in-slice shell writes, not arbitrary exec', async () => {
+    const l = await taskLease();
+    await bind(l, 'w1', 't1', 'shards:ml-engineer-worker');
+    expect(allowed(await B('pytest models/a', { agent_id: 'w1' }))).toBe(true);
+    expect(allowed(await B('python evil.py', { agent_id: 'w1' }))).toBe(false);
+    expect(allowed(await B('mkdir -p models/a/sub', { agent_id: 'w1' }))).toBe(true);
+    expect(allowed(await B('mkdir -p models/b/sub', { agent_id: 'w1' }))).toBe(false);
+    expect(allowed(await B('ls models', { agent_id: 'w1' }))).toBe(true);
+  });
+
+  it('in-slice shell writes are allowed only for plain file commands', async () => {
+    const l = await taskLease();
+    await bind(l, 'w1', 't1', 'shards:ml-engineer-worker');
+    expect(allowed(await B('echo x > models/a/f.txt && ls models/a', { agent_id: 'w1' }))).toBe(true);
+    for (const command of [
+      "sed -i 's/a/b/' models/a/f.txt",
+      "perl -pi -e 's/a/b/' models/a/f.txt",
+      'curl -o models/a/f http://x',
+      'wget -O models/a/f http://x',
+      'ln -s /etc/passwd models/a/p',
+      'echo $(whoami) > models/a/f.txt',
+    ]) {
+      expect(allowed(await B(command, { agent_id: 'w1' })), command).toBe(false);
+    }
+  });
+
+  it('an unbound subagent never gets a Bash allow from a task lease', async () => {
+    await taskLease();
+    expect(allowed(await B('pytest models/a', { agent_id: 'w9' }))).toBe(false);
+    expect(allowed(await B('echo x > models/a/y', { agent_id: 'w9' }))).toBe(false);
+  });
+
+  it('accepts a task acceptance command with a cwd prefix only in that exact form', async () => {
+    const l = await L.openLease(sess, {
+      owner: 'task', worker_type: 'ml-engineer', slices: [{ id: 't2', paths: ['models/a'] }],
+      meta: { acceptance: { t2: 'pytest models/a' }, acceptance_cwd: { t2: 'models' } },
+    });
+    await bind(l, 'w3', 't2', 'shards:ml-engineer-worker');
+    expect(allowed(await B('cd models && pytest models/a', { agent_id: 'w3' }))).toBe(true);
+    expect(allowed(await B('pytest models/a; rm -rf models', { agent_id: 'w3' }))).toBe(false);
+  });
+
+  it('a Codex bound task worker apply_patch inside its slice is allowed', async () => {
+    const l = await taskLease();
+    const claimed = await call(`mcp__shards__fanout_claim`, { lease_id: l.id, slice_id: 't1' }, { agent_id: 'w1', agent_type: 'default' }, { SHARDS_HOST: 'codex' });
+    expect(claimed).toBeNull();
+    const patch = '*** Begin Patch\n*** Add File: models/a/p.py\n+x\n*** End Patch';
+    const o = await call('apply_patch', { command: patch }, { agent_id: 'w1', agent_type: 'default' }, { SHARDS_HOST: 'codex' });
+    expect(allowed(o)).toBe(true);
+  });
+
+  it('runtime claimSlice returns the card of a task lease with its acceptance', async () => {
+    const l = await taskLease();
+    const card = require('../runtime/fanout').claimSlice(sess, l.id, 't1');
+    expect(card).toMatchObject({ lease_id: l.id, slice_id: 't1', owned_paths: ['models/a'], acceptance: 'pytest models/a' });
   });
 
   it('allows a bound fan-out worker Write inside its slice, still denies outside', async () => {
@@ -143,14 +204,14 @@ describe('subagent edit auto-allow (rule 6)', () => {
     expect(allowed(d)).toBe(false);
   });
 
-  it('a Codex subagent Write inside a task lease path is not auto-allowed', async () => {
-    await L.openLease(sess, { owner: 'task', worker_type: 'ml-engineer', slices: [{ id: 't1', paths: ['models/a'] }] });
+  it('a Codex unbound subagent Write inside a task lease path is not allowed', async () => {
+    await taskLease();
     const o = await call('Write', { file_path: path.join(tmp, 'models/a/x.py'), content: 'x' }, { agent_id: 'w1', agent_type: 'default' }, { SHARDS_HOST: 'codex' });
     expect(allowed(o)).toBe(false);
   });
 
   it('a pending gate still denies an unbound subagent Write inside a task lease path', async () => {
-    await L.openLease(sess, { owner: 'task', worker_type: 'ml-engineer', slices: [{ id: 't1', paths: ['models/a'] }] });
+    await taskLease();
     await pendGate();
     const o = await W('models/a/x.py', { agent_id: 'w1' });
     expect(denied(o)).toBe(true);

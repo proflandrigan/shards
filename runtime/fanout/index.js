@@ -86,8 +86,8 @@ async function startFanout(session, { agent, slices, ttl_ms, purpose, run_id: ru
 }
 
 function getLease(session, leaseId) {
-  const l = leases.listActive(session).find((x) => x.id === leaseId && (x.owner === 'fanout' || x.owner === 'review'));
-  if (!l) throw new Error(`no active fanout lease ${leaseId}`);
+  const l = leases.listActive(session).find((x) => x.id === leaseId && (x.owner === 'fanout' || x.owner === 'review' || x.owner === 'task'));
+  if (!l) throw new Error(`no active fan-out, review or task lease ${leaseId}`);
   return l;
 }
 

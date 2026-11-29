@@ -90,6 +90,7 @@ describe('dispatch / report / status', () => {
     const active = leases.listActive(sess());
     expect(active).toHaveLength(1);
     expect(active[0].slices[0].paths).toEqual(['out/a']);
+    expect(active[0].meta.acceptance).toEqual({ a: 'true' });
     const st = state.read('tasks').tasks;
     expect(st.a).toMatchObject({ status: 'dispatched', attempts: 1, lease_id: active[0].id });
     expect(fs.readFileSync(path.join(root, 'TASKS.md'), 'utf8')).toContain('(dispatched)');

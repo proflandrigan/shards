@@ -21,7 +21,9 @@
 //     (reset --hard, clean -f, push --force, tag -d, checkout -b, switch, branch -D) is denied. See ar-guard.js.
 //     Checked before rules 1 and 3 (both still apply afterwards).
 //  5. subagent callers (agent_id set): gate tools, return, activate mode=switch and AskUserQuestion are denied; `ask` outcomes become deny
-//  6. a subagent's Write/Edit/MultiEdit/NotebookEdit whose every target is inside its bound fan-out slice or an active task lease's owned paths: allow (Claude only, Bash never). Denies above still win.
+//  6. a bound fan-out, task or review worker: its Write/Edit/MultiEdit/NotebookEdit/apply_patch whose every target is inside its
+//     slice is allowed; its Bash is allowed only when it is the slice's acceptance command, an in-slice shell write, or a
+//     read-only single command (boundBashAllow). Unbound subagents get no allow. Denies above still win.
 // SHARDS_GATE_ENFORCE=0 disables every deny path (rules 1, 3 and 4); binding (rule 2) still records.
 const fs = require('fs');
 const path = require('path');
@@ -29,12 +31,54 @@ const host = require('./host');
 const { writesOf } = require('./writes');
 
 const CLAIM_RE = /__fanout_claim$/;
-const EDIT_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
+const EDIT_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'apply_patch']);
 
-// Rule 6: a subagent's file edit inside its approved lease paths is allowed without a host prompt (Claude only; Bash never).
+// Rule 6: a bound worker's file edit inside its approved lease paths is allowed without a host prompt.
+// Codex: allow is documented but not live-verified (docs/compat.md CX-6); if ignored, Codex's own approval policy applies.
 function subagentAllow(n, w, where) {
-  if (!n.agentId || n.host !== host.HOSTS.CLAUDE || !EDIT_TOOLS.has(n.toolName) || w.unknown || !w.paths.length) return null;
+  if (!n.agentId || !EDIT_TOOLS.has(n.toolName) || w.unknown || !w.paths.length) return null;
   return { allow: `shards: subagent edit inside ${where}` };
+}
+
+// Rule 6 (Bash): the slice's acceptance command (exact, or `cd <cwd> && <command>` when the task sets a cwd), an
+// in-slice shell write, or a read-only single command. Exec-only commands other than the acceptance command get no allow.
+function acceptanceOf(lease, slice) {
+  const m = (lease.meta && lease.meta.acceptance) || {};
+  const c = (lease.meta && lease.meta.acceptance_cwd) || {};
+  return {
+    command: typeof m[slice.id] === 'string' ? m[slice.id].trim() : '',
+    cwd: typeof c[slice.id] === 'string' ? c[slice.id].trim() : '',
+  };
+}
+
+// Case (ii) only for plain file commands: every segment's program is in this set and there is no command
+// substitution. Excluded on purpose: sed/perl/awk (can run code), curl/wget (network), ln (symlinks out of the slice).
+// Splitting is quote-unaware; a quoted separator only makes a segment fail the check, so it errs towards a prompt.
+const PLAIN_FILE_CMDS = new Set(['mkdir', 'touch', 'cp', 'mv', 'rm', 'echo', 'printf', 'cat', 'tee', 'ls', 'pwd', 'true']);
+function plainFileCommand(cmd) {
+  if (!cmd || /\$\(|`|<\(|>\(/.test(cmd)) return false;
+  return cmd.split(/&&|\|\||[;|\n]/).every((seg) => {
+    const first = seg.trim().split(/\s+/)[0] || '';
+    return PLAIN_FILE_CMDS.has(require('path').basename(first));
+  });
+}
+
+function boundBashAllow(n, w, bound, session, now, env) {
+  if (!n.agentId || n.toolName !== 'Bash' || enforceOff(env)) return null;
+  const { lease, slice } = bound;
+  const cmd = String((n.toolInput || {}).command || '').trim();
+  const acc = acceptanceOf(lease, slice);
+  if (cmd && acc.command && (cmd === acc.command || (acc.cwd && cmd === `cd ${acc.cwd} && ${acc.command}`))) {
+    return { allow: `shards: acceptance command for slice ${slice.id}` };
+  }
+  const leases = require('../../runtime/leases');
+  if (w.write && !w.exec && !w.unknown && w.paths.length && plainFileCommand(cmd) && w.paths.every((p) => leases.isPathAllowed(session, n.agentId, p, now).allowed)) {
+    return { allow: `shards: in-slice shell write inside ${slice.id}` };
+  }
+  if (!w.write && !w.exec && require('../../runtime/lib/auto-allowlist').isAutoApprovable('Bash', n.toolInput)) {
+    return { allow: `shards: read-only command for slice ${slice.id}` };
+  }
+  return null;
 }
 
 // Rule 5: a subagent may not touch the gate machinery, the shared agent frame stack or the user's approval prompt.
@@ -134,6 +178,10 @@ async function enforce(n, root, env = process.env) {
   }
 
   const w = writesOf(n);
+  if (bound && !w.write && !w.exec) {
+    const b = boundBashAllow(n, w, bound, session, now, env);
+    if (b) return b;
+  }
   if ((!w.write && !w.exec) || enforceOff(env)) return null;
 
   if (bound && w.write) {
@@ -144,9 +192,9 @@ async function enforce(n, root, env = process.env) {
       if (!r.allowed) return { deny: `shards: ${r.reason} (slice ${slice.id}; allowed: ${slice.paths.join(', ')}; path ${path.relative(root, p) || p})` };
     }
     if (w.unknown) return { deny: `shards: a write target could not be determined; worker for slice ${slice.id} may only write inside ${slice.paths.join(', ')}` };
-    return subagentAllow(n, w, `fan-out slice ${slice.id}`);
+    return boundBashAllow(n, w, bound, session, now, env) || subagentAllow(n, w, `fan-out slice ${slice.id}`);
   }
-  if (bound) return null; // exec only (tests, scripts): bound workers keep working
+  if (bound) return boundBashAllow(n, w, bound, session, now, env); // exec only (tests, scripts): bound workers keep working
   if (hasGates) {
     // An unreadable gates.json cannot prove no gate is pending: fail closed (write/exec calls only).
     try { state.read('gates'); } catch (e) {
@@ -172,11 +220,6 @@ async function enforce(n, root, env = process.env) {
         return { deny: `${msg} Use explicit file paths, or wait until fanout_collect closes the lease.` };
       }
     }
-  }
-  if (hasLeases && n.agentId && w.write) {
-    const now2 = Date.now();
-    const cover = w.paths.map((p) => leases.findTaskSliceCovering(session, p, now2));
-    if (cover.length && cover.every(Boolean)) return subagentAllow(n, w, `task ${cover[0].slice.id} owned paths`);
   }
   return null;
 }

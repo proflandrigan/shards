@@ -48,7 +48,12 @@ module.exports = defineTool({
         if (t.delegate === 'inline') { leaseIds[id] = null; continue; }
         const lease = await leases.openLease(session, {
           owner: 'task', worker_type: t.worker, slices: [{ id: t.id, paths: t.owned_paths }],
-          ttl_ms: T.DEFAULT_TTL_MS, meta: scope ? { task_id: t.id, scope } : { task_id: t.id },
+          ttl_ms: T.DEFAULT_TTL_MS,
+          meta: {
+            ...(scope ? { task_id: t.id, scope } : { task_id: t.id }),
+            acceptance: { [t.id]: (t.acceptance && t.acceptance.command) || '' },
+            acceptance_cwd: { [t.id]: (t.acceptance && t.acceptance.cwd) || '' },
+          },
         });
         const lid = typeof lease === 'string' ? lease : (lease && (lease.id || lease.lease_id));
         leaseIds[id] = lid;

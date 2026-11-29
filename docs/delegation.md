@@ -104,6 +104,8 @@ On the content side, PM mode launches each workstream with `{{lead <agent>}}` (n
 
 `task_dispatch` refusal rules: unknown id, status other than `pending` or `failed` (so `blocked`, `dispatched`, `reported`, `done` and `paused` are refused), paused task, unmet dependency.
 
+Each non-inline card carries a `lease_id` for its task lease. The worker's first call is `fanout_claim(lease_id, slice_id=<card id>)`, which binds it to the task's owned paths. The stored acceptance command is returned in the claim. A bound task worker gets the rule 6 auto-approval in `gates.md` section 8b (in-slice edits, the acceptance command, in-slice writes with plain file commands and read-only allowlisted Bash), so it does not stop at host prompts. A refused claim does not stop the worker; it reports the refusal in `open_questions`.
+
 ### 3.1 Fan-out tools (E5.9)
 
 A fan-out is one `fanout`-owned lease over N worker slices, opened by the lead (`purpose` `fix`, the default). The same tools with `purpose: "review"` open a `review`-owned lease for verified review (section 3.2). It does not use `tasks.yaml`. Code: `runtime/fanout/index.js`.
