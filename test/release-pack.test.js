@@ -9,9 +9,9 @@ const ROOT = path.resolve(__dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 
 describe('release packaging (E2.10)', () => {
-  it('root package is a scoped 2.0.0-next package published to the next tag', () => {
+  it('root package is a scoped 2.x package published to the next tag', () => {
     expect(pkg.name).toBe('@proflandrigan/shards');
-    expect(pkg.version).toMatch(/^2\.0\.0-next\.\d+$/);
+    expect(pkg.version).toMatch(/^2\.\d+\.\d+(-next\.\d+)?$/);
     expect(pkg.publishConfig).toEqual({ access: 'public', tag: 'next' });
     expect(pkg.bin.shards).toBe('cli/shards.js');
   });

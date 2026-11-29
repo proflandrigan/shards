@@ -13,7 +13,7 @@
         "ref": "marketplace"
       },
       "description": "Shards of Syn's brain — a data-focused agent suite for Claude Code",
-      "version": "2.0.0-next.0",
+      "version": "2.0.0",
       "category": "productivity",
       "keywords": [
         "claude-code",

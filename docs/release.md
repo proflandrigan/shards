@@ -1,6 +1,6 @@
 # Release guide
 
-Status: **OPEN. Nothing has been published.** The 2.0.0-next.0 packages exist only locally. Publishing is an external step that has not been done.
+Status: **OPEN. Nothing has been published.** The 2.0.0 packages exist only locally. Publishing is an external step that has not been done.
 
 ## Package layout
 
@@ -22,9 +22,9 @@ Without `--out` it stages into a fresh directory under `os.tmpdir()`.
 
 ## Versions and dist-tag
 
-- Both packages are versioned `2.0.0-next.0` (the root version is the source for the staged package).
+- Both packages are versioned `2.0.0` (the root version is the source for the staged package).
 - `publishConfig.tag` is `next` in both manifests. An accidental `npm publish` therefore lands on the `next` tag and never moves `latest`.
-- The dry run enforces this: it fails if `publishConfig.tag` is not `next` or the version does not match `^2\.0\.0-next\.\d+$`.
+- The dry run enforces this: it fails if `publishConfig.tag` is not `next` or the version does not match `^2\.\d+\.\d+(-next\.\d+)?$`.
 
 ## Deprecated v1 bins (E10.5 prep)
 
@@ -55,7 +55,7 @@ Run with `npm run release:dry-run` or `bash scripts/release-dry-run.sh`. Set `KE
 
 1. **Pack**: `npm pack` the root, stage the MCP package, and `npm pack` that too.
 2. **Contents**: `scripts/pack-check.js` (also `npm run pack:check`, run in `ci.yml` and `release.yml`) checks that every file in each tarball is in the explicit allow-list, no forbidden file (tests, `node_modules`, `.claude/`) is present, every required path is present, every `bin` target is packed, and the transitive relative-`require` closure of every bin, `runtime/server.js` and `hooks/*.js` is packed. A bin that starts requiring an unshipped file fails here.
-3. **Manifests**: each package's bins exist and are executable, `publishConfig.tag` is `next`, and the version matches `2.0.0-next.N`.
+3. **Manifests**: each package's bins exist and are executable, `publishConfig.tag` is `next`, and the version matches `2.x.y` or `2.x.y-next.N`.
 4. **Fresh install**: both tarballs install into a clean project. If the registry install fails, it retries offline, then falls back to extracted tarballs with symlinked `node_modules` (the script prints the mode it used; in fallback mode dependencies are not verified from the registry).
 5. **CLI**: `shards --help` lists exactly `build`, `connect`, `doctor`, `gates`, `install`, `migrate`, `sessions`, `sync`, `uninstall-dev`.
 6. **Doctor**: `shards doctor` runs in an empty non-git directory and does not return a failure.
@@ -93,11 +93,11 @@ Result is `RESULT: PASS` or `RESULT: FAIL (n step(s) failed)`.
    ```
 5. Promote to `latest` only after the `next` checks pass (`TODO(owner: proflandrigan)`, later, separate decision):
    ```bash
-   npm dist-tag add @proflandrigan/shards@2.0.0-next.0 latest
-   npm dist-tag add @proflandrigan/shards-mcp@2.0.0-next.0 latest
+   npm dist-tag add @proflandrigan/shards@2.0.0 latest
+   npm dist-tag add @proflandrigan/shards-mcp@2.0.0 latest
    ```
 
-Notes: step 3 publishes the exact `npm pack` contents, so re-run steps 1 to 2 after any change. A version can be published only once, so bump to `2.0.0-next.1` for any fix after a publish.
+Notes: step 3 publishes the exact `npm pack` contents, so re-run steps 1 to 2 after any change. A version can be published only once, so bump to `2.0.1` for any fix after a publish.
 
 ## Claude Code release plugin (E7.1, E7.4 to E7.6)
 

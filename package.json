@@ -1,6 +1,6 @@
 {
   "name": "@proflandrigan/shards",
-  "version": "2.0.0-next.0",
+  "version": "2.0.0",
   "description": "Shards of Syn's brain — a data-focused agent suite for Claude Code",
   "keywords": [
     "claude-code",

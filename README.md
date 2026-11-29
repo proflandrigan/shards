@@ -26,7 +26,7 @@ happening — nothing is hidden.
 
 ## Status
 
-Shards v2 (`2.0.0-next.0`) is built and tested locally but **not published yet**:
+Shards v2 (`2.0.0`) is built and tested locally but **not published yet**:
 
 - The npm packages `@proflandrigan/shards` and `@proflandrigan/shards-mcp` are pending (E10.4). `npx @proflandrigan/shards ...` will not work until they are published.
 - The Claude Code marketplace plugin (`plugins/shards`) is generated and pushed to the `marketplace` branch by the release workflow (`.github/workflows/release.yml`), which has not run yet, so the `marketplace` branch is not published and `/plugin marketplace add proflandrigan/shards` cannot install it yet.

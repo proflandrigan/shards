@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Release dry run for @proflandrigan/shards and @proflandrigan/shards-mcp (2.0.0-next.x). Local only: never publishes.
+# Release dry run for @proflandrigan/shards and @proflandrigan/shards-mcp (2.x). Local only: never publishes.
 # Usage: bash scripts/release-dry-run.sh   (KEEP=1 keeps the scratch dir)
 set -euo pipefail
 
@@ -26,7 +26,7 @@ check_bins() {
       if(!fs.existsSync(f)){console.log("  bin "+n+" -> "+t+" missing");bad=1;}
       else if(!(fs.statSync(f).mode&0o111)){console.log("  bin "+n+" -> "+t+" not executable");bad=1;}}
     if(!p.publishConfig||p.publishConfig.tag!=="next"){console.log("  publishConfig.tag != next");bad=1;}
-    if(!/^2\.0\.0-next\.\d+$/.test(p.version)){console.log("  unexpected version "+p.version);bad=1;}
+    if(!/^2\.\d+\.\d+(-next\.\d+)?$/.test(p.version)){console.log("  unexpected version "+p.version);bad=1;}
     process.exit(bad);' "$1"
 }
 

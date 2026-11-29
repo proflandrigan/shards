@@ -35,7 +35,7 @@ Each step lists who can do it and what it waits on.
 |---|---|---|---|
 | 1 | ~~Revoke the old token~~ ✅, protect `main`, merge PR #72 | You | — |
 | 2 | Decide the Stage 6 scope; provision accounts, hosts, the API budget and npm access | You | — |
-| 3 | First release dry run on GitHub: tag `v2.0.0-next.0` with npm publish **off**. This creates the GitHub Release and the `marketplace` branch. | You (push a tag), or Claude with your go-ahead | 1 |
+| 3 | First release dry run on GitHub: tag `v2.0.0` with npm publish **off**. This creates the GitHub Release and the `marketplace` branch. | You (push a tag), or Claude with your go-ahead | 1 |
 | 4 | Stage 6 bindings and sandbox exit criteria | Claude + sandbox | 2 |
 | 5 | Stage 7 live checks: clean-machine install, Codex, T3, notebook kernel, pass-rate runs | You + Claude on real hosts | 2, 3 |
 | 6 | Stage 8: test matrix, gap list, release, publish | You + Claude | 4, 5 |
@@ -91,7 +91,7 @@ Still open:
 
 Recipe in `docs/release.md`; ADR 0012 covers distribution.
 
-- [ ] Push the tag `v2.0.0-next.0` while `SHARDS_NPM_PUBLISH` is unset. `release.yml` verifies, builds every target, runs the pack check, uploads artifacts, creates a pre-release, and force-pushes the plugin to the `marketplace` branch.
+- [ ] Push the tag `v2.0.0` while `SHARDS_NPM_PUBLISH` is unset. `release.yml` verifies, builds every target, runs the pack check, uploads artifacts, creates a GitHub Release (not a pre-release, since the tag has no suffix), and force-pushes the plugin to the `marketplace` branch.
 - [ ] Confirm `/plugin marketplace add proflandrigan/shards` then `/plugin install shards@shards` resolves.
 - Note: every version bump means regenerating `.claude-plugin/marketplace.json`, or the drift test fails.
 
