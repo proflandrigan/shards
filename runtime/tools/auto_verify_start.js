@@ -6,7 +6,7 @@ const av = require('../auto-verify');
 
 module.exports = defineTool({
   name: 'auto_verify_start',
-  description: 'Start an auto-verify block: for a bounded number of tool calls and a bounded time, hardcoded read-only verification calls (Read/Glob/Grep, SELECT-only warehouse CLI SQL, dbt show/ls, git status/log/diff, ...) are auto-approved without prompts. Anything else still prompts. Gates always win: a pending or suspended gate ends the block. Only for the active agent.',
+  description: 'Start an auto-verify block: for a bounded number of tool calls and a bounded time, hardcoded read-only verification calls (Read/Glob/Grep, SELECT-only warehouse CLI SQL, dbt show/debug, git status/log/diff, ...) are auto-approved without prompts. Anything else still prompts. Gates always win: a pending or suspended gate ends the block. Only for the active agent.',
   inputSchema: {
     type: 'object', additionalProperties: false, required: ['agent', 'phase', 'tool_budget', 'ttl_s'],
     properties: {

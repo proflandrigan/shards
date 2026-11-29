@@ -65,8 +65,7 @@ not ranked silently.
 
 ## Step 2 — Build the Leaderboard
 
-Create `<project_dir>/.shards/branches/leaderboard.md` (AR fan-out:
-`<project_dir>/experiments/branches/leaderboard.md`) with the following structure:
+Build the leaderboard as a markdown document with the following structure and return it in your answer. Do not write it to disk: you are a read-only consultant, and the calling specialist writes it to `<project_dir>/.shards/branches/leaderboard.md` (AR fan-out: `<project_dir>/experiments/branches/leaderboard.md`).
 
 ```markdown
 # Time-Travel Leaderboard: <Project Name>

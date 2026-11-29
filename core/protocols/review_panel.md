@@ -24,7 +24,7 @@ Pick a `run_id` (`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`), unique per review. Take t
 
 - Launch one review lead per specialist on the panel, all in parallel, in one message. Each lead gets only its own files and its lens, plus the approval line and the `run_id`.
 - Do not launch a lead for a bucket that has no files.
-- A review run started inside a nested lead (for example a PM integration review that a workstream lead runs) has no verifiers. Its leads verify inline or leave findings PLAUSIBLE, as the review-lead contract says.
+- Review runs start only from the main thread. PM workstream leads do not run them; Syn runs the PM integration review.
 
 ## 4. Merge
 

@@ -75,9 +75,8 @@ up to 4 verifiers each).
   - Notebooks, ML Engineer: {{review_lead ml-engineer task="Notebook code review for <project_name>"}}
   - Config/infra: {{review_lead mlops-engineer task="Config/infra code review for <project_name>"}}
 
-  **A workstream lead does not launch review leads.** If your brief runs you as a
-  PM workstream lead (`WORKSTREAM LEAD`), you are already depth 1: keep the
-  ordinary consults below, whatever the approval says, and name that in the summary.
+  **Not run by PM workstream leads.** This protocol starts from Syn's final review,
+  which workstream leads do not invoke; Syn covers their code in the PM integration review.
 
 Each reviewer reviews only; none applies fixes. Ordinary consults (not approved),
 naming the bucket, use this brief for each:
@@ -107,7 +106,7 @@ Present the consolidated findings, one section per bucket, then ask:
 If the review was verified, show each finding's Status and Evidence, list REFUTED
 findings separately with their repro paths, mark an unverified High finding
 `High (unverified)`, and report the snapshot check result (`{{protocol review_panel}}`
-section 3).
+section 2).
 
 Call `gate_request` with `kind=confirm`, your current phase number, the id of
 your current phase gate with `.code-review` appended (for example
