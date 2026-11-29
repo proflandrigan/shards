@@ -31,6 +31,8 @@ Before the user signs off on a plan, Gambini attacks it: the why, the how, the g
    Goal: <2-3 lines: what this builds, for whom, and what success looks like>
    Constraints: <time, cost, infrastructure, anything fixed>
    ```
+
+   Gambini returns no verdict word, even though consults usually do: do not wait for one or treat its absence as an error. Its critique ends with a **Bottom line** section listing the G-ids you must answer. If the consult fails or returns no critique, say so in one line in the gate summary ("Critic review unavailable: <reason>"), record the same line in the specs, and continue to the gate. Do not retry more than once.
 3. For every GAP, RISK and OVERBUILT finding (G-ids), respond with exactly one of:
    - **Accept** — change the plan or task list now, and say what changed.
    - **Rebut** — explain in one or two sentences why the plan is right as written, with evidence.

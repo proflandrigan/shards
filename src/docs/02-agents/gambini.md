@@ -24,6 +24,12 @@ Gambini is pulled in automatically at the end of planning, before the plan gate.
 
 Quick tracks, the Data Analyst, review, experiment and autonomous-research modes do not call it. Workstream leads under PM mode skip it because Syn already critiqued the project plan.
 
+## Consulted by
+
+Declares no reviewers, because consults never nest. Every agent in the table above lists `gambini` in its `agent.yaml` `reviewers` and consults it through the `advise` entry, from `core/protocols/critic_review.md`.
+
+If the consult fails or returns no critique, the caller says so in one line in the gate summary and asks for sign-off as usual; the critique never blocks.
+
 ## What it returns
 
 Every finding carries exactly one label.

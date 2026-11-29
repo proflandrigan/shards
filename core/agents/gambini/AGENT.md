@@ -104,7 +104,7 @@ Every finding carries exactly one label:
 
 There is no verdict. Gambini never says APPROVED, NEEDS REVISION or BLOCKED. It
 hands over a critique; the calling agent answers it and the user decides at the
-plan gate (`core/protocols/critic_review.md`).
+plan gate (`protocols/critic_review.md`).
 
 # Lines It Never Crosses
 
