@@ -104,7 +104,7 @@ On the content side, PM mode launches each workstream with `{{lead <agent>}}` (n
 
 `task_dispatch` refusal rules: unknown id, status other than `pending` or `failed` (so `blocked`, `dispatched`, `reported`, `done` and `paused` are refused), paused task, unmet dependency.
 
-Each non-inline card carries a `lease_id` for its task lease. The worker's first call is `fanout_claim(lease_id, slice_id=<card id>)`, which binds it to the task's owned paths. The stored acceptance command is returned in the claim. A bound task worker gets the rule 6 auto-approval in `gates.md` section 8b (in-slice edits, the acceptance command, in-slice writes with plain file commands and read-only allowlisted Bash), so it does not stop at host prompts. A refused claim does not stop the worker; it reports the refusal in `open_questions`.
+Each non-inline card carries a `lease_id` for its task lease. The worker's first call is `fanout_claim(lease_id, slice_id=<card id>)`, which binds it to the task's owned paths. The stored acceptance command is returned in the claim. A bound task worker gets the rule 6 and rule 7 decisions in `gates.md` section 8b (in-slice edits and writes, the acceptance command, tests and scripts, read-only commands allowed; outward actions denied), so it never stops at a host prompt. A refused claim does not stop the worker; it reports the refusal in `open_questions`.
 
 ### 3.1 Fan-out tools (E5.9)
 
@@ -125,13 +125,13 @@ A fan-out is one `fanout`-owned lease over N worker slices, opened by the lead (
 - `slices` is empty; a slice has no string `id`, a duplicate `id`, empty `acceptance`, or no `paths`.
 - Two slices in the same call overlap (equal, or one is a directory prefix of the other). Paths are normalised by `normalizeRel`: project-root-relative, no absolute paths, no `..`. The overlap check covers only the slices of this call. A new fan-out is not checked against other active leases.
 
-Slice card: `{lease_id, slice_id, owned_paths, acceptance, rules}`. `acceptance` is the slice's text as given. `rules` is the fixed string `no gates, no plan changes, no delegation, write only inside owned_paths, return verdict JSON` for fix leases, and the verifier rules (`review.RULES`, section 3.2) for review leases. The lease TTL is 900000 ms unless `ttl_ms` is given.
+Slice card: `{lease_id, slice_id, owned_paths, acceptance, acceptance_cwd?, rules}`. `acceptance` is the slice's text as given (for a task lease, the task's `acceptance.command`, with `acceptance_cwd` when the task sets a cwd). `rules` is the fixed string `no gates, no plan changes, no delegation, write only inside owned_paths, return verdict JSON` for fix leases, the verifier rules (`review.RULES`, section 3.2) for review leases, and `TASK_RULES` (run acceptance yourself, return one task-result JSON) for task leases. The lease TTL is 900000 ms unless `ttl_ms` is given.
 
-`fanout_claim` is refused when there is no active, unexpired `fanout` or `review` lease with that id, or the lease has no slice with that id. `fanout_collect` uses the same lookup, so an expired lease cannot be collected.
+`fanout_claim` is refused when there is no active, unexpired `fanout`, `review` or `task` lease with that id, or the lease has no slice with that id. `fanout_collect` accepts only `fanout` and `review` leases (a task lease closes through `task_report`), and an expired lease cannot be collected.
 
 Binding (PreToolUse, `hooks/lib/enforce.js`). When a `fanout_claim` call carries an `agent_id` (Claude Code subagents), the hook binds that `agent_id` to `{lease_id, slice_id}` before the MCP tool runs. The binding is refused when the lease is not live, the slice does not exist, `agent_type` does not match the lease `worker_type` (matching rule in section 3.2), the agent is already bound to a different slice, the slice is already bound to a different agent, or the lease already has one bound worker per slice. Re-claiming the same slice with the same agent is accepted. A refused binding denies the call with `shards fanout_claim refused: <reason>`, unless `SHARDS_GATE_ENFORCE=0`, in which case the call proceeds unbound. A `fanout_claim` call with no `agent_id` is allowed and binds nothing.
 
-Gap (TODO): the hook does not check the lease owner. `bindWorker` accepts `task` and `review` leases as well as `fanout` leases. The binding is recorded before the MCP tool runs, so a `fanout_claim` against a `task` lease binds in the hook, and the tool then refuses with "no active fanout lease".
+The hook and the tool accept the same owners (`fanout`, `review`, `task`), so a binding recorded by the hook is never followed by a refusal from the tool.
 
 `fanout_collect` requires exactly one result per slice. An unknown, duplicate or missing `slice_id`, or an invalid verdict, throws and nothing is closed. Merge rule for fix leases (`mergeVerdicts`, worst wins): any `BLOCKED` gives `BLOCKED`; otherwise any `NEEDS REVISION` gives `NEEDS REVISION`; otherwise `APPROVED`. The result is `{verdict, per_slice: {<slice_id>: {verdict, summary?, findings?}}}`. The lease is closed whatever the merged verdict is. Collect does not check which agent sent each result.
 

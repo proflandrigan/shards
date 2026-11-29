@@ -408,4 +408,4 @@ function writesOf(n) {
   return { write: false, paths: [], unknown: false, exec: false };
 }
 
-module.exports = { writesOf, bashWrites, patchWrites, gitInvocations, gitCall, commandWords, FILE_TOOLS };
+module.exports = { writesOf, bashWrites, patchWrites, gitInvocations, gitCall, commandWords, parse, stripHeredocs, substitutions, FILE_TOOLS };

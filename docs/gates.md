@@ -291,8 +291,32 @@ Rule 6 auto-approves calls from a bound worker only (fan-out, task or review lea
 On Claude, the hook answers `allow` (no host prompt) for: `Write`, `Edit`, `MultiEdit`, `NotebookEdit` or `apply_patch`
 whose every target is inside the worker's slice; Bash that is exactly the slice's acceptance command (or `cd <acceptance cwd> && <command>`);
 Bash that only writes inside the slice with all targets known, using plain file commands only (`mkdir`, `touch`, `cp`, `mv`, `rm`, `echo`, `printf`, `cat`, `tee`, `ls`, `pwd`, named bare, not by path; never `sed`, `perl`, `curl`, `wget`, `ln`, `cp`/`mv` link flags such as `-s`, `-l` or `-a`, or anything the shell expands: `$`, command substitution, `{a,b}`, globs or `~`; a heredoc body counts only when the shell will not expand it); and read-only single Bash commands from the auto-verify allowlist.
-Other Bash, such as running a script, still follows the host's permission settings. Unbound subagents get no auto-allow.
+Rule 7 below covers the rest of a bound worker's calls.
 On Codex the hook also returns `allow` (`docs/compat.md`, CX-6). Every deny rule still wins (out-of-slice targets, unknown targets, the AR guard). A pending gate does not stop a bound worker (ADR 0011), so its rule 6 approvals continue while the lead's gate is open.
+
+Rule 7 (`hooks/lib/subagent-policy.js`): a subagent Shards deployed was approved at the gate that launched it (the plan,
+task list, fan-out or review run), so it never waits on a host permission prompt. It applies to a worker bound to a
+lease (both hosts) and to a Claude Code subagent whose `agent_type` is a Shards plugin agent (`shards:<id>` for a lead,
+`shards:<id>-<entry>` for a consultant, verifier or worker), and only to calls that rules 0-6 left undecided. Rule 3
+still keeps unbound subagents out of fan-out slices and stops them while a gate is pending. The hook answers:
+
+| Call | Decision |
+|---|---|
+| Shards MCP tools (gate tools are already denied by rule 5) | allow |
+| `Read`, `Glob`, `Grep`, `LS`, `NotebookRead`, `WebSearch`, `WebFetch` | allow |
+| Bash pipeline of read-only commands (the auto-verify allowlist plus `grep`, `rg`, `jq`, `sort`, `uniq`, `diff`, `cut`, `tree` and similar, with no redirect, substitution or write flag) | allow |
+| Bash that runs code: tests, scripts, build tools (`pytest`, `python x.py`, `npm test`, `dbt run`) | allow (a pending gate still denies an unbound subagent, rule 3) |
+| A write whose every target is known and literal, inside its own paths: a bound worker's slice (rule 6 already checked it); a consultant, verifier or unclaimed worker (`shards:<id>-<entry>`): its scratch dirs (`.shards/review/`, `.shards/branches/`, `.shards/worktrees/`, at any depth); a lead (`shards:<id>`, the bare name `{{lead}}`, `{{review_lead}}` and branch subagents run under): the project, except Shards internals under `.shards/` other than those scratch dirs | allow |
+| Outward or hard-to-reverse actions: `git push`, package installs and publishes (`npm install`, `pip install`, `dbt deps`, ...), a `prod` target, network and remote tools (`curl`, `wget`, `ssh`, `docker`, `kubectl`, `aws`, `gcloud`, `gh`, ...), sockets under `/dev/tcp` | deny |
+| Links (`ln`, `cp`/`mv` link flags), write targets the shell would expand (`$`, braces, globs, `~`), unknown write targets, writes outside its own paths | deny |
+| Any other Bash | deny |
+| Other tools (`Agent`, `TodoWrite`, `Skill`, non-Shards MCP tools) | host settings (rule 0 still guards declared MCP write tools) |
+
+A deny tells the subagent to put the action under "Open questions for the caller" (or `open_questions` in a worker
+result) and return; the caller runs it in the main thread, where the user's normal permission settings apply. Other
+subagents (`general-purpose`, `Explore`, a Codex built-in role that has not claimed a lease) keep the host's permission
+settings. Running code is trusted because the gate approved the work: a script can still write outside the slice,
+which the hook cannot see. `SHARDS_GATE_ENFORCE=0` turns rule 7 off.
 
 ## 9. `load_phase` gate enforcement (E2.3)
 

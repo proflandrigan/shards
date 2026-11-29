@@ -7,6 +7,8 @@ const { loadAgents } = require('../agents');
 
 const VERDICTS = ['APPROVED', 'NEEDS REVISION', 'BLOCKED'];
 const RULES = 'no gates, no plan changes, no delegation, write only inside owned_paths, return verdict JSON';
+// Task leases (task_dispatch) are claimed through fanout_claim too, but their workers report a task result, not a verdict.
+const TASK_RULES = 'no gates, no plan changes, no delegation, write only inside owned_paths, run acceptance yourself, return one task-result JSON (worker_contract)';
 
 function sessionOf(s) {
   if (!s || !s.root) throw new Error('fanout requires a resolved session');
@@ -14,10 +16,13 @@ function sessionOf(s) {
 }
 
 function card(lease, slice) {
+  const meta = lease.meta || {};
+  const cwd = meta.acceptance_cwd && meta.acceptance_cwd[slice.id];
   return {
     lease_id: lease.id, slice_id: slice.id, owned_paths: slice.paths,
-    acceptance: (lease.meta && lease.meta.acceptance && lease.meta.acceptance[slice.id]) || '',
-    rules: lease.owner === 'review' ? review.RULES : RULES,
+    acceptance: (meta.acceptance && meta.acceptance[slice.id]) || '',
+    ...(cwd ? { acceptance_cwd: cwd } : {}),
+    rules: lease.owner === 'review' ? review.RULES : lease.owner === 'task' ? TASK_RULES : RULES,
   };
 }
 
@@ -85,14 +90,16 @@ async function startFanout(session, { agent, slices, ttl_ms, purpose, run_id: ru
   return { lease, cards: lease.slices.map((s) => card(lease, s)) };
 }
 
-function getLease(session, leaseId) {
-  const l = leases.listActive(session).find((x) => x.id === leaseId && (x.owner === 'fanout' || x.owner === 'review' || x.owner === 'task'));
-  if (!l) throw new Error(`no active fan-out, review or task lease ${leaseId}`);
+// Workers may claim fan-out, review and task leases; only fan-out and review leases are collected
+// (a task lease closes through task_report).
+function getLease(session, leaseId, owners = ['fanout', 'review']) {
+  const l = leases.listActive(session).find((x) => x.id === leaseId && owners.includes(x.owner));
+  if (!l) throw new Error(`no active ${owners.join(', ')} lease ${leaseId}`);
   return l;
 }
 
 function claimSlice(session, leaseId, sliceId) {
-  const l = getLease(session, leaseId);
+  const l = getLease(session, leaseId, ['fanout', 'review', 'task']);
   const s = l.slices.find((x) => x.id === sliceId);
   if (!s) throw new Error(`lease ${leaseId} has no slice "${sliceId}"`);
   return card(l, s);
@@ -125,4 +132,4 @@ async function collectFanout(session, leaseId, results) {
   return merged;
 }
 
-module.exports = { startFanout, claimSlice, mergeVerdicts, collectFanout, VERDICTS, RULES };
+module.exports = { startFanout, claimSlice, mergeVerdicts, collectFanout, VERDICTS, RULES, TASK_RULES };

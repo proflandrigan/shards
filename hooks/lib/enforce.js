@@ -23,8 +23,10 @@
 //  5. subagent callers (agent_id set): gate tools, return, activate with a mode other than consult and AskUserQuestion are denied; `ask` outcomes become deny
 //  6. a bound fan-out, task or review worker: its Write/Edit/MultiEdit/NotebookEdit/apply_patch whose every target is inside its
 //     slice is allowed; its Bash is allowed only when it is the slice's acceptance command, an in-slice shell write, or a
-//     read-only single command (boundBashAllow). Unbound subagents get no allow. Denies above still win.
-// SHARDS_GATE_ENFORCE=0 disables every deny path (rules 1, 3 and 4); binding (rule 2) still records.
+//     read-only single command (boundBashAllow). Unbound subagents get no rule 6 allow (rule 7 may apply). Denies above still win.
+//  7. a Shards subagent (bound worker, or Claude agent_type shards:*) that rules 0-6 left undecided: allow or deny,
+//     never the host prompt (subagent-policy.js).
+// SHARDS_GATE_ENFORCE=0 disables every deny and allow path (rules 1 and 3-7); binding (rule 2) still records.
 const fs = require('fs');
 const path = require('path');
 const host = require('./host');
@@ -58,13 +60,7 @@ function acceptanceOf(lease, slice) {
 // brace expansion, globs, ~) could name a path other than the one checked: such commands get no allow.
 // Splitting is quote-unaware; a quoted separator only makes a segment fail the check, so it errs towards a prompt.
 const PLAIN_FILE_CMDS = new Set(['mkdir', 'touch', 'cp', 'mv', 'rm', 'echo', 'printf', 'cat', 'tee', 'ls', 'pwd', 'true']);
-const LINK_FLAG_RE = /^(-[A-Za-z]*[slaPdH]|--(link|symbolic-link|archive|no-dereference|preserve=links|dereference-command-line))/;
-// Heredoc bodies are data, not commands: drop them when the shell will not expand them (quoted delimiter, or a body
-// with no $, backtick or backslash). A heredoc that would expand is left in place, so the expansion check rejects it.
-function stripInertHeredocs(cmd) {
-  return cmd.replace(/<<-?\s*(['"]?)(\w+)\1([^\n]*)\n([\s\S]*?)\n[ \t]*\2[ \t]*(?=\n|$)/g,
-    (all, q, _d, rest, body) => (q || !/[$`\\]/.test(body) ? `<<HEREDOC${rest}` : all));
-}
+const { LINK_FLAG_RE, stripInertHeredocs, subagentPolicy, shardsSubagent } = require('./subagent-policy');
 function plainFileCommand(raw) {
   if (!raw) return false;
   const cmd = stripInertHeredocs(raw);
@@ -151,7 +147,22 @@ async function externalWriteGuard(n, state, root, env) {
   return { deny: `${msg} Write the gate summary, get the gate confirmed, then include its [shards-gate:<id>] marker in the content.` };
 }
 
+// Rules 0-6, then rule 7 (subagent-policy.js) for a Shards subagent the rules left undecided.
 async function enforce(n, root, env = process.env) {
+  const r = await enforceRules(n, root, env);
+  if (r || !n.agentId || enforceOff(env)) return r;
+  let bound = null;
+  const key = host.toSessionKey(n.sessionId);
+  if (key) {
+    const { StateStore } = require('../../runtime/state/store');
+    const state = new StateStore(root, key);
+    if (fs.existsSync(state.file('leases'))) bound = require('../../runtime/leases').findWorkerLease({ root, sessionKey: key, state }, n.agentId, Date.now());
+  }
+  if (!shardsSubagent(n, bound)) return r;
+  return subagentPolicy(n, writesOf(n), { root, bound });
+}
+
+async function enforceRules(n, root, env) {
   const key = host.toSessionKey(n.sessionId);
   if (!key) return null;
   const { StateStore } = require('../../runtime/state/store');

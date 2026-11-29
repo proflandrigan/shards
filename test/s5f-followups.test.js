@@ -47,7 +47,7 @@ describe('SubagentStop releases the worker lease binding', () => {
     expect(after.workers).toEqual({});
     expect(after.released.ag1).toMatchObject({ slice_id: 's1' });
     expect(L.findWorkerLease(sess, 'ag1')).toBeNull();
-    expect(await bind(l, 'ag2', 's1')).toBeNull();
+    expect(await bind(l, 'ag2', 's1')).toMatchObject({ permissionDecision: 'allow' });
     expect((await W('models/a/y.py', { agent_id: 'ag2' })).permissionDecision).toBe('allow');
   });
   it('does not touch other workers, and is idempotent / harmless for unknown agents', async () => {
