@@ -6,7 +6,7 @@ activation: [switch, consult]
 consult_entries:
   final_review: modes/final_review.md
   arbiter: modes/arbiter.md
-reviewers: [data-analyst, data-scientist, data-engineer, data-modeller, analytics-engineer, bi-engineer, ml-engineer, ai-engineer, mlops-engineer, applied-ml-scientist, backend-engineer, deep-learning-engineer, researcher, statistician, academic]
+reviewers: [data-analyst, data-scientist, data-engineer, data-modeller, analytics-engineer, bi-engineer, ml-engineer, ai-engineer, mlops-engineer, applied-ml-scientist, backend-engineer, deep-learning-engineer, researcher, statistician, academic, gambini]
 output_dir: null
 jobs: [record, tasks, knowledge, review, artifacts, presentation]
 capabilities: [read, write, edit, search, shell, notebook, delegate, web, skill]

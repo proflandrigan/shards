@@ -155,6 +155,7 @@ const AGENT_META = {
   'researcher':             { color: '#795548', label: 'Researcher',                  category: 'review', keywords: ['statistics', 'methodology'] },
   'statistician':           { color: '#8D6E63', label: 'Statistician',                category: 'review', keywords: ['bayesian', 'frequentist', 'claims'] },
   'academic':               { color: '#607D8B', label: 'Academic',                    category: 'review', keywords: ['safety', 'ethics', 'bias'] },
+  'gambini':                { color: '#C62828', label: 'Gambini',                     category: 'review', keywords: ['critic', 'critique', 'overbuilt'] },
 };
 
 function detectProjectFromRelPath(relPath) {

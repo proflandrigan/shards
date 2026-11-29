@@ -136,10 +136,18 @@ Incorporate specialist feedback, adjust the plan if needed, then:
 1. Write the full workstream details and dependency graph to `project-plan.md`
 2. Create `shards/<project_name>/workstreams.json` with the schema below
 
+### Critic review (Gambini)
+
+Run the critique on the whole project plan once, here. Workstream leads skip it in Phase 3 because the
+plan they execute was already critiqued. Record the exchange in `project-plan.md`.
+
+{{protocol critic_review}}
+
 Gate readback (pass this as the `summary`):
 
 Present the full plan to the user — workstreams, dependency graph, execution
-groups, and specialist feasibility feedback. Do not proceed until the user explicitly confirms.
+groups, specialist feasibility feedback, and Gambini's critique with your response to each point.
+Do not proceed until the user explicitly confirms.
 
 {{gate kind=phase phase=1 id=syn-pm-phase-1}}
 

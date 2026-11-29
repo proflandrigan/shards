@@ -94,6 +94,10 @@
         {
           "title": "Statistician",
           "path": "02-agents/statistician.md"
+        },
+        {
+          "title": "Gambini",
+          "path": "02-agents/gambini.md"
         }
       ]
     },

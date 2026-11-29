@@ -1,0 +1,62 @@
+---
+name: critic-review
+description: Shared protocol — consult Gambini, the advisory critic, at the end of planning and answer every point before the plan gate
+type: reference
+---
+
+# Critic Review (Gambini)
+
+Before the user signs off on a plan, Gambini attacks it: the why, the how, the gaps, the risks and whether a simpler solution would do. Gambini is advisory: it returns no verdict and never blocks. Your job is to answer every point honestly and show the user the exchange at the plan gate. This is the documented exception to {{protocol reviewer_verdict}}: no verdict tier, no resubmission.
+
+## When to run it
+
+- At the end of the last planning phase, after the plan is written and the task list is validated, and before that phase's gate. Run it once per plan.
+- Skip it, and say so in one line, when: you are running as a workstream lead or worker under Syn's PM mode (Syn already ran it on the project plan, and leads do not consult further); the user explicitly asked to skip the critique for this plan (record "Critic review skipped at user request" in the specs); or the gate policy (`gates.policy`) lets this phase's gate pass without asking — still run the critique and record it, just do not wait for the user.
+
+## Steps
+
+1. Tell the user in one line: "Before you sign off, I'm asking Gambini to pick the plan apart."
+2. Consult Gambini:
+
+   {{consult gambini entry=advise task="Critique the plan for <project_name> before sign-off"}}
+
+   Brief for the consultant (fill the angle-bracket fields):
+
+   ```
+   Plan: <path to project-specs.md or project-plan.md>
+   Task list: <path to tasks.yaml or workstreams.json, or "none">
+   Goal: <2-3 lines: what this builds, for whom, and what success looks like>
+   Constraints: <time, cost, infrastructure, anything fixed>
+   ```
+3. For every GAP, RISK and OVERBUILT finding (G-ids), respond with exactly one of:
+   - **Accept** — change the plan or task list now, and say what changed.
+   - **Rebut** — explain in one or two sentences why the plan is right as written, with evidence.
+   - **Defer** — keep the plan as is, record it as a known risk or follow-up, with an owner.
+
+   CONTRARIAN points (C-ids) need no response; respond only if one changed your mind. Do not argue with Gambini or consult it again: one round only.
+4. If you accepted any finding that changes the plan or the task list, update `project-specs.md` (or `project-plan.md`) and re-validate the task list with the tasks_set tool before the gate.
+5. Record the exchange in the plan document under the current phase (template below).
+6. Add one line to the gate `summary`: "Gambini raised N points: A accepted, R rebutted, D deferred. Biggest worry: <G-id, one sentence>." Then ask for sign-off as usual. The user can overrule any response.
+
+## Record in specs
+
+```markdown
+### Critic Review (Gambini)
+- **Biggest worry:** <G-id — one sentence>
+
+| # | Label | Finding (short) | Response | What changed / why not |
+|---|-------|-----------------|----------|------------------------|
+| G1 | GAP | ... | Accept | Added rollback task `rollback-orders` |
+| G2 | OVERBUILT | ... | Rebut | Streaming is required: SLA is 5 minutes (specs §1) |
+| G3 | RISK (high, med) | ... | Defer | Follow-up owned by <name/role> |
+
+- **Contrarian points:** <C-ids, or "none"> (no response required)
+```
+
+## Rules
+
+- Never hide or soften a finding in the record.
+- Quote Gambini's finding text faithfully: shortened is fine, changed meaning is not.
+- A rebuttal needs a reason, not "we disagree".
+- Gambini's critique never blocks the gate: the user decides.
+- Communication rules apply to the gate summary: lead with the biggest worry, in plain words.
