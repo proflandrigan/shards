@@ -20,7 +20,7 @@
 //     mutable globs / allow prefixes / .shards, or inside its immutable paths, are denied, and destructive git
 //     (reset --hard, clean -f, push --force, tag -d, checkout -b, switch, branch -D) is denied. See ar-guard.js.
 //     Checked before rules 1 and 3 (both still apply afterwards).
-//  5. subagent callers (agent_id set): gate tools, return, activate mode=switch and AskUserQuestion are denied; `ask` outcomes become deny
+//  5. subagent callers (agent_id set): gate tools, return, activate with a mode other than consult and AskUserQuestion are denied; `ask` outcomes become deny
 //  6. a bound fan-out, task or review worker: its Write/Edit/MultiEdit/NotebookEdit/apply_patch whose every target is inside its
 //     slice is allowed; its Bash is allowed only when it is the slice's acceptance command, an in-slice shell write, or a
 //     read-only single command (boundBashAllow). Unbound subagents get no allow. Denies above still win.
@@ -51,15 +51,30 @@ function acceptanceOf(lease, slice) {
   };
 }
 
-// Case (ii) only for plain file commands: every segment's program is in this set and there is no command
-// substitution. Excluded on purpose: sed/perl/awk (can run code), curl/wget (network), ln (symlinks out of the slice).
+// Case (ii) only for plain file commands: every segment's program is in this set, named bare (not run by path),
+// and nothing is expanded by the shell. Excluded on purpose: sed/perl/awk (can run code), curl/wget (network),
+// ln and cp/mv link flags (symlinks or hard links out of the slice).
+// writesOf resolves targets without shell expansion, so anything the shell would expand ($var, ${..}, {a,b}
+// brace expansion, globs, ~) could name a path other than the one checked: such commands get no allow.
 // Splitting is quote-unaware; a quoted separator only makes a segment fail the check, so it errs towards a prompt.
 const PLAIN_FILE_CMDS = new Set(['mkdir', 'touch', 'cp', 'mv', 'rm', 'echo', 'printf', 'cat', 'tee', 'ls', 'pwd', 'true']);
-function plainFileCommand(cmd) {
-  if (!cmd || /\$\(|`|<\(|>\(/.test(cmd)) return false;
-  return cmd.split(/&&|\|\||[;|\n]/).every((seg) => {
-    const first = seg.trim().split(/\s+/)[0] || '';
-    return PLAIN_FILE_CMDS.has(require('path').basename(first));
+const LINK_FLAG_RE = /^(-[A-Za-z]*[slaPdH]|--(link|symbolic-link|archive|no-dereference|preserve=links|dereference-command-line))/;
+// Heredoc bodies are data, not commands: drop them when the shell will not expand them (quoted delimiter, or a body
+// with no $, backtick or backslash). A heredoc that would expand is left in place, so the expansion check rejects it.
+function stripInertHeredocs(cmd) {
+  return cmd.replace(/<<-?\s*(['"]?)(\w+)\1([^\n]*)\n([\s\S]*?)\n[ \t]*\2[ \t]*(?=\n|$)/g,
+    (all, q, _d, rest, body) => (q || !/[$`\\]/.test(body) ? `<<HEREDOC${rest}` : all));
+}
+function plainFileCommand(raw) {
+  if (!raw) return false;
+  const cmd = stripInertHeredocs(raw);
+  if (/[$`{}~*?[\]]|<\(|>\(|\/dev\/(tcp|udp)\//.test(cmd)) return false;
+  return cmd.split(/[;&|\n()]/).every((seg) => {
+    const words = seg.trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return true;
+    if (!PLAIN_FILE_CMDS.has(words[0])) return false;
+    if ((words[0] === 'cp' || words[0] === 'mv') && words.slice(1).some((a) => LINK_FLAG_RE.test(a))) return false;
+    return true;
   });
 }
 
@@ -192,7 +207,7 @@ async function enforce(n, root, env = process.env) {
       if (!r.allowed) return { deny: `shards: ${r.reason} (slice ${slice.id}; allowed: ${slice.paths.join(', ')}; path ${path.relative(root, p) || p})` };
     }
     if (w.unknown) return { deny: `shards: a write target could not be determined; worker for slice ${slice.id} may only write inside ${slice.paths.join(', ')}` };
-    return boundBashAllow(n, w, bound, session, now, env) || subagentAllow(n, w, `fan-out slice ${slice.id}`);
+    return boundBashAllow(n, w, bound, session, now, env) || subagentAllow(n, w, `${lease.owner} slice ${slice.id}`);
   }
   if (bound) return boundBashAllow(n, w, bound, session, now, env); // exec only (tests, scripts): bound workers keep working
   if (hasGates) {

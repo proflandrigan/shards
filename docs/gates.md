@@ -290,9 +290,9 @@ questions for the caller" and return them. The runtime `gate_request` also refus
 Rule 6 auto-approves calls from a bound worker only (fan-out, task or review lease; see `delegation.md` section 3.1).
 On Claude, the hook answers `allow` (no host prompt) for: `Write`, `Edit`, `MultiEdit`, `NotebookEdit` or `apply_patch`
 whose every target is inside the worker's slice; Bash that is exactly the slice's acceptance command (or `cd <acceptance cwd> && <command>`);
-Bash that only writes inside the slice with all targets known, using plain file commands only (`mkdir`, `touch`, `cp`, `mv`, `rm`, `echo`, `printf`, `cat`, `tee`, `ls`, `pwd`; never `sed`, `perl`, `curl`, `wget`, `ln` or command substitution); and read-only single Bash commands from the auto-verify allowlist.
+Bash that only writes inside the slice with all targets known, using plain file commands only (`mkdir`, `touch`, `cp`, `mv`, `rm`, `echo`, `printf`, `cat`, `tee`, `ls`, `pwd`, named bare, not by path; never `sed`, `perl`, `curl`, `wget`, `ln`, `cp`/`mv` link flags such as `-s`, `-l` or `-a`, or anything the shell expands: `$`, command substitution, `{a,b}`, globs or `~`; a heredoc body counts only when the shell will not expand it); and read-only single Bash commands from the auto-verify allowlist.
 Other Bash, such as running a script, still follows the host's permission settings. Unbound subagents get no auto-allow.
-On Codex the hook also returns `allow` (`docs/compat.md`, CX-6). Any deny above (including a pending gate) still wins.
+On Codex the hook also returns `allow` (`docs/compat.md`, CX-6). Every deny rule still wins (out-of-slice targets, unknown targets, the AR guard). A pending gate does not stop a bound worker (ADR 0011), so its rule 6 approvals continue while the lead's gate is open.
 
 ## 9. `load_phase` gate enforcement (E2.3)
 

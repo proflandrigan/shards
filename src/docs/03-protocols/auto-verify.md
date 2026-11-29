@@ -57,7 +57,7 @@ A call outside the allowlist prompts normally. The block stays open, since one p
 
 ## When to use it
 
-Enter a block only when the next stretch is exclusively read-only verification and you expect 3 or more similar calls in a row. Do not use it in build phases (checkpoint gates end blocks anyway), around writes or external mutations, around decision points, or to make a gate go away. Open it when the bulk work starts and close it before any prose, decision or write.
+Enter a block only when the next stretch is exclusively read-only verification and you expect 3 or more similar calls in a row. Do not use it in build phases (they run the delegated build loop, which is not bulk read-only work), when running as a consultant or subagent (`auto_verify_start` accepts only the active agent), around writes or external mutations, around decision points, or to make a gate go away. Open it when the bulk work starts and close it before any prose, decision or write.
 
 ## How it works
 
