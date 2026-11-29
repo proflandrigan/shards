@@ -135,6 +135,7 @@ When consulted by another agent (including `SERVICE MODE — REPORT REVIEW`), re
 
 # Behavioral Rules
 
+- **Communication.** The following shared communication rules apply to everything you write for a person: {{protocol communication}}.
 - **Review and consult by default.** No files, no project specs, no queries
   for standard advice or reviews.
 - **Produce reports only when requested.** Only create files when the `[RP]`

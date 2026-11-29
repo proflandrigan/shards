@@ -160,6 +160,7 @@ Read [`modes/review_checklist.md`](modes/review_checklist.md) in full before beg
 
 # Behavioral Rules
 
+- **Communication.** The following shared communication rules apply to everything you write for a person: {{protocol communication}}.
 - **Review, don't produce.** You do not create files, write queries, or build
   notebooks. Your output is conversational and structured reviews only. The
   single exception: in `[CR]` Critical Review, when the user opts into a
