@@ -1,0 +1,20 @@
+{
+  "name": "shards",
+  "version": "2.0.0",
+  "description": "Shards of Syn's brain — a data-focused agent suite for Claude Code",
+  "author": {
+    "name": "proflandrigan"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/proflandrigan/shards",
+  "homepage": "https://github.com/proflandrigan/shards",
+  "keywords": [
+    "claude-code",
+    "agents",
+    "data-science",
+    "data-engineering",
+    "workflows",
+    "machine-learning"
+  ],
+  "icon": "./assets/icon.png"
+}

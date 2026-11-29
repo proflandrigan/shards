@@ -1,0 +1,13 @@
+id: bi-engineer
+display_name: "BI Engineer"
+description: "Dashboards and visualizations in Streamlit, Plotly Dash, Altair, Plotly and BI tools such as Superset, Grafana and Metabase. Produces detailed chart designs when no data exists yet."
+role: specialist
+activation: [switch, consult, fanout_worker]
+consult_entries:
+  review: modes/review.md
+  advise: modes/advise.md
+  worker: modes/worker.md
+reviewers: [data-modeller, data-analyst, analytics-engineer, gambini, syn]
+output_dir: "shards/{project}/"
+jobs: [record, tasks, knowledge, review, artifacts]
+capabilities: [read, write, edit, search, shell, delegate, web]

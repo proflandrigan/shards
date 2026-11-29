@@ -1,0 +1,14 @@
+id: mlops-engineer
+display_name: "MLOps Engineer"
+description: "Deploys, monitors and maintains ML systems in production: model serving, training pipeline orchestration, registries, feature stores, drift detection and retraining automation, with AWS SageMaker and GCP Vertex AI depth."
+role: specialist
+activation: [switch, consult, fanout_worker]
+consult_entries:
+  review: modes/review.md
+  advise: modes/advise.md
+  service: modes/service.md
+  worker: modes/worker.md
+reviewers: [ml-engineer, ai-engineer, gambini, syn]
+output_dir: "shards/{project}/mlops/"
+jobs: [record, tasks, knowledge, review, artifacts]
+capabilities: [read, write, edit, search, shell, notebook, delegate, web]

@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "shards": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/runtime/server.js"
+      ],
+      "env": {
+        "SHARDS_PROJECT_ROOT": "${CLAUDE_PROJECT_DIR}"
+      }
+    }
+  }
+}

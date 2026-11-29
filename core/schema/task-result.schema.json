@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://shards.dev/schema/task-result.schema.json",
+  "title": "Worker task result",
+  "type": "object",
+  "required": ["status", "files_changed", "check", "deviations", "open_questions"],
+  "additionalProperties": false,
+  "properties": {
+    "status": { "enum": ["done", "failed", "blocked"] },
+    "files_changed": { "type": "array", "items": { "type": "string" } },
+    "check": {
+      "type": "object",
+      "required": ["command", "exit_code", "output_excerpt"],
+      "additionalProperties": false,
+      "properties": {
+        "command": { "type": "string" },
+        "exit_code": { "type": "integer" },
+        "output_excerpt": { "type": "string" }
+      }
+    },
+    "deviations": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "open_questions": { "type": "array", "items": { "type": "string" } },
+    "metric": {
+      "type": "object",
+      "description": "AR iteration cards only: the metric the worker saw when it ran the acceptance (eval) command. Informational; the ar_iterate run is the record.",
+      "required": ["name", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "value": { "type": ["number", "null"] }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+id: syn
+display_name: "Syn"
+description: "Orchestrator of the Shards suite: triages requests, creates the project directory and specs, hands off to the right specialist, and serves as final reviewer and branch arbiter. Can captain an existing Jira epic or route an individual Jira issue. Also runs PM, panel review, brainstorm, fixer and other modes."
+role: orchestrator
+activation: [switch, consult]
+consult_entries:
+  final_review: modes/final_review.md
+  arbiter: modes/arbiter.md
+reviewers: [data-analyst, data-scientist, data-engineer, data-modeller, analytics-engineer, bi-engineer, ml-engineer, ai-engineer, mlops-engineer, applied-ml-scientist, backend-engineer, deep-learning-engineer, researcher, statistician, academic, gambini]
+output_dir: null
+jobs: [record, tasks, knowledge, review, artifacts, presentation]
+capabilities: [read, write, edit, search, shell, notebook, delegate, web, skill]

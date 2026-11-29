@@ -1,0 +1,13 @@
+id: data-engineer
+display_name: "Data Engineer"
+description: "Owns sources, staging and pipeline infrastructure (ingestion, orchestration, incremental loading, freshness, tests and docs), plus quick fixes on any existing model. The core entity model belongs to the Data Modeller; intermediate, consumer mart and metrics-layer work to the Analytics Engineer."
+role: specialist
+activation: [switch, consult, fanout_worker]
+consult_entries:
+  review: modes/review.md
+  advise: modes/advise.md
+  worker: modes/worker.md
+reviewers: [data-modeller, gambini, syn]
+output_dir: "shards/{project}/"
+jobs: [record, tasks, knowledge, review, artifacts]
+capabilities: [read, write, edit, search, shell, delegate, web]

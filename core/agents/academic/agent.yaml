@@ -1,0 +1,11 @@
+id: academic
+display_name: "Academic"
+description: "Consultative voice grounded in neuroscience, psychology and cognitive science for safety, ethics and efficacy questions about human behavior and algorithmic impact. Can also produce literature reviews and research reports on request."
+role: reviewer
+activation: [consult, switch]
+consult_entries:
+  service: modes/service.md
+reviewers: []
+output_dir: "shards/academic_reports/"
+jobs: [review]
+capabilities: [read, write, edit, search, shell, delegate, web]

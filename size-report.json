@@ -1,0 +1,206 @@
+{
+  "target": "claude",
+  "agents": {
+    "academic": {
+      "files": 5,
+      "persona": {
+        "bytes": 7816,
+        "tokens": 1954
+      },
+      "total": {
+        "bytes": 31080,
+        "tokens": 7770
+      }
+    },
+    "ai-engineer": {
+      "files": 18,
+      "persona": {
+        "bytes": 20316,
+        "tokens": 5079
+      },
+      "total": {
+        "bytes": 176784,
+        "tokens": 44196
+      }
+    },
+    "analytics-engineer": {
+      "files": 22,
+      "persona": {
+        "bytes": 20274,
+        "tokens": 5069
+      },
+      "total": {
+        "bytes": 141550,
+        "tokens": 35388
+      }
+    },
+    "applied-ml-scientist": {
+      "files": 13,
+      "persona": {
+        "bytes": 20948,
+        "tokens": 5237
+      },
+      "total": {
+        "bytes": 102771,
+        "tokens": 25693
+      }
+    },
+    "backend-engineer": {
+      "files": 7,
+      "persona": {
+        "bytes": 13960,
+        "tokens": 3490
+      },
+      "total": {
+        "bytes": 42418,
+        "tokens": 10605
+      }
+    },
+    "bi-engineer": {
+      "files": 14,
+      "persona": {
+        "bytes": 16628,
+        "tokens": 4157
+      },
+      "total": {
+        "bytes": 86493,
+        "tokens": 21624
+      }
+    },
+    "data-analyst": {
+      "files": 14,
+      "persona": {
+        "bytes": 17804,
+        "tokens": 4451
+      },
+      "total": {
+        "bytes": 102448,
+        "tokens": 25612
+      }
+    },
+    "data-engineer": {
+      "files": 17,
+      "persona": {
+        "bytes": 14016,
+        "tokens": 3504
+      },
+      "total": {
+        "bytes": 82036,
+        "tokens": 20509
+      }
+    },
+    "data-modeller": {
+      "files": 18,
+      "persona": {
+        "bytes": 20013,
+        "tokens": 5004
+      },
+      "total": {
+        "bytes": 104077,
+        "tokens": 26020
+      }
+    },
+    "data-scientist": {
+      "files": 22,
+      "persona": {
+        "bytes": 18822,
+        "tokens": 4706
+      },
+      "total": {
+        "bytes": 191455,
+        "tokens": 47864
+      }
+    },
+    "deep-learning-engineer": {
+      "files": 13,
+      "persona": {
+        "bytes": 19159,
+        "tokens": 4790
+      },
+      "total": {
+        "bytes": 108568,
+        "tokens": 27142
+      }
+    },
+    "gambini": {
+      "files": 3,
+      "persona": {
+        "bytes": 8281,
+        "tokens": 2071
+      },
+      "total": {
+        "bytes": 15075,
+        "tokens": 3769
+      }
+    },
+    "ml-engineer": {
+      "files": 20,
+      "persona": {
+        "bytes": 22108,
+        "tokens": 5527
+      },
+      "total": {
+        "bytes": 222521,
+        "tokens": 55631
+      }
+    },
+    "mlops-engineer": {
+      "files": 15,
+      "persona": {
+        "bytes": 17408,
+        "tokens": 4352
+      },
+      "total": {
+        "bytes": 95739,
+        "tokens": 23935
+      }
+    },
+    "researcher": {
+      "files": 5,
+      "persona": {
+        "bytes": 9842,
+        "tokens": 2461
+      },
+      "total": {
+        "bytes": 37314,
+        "tokens": 9329
+      }
+    },
+    "statistician": {
+      "files": 4,
+      "persona": {
+        "bytes": 10360,
+        "tokens": 2590
+      },
+      "total": {
+        "bytes": 24568,
+        "tokens": 6142
+      }
+    },
+    "syn": {
+      "files": 13,
+      "persona": {
+        "bytes": 40093,
+        "tokens": 10024
+      },
+      "total": {
+        "bytes": 205648,
+        "tokens": 51412
+      }
+    }
+  },
+  "protocols": {
+    "files": 33,
+    "bytes": 289183,
+    "tokens": 72296
+  },
+  "templates": {
+    "files": 13,
+    "bytes": 28996,
+    "tokens": 7249
+  },
+  "totals": {
+    "bytes": 2088724,
+    "tokens": 522181
+  }
+}
