@@ -42,7 +42,7 @@ Phase bodies are served one at a time by the `load_phase` tool, which refuses un
 Consults are isolated subagents that answer one question and return a verdict (APPROVED, NEEDS REVISION or BLOCKED; see [Reviewer Verdicts](../03-protocols/reviewer-verdicts.md)). They never nest.
 
 - **Calls out to:** ML Engineer (phases 2, 7), AI Engineer (phase 4), Syn (phase 7).
-- **Declared reviewers** (`agent.yaml`): ML Engineer, AI Engineer, Syn.
+- **Declared reviewers** (`agent.yaml`): ML Engineer, AI Engineer, Gambini, Syn.
 - **Consulted by (reverse of declared reviewers):** [AI Engineer](ai-engineer.md), [Deep Learning Engineer](deep-learning-engineer.md), [ML Engineer](ml-engineer.md), [Syn](syn.md).
 
 ## Output directory

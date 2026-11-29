@@ -137,6 +137,10 @@ capture the essential properties needed to test the hypothesis?>
 - **Task count:** <N> — `shards/<project_name>/tasks.yaml`
 ```
 
+### Critic review (Gambini)
+
+{{protocol critic_review}}
+
 **DIVERGE check:** If you identified 2-3 mutually exclusive framework architectures or methodological approaches that are genuinely equally viable, you MAY propose a DIVERGE fork. {{protocol diverge}} and follow its DIVERGE Proposal Gate. If confirmed, branches execute autonomously through the remaining phases. After convergence and promotion, resume at Phase 4. If declined or not applicable, continue normally.
 
 Before the gate, summarize the plan and state the task count and the path `shards/<project_name>/tasks.yaml`, so the user confirms plan and task list together.

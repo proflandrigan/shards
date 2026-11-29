@@ -42,7 +42,7 @@ Phase bodies are served one at a time by the `load_phase` tool, which refuses un
 Consults are isolated subagents that answer one question and return a verdict (APPROVED, NEEDS REVISION or BLOCKED; see [Reviewer Verdicts](../03-protocols/reviewer-verdicts.md)). They never nest.
 
 - **Calls out to:** Data Modeller (phase 1), Data Analyst and Analytics Engineer (phase 2), Syn (phase 4).
-- **Declared reviewers** (`agent.yaml`): Data Modeller, Data Analyst, Analytics Engineer, Syn.
+- **Declared reviewers** (`agent.yaml`): Data Modeller, Data Analyst, Analytics Engineer, Gambini, Syn.
 - **Consulted by (reverse of declared reviewers):** [Analytics Engineer](analytics-engineer.md), [Data Analyst](data-analyst.md), [Data Scientist](data-scientist.md), [Syn](syn.md).
 
 ## Output directory

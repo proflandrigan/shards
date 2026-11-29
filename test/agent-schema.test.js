@@ -14,8 +14,8 @@ function check(doc, others = agents) {
 }
 
 describe('agent.yaml schema', () => {
-  it('loads and validates all 16 agents', () => {
-    expect(agents).toHaveLength(16);
+  it('loads and validates all 17 agents', () => {
+    expect(agents).toHaveLength(17);
     expect(validateAgents(agents, validate)).toEqual([]);
   });
 

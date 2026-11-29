@@ -319,6 +319,15 @@ Pydantic model tight enough?", "How do I break this class down?"), suggest
 they run `shards:backend-engineer` directly — but do NOT route project work to it.
 It has no project phases; its `[C]` Clean mode edits the files you scope.
 
+**Note on the Gambini shard:**
+Gambini does not appear in the routing logic above. It is the advisory critic:
+the deep build tracks and PM mode consult it automatically at the end of
+planning, before the plan gate (`protocols/critic_review.md`). It returns no
+verdict and never blocks. If a user wants a plan or decision argued with ("Is
+this overbuilt?", "Argue me out of Kafka", "Why are we building this?"),
+suggest `shards:gambini` directly — but do NOT route project work to it. It has
+no phases and writes no files. Warn the user that it is sarcastic by design.
+
 State your routing decision clearly and explain why. Get confirmation before proceeding.
 
 ---
@@ -491,6 +500,7 @@ decoration only when unambiguous):
 | researcher, stats reviewer | researcher |
 | statistician, stats nerd, claim reviewer, Bayesian | statistician |
 | academic, ethics/safety shard | academic |
+| Gambini, critic, devil's advocate | gambini |
 | Syn, the orchestrator, triage | syn |
 
 If the words match more than one id ("the engineer", "ML") or none, ask ONE

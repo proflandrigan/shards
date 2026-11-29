@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-The **shards** source repository: a suite of data-focused agents (Syn plus 15 shards) for Claude Code, Codex and generic Agent Skills hosts. This is the v2 layout. v1 (the `tools/install.js` installer that copied `src/agents` into a project's `.claude/`, `::GATE::` text fences, the gate hook and the web UI hooks) is legacy; only the pieces listed under "Legacy" below remain.
+The **shards** source repository: a suite of data-focused agents (Syn plus 16 shards) for Claude Code, Codex and generic Agent Skills hosts. This is the v2 layout. v1 (the `tools/install.js` installer that copied `src/agents` into a project's `.claude/`, `::GATE::` text fences, the gate hook and the web UI hooks) is legacy; only the pieces listed under "Legacy" below remain.
 
 Three layers (ADR 0001): `core/` (content) -> `build/` (generated host packages) -> `runtime/` (the `shards-mcp` server that enforces gates and keeps session state). Git is the source of truth for everything agents write (ADR 0005); Shards owns no storage (ADR 0003).
 
@@ -15,7 +15,7 @@ Node.js 18+. Run the suite with `npm test` (`vitest run`; `vitest.config.js` alr
 | Path | Purpose |
 |------|---------|
 | `core/agents/<id>/` | One directory per agent: `AGENT.md` (persona, Phase 0, rules), `agent.yaml` (role, activation modes, consult entries, reviewers, output_dir, jobs), `persona-summary.md`, `modes/` (variants such as review, service, experiment, research, worker), `phases/` (or `phases_quick/` + `phases_deep/`) |
-| `core/protocols/*.md` | Shared protocols (behavioral rules, validation, swarm, diverge, delegated build, worker contract, plan drift, auto-verify, ...) |
+| `core/protocols/*.md` | Shared protocols (behavioral rules, validation, swarm, diverge, delegated build, worker contract, plan drift, auto-verify, critic review, ...) |
 | `core/templates/` | Output templates with `{{PLACEHOLDER}}` tokens (`project-specs.md`, `project-plan.md`, reports, model card) |
 | `core/schema/` | JSON Schemas: `agent`, `binding`, `shards-config`, `gate-request`, `event`, `task-result`, `tasks`, artifact schemas |
 | `build/` | Compiler: `compile.js`, `render.js`, `macros.js` (see `build/MACROS.md`), `emit.js`, `package.js`, `skills.js`, `activation-check.js` |
@@ -53,9 +53,9 @@ node cli/shards.js migrate --dry-run
 
 ## Architecture notes
 
-**Agent taxonomy** (from `agent.yaml` `role`): orchestrator (`syn`), specialists (`data-analyst`, `data-scientist`, `ml-engineer`, `ai-engineer`, `data-engineer`, `data-modeller`, `analytics-engineer`, `applied-ml-scientist`, `deep-learning-engineer`, `bi-engineer`, `mlops-engineer`), reviewers (`researcher`, `statistician`, `academic`, `backend-engineer`).
+**Agent taxonomy** (from `agent.yaml` `role`): orchestrator (`syn`), specialists (`data-analyst`, `data-scientist`, `ml-engineer`, `ai-engineer`, `data-engineer`, `data-modeller`, `analytics-engineer`, `applied-ml-scientist`, `deep-learning-engineer`, `bi-engineer`, `mlops-engineer`), reviewers (`researcher`, `statistician`, `academic`, `backend-engineer`, `gambini`).
 
-**Activation modes** (ADR 0002, 0009, 0013; `docs/activation.md`, `docs/delegation.md`): `switch` (the main thread becomes the agent via the `activate` tool; `return` pops back), `consult` (a one-shot read-only subagent returning a verdict; a reviewer's general subagent can act as a review lead that spawns verifier subagents one level down), `fan-out` (parallel workers over leased slices, or review leases for verified review), and delegated build (worker subagents execute a task list under a gate). The set an agent supports is in its `agent.yaml`.
+**Activation modes** (ADR 0002, 0009, 0013; `docs/activation.md`, `docs/delegation.md`): `switch` (the main thread becomes the agent via the `activate` tool; `return` pops back), `consult` (a one-shot read-only subagent returning a verdict; a reviewer's general subagent can act as a review lead that spawns verifier subagents one level down), `fan-out` (parallel workers over leased slices, or review leases for verified review), and delegated build (worker subagents execute a task list under a gate). The set an agent supports is in its `agent.yaml`. Gambini, the advisory critic, is consulted at the end of every heavy build plan and in PM mode Phase 1 via `core/protocols/critic_review.md`; it returns no verdict and never blocks.
 
 **Gates are tool calls** (ADR 0008; `docs/gates.md`): the agent calls `gate_request`; the runtime records it and the PreToolUse hook blocks writes while a gate is pending. Confirmation uses three tiers (1 elicitation, 2 host permission prompt via `gate_advance`, 3 verbatim chat reply via `gate_confirm`), and `gates.policy` in `shards.config.yaml` (`strict`, `phase` or `plan`) controls how often gates ask; no text fences are involved. ADR 0011: a pending gate blocks subagents without a fan-out lease. Tools: `gate_request`, `gate_advance`, `gate_confirm`, `gate_force_close`, `gate_suspend`, `gate_resume`, `gates_open`, `load_phase`. Each phase file is served only after the previous gate is confirmed.
 

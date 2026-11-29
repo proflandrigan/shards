@@ -19,6 +19,7 @@ var AGENTS = {
   'researcher':             { color: '#795548', label: 'Researcher',                  desc: 'Statistical methodology and assumption validation',              type: 'review',       category: 'review', keywords: ['statistics', 'assumption', 'distribution', 'outlier', 'sample size', 'power analysis', 'methodology review'] },
   'statistician':           { color: '#8D6E63', label: 'Statistician',                desc: 'Claim review: does the conclusion follow? Bayesian and frequentist', type: 'review',       category: 'review', keywords: ['statistician', 'bayesian', 'frequentist', 'p-value', 'significance', 'confidence interval', 'claim', 'a/b test', 'causal', 'hierarchical model'] },
   'academic':               { color: '#607D8B', label: 'Academic',                    desc: 'Safety, ethics, and efficacy review',                            type: 'review',       category: 'review', keywords: ['safety', 'ethics', 'efficacy', 'behavior', 'cognitive', 'fairness', 'bias', 'harm', 'psychology'] },
+  'gambini':                { color: '#C62828', label: 'Gambini',                     desc: 'Critic: attacks the plan before sign-off; gaps, risks, simpler options', type: 'review',       category: 'review', keywords: ['gambini', 'critic', 'critique', 'devil\'s advocate', 'adversarial', 'argue', 'overbuilt', 'simpler', 'plan review'] },
 };
 
 function activateAgent(agentKey) {

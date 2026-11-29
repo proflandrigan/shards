@@ -8,7 +8,7 @@ consult_entries:
   advise: modes/advise.md
   service: modes/service.md
   worker: modes/worker.md
-reviewers: [ml-engineer, ai-engineer, syn]
+reviewers: [ml-engineer, ai-engineer, gambini, syn]
 output_dir: "shards/{project}/mlops/"
 jobs: [record, tasks, knowledge, review, artifacts]
 capabilities: [read, write, edit, search, shell, notebook, delegate, web]

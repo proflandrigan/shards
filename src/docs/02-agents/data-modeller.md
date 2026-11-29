@@ -48,7 +48,7 @@ The track is chosen in Phase 0. Phase bodies are served one at a time by the `lo
 Consults are isolated subagents that answer one question and return a verdict (APPROVED, NEEDS REVISION or BLOCKED; see [Reviewer Verdicts](../03-protocols/reviewer-verdicts.md)). They never nest.
 
 - **Calls out to:** Data Analyst and Data Engineer (Deep phase 2), Analytics Engineer (Quick phase 2, Deep phase 6), Syn (Deep phase 7). Consults never nest, so the `service` entry calls no one.
-- **Declared reviewers** (`agent.yaml`): Analytics Engineer, Data Engineer, Data Analyst, Syn.
+- **Declared reviewers** (`agent.yaml`): Analytics Engineer, Data Engineer, Data Analyst, Gambini, Syn.
 - **Consulted by (reverse of declared reviewers):** [AI Engineer](ai-engineer.md), [Analytics Engineer](analytics-engineer.md), [Applied ML Scientist](applied-ml-scientist.md), [BI Engineer](bi-engineer.md), [Data Analyst](data-analyst.md), [Data Engineer](data-engineer.md), [Data Scientist](data-scientist.md), [ML Engineer](ml-engineer.md), [Syn](syn.md).
 
 ## Output directory

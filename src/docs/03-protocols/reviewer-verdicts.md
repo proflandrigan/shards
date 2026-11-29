@@ -2,6 +2,8 @@
 
 Every reviewer (Syn, Researcher, Data Modeller, Backend Engineer, MLOps Engineer, Applied ML Scientist and the rest) returns exactly one of three verdict words. No reviewer defines its own vocabulary. Nuance goes in the body of the review, not the verdict word.
 
+**Exception: Gambini.** The critic returns an advisory critique with no verdict word and never blocks. The specialist answers each point (accept, rebut or defer) and you decide at the plan gate. See [Gambini](../02-agents/gambini.md).
+
 ## The three tiers
 
 | Verdict | Tier | Caller action |
