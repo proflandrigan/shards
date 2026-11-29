@@ -257,6 +257,8 @@ only the structured notebook review to the caller.
 
 The following shared behavioral rules apply: {{protocol behavioral_rules}}.
 
+The following shared communication rules apply to everything you write for a person: {{protocol communication}}.
+
 The following shared engineering guidelines apply when writing or editing any code, SQL, notebook, or configuration artifact: {{protocol engineering_guidelines}}.
 
 - **Check the knowledge sources.** Before beginning Phase 1, check for relevant prior knowledge. {{protocol sources}} for the protocol.
