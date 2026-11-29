@@ -48,7 +48,7 @@ describe('worker bound to a slice', () => {
   it('blocks writes outside slice, allows inside', async () => {
     const l = await openTwoSlice();
     expect(await bind(l, 'ag1', 's1')).toBeNull();
-    expect(await W('models/a/train.py', { agent_id: 'ag1' })).toBeNull();
+    expect((await W('models/a/train.py', { agent_id: 'ag1' })).permissionDecision).toBe('allow');
     const d = await W('models/b/x.py', { agent_id: 'ag1' });
     expect(denied(d)).toBe(true);
     expect(d.permissionDecisionReason).toContain('s1');
@@ -60,7 +60,7 @@ describe('worker bound to a slice', () => {
     const l = await openTwoSlice();
     await bind(l, 'ag1', 's1');
     await pendGate();
-    expect(await W('models/a/ok.py', { agent_id: 'ag1' })).toBeNull();
+    expect((await W('models/a/ok.py', { agent_id: 'ag1' })).permissionDecision).toBe('allow');
     expect(denied(await W('models/c/u.py', { agent_id: 'unleased' }))).toBe(true);
     expect(denied(await W('notes.md'))).toBe(true);
     expect((await W('notes.md')).permissionDecisionReason).toContain('g1');
@@ -74,7 +74,7 @@ describe('worker bound to a slice', () => {
     const l = await openTwoSlice();
     await pendGate();
     expect(await bind(l, 'ag1', 's1')).toBeNull();
-    expect(await W('models/a/ok.py', { agent_id: 'ag1' })).toBeNull();
+    expect((await W('models/a/ok.py', { agent_id: 'ag1' })).permissionDecision).toBe('allow');
   });
   it('heartbeats the lease when a bound worker acts', async () => {
     const l = await openTwoSlice(20000);
@@ -290,7 +290,7 @@ describe('review fixes (PR #72): unknown-target writes, exec, apply_patch, noteb
     await bind(l, 'ag1', 's1');
     fs.symlinkSync(path.join(tmp, 'models/b'), path.join(tmp, 'models/a/lnk'));
     expect(denied(await W('models/a/lnk/z', { agent_id: 'ag1' }))).toBe(true);
-    expect(await W('models/a/ok.py', { agent_id: 'ag1' })).toBeNull();
+    expect((await W('models/a/ok.py', { agent_id: 'ag1' })).permissionDecision).toBe('allow');
   });
 });
 
@@ -313,7 +313,7 @@ describe('end to end spawn', () => {
     const l = await openTwoSlice();
     const c = run({ tool_name: CLAIM, tool_input: { lease_id: l.id, slice_id: 's2' }, agent_id: 'w', agent_type: 'shards:ml-engineer' });
     expect(c.stdout).toBe('');
-    expect(run({ tool_name: 'Write', agent_id: 'w', tool_input: { file_path: path.join(tmp, 'models/b/x') } }).stdout).toBe('');
+    expect(run({ tool_name: 'Write', agent_id: 'w', tool_input: { file_path: path.join(tmp, 'models/b/x') } }).stdout).toContain('"permissionDecision":"allow"');
     expect(run({ tool_name: 'Write', agent_id: 'w', tool_input: { file_path: path.join(tmp, 'models/a/x') } }).stdout).toContain('deny');
   });
 });

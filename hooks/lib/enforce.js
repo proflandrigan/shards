@@ -20,6 +20,8 @@
 //     mutable globs / allow prefixes / .shards, or inside its immutable paths, are denied, and destructive git
 //     (reset --hard, clean -f, push --force, tag -d, checkout -b, switch, branch -D) is denied. See ar-guard.js.
 //     Checked before rules 1 and 3 (both still apply afterwards).
+//  5. subagent callers (agent_id set): gate tools, return, activate mode=switch and AskUserQuestion are denied; `ask` outcomes become deny
+//  6. a subagent's Write/Edit/MultiEdit/NotebookEdit whose every target is inside its bound fan-out slice or an active task lease's owned paths: allow (Claude only, Bash never). Denies above still win.
 // SHARDS_GATE_ENFORCE=0 disables every deny path (rules 1, 3 and 4); binding (rule 2) still records.
 const fs = require('fs');
 const path = require('path');
@@ -27,6 +29,33 @@ const host = require('./host');
 const { writesOf } = require('./writes');
 
 const CLAIM_RE = /__fanout_claim$/;
+const EDIT_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
+
+// Rule 6: a subagent's file edit inside its approved lease paths is allowed without a host prompt (Claude only; Bash never).
+function subagentAllow(n, w, where) {
+  if (!n.agentId || n.host !== host.HOSTS.CLAUDE || !EDIT_TOOLS.has(n.toolName) || w.unknown || !w.paths.length) return null;
+  return { allow: `shards: subagent edit inside ${where}` };
+}
+
+// Rule 5: a subagent may not touch the gate machinery, the shared agent frame stack or the user's approval prompt.
+const SUBAGENT_GATE_RE = /^mcp__.*shards.*__(gate_request|gate_advance|gate_confirm|gate_force_close|gate_suspend|gate_resume|return)$/i;
+const SUBAGENT_ACTIVATE_RE = /^mcp__.*shards.*__activate$/i;
+function subagentGuard(n, env = process.env) {
+  if (!n.agentId || String(env.SHARDS_GATE_ENFORCE) === '0') return null;
+  const tool = n.toolName || '';
+  const short = tool.split('__').pop();
+  const stackMsg = `shards: subagents never hold gates or change the agent stack (${short}). Put the decision or question under "Open questions for the caller" (or open_questions in a worker result) and return it to the caller.`;
+  if (SUBAGENT_GATE_RE.test(tool)) {
+    return { deny: stackMsg };
+  }
+  if (SUBAGENT_ACTIVATE_RE.test(tool) && (n.toolInput || {}).mode !== 'consult') {
+    return { deny: stackMsg };
+  }
+  if (tool === 'AskUserQuestion') {
+    return { deny: 'shards: subagents never ask the user directly. Put the question under "Open questions for the caller" (or open_questions in a worker result) and return.' };
+  }
+  return null;
+}
 
 // Codex reports its built-in roles as agent_type (live: "default" for a plain spawned subagent; "worker"/"explorer"
 // per Codex docs). They name no Shards agent, so they are not compared with the lease worker_type; the lease id and
@@ -57,7 +86,7 @@ async function externalWriteGuard(n, state, root, env) {
   if (r.allow) return null;
   try { await require('../../runtime/gates/operator').logViolation(root, { tool, session: n.sessionId || null, kind: `external_write_${r.kind}`, reason: r.reason, ...(r.gates && r.gates.length ? { gate: r.gates.join(',') } : {}) }); } catch (_) { /* best effort */ }
   const msg = `shards: external write ${tool} refused: ${r.reason}.`;
-  if (r.kind !== 'raw_data' && n.host === host.HOSTS.CLAUDE) {
+  if (r.kind !== 'raw_data' && n.host === host.HOSTS.CLAUDE && !n.agentId) {
     return { ask: `${msg} Approve only if you (the human) explicitly want this written to the external system.` };
   }
   return { deny: `${msg} Write the gate summary, get the gate confirmed, then include its [shards-gate:<id>] marker in the content.` };
@@ -115,7 +144,7 @@ async function enforce(n, root, env = process.env) {
       if (!r.allowed) return { deny: `shards: ${r.reason} (slice ${slice.id}; allowed: ${slice.paths.join(', ')}; path ${path.relative(root, p) || p})` };
     }
     if (w.unknown) return { deny: `shards: a write target could not be determined; worker for slice ${slice.id} may only write inside ${slice.paths.join(', ')}` };
-    return null;
+    return subagentAllow(n, w, `fan-out slice ${slice.id}`);
   }
   if (bound) return null; // exec only (tests, scripts): bound workers keep working
   if (hasGates) {
@@ -139,10 +168,15 @@ async function enforce(n, root, env = process.env) {
       if (fan.length) {
         const owned = fan.flatMap((l) => l.slices.flatMap((sl) => sl.paths)).join(', ');
         const msg = `shards: write target could not be determined while fan-out lease(s) ${fan.map((l) => l.id).join(', ')} are active; it may touch worker-owned paths (${owned}).`;
-        if (n.host === host.HOSTS.CLAUDE) return { ask: `${msg} Approve only if you (the human) know it stays outside those paths.` };
+        if (n.host === host.HOSTS.CLAUDE && !n.agentId) return { ask: `${msg} Approve only if you (the human) know it stays outside those paths.` };
         return { deny: `${msg} Use explicit file paths, or wait until fanout_collect closes the lease.` };
       }
     }
+  }
+  if (hasLeases && n.agentId && w.write) {
+    const now2 = Date.now();
+    const cover = w.paths.map((p) => leases.findTaskSliceCovering(session, p, now2));
+    if (cover.length && cover.every(Boolean)) return subagentAllow(n, w, `task ${cover[0].slice.id} owned paths`);
   }
   return null;
 }
@@ -155,4 +189,8 @@ function askOutput(reason) {
   return JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: reason } });
 }
 
-module.exports = { enforce, denyOutput, askOutput, CLAIM_RE };
+function allowOutput(reason) {
+  return JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'allow', permissionDecisionReason: reason } });
+}
+
+module.exports = { enforce, subagentGuard, denyOutput, askOutput, allowOutput, CLAIM_RE };

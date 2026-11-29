@@ -40,7 +40,7 @@ describe('SubagentStop releases the worker lease binding', () => {
   it('unbinds a fan-out worker, keeps the lease open, frees the slice for a retry', async () => {
     const l = await openFan();
     await bind(l, 'ag1', 's1');
-    expect(await W('models/a/x.py', { agent_id: 'ag1' })).toBeNull();
+    expect((await W('models/a/x.py', { agent_id: 'ag1' })).permissionDecision).toBe('allow');
     expect(await stopCall('ag1')).toBe('');
     const after = st.read('leases').leases[l.id];
     expect(after.status).toBe('active');
@@ -48,7 +48,7 @@ describe('SubagentStop releases the worker lease binding', () => {
     expect(after.released.ag1).toMatchObject({ slice_id: 's1' });
     expect(L.findWorkerLease(sess, 'ag1')).toBeNull();
     expect(await bind(l, 'ag2', 's1')).toBeNull();
-    expect(await W('models/a/y.py', { agent_id: 'ag2' })).toBeNull();
+    expect((await W('models/a/y.py', { agent_id: 'ag2' })).permissionDecision).toBe('allow');
   });
   it('does not touch other workers, and is idempotent / harmless for unknown agents', async () => {
     const l = await openFan();
@@ -58,7 +58,7 @@ describe('SubagentStop releases the worker lease binding', () => {
     await stopCall('nobody');
     await stopCall(undefined);
     expect(Object.keys(st.read('leases').leases[l.id].workers)).toEqual(['ag2']);
-    expect(await W('models/b/z.py', { agent_id: 'ag2' })).toBeNull();
+    expect((await W('models/b/z.py', { agent_id: 'ag2' })).permissionDecision).toBe('allow');
   });
   it('closes a task-owned (single worker) lease outright', async () => {
     const l = await L.openLease(sess, { owner: 'task', worker_type: 'ml-engineer', slices: [{ id: 't1', paths: ['models/t'] }] });
@@ -96,7 +96,7 @@ describe('pending gate policy for subagents (ADR 0011)', () => {
     const l = await openFan();
     await bind(l, 'ag1', 's1');
     await pend();
-    expect(await W('models/a/ok.py', { agent_id: 'ag1' })).toBeNull();
+    expect((await W('models/a/ok.py', { agent_id: 'ag1' })).permissionDecision).toBe('allow');
     expect(denied(await W('models/b/no.py', { agent_id: 'ag1' }))).toBe(true);
     const stranger = await W('notes.md', { agent_id: 'plain-subagent' });
     expect(denied(stranger)).toBe(true);
@@ -112,7 +112,7 @@ describe('pending gate policy for subagents (ADR 0011)', () => {
     const l = await openFan();
     await bind(l, 'ag1', 's1');
     await pend();
-    expect(await W('models/a/ok.py', { agent_id: 'ag1' })).toBeNull();
+    expect((await W('models/a/ok.py', { agent_id: 'ag1' })).permissionDecision).toBe('allow');
     await stopCall('ag1');
     expect(denied(await W('models/a/ok.py', { agent_id: 'ag1' }))).toBe(true);
   });

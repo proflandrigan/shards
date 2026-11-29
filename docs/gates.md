@@ -279,6 +279,18 @@ Exit codes: 0 success, 1 gate or confirm error, 2 usage error.
 | Push | Not implemented | Section 6.9 |
 | `.shards/` in target project `.gitignore` | Not written by the v2 install paths (the plugin and `shards install --project`). `shards doctor` reports it (`git.ignore`) and `doctor --fix` appends it. The repo root `.gitignore` already ignores `.shards/`, for the shards repo only. The v1 installer (`tools/install.js`) no longer installs by default (`docs/release.md`). | OPEN (doctor reports it) |
 
+## 8b. Subagents never hold gates
+
+The PreToolUse hook denies any call with `agent_id` set (a subagent) to `gate_request`, `gate_advance`, `gate_confirm`,
+`gate_force_close`, `gate_suspend`, `gate_resume`, `return`, or `activate` with a mode other than `consult`. It also denies
+`AskUserQuestion`, and turns any `ask` outcome into a deny for subagents. Subagents put their questions under "Open
+questions for the caller" and return them. The runtime `gate_request` also refuses when no switched frame exists. Set
+`SHARDS_GATE_ENFORCE=0` to disable the hook rule.
+
+On Claude, a subagent's `Write`, `Edit`, `MultiEdit` or `NotebookEdit` is answered `allow` (no host prompt) when every
+target path is inside its bound fan-out slice or inside the owned paths of an active task lease. Bash is never auto-allowed,
+and any deny above (including a pending gate) still wins.
+
 ## 9. `load_phase` gate enforcement (E2.3)
 
 `runtime/tools/load_phase.js`. Serves the rendered text of one phase file for the active agent and enforces the gate chain. Inputs: `agent` (required), `n` (required: digits such as `3` or `6-5`, or an integer `>= 0`), `track` (`quick|deep`; required for dual-track agents, refused for single-track).
