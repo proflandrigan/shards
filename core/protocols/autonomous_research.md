@@ -28,9 +28,12 @@ fixed-N experiments) rather than replacing it.
 **When NOT to use `[AR]`:**
 - You have 2-3 specific things to try — use `[EX]` instead.
 - You have not identified a primary metric — AR requires a single north-star.
-- The changes are not revertable via git — AR requires versioning for safety. AR
-  also needs `git.commit` enabled for its per-iteration checkpoints. If it is
-  `false`, ask the user to enable it or use `[EX]`.
+- There is no git repository, or `git.commit` is `false`. AR needs git to revert
+  iterations. If the project has a git repo but `git.commit` is `false`, ask the
+  user to enable it or use `[EX]`.
+  The `no-vcs` path exists only for a project with no git repository at all, and
+  only after the user explicitly accepts that iterations cannot be reverted
+  through git; record that acceptance in the research brief's Constraints.
 
 ---
 
@@ -496,9 +499,9 @@ and tell the user (instead of the "continue without versioning" rule in
 `experiment_versioning.md` Section C).
 
 If versioning mode is `none`, skip this step silently (per
-`experiment_versioning.md` Section B). AR requires versioning (see "When NOT to
-use"), so this only happens when the user explicitly accepted running without
-revert.
+`experiment_versioning.md` Section B). Versioning mode `none` only happens on the
+`no-vcs` path (no git repository, and the user accepted running without git
+reverts; see "When NOT to use"). In that case, skip this step.
 
 #### B.10 Reviewer consultation if cadence hit
 
@@ -742,8 +745,8 @@ The block is **not** written to `project-specs.md`. Instead, it is added to the 
   "reverted": false,
   "metrics": { ... },
   "validation": {
-    "track": "quick",
-    "mode": "experiment",
+    "track": "fixer",
+    "mode": "research",
     "checklist": "<agent_name>/validation_checklist.md",
     "checks": [
       { "check": "<id>", "observed": "<value>", "passFail": "✓", "notes": "" }
@@ -755,7 +758,7 @@ The block is **not** written to `project-specs.md`. Instead, it is added to the 
 ```
 
 Constraints:
-- Use the Fixer-level subset from the relevant checklist (e.g., ML `ML-12 + ML-06 diff`; AI `AI-02 + AI-03 diff`; DS `DS-11 + DS-12`).
+- Use the Fixer-level subset from the relevant checklist (e.g., ML `ML-12 + ML-06 diff`; AI `AI-12 + AI-02 diff`; DS `DS-11 + DS-12`).
 - Minimum: headline metric value, at-most-one component test or smoke-check result, one-sentence summary.
 - No `## Validation` section is written to `project-specs.md` during the AR loop — the Phase 3 research summary (Section I) consolidates validation across kept iterations.
 
@@ -1299,8 +1302,9 @@ Fan-out preconditions (inherited from DIVERGE):
 - The approaches are fundamentally different (not hyperparameter variations —
   that is what the AR loop itself already does).
 
-Fan-out needs the AR runtime tools and a git repository. Without them, use the
-`no-vcs` fallback (H.5).
+Fan-out needs the AR runtime tools and a git repository. The `no-vcs` fallback
+(H.5) is only for a project with no git repository, and only after the user
+accepts that reverts are not git-backed.
 
 ### H.2 DIVERGE proposal at AR Phase 1
 
@@ -1483,7 +1487,8 @@ default and the only strategy with the runtime):
   the branch's kept state.
 
 **`no-vcs` (fallback only):** for a project without git, where the AR tools
-cannot run. Each branch lead uses `<project_dir>/.shards/branches/<branch-slug>/`
+cannot run, and only after the user accepts that reverts are not git-backed.
+Each branch lead uses `<project_dir>/.shards/branches/<branch-slug>/`
 as its working copy, follows the manual path of Sections B, C and E, reverts
 by restoring its own saved copy of the last kept files, and records
 `gitStrategy: "no-vcs"` in `results.json.branchContext`. Promotion copies the
@@ -1540,9 +1545,10 @@ journal of each branch is
 The initiator then invokes Syn Arbiter Mode (`protocols/diverge.md` Section F)
 with the run id and the branch refs. The arbiter reads `ar_status` and the
 `AR-*` trailers, weighs gain against noise (`epsilon_abs`), simplicity (kept
-LOC) and robustness, and writes
-`<project_dir>/experiments/branches/leaderboard.md`. The initiator presents the
-leaderboard to the user, who selects the winner at the human gate.
+LOC) and robustness, and returns the leaderboard. The arbiter is a read-only
+consultant and writes no files. The initiator writes the leaderboard to
+`<project_dir>/experiments/branches/leaderboard.md`, then presents it to the
+user, who selects the winner at the human gate.
 
 ### H.10 Write-backs in fan-out
 
@@ -1562,7 +1568,16 @@ branches exploring similar territory.
 ### H.11 Promotion
 
 Promotion happens only at the human Phase 3 gate, after every branch's
-`ar_end` (the AR lease is closed by then):
+`ar_end` (the AR lease is closed by then). The order is fixed:
+
+1. The user selects the winner at the convergence gate (diverge Section F, id
+   `diverge-ar-<project>-converge`).
+2. The winner's kept diff is applied to the working tree and its records are
+   copied (steps 2 and 3 below).
+3. The Phase 3 adoption gate (`requires_human`) asks the user to confirm or
+   reject that applied change. It commits the change on confirm (step 4).
+
+The steps:
 
 1. The user selects the winner (diverge Section F gate).
 2. Apply the winner's kept diff to the user's working tree, using the
@@ -1576,7 +1591,9 @@ Promotion happens only at the human Phase 3 gate, after every branch's
 4. The Phase 3 adoption gate (`requires_human`, with the mutable paths as
    `targets`) commits the promoted change under `git.commit` and
    `git.denylist`. No ref is merged into the user's branch and no branch is
-   switched.
+   switched. If the user rejects it, reverse the applied patch
+   (`git diff --binary <pre-loop HEAD> <lastKeptCommit> -- <mutable paths> | git apply -R`)
+   The copied records stay as the run's record of the rejected adoption.
 
 Losing branches keep their refs (and their records under
 `experiments/branches/`) for reference. `no-vcs` branches promote by copying
@@ -1715,7 +1732,7 @@ Append / update the `## Autonomous Research` section in `project-specs.md`:
 Also write a consolidated `## Validation` section to `project-specs.md` per `protocols/validation.md`. The Phase 3 gate is validation-eligible (the AR run produces a durable set of kept iterations / final artifact), and `gate_request` checks the schema at Phase 3.
 
 Consolidation rules:
-- **Track:** `deep` (Phase 3 is the deep gate; per-iteration blocks were already Fixer-level)
+- **Track:** `deep`, using the checklist's `deep | research` Track Calibration row (Phase 3 is the deep gate; per-iteration blocks were Fixer-level)
 - **Mode:** `research`
 - **Evidence:** pull the headline metric per kept iteration from `results.json.experiments[*].validation` and aggregate. Expected format: one row per check ID from the agent's Fixer subset, with Observed = "N iterations × check, M passes, K n/a" or the final-iteration value for diff-style checks.
 - **Artifacts:** `experiments/results.json`, `experiments/research_summary.md`, the final-iteration checkpoint commit SHA, any per-iteration artifacts referenced in `validation.artifacts`
@@ -1736,6 +1753,11 @@ Read both the summary and recommendations back to the user. If `ar_end` or
 `ar_status` lists deferred decisions (§B.14), present each one (kind, detail,
 iteration, and for a retro-revert which iterations were rolled back) and ask
 the user to confirm or reject it as part of this gate.
+
+**Fan-out runs.** The winner's diff is already applied to the working tree (H.11).
+Do not ask an open adoption question: present the applied change, the holdout
+result and each deferred item, and ask the user to confirm or reject them. A
+rejection reverses the patch (H.11 step 4).
 
 **The Phase 3 gate is owned by the per-agent `research.md` file**, not by this
 shared protocol. Each agent requests its own Phase 3 gate with its
