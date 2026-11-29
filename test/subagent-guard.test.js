@@ -314,3 +314,20 @@ describe('rule 7: approved Shards subagents get allow or deny, never a host prom
     expect(await call('Bash', { command: 'docker ps' }, C)).toBeNull();
   });
 });
+
+describe('rule 7: read-only pipeline and outward checks', () => {
+  const { readOnlyPipeline, outward } = require('../hooks/lib/subagent-policy');
+
+  it('rejects read-only programs given flags that write, run a program or change the system', () => {
+    for (const c of ['xxd in.bin out.hex', 'tree -o out.txt', 'tree -R -H . src', 'echo a | sort --compress-program=sh',
+      'rg --hostname-bin=sh x', 'date -s 2020-01-01', 'date 010100002020', 'less f', 'more f']) {
+      expect(readOnlyPipeline(c), c).toBe(false);
+    }
+    for (const c of ['xxd in.bin', 'tree src', 'date +%F', 'grep x f | sort | uniq -c']) expect(readOnlyPipeline(c), c).toBe(true);
+  });
+
+  it('treats versioned python and pip as package installs', () => {
+    for (const c of ['python3.11 -m pip install x', 'python3 -m pip3 install x', 'pip3.11 install x']) expect(outward(c), c).toBeTruthy();
+    expect(outward('python3.11 -m pytest')).toBeNull();
+  });
+});

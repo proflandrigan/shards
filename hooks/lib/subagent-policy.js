@@ -73,8 +73,9 @@ function outward(cmd) {
       const prog = path.basename(words[0]);
       if (REMOTE_PROGS.has(prog)) return `${prog} (a remote, network or infrastructure command)`;
       const args = words.slice(1).filter((a) => !a.startsWith('-'));
-      if ((prog === 'python' || prog === 'python3') && words[1] === '-m' && /^pip$/.test(words[2] || '') && /^(install|uninstall)$/.test(words[3] || '')) return 'a package install';
-      if (PKG_SUBS[prog] && args.length && PKG_SUBS[prog].test(args[0])) return `${prog} ${args[0]} (a package install or publish)`;
+      if (/^python[\d.]*$/.test(prog) && words[1] === '-m' && /^pip[\d.]*$/.test(words[2] || '') && /^(install|uninstall)$/.test(words[3] || '')) return 'a package install';
+      const key = /^pip[\d.]*$/.test(prog) ? 'pip' : prog; // pip3.11 and friends
+      if (PKG_SUBS[key] && args.length && PKG_SUBS[key].test(args[0])) return `${prog} ${args[0]} (a package install or publish)`;
       if (prog === 'rsync' && args.some((a) => /^[^/]*:/.test(a))) return 'a remote rsync';
     }
     if (depth < 4) for (const inner of W.substitutions(text).inner) { const r = check(inner, depth + 1); if (r) return r; }
@@ -86,11 +87,16 @@ function outward(cmd) {
 // Read-only programs for pipelines, beyond the auto-verify allowlist (which takes single commands only).
 // Each segment is checked on its own; a segment with a redirect, substitution or a write flag fails.
 const READ_PROGS = new Set(['grep', 'egrep', 'fgrep', 'rg', 'jq', 'tree', 'pwd', 'which', 'du', 'df', 'diff', 'cut', 'tr', 'nl',
-  'basename', 'dirname', 'realpath', 'date', 'sort', 'uniq', 'echo', 'printf', 'true', 'column', 'less', 'more', 'xxd', 'od', 'md5sum', 'sha256sum', 'shasum']);
+  'basename', 'dirname', 'realpath', 'date', 'sort', 'uniq', 'echo', 'printf', 'true', 'column', 'xxd', 'od', 'md5sum', 'sha256sum', 'shasum']);
+// Flags that make an otherwise read-only program write a file, run another program or change the system.
+// A value argument can be miscounted as a positional; that errs towards deny.
 const SEG_WRITE_FLAGS = {
-  sort: (a) => a.some((x) => x === '-o' || /^-[A-Za-z]*o/.test(x) || x.startsWith('--output')),
+  sort: (a) => a.some((x) => x === '-o' || /^-[A-Za-z]*o/.test(x) || x.startsWith('--output') || x.startsWith('--compress-program')),
   uniq: (a) => a.filter((x) => !x.startsWith('-')).length > 1,
-  rg: (a) => a.some((x) => x === '--pre' || x.startsWith('--pre=')),
+  rg: (a) => a.some((x) => x === '--pre' || x.startsWith('--pre=') || x.startsWith('--hostname-bin')),
+  xxd: (a) => a.filter((x) => !x.startsWith('-')).length > 1, // xxd [opts] infile outfile
+  tree: (a) => a.some((x) => /^-[A-Za-z]*[oR]/.test(x) || x.startsWith('--output')),
+  date: (a) => a.some((x) => /^-[A-Za-z]*s/.test(x) || x.startsWith('--set') || /^\d/.test(x)), // date -s / date MMDDhhmm
 };
 
 function readOnlyPipeline(cmd) {

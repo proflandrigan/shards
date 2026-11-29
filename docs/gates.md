@@ -304,7 +304,7 @@ still keeps unbound subagents out of fan-out slices and stops them while a gate 
 |---|---|
 | Shards MCP tools (gate tools are already denied by rule 5) | allow |
 | `Read`, `Glob`, `Grep`, `LS`, `NotebookRead`, `WebSearch`, `WebFetch` | allow |
-| Bash pipeline of read-only commands (the auto-verify allowlist plus `grep`, `rg`, `jq`, `sort`, `uniq`, `diff`, `cut`, `tree` and similar, with no redirect, substitution or write flag) | allow |
+| Bash pipeline of read-only commands (the auto-verify allowlist plus `grep`, `rg`, `jq`, `sort`, `uniq`, `diff`, `cut`, `tree` and similar, with no redirect or substitution, and no flag that writes, runs another program or sets the clock, such as `sort -o`, `sort --compress-program`, `rg --pre`, `tree -o`, `xxd in out` or `date -s`) | allow |
 | Bash that runs code: tests, scripts, build tools (`pytest`, `python x.py`, `npm test`, `dbt run`) | allow (a pending gate still denies an unbound subagent, rule 3) |
 | A write whose every target is known and literal, inside its own paths: a bound worker's slice (rule 6 already checked it); a consultant, verifier or unclaimed worker (`shards:<id>-<entry>`): its scratch dirs (`.shards/review/`, `.shards/branches/`, `.shards/worktrees/`, at any depth); a lead (`shards:<id>`, the bare name `{{lead}}`, `{{review_lead}}` and branch subagents run under): the project, except Shards internals under `.shards/` other than those scratch dirs | allow |
 | Outward or hard-to-reverse actions: `git push`, package installs and publishes (`npm install`, `pip install`, `dbt deps`, ...), a `prod` target, network and remote tools (`curl`, `wget`, `ssh`, `docker`, `kubectl`, `aws`, `gcloud`, `gh`, ...), sockets under `/dev/tcp` | deny |
