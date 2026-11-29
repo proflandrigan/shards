@@ -145,6 +145,7 @@ Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
 |-------|------|----------|-------------|-----------|
 | **deep** | `greenfield` | AI-01, AI-02, AI-04, AI-05, AI-06, AI-07, AI-09, AI-10, AI-12 | AI-03 (no prior), AI-08, AI-11 | — |
 | **deep** | `iteration` | AI-01, AI-02, AI-03, AI-05, AI-09, AI-10, AI-12 | AI-04, AI-06, AI-08, AI-11 | AI-07 (if input-channel schema unchanged) |
+| **deep** | `research` (AR Phase 3 consolidation) | AI-02, AI-12 aggregated across kept iterations, headline metric baseline → final, sealed holdout delta if configured | — | rest |
 | **quick** | `experiment` (kept `[X]` iteration) | AI-02 + AI-03 diff | AI-04 | most |
 | **quick** | `prompt_lab` | AI-02 + AI-03 per version | AI-04, AI-11 | most |
 | **fixer** | (Mode omitted) | AI-12 + AI-02 diff if the fix touches prompt/model logic | — | rest |

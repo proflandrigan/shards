@@ -112,11 +112,13 @@ This pattern is first-class — it satisfies the Contract's "evidence artifact o
 Mode selects *which row of the checklist's Track Calibration table* applies within the declared Track (e.g., `Track: deep`, `Mode: iteration` for ML uses the Iteration row's required-checks list, which differs from Greenfield's).
 
 **Not validation-eligible:**
-- Review / Advise / Explain / Update modes — no new artifacts produced.
+- Review / Advise / Explain modes — no new artifacts produced.
 - Review-only agents (Researcher, Statistician, Academic) — no artifacts produced.
 - Planning / exploration phases that produce only specs or research notes.
 
 **A phase is validation-eligible** if it writes, modifies, or regenerates a durable artifact that downstream consumers depend on.
+
+Update modes (`[U]`) follow the same rule: an update that modifies a durable artifact is validation-eligible (usually Track `quick`, or `deep` for a redesign).
 
 ## Composition with Other Protocols
 
@@ -125,7 +127,7 @@ Mode selects *which row of the checklist's Track Calibration table* applies with
 - **Sources:** If the bound knowledge source has a relevant pattern (e.g., known bad distribution, historical grain issue), cite it in **Notes**.
 - **Write-backs:** At project completion, validation checks that caught real issues are write-back candidates — patterns worth proposing to the knowledge source (see {{protocol sources}}).
 - **Reviewer verdict:** Final-review invocation of Syn must read the `## Validation` section. Missing or unconvincing validation is grounds for `NEEDS REVISION`.
-- **Autonomous Research `[AR]`:** Each AR iteration that keeps a change produces a lightweight validation block (Fixer-level subset) in the iteration log. Auto-reverted iterations do not.
+- **Autonomous Research `[AR]`:** Each AR iteration that keeps a change produces a lightweight validation block (Fixer-level subset, `track: fixer`) in the iteration log. Auto-reverted iterations do not. The Phase 3 gate consolidates them under `Track: deep`, `Mode: research`, using the checklist's `deep | research` row.
 
 ## Failure Modes to Avoid
 

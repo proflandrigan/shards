@@ -107,6 +107,7 @@ Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
 |-------|------|----------|-------------|-----------|
 | **deep** | `create` (novel framework from scratch) | AMS-01, AMS-02, AMS-03, AMS-04, AMS-06, AMS-07, AMS-08, AMS-09 | AMS-05 | — |
 | **deep** | `review` (methodology review / advisory writeup) | AMS-01, AMS-02, AMS-05, AMS-09 | AMS-03 | AMS-04, AMS-06, AMS-07, AMS-08 (no new artifacts) |
+| **deep** | `research` (AR Phase 3 consolidation) | AMS-08 aggregated across kept iterations, headline metric baseline → final, sealed holdout delta if configured | — | rest |
 | **quick** | `experiment` (kept `[X]` iteration) | AMS-04 (seed variance for the kept change) + diff vs prior | AMS-07 | most |
 | **fixer** | (Mode omitted) | AMS-08 + "what changed, what didn't break" | — | rest |
 

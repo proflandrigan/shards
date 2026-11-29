@@ -147,6 +147,7 @@ Rows are indexed by `(Track, Mode)` per `protocols/validation.md`. Declare both 
 |-------|------|----------|-------------|-----------|
 | **deep** | `greenfield` | ML-01, ML-03, ML-04, ML-05, ML-06, ML-07, ML-09, ML-11, ML-12 | ML-02, ML-08, ML-10 | — |
 | **deep** | `iteration` | ML-01, ML-02, ML-06, ML-07, ML-09, ML-12 | ML-03, ML-05, ML-08, ML-10, ML-11 | ML-04 (if feature set unchanged) |
+| **deep** | `research` (AR Phase 3 consolidation) | ML-06, ML-12 aggregated across kept iterations, headline metric baseline → final, sealed holdout delta if configured | — | rest |
 | **quick** | `experiment` (kept `[X]` iteration) | ML-06 + diff vs prior run | ML-07 | most |
 | **fixer** | (none; Mode omitted) | ML-12 + "what changed, what didn't break" + ML-06 diff if the fix touches model outputs | — | rest |
 
