@@ -249,20 +249,29 @@ record section.").
 Walk the threads in file order. For each thread:
 
 1. Write the thread's record section first (see "The review record").
-2. Show in chat the header, the reviewer comment, the code and the proposed fix:
-```
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Thread <n> of <total> — `<file>:<line>`
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-```
+2. Prepare the thread message (it is sent in point 4, after the gate call, not
+   before). Layout, in this order:
+   ```
+   ### Thread <n> of <total> · `<repo/relative/path.py>:<line>`
+
+   > **<reviewer>** (<date>): <comment, replies after it in order>
+
+   **Current code** (lines <start>–<end>): <fenced code block with the language>
+
+   **Proposed fix:** <one sentence>, then a fenced `diff` block
+
+   Reply `y` · `n` · `edit: …` · `done` · `y all`
+   ```
+   The header is a plain markdown heading: the full repo-relative path in code
+   format, then the line (or `start–end` range) after a colon.
+   Do not draw rules or banners with box-drawing or dash characters: chat clients
+   wrap them into broken lines. Never shorten the path to the bare filename.
 3. Request the gate, chat-first: `gate_request` with
    `id=syn-pr-review-<pr>-thread-<n>`, `kind=confirm`, `phase=0`,
    `requires_human=true`, `confirm_via=chat`, `series=syn-pr-review-<pr>`,
    `record_ref` = that thread's section, and a one-line summary.
-4. As the final message of the turn, show the thread header, the reviewer comment,
-   the code excerpt and the proposed unified diff, ending with: `y` / `n` /
-   `edit: …` / `done` / `y all` (approve this and every remaining thread). End the
-   turn. On the reply, call `gate_confirm` with the user's whole message verbatim.
+4. As the final message of the turn, send the thread message from point 2
+   (`y all` approves this and every remaining thread). End the turn. On the reply, call `gate_confirm` with the user's whole message verbatim.
    Never confirm the gate yourself.
 
 A confirmed gate id is never asked again, which is why ids include the PR number
@@ -309,9 +318,7 @@ unless the user explicitly asks.
 
 After all tasks are verified (or the walk produced no fixes):
 ```
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-PR Review Complete
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## PR review complete
 ```
 
 > "Here's the summary:
