@@ -125,6 +125,20 @@ If `shards.config.yaml` fails to load, `gate_request` and `load_phase` treat the
 
 `copy_queue` lists the external copies queued by failed `copy_report` calls (`docs/config.md`, "External copies"). It is `[]` when nothing is queued. A line of text and a `copy_stuck` list are added when copies have failed 5 times.
 
+### 5.1 Form shows the record section
+
+The tier-1 form message includes an excerpt (at most 1500 characters) of the section that `record_ref` points to. `record_ref` is `<file>#<github-style-heading-slug>` (lowercase, characters other than letters, digits, space, `-` and `_` dropped, spaces to `-`). The section runs to the next heading of the same or higher level, so it must hold the full proposal: some clients do not show assistant prose written in the same turn before a blocking `gate_request` (`docs/compat.md`, T3-2).
+
+### 5.2 Series approval
+
+`gate_request` accepts an optional `series` string (`[A-Za-z0-9][A-Za-z0-9._-]*`), only with `kind=confirm`. The tier-1 form then also offers "Approve this and the rest of this series". The grant is scoped to the frame (agent, project, track), covers at most 50 gates and expires after 2 hours. Any request-changes answer (form or `gate_confirm`) revokes it. While it holds, later gates in the series return `result: confirmed, tier: series` without prompting. `gate_confirm` (chat relay) can never grant a series. A series approval is a human answer, not a policy: `requires_human` gates are never relaxed by `gates.policy`. PR Review mode (`core/agents/syn/modes/pr_review.md`) uses one series per PR in interactive mode.
+
+### 5.3 Chat-first confirmation (`confirm_via: chat`)
+
+`gate_request(..., confirm_via: "chat")` shows no form card. The tool returns pending and tells the agent to write the full proposal as its FINAL chat message and end the turn; the user's next message is relayed verbatim with `gate_confirm` (tier 3). This exists because some hosts do not show assistant text written before a blocking tool call but always show the turn's final message. It needs recorded user prompts (the UserPromptSubmit hook). If the session has none (a host without hooks), the runtime falls back to the form and says `chat_fallback`.
+
+With `series` on a confirm gate, a recorded user reply of exactly "y all", "yes to all", "approve all" or "ok the rest" (matched by a runtime regex on the user's own recorded message) grants the series (section 5.2). Any other reply never does. PR Review mode passes `confirm_via: chat` on every gate; the form only appears through the automatic `chat_fallback`.
+
 ## 6. Git outcomes
 
 ### 6.1 Pipeline

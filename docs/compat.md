@@ -43,7 +43,7 @@ The E0.6 pass (2026-11-14) made no model runs. The Codex rows were later checked
 | CX-6 | Codex | hook events and payloads | live-verified on Codex 0.169.0, 2026-11-19 (`ask` ignored; `agent_id` on PreToolUse inside subagents) | D6, D8, E11.4, E11.6 |
 | CX-7 | Codex | plugin packaging (marketplace, hooks, MCP, trust, profiles) | live-verified on Codex 0.169.0, 2026-11-19 | E8.1-E8.3, E8.7 |
 | T3-1 | T3 Code | host hooks fire | UNKNOWN | D8, E11.4, E11.6 |
-| T3-2 | T3 Code | elicitation and approval prompt display | UNKNOWN (approval shown for Codex per README caption only) | E11.3, E11.5 |
+| T3-2 | T3 Code | elicitation and approval prompt display | OBSERVED: form renders with the Claude provider (2026-11-30, manual) | E11.3, E11.5 |
 | T3-3 | T3 Code | plugin and project skill discovery | UNKNOWN | D4, E11.0 |
 | T3-4 | T3 Code | one MCP process per thread | UNKNOWN | E11.3 |
 | WIN-1 | Windows | hook shells | docs-only, unverified | D8, CI |
@@ -195,7 +195,7 @@ Sources: https://github.com/pingdotgg/t3code (README fetched), plus search resul
 ### T3-2 Elicitation and approval display
 
 - Finding: the README mentions a phone app asking to approve a Codex command, and a "Permission modes" page exists but was not read. Nothing on elicitation.
-- Status: UNKNOWN (approval display for Codex suggested by a README caption only).
+- Status: OBSERVED. Elicitation form renders in T3 Code + Claude provider (2026-11-30, manual). Assistant prose emitted in the same turn before a blocking gate_request is often not shown (2 of 8 PR-review threads visible); gate forms now carry the record section. PR review therefore always uses chat-first confirmation (`confirm_via: chat`), so the proposal is the turn's final message.
 - Impact: E11.3/E11.5 fallback should not depend on a T3 dialog.
 
 ### T3-3 Plugin and project skill discovery
@@ -249,7 +249,7 @@ Owner for every row: proflandrigan. Every non-VERIFIED item above appears here. 
 | CX-6 | Payloads DONE (0.169.0). `ask` ignored on Codex; hooks are a guardrail not a boundary; `agent_id` present on PreToolUse inside subagents | D8, E11.4, D2, D6, E11.6 | E0.6-F12: live fan-out run (worker calls `fanout_claim`); SessionStart `compact` payload; verify `allow` for a bound worker's apply_patch | proflandrigan |
 | CX-7 | DONE (0.169.0): marketplace install, plugin hooks, config.toml MCP route, profiles v2. Open: hooks trust has no Shards installer step (manual or TUI); Windows hook commands untested | E8.1-E8.3 | E0.6-F13: TUI trust flow; Windows run | proflandrigan |
 | T3-1 | Hooks may not fire under T3 Code | D8, E11.4, E11.6 | E0.6-F13: install T3 Code with both providers; test whether Shards hooks fire; otherwise mark enforcement as unsupported there | proflandrigan |
-| T3-2 | Elicitation and approval display unknown | E11.3, E11.5 | E0.6-F14: same T3 test session; trigger an MCP elicitation and an approval | proflandrigan |
+| T3-2 | Elicitation form renders (Claude provider, 2026-11-30); prose before a blocking gate_request is often hidden, so forms carry the record section; Codex approval display still unverified | E11.3, E11.5 | E0.6-F14: same T3 test session; trigger an MCP elicitation and an approval | proflandrigan |
 | T3-3 | Skill/plugin discovery unknown | D4, E11.0 | E0.6-F15: check whether T3 loads plugin and `.claude/skills` or `.agents` skills per provider | proflandrigan |
 | T3-4 | MCP process per thread unknown | E11.3 | E0.6-F16: check process count with two threads open; keep server state stateless or keyed by session | proflandrigan |
 | WIN-1 | Hook shell differences; current hook command is POSIX-style and unquoted | D8, CI | E0.6-F17: add a Windows CI runner; convert hooks to exec form (`args`) or quote paths; test Git Bash and PowerShell | proflandrigan |

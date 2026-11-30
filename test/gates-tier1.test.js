@@ -121,3 +121,42 @@ describe('tier 1 elicitation', () => {
     expect(t).toContain('Codex');
   });
 });
+
+describe('record excerpt in the form', () => {
+  const doc = '# Top\nintro\n## Alpha\nalpha body\n### Sub\nsub body\n## Beta\nbeta body\n';
+  it('extracts an anchored section through deeper headings', () => {
+    fs.writeFileSync(path.join(root, 'r.md'), doc);
+    const t = tier1.recordExcerpt(root, 'r.md#alpha');
+    expect(t).toContain('alpha body');
+    expect(t).toContain('sub body');
+    expect(t).not.toContain('beta body');
+  });
+  it('ignores # lines inside fenced code (comments in a quoted diff)', () => {
+    const d = '### Thread 2 — src/foo.py:42\n```diff\n# a python comment\n-x = 1\n+x = 2\n```\nafter fence\n### Thread 3 — b.py:1\nnext\n';
+    fs.writeFileSync(path.join(root, 'r.md'), d);
+    const t = tier1.recordExcerpt(root, 'r.md#thread-2--srcfoopy42');
+    expect(t).toContain('+x = 2');
+    expect(t).toContain('after fence');
+    expect(t).not.toContain('next');
+  });
+  it('returns empty for a missing anchor, an escaping path and a missing file', () => {
+    fs.writeFileSync(path.join(root, 'r.md'), doc);
+    expect(tier1.recordExcerpt(root, 'r.md#nope')).toBe('');
+    expect(tier1.recordExcerpt(root, '../x.md')).toBe('');
+    expect(tier1.recordExcerpt(root, 'gone.md')).toBe('');
+  });
+  it('truncates with a marker', () => {
+    fs.writeFileSync(path.join(root, 'r.md'), 'x'.repeat(50));
+    const t = tier1.recordExcerpt(root, 'r.md', 10);
+    expect(t).toBe(`${'x'.repeat(10)}\n… (truncated; full text in r.md)`);
+  });
+  it('puts the section text in the form message', async () => {
+    fs.mkdirSync(path.join(root, 'analysis/p'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'analysis/p/project-specs.md'), doc);
+    const seen = [];
+    const c = await connect(async (r) => { seen.push(r.params.message); return { action: 'accept', content: { decision: 'approve' } }; });
+    await req(c, { record_ref: 'analysis/p/project-specs.md#beta' });
+    expect(seen[0]).toContain('beta body');
+    expect(seen[0]).not.toContain('alpha body');
+  });
+});

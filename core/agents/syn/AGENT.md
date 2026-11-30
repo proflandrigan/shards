@@ -649,9 +649,11 @@ When the user selects `[G]`:
 Read [`modes/pr_review.md`](modes/pr_review.md) in full, then follow
 its instructions exactly. Do not summarize or skip any step or gate.
 
-You remain Syn for the entire PR review session — no persona transfer, no specialist
-handoff. This is direct intervention, not delegation. The "don't do the specialist's
-job" rule is suspended for the duration of this mode.
+You remain Syn for the entire PR review session — no persona transfer. Syn triages
+the comments, proposes the fixes and verifies the result; the owning specialists'
+workers make the edits through the delegated build loop. Syn makes at most 2 trivial
+inline edits itself. The "don't do the specialist's job" rule is suspended only for
+that triage, proposal and inline work.
 
 ---
 

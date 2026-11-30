@@ -8,6 +8,7 @@ const schema = require('../../core/schema/gate-request.schema.json');
 const gates = require('../gates');
 const tier1 = require('../gates/tier1');
 const policyMod = require('../gates/policy');
+const series = require('../gates/series');
 const { parseValidationSection, checkValidation, _internals } = require('../lib/validation');
 
 const { ERROR_DESCRIPTIONS } = _internals;
@@ -90,7 +91,7 @@ function normPhase(p) { return typeof p === 'string' && /^\d+$/.test(p) ? Number
 
 module.exports = defineTool({
   name: 'gate_request',
-  description: 'Request a human gate at the end of a phase. Opens (or re-opens) a pending gate owned by your switch frame; you cannot confirm it. After calling, stop and wait for the user to confirm. With `validates`, the record must contain a complete `## Validation` section. A confirmed gate returns "already confirmed" and is never reopened. Pass `targets` (project-root-relative paths) to record the deliverable locations the user is confirming at this gate; confirmed targets are included in the gate\'s git snapshot. Pass `plan_approval: "<run>"` to make this gate the plan approval for that run under the `plan` gate policy (a new run needs a fresh approval). Pass `requires_human: true` for a gate that must always be confirmed by a human, whatever the gate policy (e.g. adopting autonomous-research results).',
+  description: 'Request a human gate at the end of a phase. Opens (or re-opens) a pending gate owned by your switch frame; you cannot confirm it. After calling, stop and wait for the user to confirm. With `validates`, the record must contain a complete `## Validation` section. A confirmed gate returns "already confirmed" and is never reopened. Pass `targets` (project-root-relative paths) to record the deliverable locations the user is confirming at this gate; confirmed targets are included in the gate\'s git snapshot. Pass `plan_approval: "<run>"` to make this gate the plan approval for that run under the `plan` gate policy (a new run needs a fresh approval). Pass `requires_human: true` for a gate that must always be confirmed by a human, whatever the gate policy (e.g. adopting autonomous-research results). Pass `series: "<name>"` on kind=confirm gates of one walk (e.g. a PR review) so the form can offer "approve this and the rest of the series"; later confirm gates in an approved series are confirmed without a prompt.',
   inputSchema: schema,
   async handler(args, ctx) {
     if (!ctx.sessionKey || !ctx.state) throw new Error('gate_request requires a resolved session');
@@ -100,6 +101,7 @@ module.exports = defineTool({
     const session = { root: ctx.root, sessionKey: ctx.sessionKey, state: ctx.state };
     const phase = normPhase(args.phase);
     const targets = normTargets(args.targets);
+    if (args.series && args.kind !== 'confirm') throw new Error('series is only allowed on kind=confirm gates');
     const cq = copyNote(session);
     const both = (text, data) => bothBase(cq.text ? `${text}\n${cq.text}` : text, { ...data, copy_queue: cq.queue, ...(cq.stuck.length ? { copy_stuck: cq.stuck } : {}) });
 
@@ -123,6 +125,7 @@ module.exports = defineTool({
       validates: args.validates || null, targets,
       ...(args.plan_approval ? { plan_run: args.plan_approval } : {}),
       ...(args.requires_human ? { requires_human: true } : {}),
+      ...(args.series ? { series: args.series } : {}),
     });
 
     let replayed = null;
@@ -150,19 +153,46 @@ module.exports = defineTool({
       return both(`Gate ${d.id} (${d.kind}) ${msg}.`, { result: pol.mode === 'notice' ? 'notice' : 'recorded_evidence', gate_id: d.id, kind: d.kind, phase: d.phase, status: 'confirmed', commit: c, tier: d.proof && d.proof.tier });
     }
 
+    // Series grant: a human approved "the rest of the series" in an earlier form, so this confirm gate needs no prompt.
+    // That intentionally satisfies requires_human gates too, because the grant itself came from a human form.
+    const inSeries = entry.kind === 'confirm' && entry.series;
+    if (inSeries) {
+      const grant = await series.consume(session, entry.series, frame);
+      if (grant) {
+        const ts = new Date().toISOString();
+        const { entry: done, commit } = await gates.confirmGate(session, entry.id, { decision: 'confirmed', proof: { tier: 'series', level: 1, series: entry.series, approved_by: grant.gate_id, ts } });
+        return both(`Gate ${done.id} confirmed under series ${entry.series} (approved at ${grant.gate_id}; ${grant.used}/${grant.max} used). Proceed.`, { result: 'confirmed', gate_id: done.id, kind: done.kind, phase: done.phase, status: 'confirmed', commit: commit || done.commit || null, tier: 'series', series: entry.series, approved_by: grant.gate_id });
+      }
+    }
+
     // Tier 3 mark (reply must be newer than this request). Missing module is tolerated; other errors are not.
     let tier3 = null;
     try { tier3 = require('../gates/tier3'); } catch (e) { if (!(e && e.code === 'MODULE_NOT_FOUND' && /tier3/.test(e.message))) throw e; }
     if (tier3) await tier3.markRequest(session, entry.id);
+
+    // Chat-first: skip the form when the UserPromptSubmit hook has recorded prompts, so a chat reply can be verified.
+    let chatFallback = null;
+    if (args.confirm_via === 'chat') {
+      if (Number.isInteger(ctx.state.read('hooks').promptSeq)) {
+        return both(`Gate ${entry.id} is pending (chat confirmation). Now write the full proposal as your FINAL chat message (do not call further tools this turn) and end the turn. When the user replies, call gate_confirm(id="${entry.id}", decision=..., user_reply=<their whole message verbatim>). Never confirm without a fresh user reply.`,
+          { result, gate_id: entry.id, kind: entry.kind, phase: entry.phase, status: 'pending', frame: entry.frame, confirm_via: 'chat' });
+      }
+      chatFallback = 'no UserPromptSubmit record in this session; chat replies cannot be verified, using the form';
+    }
 
     // Tier 1: MCP elicitation form, per call.
     const el = await tier1.elicitGate(ctx, entry);
     if (el.outcome === 'approved') {
       const { entry: done, commit } = await gates.confirmGate(session, entry.id, { decision: 'confirmed', proof: { tier: 'elicitation', level: 1, ts: new Date().toISOString(), action: 'accept' }, ...(el.note ? { note: el.note } : {}) });
       const c = commit || done.commit || null;
-      return both(`Gate ${done.id} confirmed by the user (form). It is confirmed; proceed with the next phase.${el.note ? `\nUser note: ${el.note}` : ''}`, { result: 'confirmed', gate_id: done.id, kind: done.kind, phase: done.phase, status: 'confirmed', commit: c, tier: 'elicitation' });
+      let granted = null;
+      if (inSeries && el.series) {
+        granted = await series.grant(session, entry.series, { gateId: entry.id, frame, max: series.DEFAULT_MAX, ttlMs: series.DEFAULT_TTL_MS });
+      }
+      return both(`Gate ${done.id} confirmed by the user (form). It is confirmed; proceed with the next phase.${el.note ? `\nUser note: ${el.note}` : ''}${granted ? `\nSeries ${entry.series} approved: later confirm gates in it are confirmed without a prompt (max ${granted.max}, expires in 2 h, revoked by any 'request changes').` : ''}`, { result: 'confirmed', gate_id: done.id, kind: done.kind, phase: done.phase, status: 'confirmed', commit: c, tier: 'elicitation', ...(granted ? { series_granted: entry.series } : {}) });
     }
     if (el.outcome === 'changes') {
+      if (inSeries) await series.revoke(session, entry.series);
       const { entry: done } = await gates.confirmGate(session, entry.id, { decision: 'changes_requested', note: el.note, proof: { tier: 'elicitation', level: 1, ts: new Date().toISOString(), action: 'accept' } });
       return both(`The user requested changes to gate ${done.id}. Note: ${el.note}\nRevise the work, then call gate_request again.`, { result: 'changes_requested', gate_id: done.id, kind: done.kind, phase: done.phase, status: done.status, note: el.note, tier: 'elicitation' });
     }
@@ -175,11 +205,13 @@ module.exports = defineTool({
       'Once the user confirms, call the next step (load the next phase).');
     if (!advancing) lines.push(`Note: a ${entry.kind} gate is non-advancing; confirming it does not commit.`);
     if (replayed) lines.push(`(${replayed})`);
+    if (chatFallback) lines.push(`Note: ${chatFallback}.`);
     return both(lines.join('\n'), {
       result, gate_id: entry.id, kind: entry.kind, phase: entry.phase, status: 'pending', frame: entry.frame,
       confirm: { milestone: 'A', how },
       ...(replayed ? { note: replayed } : {}),
       ...(configError ? { config_error: configError, policy: 'strict' } : {}),
+      ...(chatFallback ? { chat_fallback: chatFallback } : {}),
     });
   },
 });
