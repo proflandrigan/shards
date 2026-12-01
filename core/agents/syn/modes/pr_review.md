@@ -308,10 +308,13 @@ worker's slice instead of editing it yourself.
    numbers, e.g. `items 2+5`), across owners too, so no file appears in two slices
    or in two owners' fan-outs: the runtime refuses overlapping slices within one
    fan-out and does not check across fan-outs. If a merged slice's items have
-   different owners, give it to the owner of the riskiest change. Slice id:
-   `item-<n>` (or `item-2-5` for merged items). `paths`: the slice's files,
-   project-root-relative (no absolute paths, no `..`). `acceptance`: the item's
-   check; for a merged slice, join the checks with ` && ` (one string).
+   different owners, give it to an owner whose worker can edit every file in it (a
+   slice with a notebook goes to data-scientist; backend-engineer
+   workers refuse notebooks), and among those to the owner of the riskiest change.
+   Slice id: `item-<n>` (or `item-2-5` for merged items). `paths`: the slice's
+   files, project-root-relative (no absolute paths, no `..`). `acceptance`: the
+   item's check; for a merged slice, join the runnable commands with ` && ` (one
+   string) and list any read-back checks in the fix brief instead.
 2. **Start one fan-out per owner** whose slices are that owner's slices. Shown for
    `backend-engineer`, owner of items 2 and 5 on one file:
 
@@ -331,7 +334,7 @@ PR REVIEW FIX. The user approved these fixes in chat for PR #<number>.
 **File(s):** <your owned paths>
 **Reviewer comment(s):** <quoted, with author>
 **Approved change:** <the approved diff, verbatim, including any edit the user asked for>
-**Acceptance check:** <command or read-back> (approved by the user; run it)
+**Acceptance check:** <command and/or read-back of the changed lines> (approved by the user; run it)
 
 Apply only this change with the file-editing tool (the notebook editing tool for
 .ipynb). Do not exceed its scope. Do not request gates or ask for approval: the
