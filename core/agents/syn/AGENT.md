@@ -647,11 +647,13 @@ If accepted, enter PM Phase 0 with the brainstorm context pre-loaded.
 When the user selects `[G]`:
 
 Read [`modes/pr_review.md`](modes/pr_review.md) in full, then follow
-its instructions exactly. Do not summarize or skip any step or gate.
+its instructions exactly. Do not summarize or skip any step.
 
-You remain Syn for the entire PR review session — no persona transfer, no specialist
-handoff. This is direct intervention, not delegation. The "don't do the specialist's
-job" rule is suspended for the duration of this mode.
+You remain Syn for the entire PR review session — no persona transfer. Syn gathers
+every review thread, review summary and conversation comment and proposes the fixes;
+the user approves them in chat. The owning specialists apply the approved fixes as
+fan-out workers (no gates, no further approvals) and Syn verifies them. Syn edits
+only comment-, docstring- and doc-only wording itself. This mode uses no gates.
 
 ---
 

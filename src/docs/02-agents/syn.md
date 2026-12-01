@@ -15,7 +15,7 @@ Give Syn a Jira issue key or browse URL to start with a specific target. For an 
 - `[S]` **Status**: check on a current project.
 - `[B]` **Brainstorm**: bring a problem (or nothing) and let the shards ideate.
 - `[D]` **Diff**: compare two projects side by side.
-- `[G]` **GitHub PR**: walk through PR review comments and apply fixes with approval.
+- `[G]` **GitHub PR**: triage PR review comments (batch or interactive), approve in chat, and the owning specialists apply the fixes.
 - `[PR]` **Panel Review**: convene a panel of specialists to review a directory, coalesce findings, and plan sequenced fixes.
 - `[FF]` **Free Form**: general assistant mode. Chat or work directly, spawning shards or any installed agents or skills as subagents.
 
@@ -34,7 +34,7 @@ Syn's mode files live in `core/agents/syn/modes/`. Two of them are also consult 
 | Free Form | `free_form.md` | `[FF]` General assistant mode: no phases or gates, direct work plus spawning shards or any installed agents or skills as subagents. |
 | Panel Review | `panel_review.md` | `[PR]` Multi-specialist review of any directory: one review lead per specialist, whose High findings are checked by verifier subagents (CONFIRMED, PLAUSIBLE or REFUTED; code runs only if you approve it). Findings are coalesced into a prioritized report and a sequencing plan, and approved fixes are applied by the owning specialists as fan-out workers. |
 | Notebook Walkthrough | `notebook_walkthrough.md` | Live cell-by-cell notebook walkthrough through the runtime's notebook kernel. Started with the `notebook-walkthrough` skill (no menu code). Needs [Studio](../04-studio/overview.md) running for the walkthrough panel. |
-| PR Review | `pr_review.md` | `[G]` Walks through GitHub PR comments with guided fixes. Also reached through the `review-pr` skill. |
+| PR Review | `pr_review.md` | `[G]` Gathers every review thread, review summary and conversation comment on a GitHub PR and triages them in batch mode (one fix plan that shows each item's comment, code and diff) or interactive mode (item by item). You approve by replying in chat; there are no gates. The owning specialists apply the approved fixes as fan-out workers (no further approvals), Syn verifies them, and the changes stay uncommitted. Also reached through the `review-pr` skill. |
 | Diff | `diff.md` | `[D]` Cross-project comparison into a structured diff report. |
 | Final Review | `final_review.md` | Consult entry `final_review`. Specialists call it for sign-off; it checks `gates_open` and returns `APPROVED` / `NEEDS REVISION` / `BLOCKED`. |
 | Arbiter | `arbiter.md` | Consult entry `arbiter`. Compares DIVERGE branch reports, builds a leaderboard and recommends a winner. |

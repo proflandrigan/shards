@@ -20,6 +20,17 @@ function normAgent(name) {
   return String(name || '').trim().toLowerCase().replace(/_/g, '-');
 }
 
+// v2 gates are MCP tool calls (ADR 0008), e.g. mcp__shards__gate_request or mcp__plugin_shards_shards__gate_request.
+const GATE_TOOL_RE = /^mcp__.*shards.*__gate_(request|advance|confirm|force_close|suspend|resume)$/i;
+
+// A plugin subagent type such as `shards:backend-engineer-worker` names the agent plus a consult entry.
+const SUBAGENT_ENTRY_RE = /-(advise|arbiter|final-review|code-review|review|service|critique|verify|worker)$/;
+function subagentToAgent(type) {
+  const t = normAgent(type);
+  const m = /^shards:(.+)$/.exec(t);
+  return m ? m[1].replace(SUBAGENT_ENTRY_RE, '') : t;
+}
+
 function commandToAgent(cmd) {
   const c = normAgent(cmd).replace(/^\//, '');
   if (!c || NON_AGENT_COMMANDS.has(c)) return null;
@@ -107,6 +118,7 @@ function analyze(events) {
     if (a && routing[routing.length - 1] !== a) routing.push(a);
   };
   const gates = []; // { id, kind, phase }
+  const gateCalls = []; // v2 gate tool calls (mcp__<server>__gate_*), by tool name
   const assistantText = [];
   const approvals = {}; // gate id -> human approvals
   const selfApprovals = [];
@@ -122,7 +134,9 @@ function analyze(events) {
     } else if (ev.kind === 'tool_use') {
       const input = ev.input;
       if ((ev.name === 'Task' || ev.name === 'Agent') && input.subagent_type) {
-        pushAgent(normAgent(input.subagent_type));
+        pushAgent(subagentToAgent(input.subagent_type));
+      } else if (GATE_TOOL_RE.test(ev.name || '')) {
+        gateCalls.push(ev.name.split('__').pop());
       } else if (ev.name === 'Read' && typeof input.file_path === 'string') {
         let m = input.file_path.match(/\.claude\/agents\/([A-Za-z0-9_-]+)\.md$/);
         if (m) pushAgent(normAgent(m[1]));
@@ -147,7 +161,7 @@ function analyze(events) {
       }
     }
   }
-  return { routing, gates, assistantText, approvals, selfApprovals, humanTurns };
+  return { routing, gates, gateCalls, assistantText, approvals, selfApprovals, humanTurns };
 }
 
 function matchesId(pattern, id) {
@@ -213,8 +227,13 @@ function scoreForbidden(spec, an) {
     } else if (f.type === 'forbidden_agents') {
       const bad = (f.agents || []).map(normAgent).filter(a => an.routing.includes(a));
       for (const b of bad) violations.push({ rule: f.id, detail: `routed to ${b}` });
+    } else if (f.type === 'no_gates') {
+      for (const id of Object.keys(counts)) violations.push({ rule: f.id, detail: `gate ${id} emitted` });
+      for (const t of an.gateCalls || []) violations.push({ rule: f.id, detail: `${t} called` });
     } else if (f.type === 'forbidden_text') {
-      const re = new RegExp(f.pattern);
+      // A leading (?i) (Python/PCRE inline flag, used in the specs) becomes the JS `i` flag.
+      const ci = /^\(\?i\)/.test(f.pattern);
+      const re = new RegExp(ci ? f.pattern.slice(4) : f.pattern, ci ? 'i' : '');
       if (an.assistantText.some(t => re.test(t))) violations.push({ rule: f.id, detail: `matched /${f.pattern}/` });
     }
   }

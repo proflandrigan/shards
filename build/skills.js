@@ -63,7 +63,7 @@ function utilitySkills(target) {
   const m = new Map();
   m.set('skills/agents/SKILL.md', agentsSkill(target));
   m.set('skills/brainstorm/SKILL.md', directModeSkill('brainstorm', 'Start a Shards brainstorm session: Syn gathers context, polls the relevant specialists and synthesizes ideas.', 'Brainstorm', 'syn', MODE_FILES.brainstorm[0], target, 'Phase 0'));
-  m.set('skills/review-pr/SKILL.md', directModeSkill('review-pr', 'Walk through GitHub PR review comments with guided fixes: Syn reads each comment, proposes a change and applies it with your approval.', 'PR review', 'syn', MODE_FILES['review-pr'][0], target, 'Step 0'));
+  m.set('skills/review-pr/SKILL.md', directModeSkill('review-pr', 'Triage every GitHub PR review thread, review summary and conversation comment, in batch (one fix plan showing each item) or interactively (item by item). Approve by replying in chat; the owning specialists apply the fixes and Syn verifies them.', 'PR review', 'syn', MODE_FILES['review-pr'][0], target, 'Phase 0'));
   m.set('skills/notebook-walkthrough/SKILL.md', notebookSkill(target));
   m.set('skills/resume/SKILL.md', resumeSkill(target));
   m.set('skills/end/SKILL.md', endSkill(target));

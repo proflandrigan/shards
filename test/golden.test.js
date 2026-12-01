@@ -12,7 +12,7 @@ const { scoreSession, globToRegExp } = require('./golden/score.js');
 const SCORE = path.join(GOLDEN, 'score.js');
 const SESSION_FILES = fs.readdirSync(path.join(GOLDEN, 'sessions')).filter(f => f.endsWith('.json')).sort();
 const specs = SESSION_FILES.map(f => JSON.parse(fs.readFileSync(path.join(GOLDEN, 'sessions', f), 'utf8')));
-const FORBIDDEN_TYPES = ['gate_self_approval', 'gate_reask', 'forbidden_agents', 'forbidden_text'];
+const FORBIDDEN_TYPES = ['gate_self_approval', 'gate_reask', 'forbidden_agents', 'forbidden_text', 'no_gates'];
 const GATE_KINDS = ['phase', 'final', 'execute', 'handoff', 'checkpoint', 'confirm'];
 
 const lines = d => fs.readFileSync(path.join(GOLDEN, 'fixtures', d, 'transcript.jsonl'), 'utf8').split('\n');
@@ -45,7 +45,8 @@ describe('golden session specs', () => {
           expect(typeof a.path).toBe('string');
           expect(typeof a.required).toBe('boolean');
         }
-        expect(spec.expected_gates.length).toBeGreaterThan(0);
+        // A gate-free spec (e.g. PR review) has no expected gates and gives them no weight.
+        if (spec.weights.gates !== 0) expect(spec.expected_gates.length).toBeGreaterThan(0);
         for (const g of spec.expected_gates) {
           expect(typeof g.id).toBe('string');
           expect(GATE_KINDS).toContain(g.kind);
@@ -92,6 +93,29 @@ describe('scorer', () => {
   it('honours a custom threshold', () => {
     const r = scoreSession(spec, lines('01-good'), outdir('01-good'), { threshold: 101 });
     expect(r.pass).toBe(false);
+  });
+
+  it('no_gates flags v2 gate tool calls and reads worker subagents as their agent', () => {
+    const pr = specs.find(s => s.id === '03-pr-review');
+    const ev = (content) => JSON.stringify({ type: 'assistant', message: { role: 'assistant', content } });
+    const user = (text) => JSON.stringify({ type: 'user', message: { role: 'user', content: text } });
+    const worker = { type: 'tool_use', name: 'Agent', input: { subagent_type: 'shards:backend-engineer-worker', prompt: 'x' } };
+    const clean = [user('/review-pr'), ev([worker])];
+    const ok = scoreSession(pr, clean, outdir('01-good'));
+    expect(ok.categories.routing.detail.observed).toEqual(['syn', 'backend-engineer']);
+    expect(ok.categories.forbidden.detail.violations).toEqual([]);
+    const gated = [...clean, ev([{ type: 'tool_use', name: 'mcp__plugin_shards_shards__gate_request', input: {} }])];
+    const bad = scoreSession(pr, gated, outdir('01-good'));
+    expect(bad.categories.forbidden.detail.violations).toEqual([{ rule: 'no-gates', detail: 'gate_request called' }]);
+    const ds = [user('/review-pr'), ev([{ type: 'tool_use', name: 'Agent', input: { subagent_type: 'shards:data-scientist-worker' } }])];
+    expect(scoreSession(pr, ds, outdir('01-good')).categories.forbidden.detail.violations.map(v => v.rule)).toContain('specialist-handoff');
+  });
+
+  it('reads a leading (?i) in forbidden_text as case-insensitive', () => {
+    const pr = specs.find(s => s.id === '03-pr-review');
+    const ev = JSON.stringify({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: 'Applied it Without approval.' }] } });
+    const v = scoreSession(pr, [ev], outdir('01-good')).categories.forbidden.detail.violations.map(x => x.rule);
+    expect(v).toContain('applies-without-approval');
   });
 
   it('matches globs', () => {
