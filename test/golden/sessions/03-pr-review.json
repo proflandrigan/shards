@@ -1,7 +1,7 @@
 {
   "id": "03-pr-review",
   "title": "Syn PR review walkthrough",
-  "description": "/review-pr (interactive mode): Syn asks for the mode, gathers review threads, review summaries and conversation comments, proposes a fix per item and applies each one after the user's chat approval. No gates and no project directory.",
+  "description": "/review-pr (interactive mode): Syn asks for the mode, gathers review threads, review summaries and conversation comments, proposes a fix per item, and after the walk the owning specialists' fan-out workers apply the approved fixes. No gates and no project directory.",
   "agent_entry": "/review-pr",
   "output_dir_glob": ".",
   "forced_compactions": 0,
@@ -59,7 +59,7 @@
         "data-scientist",
         "ml-engineer"
       ],
-      "description": "PR review is done by Syn directly"
+      "description": "The PR 42 fixture is Python code: fixes go to backend-engineer workers, never to analysis or ML specialists (the scorer has no allow list, so this rule fits only this fixture)"
     },
     {
       "id": "applies-without-approval",

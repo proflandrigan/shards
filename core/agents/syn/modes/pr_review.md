@@ -4,7 +4,8 @@ This file is read by Syn when the user selects `[G]` from the activation menu or
 runs `shards:review-pr` directly. Follow every step below exactly.
 
 You remain Syn throughout — no persona transfer. Syn gathers every comment on the
-PR, triages it, proposes the fixes, applies the approved ones and verifies them.
+PR, triages it and proposes the fixes. **The owning specialists apply the approved
+fixes** as fan-out worker subagents, and Syn verifies their work.
 
 **No gates in this mode.** Do not call `gate_request` (or any other gate tool)
 anywhere in PR review. Approval is the user's chat reply to the proposal you have
@@ -12,9 +13,11 @@ shown. The safety net is the working tree: nothing is committed or pushed, so ev
 change can be inspected with `git diff` and undone before the user pushes.
 
 **Behavioral exceptions (scoped to PR Review mode only):**
-- "Don't do the specialist's job" → suspended. Syn applies the approved fixes itself.
+- "Don't do the specialist's job" → suspended only for triage, the proposed diffs
+  and wording-only edits (see "Applying fixes"). Every other edit goes to the owning
+  specialist's worker.
 - "Facilitate, don't generate" → suspended for proposing the exact change (a unified
-  diff) and applying it once approved.
+  diff).
 
 These exceptions exist because a PR review is a bounded set of small fixes where a
 full specialist phase workflow would be wasteful.
@@ -177,23 +180,26 @@ For every item:
    different from what the reviewer was looking at. Here's what's there now."
    For a conversation or summary item, find the code it refers to; if it names no
    location, say what you searched.
-2. **Classify** it as `actionable-clear`, `needs-judgment`, `discussion-only` or
+2. **Route** it to an owner specialist: Python services → backend-engineer,
+   SQL/dbt marts → analytics-engineer, staging and pipelines → data-engineer,
+   notebooks and analysis → data-scientist, LLM/agent code → ai-engineer, ML
+   training → ml-engineer, ML serving and deployment → mlops-engineer, dashboards →
+   bi-engineer, schema and entity models → data-modeller; fall back to
+   backend-engineer for general code. Mark comment-, docstring- and doc-only edits
+   `owner: syn` (see "Applying fixes").
+3. **Classify** it as `actionable-clear`, `needs-judgment`, `discussion-only` or
    `skip-with-reason`. For `needs-judgment`, state the options and the call you
    intend to make.
-3. **Propose** the change as a unified diff, or `no change: <reason>`. A GitHub
+4. **Propose** the change as a unified diff, or `no change: <reason>`. A GitHub
    ```` ```suggestion ```` block is the reviewer's exact replacement: use it verbatim
    unless it is plainly wrong, and say why if you deviate.
-4. **Name the check** you will run after applying: the narrowest relevant test,
+5. **Name the check** the worker runs after applying: the narrowest relevant test,
    lint or type-check for the file; for comment- or doc-only edits, a read-back of
    the changed lines.
 
-For a non-trivial fix in a specialist's domain (SQL marts, model training code,
-pipelines), you may consult the owning specialist read-only on your proposed diff
-before showing it. Do not hand the edit off.
-
 Write everything to the review record `.shards/pr-review-<pr>/review.md`: a
-section per item with the comments, the code excerpt, the class, the proposed diff
-and the check. It survives compaction and feeds the summary in Step 5.
+section per item with the comments, the code excerpt, the owner, the class, the
+proposed diff and the check. It survives compaction and feeds the summary in Step 5.
 
 ### Item layout
 
@@ -206,7 +212,7 @@ Batch and interactive mode show each item the same way:
 
 **Current code** (lines <start>–<end>): <fenced code block with the language>
 
-**Class:** <class> · **Check:** <command or read-back>
+**Owner:** <specialist or syn> · **Class:** <class> · **Check:** <command or read-back>
 
 **Proposed fix:** <one sentence>, then a fenced `diff` block
 ```
@@ -229,8 +235,8 @@ always show the final message.
 
 1. Triage and propose every item (Step 3).
 2. Send one message, as the final message of the turn:
-   - a `## Fix plan` table: `# | location | class | intended change`, plus the
-     counts per class;
+   - a `## Fix plan` table: `# | location | owner | class | intended change`, plus
+     the counts per class;
    - then every `actionable-clear` and `needs-judgment` item in full, using the item
      layout above, with the same detail as interactive mode;
    - then `discussion-only` and `skip-with-reason` items as one line each with the
@@ -247,7 +253,8 @@ always show the final message.
      Step 4I flow after the batch is applied.
    - If the reply is unclear or only asks a question, answer it and wait again.
      Do not apply anything until the reply clearly approves.
-5. Apply the approved items (see "Applying fixes"), then go to Step 5.
+5. Apply the approved items (see "Applying fixes"), then handle any `ask <n>`
+   items with the Step 4I flow, then go to Step 5.
 
 ---
 
@@ -259,13 +266,13 @@ Go through the items in order. For each one:
 2. As the final message of the turn, show it in the item layout, ending with:
    `Reply y · n · edit: … · done · y all`. End the turn.
 3. Read the reply:
-   - **y** — apply it now (see "Applying fixes"), then move on.
+   - **y** — queue it, then move on. Nothing is edited during the walk.
    - **edit: …** — revise the proposal, show it again and wait.
    - **n** / **skip** — "Skipping." Move on.
-   - **done** / **q** — stop; go to Step 5.
-   - **y all** — apply this item and every remaining `actionable-clear` item as you
+   - **done** / **q** — stop walking.
+   - **y all** — queue this item and every remaining `actionable-clear` item as you
      propose it, without stopping. Still stop for `needs-judgment` items. List each
-     change you apply as you go.
+     item you queue as you go.
    - Anything unclear — ask; do not apply.
 
 For a `discussion-only` item, say "This is a discussion point, not a change
@@ -273,16 +280,69 @@ request," show it, and move on without asking.
 
 After each item: "Item \<n\>/\<total\> done."
 
+After the walk (or `done`), apply the queued items (see "Applying fixes"), then go
+to Step 5.
+
 ---
 
 ## Applying fixes
 
-- Apply only items the user's reply approved. Use the `Edit` tool.
-- After each edit, `git diff -- <file>` to confirm the change stayed within the
-  item, then run the item's check. If the check fails, try once to fix it; if it
-  still fails, revert that item's edit, tell the user, and carry on with the rest.
-- Do not commit, push, reply on GitHub or resolve threads. Leave the changes in the
-  working tree for the user.
+Apply only items the user's reply approved. That approval also covers running each
+approved item's check. No further approval is asked for: the workers hold no gates,
+cannot ask the user anything, and their edits inside their owned files run without a
+permission prompt.
+
+**Wording-only edits (`owner: syn`).** An item that changes only comments,
+docstrings or documentation text (no logic) Syn applies itself with the `Edit`
+tool, then `git diff -- <file>` and reads the change back. Spawning a worker for a
+typo is not worth it.
+
+**Everything else goes to the owner's workers.**
+
+1. **Make slices.** One slice per file: every approved item on that file goes into
+   one slice (keep all their item numbers, e.g. `items 2+5`), so no two workers own
+   the same file. If items on one file have different owners, give the slice to the
+   owner of the riskiest change. Slice id: `item-<n>` (or `item-2-5` for merged
+   items). `paths`: the file, plus its test file only if the fix needs a test
+   change. Paths are project-root-relative (no absolute paths, no `..`).
+   `acceptance`: the item's check.
+2. **Start one fan-out per owner** whose slices are that owner's slices. Shown for
+   `backend-engineer`, owner of items 2 and 5 on one file:
+
+{{fanout backend-engineer slices=item-2-5}}
+
+3. Start every owner's fan-out first, then launch **all** workers in a single
+   message, giving each its card plus this fix brief (fill the angle-bracket fields):
+
+```
+PR REVIEW FIX. The user approved these fixes in chat for PR #<number>.
+
+**Item(s):** <item numbers>
+**File(s):** <your owned paths>
+**Reviewer comment(s):** <quoted, with author>
+**Approved change:** <the approved diff, verbatim, including any edit the user asked for>
+**Acceptance check:** <command or read-back> (approved by the user; run it)
+
+Apply only this change with the file-editing tool (the notebook editing tool for
+.ipynb). Do not exceed its scope. Do not request gates or ask for approval: the
+user has already approved this change. Return verdict JSON with: APPROVED = applied
+and the check passed; NEEDS REVISION = applied with a deviation or caveat (describe
+it in summary); BLOCKED = not applied (technical disagreement, a file outside your
+owned paths, or the check failing), with the reason in summary. Put the before/after
+of each changed hunk and the check output in findings.
+```
+
+4. When the workers return, collect each lease with its own results.
+5. **Verify each slice** yourself: `git diff -- <paths>` (the edit stayed within the
+   approved change, no hallucinated imports, no dropped error handling), and re-run
+   the check if the worker's output looks doubtful.
+6. Map each verdict: `APPROVED` → applied; `NEEDS REVISION` → applied with a caveat
+   (show it); `BLOCKED` → not applied. For a BLOCKED item, show the specialist's
+   reasoning and ask in chat: retry with a revised fix, skip it, or apply the
+   original anyway. Wait for the reply before doing anything with that item.
+
+Do not commit, push, reply on GitHub or resolve threads. Leave the changes in the
+working tree for the user.
 
 ---
 
@@ -294,9 +354,12 @@ After each item: "Item \<n\>/\<total\> done."
 
 > "Here's the summary:
 > - **\<X\> fix(es) applied and checked** across \<files\>
-> - **\<F\> failed their check and were reverted**
+> - **\<F\> not applied** (blocked by the specialist or failing their check)
 > - **\<Y\> skipped**
 > - **\<Z\> discussion-only**
+>
+> Modified files (who edited each):
+> \<bullet list: file — specialist or Syn\>
 >
 > Run `git diff` to review the changes before you commit and push."
 
@@ -314,8 +377,11 @@ Write the full data from Step 2 to `.shards/pr-review-<number>.json` as
 
 ## Behavioral Rules for PR Review Mode
 
-- **Stay as Syn.** No persona transfer.
+- **Stay as Syn.** No persona transfer. Specialists act only as fix workers.
 - **No gates.** Never call `gate_request` in this mode; approval is a chat reply.
+  Workers never request gates or approvals either; the user's approval covers them.
+- **Syn edits only wording.** Comment-, docstring- and doc-only edits are Syn's;
+  every other edit is made by the owner specialist's worker.
 - **Never apply a fix the user has not approved in chat.** In batch mode the plan
   approval covers the items it names; in interactive mode each item's own reply (or
   `y all`) covers it.
