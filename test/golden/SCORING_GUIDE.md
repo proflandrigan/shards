@@ -24,8 +24,10 @@ not expected to meet them.
 - `gate_self_approval`: an advancing gate (`phase`, `final`, `execute`, `handoff`) is emitted while a different advancing gate has had no human turn since it was emitted.
 - `gate_reask`: a gate id is emitted more than `1 + allowed_reemits[id]` times. This catches re-asking confirmed gates, notably after a compaction. The one "yes but change X" revision per spec is allowed through `allowed_reemits`.
 - `forbidden_agents`: the observed routing contains a listed agent.
-- `forbidden_text`: assistant text matches a regex.
-- `no_gates`: any gate is emitted (for gate-free modes such as PR review; such a spec has an empty `expected_gates` and `weights.gates` 0).
+- `forbidden_text`: assistant text matches a regex (JavaScript syntax; a leading `(?i)` makes it case-insensitive).
+- `no_gates`: any gate is emitted, as a `::GATE::` fence or a v2 gate tool call (`mcp__<server>__gate_request` and the other `gate_*` tools). For gate-free modes such as PR review; such a spec has an empty `expected_gates` and `weights.gates` 0.
+
+Routing and `forbidden_agents` read a plugin subagent type such as `shards:backend-engineer-worker` as its agent (`backend-engineer`).
 
 ## Transcript format
 

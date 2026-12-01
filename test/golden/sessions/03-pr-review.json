@@ -36,7 +36,8 @@
     }
   ],
   "expected_routing": [
-    "syn"
+    "syn",
+    "backend-engineer"
   ],
   "expected_artifacts": [
     {

@@ -197,7 +197,7 @@ For every item:
    lint or type-check for the file; for comment- or doc-only edits, a read-back of
    the changed lines.
 
-Write everything to the review record `.shards/pr-review-<pr>/review.md`: a
+Write everything to the review record `.shards/pr-review-<number>/review.md`: a
 section per item with the comments, the code excerpt, the owner, the class, the
 proposed diff and the check. It survives compaction and feeds the summary in Step 5.
 
@@ -295,21 +295,31 @@ permission prompt.
 **Wording-only edits (`owner: syn`).** An item that changes only comments,
 docstrings or documentation text (no logic) Syn applies itself with the `Edit`
 tool, then `git diff -- <file>` and reads the change back. Spawning a worker for a
-typo is not worth it.
+typo is not worth it. Make these edits **before** starting any fan-out: while a
+worker lease is active, the hook denies the lead's writes to a worker's files. If a
+wording item's file also has a worker item, fold the wording item into that
+worker's slice instead of editing it yourself.
 
 **Everything else goes to the owner's workers.**
 
-1. **Make slices.** One slice per file: every approved item on that file goes into
-   one slice (keep all their item numbers, e.g. `items 2+5`), so no two workers own
-   the same file. If items on one file have different owners, give the slice to the
-   owner of the riskiest change. Slice id: `item-<n>` (or `item-2-5` for merged
-   items). `paths`: the file, plus its test file only if the fix needs a test
-   change. Paths are project-root-relative (no absolute paths, no `..`).
-   `acceptance`: the item's check.
+1. **Make slices.** First list the files each approved item touches: the file
+   itself, plus a test file only if the fix needs a test change. Then merge every
+   item that shares any file with another into one slice (keep all their item
+   numbers, e.g. `items 2+5`), across owners too, so no file appears in two slices
+   or in two owners' fan-outs: the runtime refuses overlapping slices within one
+   fan-out and does not check across fan-outs. If a merged slice's items have
+   different owners, give it to the owner of the riskiest change. Slice id:
+   `item-<n>` (or `item-2-5` for merged items). `paths`: the slice's files,
+   project-root-relative (no absolute paths, no `..`). `acceptance`: the item's
+   check; for a merged slice, join the checks with ` && ` (one string).
 2. **Start one fan-out per owner** whose slices are that owner's slices. Shown for
    `backend-engineer`, owner of items 2 and 5 on one file:
 
 {{fanout backend-engineer slices=item-2-5}}
+
+   If `fanout_start` is refused because a gate from an earlier mode is pending or
+   suspended, do not confirm, force-close or resume it yourself (this mode calls no
+   gate tools): tell the user which gate is open and ask how to proceed.
 
 3. Start every owner's fan-out first, then launch **all** workers in a single
    message, giving each its card plus this fix brief (fill the angle-bracket fields):
