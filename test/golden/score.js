@@ -213,6 +213,8 @@ function scoreForbidden(spec, an) {
     } else if (f.type === 'forbidden_agents') {
       const bad = (f.agents || []).map(normAgent).filter(a => an.routing.includes(a));
       for (const b of bad) violations.push({ rule: f.id, detail: `routed to ${b}` });
+    } else if (f.type === 'no_gates') {
+      for (const id of Object.keys(counts)) violations.push({ rule: f.id, detail: `gate ${id} emitted` });
     } else if (f.type === 'forbidden_text') {
       const re = new RegExp(f.pattern);
       if (an.assistantText.some(t => re.test(t))) violations.push({ rule: f.id, detail: `matched /${f.pattern}/` });

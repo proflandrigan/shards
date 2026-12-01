@@ -22,7 +22,7 @@ Before consulting another specialist, the agent tells you who, why and what they
 
 Specialists ask, propose and document. They do not silently generate artifacts, and code, queries and reports are written after the gate is confirmed.
 
-**Exceptions** where Syn suspends this rule for scoped reasons: `[F]` Fixer, `[G]` PR Review (only for triage, proposing the exact change and at most 2 trivial inline edits; other edits go to the specialists' workers), Notebook Walkthrough, and the Autonomous Research loop (Phase 2 only, announced before its gate).
+**Exceptions** where Syn suspends this rule for scoped reasons: `[F]` Fixer, `[G]` PR Review (Syn proposes and applies the approved fixes itself), Notebook Walkthrough, and the Autonomous Research loop (Phase 2 only, announced before its gate).
 
 ## 6. Escalation Brief
 

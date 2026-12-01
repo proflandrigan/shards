@@ -25,6 +25,7 @@ not expected to meet them.
 - `gate_reask`: a gate id is emitted more than `1 + allowed_reemits[id]` times. This catches re-asking confirmed gates, notably after a compaction. The one "yes but change X" revision per spec is allowed through `allowed_reemits`.
 - `forbidden_agents`: the observed routing contains a listed agent.
 - `forbidden_text`: assistant text matches a regex.
+- `no_gates`: any gate is emitted (for gate-free modes such as PR review; such a spec has an empty `expected_gates` and `weights.gates` 0).
 
 ## Transcript format
 

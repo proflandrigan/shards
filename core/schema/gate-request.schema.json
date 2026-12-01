@@ -64,18 +64,6 @@
       "type": "boolean",
       "description": "When true the gate always needs a human confirmation, under every gate policy: `plan` never turns it into a notice and `phase` never auto-records it as evidence (e.g. the AR Phase 3 adoption gate)."
     },
-    "series": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
-      "maxLength": 128,
-      "description": "Groups confirm gates of one walk (e.g. one PR review). Only kind=confirm gates may carry it. The form then offers 'Approve this and the rest of the series'."
-    },
-    "confirm_via": {
-      "type": "string",
-      "enum": ["form", "chat"],
-      "default": "form",
-      "description": "chat: no form is shown; after this call, write the full proposal as your final chat message and end the turn; the user's next message is relayed verbatim with gate_confirm."
-    },
     "targets": {
       "type": "array",
       "items": { "type": "string", "minLength": 1, "maxLength": 512 },

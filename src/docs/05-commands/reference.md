@@ -11,7 +11,7 @@ Nothing is published yet. Today you get these commands from a dev build (`claude
 | `/shards:syn` | Syn, the orchestrator. Triages your request, creates the project directory and specs, and hands off to a specialist. Also reaches Syn's modes (PM, panel review, fixer, and so on). |
 | `/shards:agents` | Lists the available agents: id, role, modes, description, switch command and consult subagent names. Calls the runtime `list_agents` tool; starts no agent. |
 | `/shards:brainstorm` | Syn gathers context, polls the relevant specialists and synthesizes ideas. Writes to `shards/brainstorm/`. |
-| `/shards:review-pr` | Syn triages GitHub PR review comments. Batch mode (the default offer) asks for one approved fix plan; interactive mode asks for approval per thread. You approve by replying in chat to the proposal. Specialists apply the approved fixes and Syn verifies them. |
+| `/shards:review-pr` | Syn gathers a PR's review threads, review summaries and conversation comments and proposes fixes. Batch mode (the default offer) shows one fix plan with each item's comment, code and diff; interactive mode goes item by item. You approve by replying in chat (no gates). Syn applies and checks the fixes and leaves them uncommitted. |
 | `/shards:notebook-walkthrough` | Interactive cell-by-cell walkthrough of a Jupyter notebook with a Shards agent. |
 | `/shards:resume` | Lists ended sessions and shows how to resume one. See [sessions](sessions.md). |
 | `/shards:end` | Ends the current session cleanly (writes a resume hint to `project-specs.md` when a specialist is active, then closes the session). See [sessions](sessions.md). |

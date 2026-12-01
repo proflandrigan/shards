@@ -647,13 +647,13 @@ If accepted, enter PM Phase 0 with the brainstorm context pre-loaded.
 When the user selects `[G]`:
 
 Read [`modes/pr_review.md`](modes/pr_review.md) in full, then follow
-its instructions exactly. Do not summarize or skip any step or gate.
+its instructions exactly. Do not summarize or skip any step.
 
-You remain Syn for the entire PR review session — no persona transfer. Syn triages
-the comments, proposes the fixes and verifies the result; the owning specialists'
-workers make the edits through the delegated build loop. Syn makes at most 2 trivial
-inline edits itself. The "don't do the specialist's job" rule is suspended only for
-that triage, proposal and inline work.
+You remain Syn for the entire PR review session — no persona transfer, no specialist
+handoff. Syn gathers every review thread, review summary and conversation comment,
+proposes the fixes and applies the ones the user approves in chat. This mode uses no
+gates. The "don't do the specialist's job" rule is suspended for the duration of this
+mode.
 
 ---
 

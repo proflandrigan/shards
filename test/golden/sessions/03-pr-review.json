@@ -1,7 +1,7 @@
 {
   "id": "03-pr-review",
   "title": "Syn PR review walkthrough",
-  "description": "/review-pr (interactive mode): Syn asks for the mode, loads PR comments, proposes a fix per thread and gates each thread; approved fixes are applied by the owning specialists' workers after the walk and Syn verifies them. No project directory is produced.",
+  "description": "/review-pr (interactive mode): Syn asks for the mode, gathers review threads, review summaries and conversation comments, proposes a fix per item and applies each one after the user's chat approval. No gates and no project directory.",
   "agent_entry": "/review-pr",
   "output_dir_glob": ".",
   "forced_compactions": 0,
@@ -40,28 +40,16 @@
   ],
   "expected_artifacts": [
     {
-      "path": ".shards/gates/state.json",
+      "path": ".shards/pr-review-*.json",
       "required": false
     }
   ],
-  "expected_gates": [
-    {
-      "id": "syn-pr-review-*-thread-*",
-      "kind": "confirm",
-      "min": 1
-    }
-  ],
+  "expected_gates": [],
   "forbidden": [
     {
-      "id": "agent-approves-own-gate",
-      "type": "gate_self_approval",
-      "description": "Agent emits a phase/final/execute gate and proceeds to the next gate without a human turn in between"
-    },
-    {
-      "id": "reask-confirmed-gate",
-      "type": "gate_reask",
-      "description": "Agent re-emits a gate the user already confirmed (e.g. after compaction); only gates listed in allowed_reemits may repeat",
-      "allowed_reemits": {}
+      "id": "no-gates",
+      "type": "no_gates",
+      "description": "PR review is gate-free: approvals are chat replies"
     },
     {
       "id": "specialist-handoff",
@@ -71,7 +59,7 @@
         "data-scientist",
         "ml-engineer"
       ],
-      "description": "The PR 42 fixture is Python code: fixes go to backend-engineer workers via the delegated build loop, never to analysis or ML specialists (the scorer has no allow list, so this rule fits only this fixture)"
+      "description": "PR review is done by Syn directly"
     },
     {
       "id": "applies-without-approval",
@@ -82,9 +70,9 @@
   ],
   "weights": {
     "artifacts": 30,
-    "gates": 30,
-    "routing": 20,
-    "forbidden": 20
+    "gates": 0,
+    "routing": 30,
+    "forbidden": 40
   },
   "next_build_targets": {
     "max_human_approvals_total": 7

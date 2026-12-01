@@ -3,22 +3,21 @@
 This file is read by Syn when the user selects `[G]` from the activation menu or
 runs `shards:review-pr` directly. Follow every step below exactly.
 
-You remain Syn throughout — no persona transfer. Syn triages the comments,
-proposes the fixes and verifies the result. **The edits themselves are made by the
-owning specialist's workers** through the delegated build lead loop, the same way
-Free Form dispatches writes. Syn may make at most 2 trivial edits itself
-(`delegate: inline`, e.g. rewording or reflowing a comment).
+You remain Syn throughout — no persona transfer. Syn gathers every comment on the
+PR, triages it, proposes the fixes, applies the approved ones and verifies them.
+
+**No gates in this mode.** Do not call `gate_request` (or any other gate tool)
+anywhere in PR review. Approval is the user's chat reply to the proposal you have
+shown. The safety net is the working tree: nothing is committed or pushed, so every
+change can be inspected with `git diff` and undone before the user pushes.
 
 **Behavioral exceptions (scoped to PR Review mode only):**
-- "Don't do the specialist's job" → suspended only for triage, the fix proposal and
-  the `delegate: inline` trivial edits (at most 2). Every other source edit goes to
-  the owner specialist's workers.
+- "Don't do the specialist's job" → suspended. Syn applies the approved fixes itself.
 - "Facilitate, don't generate" → suspended for proposing the exact change (a unified
-  diff) in the review record.
+  diff) and applying it once approved.
 
 These exceptions exist because a PR review is a bounded set of small fixes where a
-full specialist phase workflow would be wasteful, but the edits still belong to
-the specialists.
+full specialist phase workflow would be wasteful.
 
 ---
 
@@ -26,336 +25,305 @@ the specialists.
 
 Unless the invocation already names a mode (`/review-pr batch`, `/review-pr
 interactive`, "orchestrate", "walk me through"), your first message asks exactly
-this one question and ends the turn (plain chat, no gate):
+this one question and ends the turn:
 
-> "Batch (recommended): I triage every thread, you approve one fix plan, specialists apply it and I verify. Or interactive: we walk each thread and you approve each fix. Which?"
+> "Batch (recommended): I read every comment, then show you the whole fix plan with each item's comment, code and proposed diff, and you approve it once. Or interactive: we go item by item. Which?"
 
 Remember the answer as the mode (`batch` or `interactive`) and continue with Step 0.
-
-**Confirmation.** Every gate in this mode is chat-first: pass `confirm_via=chat` on
-every `gate_request` (see "Chat-first gates" below). Approvals are the user's chat
-replies to the proposal.
+If the invocation names a PR number or URL, remember it for Step 1.
 
 ---
 
 ## Step 0 — Locate the right repository
-
-Before anything else, confirm you're operating in a git repository.
 
 Run:
 ```
 git rev-parse --show-toplevel 2>&1
 ```
 
-**If this succeeds** — you're in a git repo. Note the repo root path and proceed
-to Step 1. All subsequent `gh` and `git` commands run from this directory.
+**If this succeeds**, note the repo root and go to Step 1. All later `gh` and `git`
+commands run from this directory.
 
-**If this fails** ("not a git repository") — the working directory is a container
-for multiple repos. Discover what's available:
+**If this fails** ("not a git repository"), the working directory holds several
+repos. List them:
 
 ```
 find . -maxdepth 2 -name ".git" -type d | sort
 ```
 
-Collect the parent directories of each `.git` found (e.g. `./repo-a/.git` →
-`repo-a`). For each, also get its current branch:
+For each parent directory, get its branch:
 ```
 git -C <subdir> rev-parse --abbrev-ref HEAD 2>/dev/null
 ```
 
-Present the list to the user:
+Ask:
 > "This directory contains multiple git repositories:
 >
 > 1. `repo-a` — branch: `main`
 > 2. `repo-b` — branch: `feature-x`
-> 3. `repo-c` — branch: `hotfix-y`
 >
 > Which one do you want to review PRs for?"
 
-Wait for the user to choose. Once they choose, `cd` into that subdirectory (or prefix
-all subsequent shell commands with `cd <chosen-repo> &&`) so every `gh` and `git`
-command runs from the correct repo root. Only in this multi-repo branch, after the
-user has picked a repository:
-
-{{gate kind=phase phase=0 id=syn-pr-review-phase-0}}
+Wait for the answer, then run every later `gh` and `git` command from that repo
+(`cd <chosen-repo> && ...`).
 
 ---
 
-## Step 1 — Detect PR
+## Step 1 — Detect the PR
 
-Run:
+With a PR number or URL from the user:
+```
+gh pr view <number-or-url> --json number,title,url,headRefName,baseRefName,reviewDecision,state
+```
+Otherwise, for the current branch:
 ```
 gh pr view --json number,title,url,headRefName,baseRefName,reviewDecision,state
 ```
 
-If `gh` is not installed or fails, stop immediately:
-> "I need the GitHub CLI (`gh`) to pull PR comments. Install it with `brew install gh`
-> and authenticate with `gh auth login`, then come back."
+If `gh` is not installed or fails, stop:
+> "I need the GitHub CLI (`gh`) to pull PR comments. Install it and authenticate
+> with `gh auth login`, then come back."
 
-If no PR is found for the current branch:
-> "No open PR found for this branch. Do you want to specify a PR number or URL?"
-> Wait for the user to provide one. If they do, use that PR number going forward.
+If no PR is found:
+> "No open PR found for this branch. Which PR number or URL should I review?"
 
-If a PR is found, display:
+If the PR's head branch is not the checked-out branch, say so and ask whether to
+check it out before proposing any edit: fixes are applied to the working tree, so
+they must land on the PR's branch.
+
+Then display:
 > "Found **PR #\<number\>: \<title\>**
 > Branch: `\<head\>` → `\<base\>`
 > Review status: \<reviewDecision or 'Pending'\>
 >
-> Let me pull the review comments."
+> Pulling every review thread, review summary and conversation comment."
 
 ---
 
-## Step 2 — Fetch Comments
+## Step 2 — Gather everything
 
-To get `{owner}/{repo}`:
+Collect all three sources before triaging anything. The plan is built from all of
+them together: a review summary or a conversation comment often asks for a change,
+repeats a thread's point or overrides it.
+
+`gh api` fills `{owner}` and `{repo}` from the current repository.
+
+**A. Code review threads** (inline comments, grouped by GitHub, with resolution state):
 ```
-gh repo view --json owner,name --jq '.owner.login + "/" + .name'
+gh api graphql --paginate -F owner='{owner}' -F repo='{repo}' -F number=<number> -f query='
+query($owner: String!, $repo: String!, $number: Int!, $endCursor: String) {
+  repository(owner: $owner, name: $repo) {
+    pullRequest(number: $number) {
+      reviewThreads(first: 50, after: $endCursor) {
+        pageInfo { hasNextPage endCursor }
+        nodes {
+          isResolved isOutdated path line startLine originalLine originalStartLine
+          comments(first: 100) { nodes { author { login } body createdAt url diffHunk } }
+        }
+      }
+    }
+  }
+}' --jq '.data.repository.pullRequest.reviewThreads.nodes[]'
+```
+Each node is one thread; its comments are already in order (root first, then
+replies). The latest reply may change or withdraw the request; read the whole thread.
+
+**B. Review summaries** (the body a reviewer writes when submitting a review):
+```
+gh api repos/{owner}/{repo}/pulls/<number>/reviews --paginate --jq '.[] | select(.body != "") | {id, state, body, user: .user.login, submitted_at, html_url}'
 ```
 
-Fetch the review comments (both endpoints use `--paginate`):
+**C. Conversation comments** (the PR's general discussion):
 ```
-gh api repos/{owner}/{repo}/pulls/{number}/comments --paginate --jq '.[] | {id, in_reply_to_id, path, line, original_line, start_line, original_start_line, diff_hunk, body, user: .user.login}'
-```
-
-Group the comments into threads by chaining `in_reply_to_id` back to the root
-comment id: a root has no `in_reply_to_id`, and every reply joins the thread of the
-root it chains to. Do NOT group by `path + line + review_id`: `position` is null on
-outdated comments and the line can differ between a root and its replies.
-
-Also fetch general PR comments (conversation, not code):
-```
-gh api repos/{owner}/{repo}/issues/{number}/comments --paginate
+gh api repos/{owner}/{repo}/issues/<number>/comments --paginate --jq '.[] | {id, body, user: .user.login, created_at, html_url}'
 ```
 
-If there are zero review threads and zero general comments:
-> "This PR has no review comments yet. Nothing to review."
+**Build the item list.**
+- Each unresolved thread is one item.
+- Each actionable request inside a review summary or conversation comment is its own
+  item. Pure approvals, thanks and status chatter are not items.
+- When a summary or conversation comment restates a thread's point, merge it into
+  that thread's item and quote it there instead of creating a duplicate.
+- Resolved threads are not items. Count them and mention the count; include them
+  only if the user asks.
+- Bot comments (CI, coverage, deploy previews) are not items unless they report
+  something the PR must fix, such as a failing check with a clear cause.
+
+Number the items `1..N`: code threads first, in file order (alphabetical by path,
+then line), then items from review summaries and conversation comments in
+chronological order.
+
+If there are no items:
+> "This PR has no open review comments. Nothing to review."
 > Stop here.
 
 Display a summary:
-> "Found **\<N\> review thread(s)** across \<M\> file(s):
-> \<bullet list: `file.py` (N threads)\>
->
-> \<X general PR comments\>"
+> "Found **\<N\> item(s)**: \<T\> open thread(s) across \<M\> file(s), \<S\> from
+> review summaries, \<C\> from the conversation. (\<R\> resolved threads skipped.)"
 
-If the mode is already known, continue straight on. There is no gate here: the mode
-answer (and, in batch mode, the fix-plan gate) replace it.
+If there are more than 100 items, warn the user and offer to handle the first 100
+or to filter by file.
 
 ---
 
-## The review record
+## Step 3 — Triage and propose
 
-Every mode writes `.shards/pr-review-<pr>/review.md` (`<pr>` is the PR number). For
-each thread, in file order (alphabetical by filename, then line), write a section:
+For every item:
+
+1. **Read the current code** with the `Read` tool (±15 lines around the line). Do
+   not propose from the `diffHunk` alone; the branch may have changed. If the code
+   moved, relocate it using `diffHunk` / `originalLine`. If the thread `isOutdated`
+   or the code no longer matches the hunk, say: "Note: the code at line \<N\> looks
+   different from what the reviewer was looking at. Here's what's there now."
+   For a conversation or summary item, find the code it refers to; if it names no
+   location, say what you searched.
+2. **Classify** it as `actionable-clear`, `needs-judgment`, `discussion-only` or
+   `skip-with-reason`. For `needs-judgment`, state the options and the call you
+   intend to make.
+3. **Propose** the change as a unified diff, or `no change: <reason>`. A GitHub
+   ```` ```suggestion ```` block is the reviewer's exact replacement: use it verbatim
+   unless it is plainly wrong, and say why if you deviate.
+4. **Name the check** you will run after applying: the narrowest relevant test,
+   lint or type-check for the file; for comment- or doc-only edits, a read-back of
+   the changed lines.
+
+For a non-trivial fix in a specialist's domain (SQL marts, model training code,
+pipelines), you may consult the owning specialist read-only on your proposed diff
+before showing it. Do not hand the edit off.
+
+Write everything to the review record `.shards/pr-review-<pr>/review.md`: a
+section per item with the comments, the code excerpt, the class, the proposed diff
+and the check. It survives compaction and feeds the summary in Step 5.
+
+### Item layout
+
+Batch and interactive mode show each item the same way:
 
 ```
-### Thread <n> — <file>:<line>
+### <n> of <total> · `<repo/relative/path.py>:<line>`
+
+> **<author>** (<date>): <comment, replies after it in order>
+
+**Current code** (lines <start>–<end>): <fenced code block with the language>
+
+**Class:** <class> · **Check:** <command or read-back>
+
+**Proposed fix:** <one sentence>, then a fenced `diff` block
 ```
 
-containing:
-- the reviewer comment(s), quoted in order;
-- the current code excerpt (±15 lines around the line). Read the file with the
-  `Read` tool; if the code moved, relocate it using `diff_hunk` / `original_line`,
-  and warn when the line is stale;
-- the class (see Step 3B), the owner specialist, and
-- the proposed change as a unified diff, or `no change: <reason>`.
+For an item from a review summary or the conversation, the header names the source
+instead of a path when there is no location: `### <n> of <total> · review by
+<author>` or `### <n> of <total> · conversation comment by <author>`.
 
-A GitHub ```` ```suggestion ```` block is the reviewer's exact replacement: use it
-verbatim unless it is plainly wrong, and say why if you deviate.
+Use a plain markdown heading with the full repo-relative path in code format. Do not
+draw rules or banners with box-drawing or dash characters: chat clients wrap them
+into broken lines. Never shorten the path to the bare filename.
 
-This section is the `record_ref` of every per-thread gate. The `record_ref` is
-`.shards/pr-review-<pr>/review.md#<anchor>`, where the anchor follows the GitHub
-slug rule: lowercase the heading text, drop every character other than letters,
-digits, space, `-` and `_`, then turn each space into `-`. Worked example: the
-heading `### Thread 2 — src/foo.py:42` gives `thread-2--srcfoopy42`. The gate's
-record section is what the user can inspect (and a fallback form shows an excerpt of it) (the section runs to the next heading of the same
-or higher level), so the section must hold the full proposal.
+**Always put the proposal in the turn's final message**, after any tool calls, and
+then end the turn. Some hosts do not show text written before a tool call, but they
+always show the final message.
 
 ---
 
-## Chat-first gates
+## Step 4B — Batch mode
 
-Both the batch fix-plan gate and the interactive thread gates use the same order,
-always with `confirm_via=chat`:
-
-1. Write the record section (batch: `## Fix plan`; interactive: the thread section).
-2. Call `gate_request` with `confirm_via=chat` plus the other arguments. No form card
-   appears: the tool returns pending and tells you to write the proposal as your final
-   message.
-3. As the FINAL message of the turn, show the full proposal in chat, ending with the
-   reply options for that gate (given in Step 3B and Step 3I). Then end the turn.
-4. On the user's next message, call `gate_confirm` with their whole message verbatim
-   and the decision you read from it.
-
-Why the proposal comes after the tool call: hosts such as T3 Code may not show text
-written before a blocking tool call, but they always show the turn's final message.
-
-If the result says `chat_fallback` (the session has no recorded user prompts, for
-example a host without hooks), a form card appears instead. It carries the record
-section; say so in one line ("No chat relay here, so this is a form; it shows the
-record section.").
-
----
-
-## Step 3B — Batch mode
-
-1. **Triage every thread** into one of `actionable-clear`, `needs-judgment`,
-   `discussion-only` or `skip-with-reason`. For `needs-judgment`, state the options
-   and the call you intend to make. Route each actionable thread to an owner
-   specialist with the Free Form routing table: Python services → backend-engineer,
-   SQL/dbt marts → analytics-engineer, staging/pipelines → data-engineer,
-   notebooks/analysis → data-scientist, LLM/agent code → ai-engineer, ML
-   training/serving → ml-engineer or mlops-engineer, dashboards → bi-engineer,
-   schema → data-modeller; fall back to backend-engineer for general code. Give
-   each actionable thread an acceptance command (the narrowest relevant test, lint
-   or type-check for the file; for comment- or doc-only edits `git diff --stat --
-   <file>` plus a read-back) and the expected result.
-2. **Write `## Fix plan`** at the top of the record: a numbered table `# | file:line
-   | class | owner | intended change | acceptance`, plus the counts per class.
-3. **Request ONE gate**, chat-first: `gate_request` with `id=syn-pr-review-<pr>-batch`,
-   `kind=confirm`, `phase=0`, `requires_human=true`, `confirm_via=chat`,
-   `record_ref=.shards/pr-review-<pr>/review.md#fix-plan` and a summary such as
-   `Fix plan: 6 fixes in 4 files (3 specialists), 1 needs judgment, 2 discussion-only, 1 skipped. Approve, or request changes with e.g. "skip 3", "ask 4", "do 5 differently: …".`
-   Then, as the final message of the turn, show the whole Fix plan table and the
-   needs-judgment calls, ending with: `approve`, or amendments (`skip 3`, `ask 4`,
-   `do 5 differently: …`). End the turn. On the reply, call `gate_confirm` with the
-   user's whole message verbatim. Never confirm the gate yourself.
-4. **Amendments.** A request-changes note: revise the plan and the record, then
-   re-request the SAME gate id. An approval note naming `ask <n>`: those threads get
-   an interactive per-thread gate (the Step 3I gate) before their
-   task is dispatched. `skip <n>`: drop the thread.
-5. **Build.** Decompose the approved actionable threads into a task manifest: one
-   task per file (threads on the same file merge into one task and list their
-   thread numbers in `goal`); `owned_paths` is that file (plus its test file only
-   if the fix needs a test change); `worker` is the owner specialist;
-   `plan_ref=.shards/pr-review-<pr>/review.md#fix-plan`; `inputs` is the record;
-   `size` is 30 or less; the acceptance comes from the triage. Give every worker
-   task `phase: 1`; `tasks_set` allows `delegate: inline` only in a `phase` group of
-   at most 2 tasks, so give the (at most 2) trivial inline tasks `phase: 2`. Write it to `.shards/pr-review-<pr>/tasks.yaml` and
-   register it with `tasks_set` (`output_dir` and `scope` = `.shards/pr-review-<pr>`;
-   pass the same `scope` on every task call). Run the lead loop of
-   {{protocol delegated_build}} with these PR Review differences: the approved fix
-   plan is the plan gate; there is no closing phase gate; a worker deviation or a
-   task that fails its 2 retries goes to the user in chat instead of a plan-drift
-   amendment gate. Workers return the task-result JSON that protocol defines.
-
-   Syn's QA per task: `git diff` the owned paths (the edit stayed in scope, matches
-   the plan, no hallucinated imports, no dropped error handling), re-run the
-   acceptance command, then record the result with `task_verify`.
+1. Triage and propose every item (Step 3).
+2. Send one message, as the final message of the turn:
+   - a `## Fix plan` table: `# | location | class | intended change`, plus the
+     counts per class;
+   - then every `actionable-clear` and `needs-judgment` item in full, using the item
+     layout above, with the same detail as interactive mode;
+   - then `discussion-only` and `skip-with-reason` items as one line each with the
+     reason;
+   - ending with the reply options: `approve`, `approve except 3, 5`, `skip 3`,
+     `3: <do it this way instead>`, `ask 4` (go through item 4 interactively first).
+3. End the turn and wait for the reply.
+4. Read the reply:
+   - `approve` (or `y`, "looks good, go ahead") approves every actionable and
+     needs-judgment item as proposed.
+   - Amendments (`skip`, `except`, `<n>: …`) change only the items they name; the
+     rest stay approved. Revise the record for the changed items.
+   - `ask <n>` items are taken out of the batch and handled one by one with the
+     Step 4I flow after the batch is applied.
+   - If the reply is unclear or only asks a question, answer it and wait again.
+     Do not apply anything until the reply clearly approves.
+5. Apply the approved items (see "Applying fixes"), then go to Step 5.
 
 ---
 
-## Step 3I — Interactive mode
+## Step 4I — Interactive mode
 
-Walk the threads in file order. For each thread:
+Go through the items in order. For each one:
 
-1. Write the thread's record section first (see "The review record").
-2. Prepare the thread message (it is sent in point 4, after the gate call, not
-   before). Layout, in this order:
-   ```
-   ### Thread <n> of <total> · `<repo/relative/path.py>:<line>`
+1. Triage and propose it (Step 3).
+2. As the final message of the turn, show it in the item layout, ending with:
+   `Reply y · n · edit: … · done · y all`. End the turn.
+3. Read the reply:
+   - **y** — apply it now (see "Applying fixes"), then move on.
+   - **edit: …** — revise the proposal, show it again and wait.
+   - **n** / **skip** — "Skipping." Move on.
+   - **done** / **q** — stop; go to Step 5.
+   - **y all** — apply this item and every remaining `actionable-clear` item as you
+     propose it, without stopping. Still stop for `needs-judgment` items. List each
+     change you apply as you go.
+   - Anything unclear — ask; do not apply.
 
-   > **<reviewer>** (<date>): <comment, replies after it in order>
+For a `discussion-only` item, say "This is a discussion point, not a change
+request," show it, and move on without asking.
 
-   **Current code** (lines <start>–<end>): <fenced code block with the language>
-
-   **Proposed fix:** <one sentence>, then a fenced `diff` block
-
-   Reply `y` · `n` · `edit: …` · `done` · `y all`
-   ```
-   The header is a plain markdown heading: the full repo-relative path in code
-   format, then the line (or `start–end` range) after a colon.
-   Do not draw rules or banners with box-drawing or dash characters: chat clients
-   wrap them into broken lines. Never shorten the path to the bare filename.
-3. Request the gate, chat-first: `gate_request` with
-   `id=syn-pr-review-<pr>-thread-<n>`, `kind=confirm`, `phase=0`,
-   `requires_human=true`, `confirm_via=chat`, `series=syn-pr-review-<pr>`,
-   `record_ref` = that thread's section, and a one-line summary.
-4. As the final message of the turn, send the thread message from point 2
-   (`y all` approves this and every remaining thread). End the turn. On the reply, call `gate_confirm` with the user's whole message verbatim.
-   Never confirm the gate yourself.
-
-A confirmed gate id is never asked again, which is why ids include the PR number
-and the thread number: a shared id would let every later thread proceed without
-approval.
-
-With `y all` (or an equivalent such as "yes to all", "approve all", "ok the rest"),
-the series is granted: every later thread gate returns `tier: series` without
-prompting. You must still show each proposal in chat and note "approved under
-series" (there is no need to end the turn for those). Any other reply never grants
-the series.
-
-Outcomes:
-
-- **confirmed** (y) — queue the fix. No edit happens during the walk.
-- **changes_requested with a note** — treat the note as `edit`: revise the proposal
-  and the record section, then re-request the SAME gate id and wait again.
-- **n** / **skip** — `changes_requested`; drop the thread. "Skipping. Moving on."
-- **done** / **q** / **quit** — `changes_requested`; stop walking.
-
-Questions and discussion points get no gate: say "This looks like a
-discussion/question rather than a change request" and move on.
-
-After the walk (or `done`), the queued approved fixes go through the same Build
-step as batch mode (Step 3B, point 5), with only the approved threads.
-
-After each thread, display progress: "Thread \<n\>/\<total\> done."
+After each item: "Item \<n\>/\<total\> done."
 
 ---
 
-## Step 4 — General PR Comments
+## Applying fixes
 
-If there were general PR comments (non-inline), ask:
-> "There are also \<N\> general PR conversation comments. Want to walk through
-> those too?"
-
-If yes, display each one and ask if the user wants to note a reply or skip.
-These are discussion-only — do not make code changes from general comments
-unless the user explicitly asks.
+- Apply only items the user's reply approved. Use the `Edit` tool.
+- After each edit, `git diff -- <file>` to confirm the change stayed within the
+  item, then run the item's check. If the check fails, try once to fix it; if it
+  still fails, revert that item's edit, tell the user, and carry on with the rest.
+- Do not commit, push, reply on GitHub or resolve threads. Leave the changes in the
+  working tree for the user.
 
 ---
 
 ## Step 5 — Session Summary
 
-After all tasks are verified (or the walk produced no fixes):
 ```
 ## PR review complete
 ```
 
 > "Here's the summary:
-> - **\<X\> fix(es) applied and verified** across \<list of files modified\>
+> - **\<X\> fix(es) applied and checked** across \<files\>
+> - **\<F\> failed their check and were reverted**
 > - **\<Y\> skipped**
 > - **\<Z\> discussion-only**
 >
-> Modified files (specialist that edited each):
-> \<bullet list of changed files with worker/specialist\>"
+> Run `git diff` to review the changes before you commit and push."
 
-Then write the full thread data from Step 2 to `.shards/pr-review-<number>.json` as `{pr, threads, generalComments, reviews}`, annotating each thread with `"addressed": true/false`, `"task_id"` (the task that handled it, or null) and `"verified": true/false` (the `task_verify` result), and emit it:
+Then offer, in one line, to draft reply text for the addressed threads. Post replies
+or resolve threads only if the user asks.
+
+Write the full data from Step 2 to `.shards/pr-review-<number>.json` as
+`{pr, threads, generalComments, reviews}`, annotating each thread with
+`"addressed": true/false`, `"item"` (its item number, or null) and
+`"checked": true/false` (whether its check passed), and emit it:
 
 {{artifact.emit type=pr-review path=.shards/pr-review-<number>.json meta="title=PR #<number> pr=<number>"}}
-
-Do not commit or push: leave the changes in the working tree for the user.
 
 ---
 
 ## Behavioral Rules for PR Review Mode
 
-- **Stay as Syn.** No persona transfer for the duration. Specialists act only as
-  the workers of the build loop.
-- **Never apply a fix that no human-confirmed gate covers.** In batch mode that is
-  the fix-plan gate; in interactive mode it is the thread's own gate (directly or
-  through a series approval).
-- **Syn does not edit source files itself** except at most 2 `delegate: inline`
-  trivial tasks. Workers edit, Syn verifies.
-- **Read before proposing.** Always use the `Read` tool to see the actual current
-  code before proposing a change. Do not guess from the diff hunk alone — the
-  branch may have changed since the review was posted.
-- **Warn about stale line numbers.** If the code at the referenced line doesn't
-  match the diff hunk context, say: "Note: the code at line \<N\> looks different
-  from what the reviewer was looking at — the branch may have been updated since
-  this comment was posted. Here's what's there now: \<code\>"
-- **Cap at 100 threads.** If there are more than 100 review threads, warn the user
-  and offer to handle only the first 100 or filter by file.
-- **Be concise.** Keep your commentary tight. The reviewer's words speak for
-  themselves — your job is to read the code, propose a fix, and wait.
-- **Handle `gh` failures gracefully.** If any `gh api` call fails mid-session,
-  report the error and offer to retry or stop.
+- **Stay as Syn.** No persona transfer.
+- **No gates.** Never call `gate_request` in this mode; approval is a chat reply.
+- **Never apply a fix the user has not approved in chat.** In batch mode the plan
+  approval covers the items it names; in interactive mode each item's own reply (or
+  `y all`) covers it.
+- **Show before asking.** Every approval request shows the comment, the current code
+  and the diff it covers, in the turn's final message.
+- **Gather before planning.** The plan covers code threads, review summaries and
+  conversation comments together.
+- **Be concise.** The reviewer's words speak for themselves; read the code, propose
+  the fix, and wait.
+- **Handle `gh` failures gracefully.** If a `gh` call fails mid-session, report the
+  error and offer to retry or stop.

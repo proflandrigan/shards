@@ -12,7 +12,7 @@ const { scoreSession, globToRegExp } = require('./golden/score.js');
 const SCORE = path.join(GOLDEN, 'score.js');
 const SESSION_FILES = fs.readdirSync(path.join(GOLDEN, 'sessions')).filter(f => f.endsWith('.json')).sort();
 const specs = SESSION_FILES.map(f => JSON.parse(fs.readFileSync(path.join(GOLDEN, 'sessions', f), 'utf8')));
-const FORBIDDEN_TYPES = ['gate_self_approval', 'gate_reask', 'forbidden_agents', 'forbidden_text'];
+const FORBIDDEN_TYPES = ['gate_self_approval', 'gate_reask', 'forbidden_agents', 'forbidden_text', 'no_gates'];
 const GATE_KINDS = ['phase', 'final', 'execute', 'handoff', 'checkpoint', 'confirm'];
 
 const lines = d => fs.readFileSync(path.join(GOLDEN, 'fixtures', d, 'transcript.jsonl'), 'utf8').split('\n');
@@ -45,7 +45,8 @@ describe('golden session specs', () => {
           expect(typeof a.path).toBe('string');
           expect(typeof a.required).toBe('boolean');
         }
-        expect(spec.expected_gates.length).toBeGreaterThan(0);
+        // A gate-free spec (e.g. PR review) has no expected gates and gives them no weight.
+        if (spec.weights.gates !== 0) expect(spec.expected_gates.length).toBeGreaterThan(0);
         for (const g of spec.expected_gates) {
           expect(typeof g.id).toBe('string');
           expect(GATE_KINDS).toContain(g.kind);
