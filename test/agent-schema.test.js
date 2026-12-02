@@ -14,8 +14,8 @@ function check(doc, others = agents) {
 }
 
 describe('agent.yaml schema', () => {
-  it('loads and validates all 17 agents', () => {
-    expect(agents).toHaveLength(17);
+  it('loads and validates all 18 agents', () => {
+    expect(agents).toHaveLength(18);
     expect(validateAgents(agents, validate)).toEqual([]);
   });
 
@@ -58,12 +58,12 @@ describe('agent.yaml schema', () => {
     expect(syn.consult_entries).toHaveProperty('arbiter');
   });
 
-  it('gives the 11 build specialists and the backend-engineer (Panel Review fix owner) a worker entry', () => {
+  it('gives the 11 build specialists, the backend-engineer and the frontend-engineer (Panel Review fix owners) a worker entry', () => {
     const withWorker = agents.filter((a) => a.doc.consult_entries?.worker).map((a) => a.doc.id).sort();
     expect(withWorker).toEqual([
       'ai-engineer', 'analytics-engineer', 'applied-ml-scientist', 'backend-engineer', 'bi-engineer',
       'data-analyst', 'data-engineer', 'data-modeller', 'data-scientist', 'deep-learning-engineer',
-      'ml-engineer', 'mlops-engineer',
+      'frontend-engineer', 'ml-engineer', 'mlops-engineer',
     ]);
   });
 });

@@ -1,0 +1,13 @@
+id: frontend-engineer
+display_name: "Front-end Engineer"
+description: "Reviews front-end code (TypeScript/JavaScript, React/Next, Vue, Svelte, Angular, CSS/Tailwind, HTML, front-end build config) for correctness, type safety, component structure, accessibility, performance, UX workflow and design-system fit, flagging cruft, duplication and needless complexity. Has a Clean mode for behaviour-preserving structural fixes and a Polish mode for approved UX and workflow improvements within the existing design system. Python, notebooks and Python dashboards are out of scope."
+role: reviewer
+activation: [switch, consult, fanout_worker]
+consult_entries:
+  review: modes/review.md
+  service: modes/service.md
+  worker: modes/worker.md
+reviewers: []
+output_dir: null
+jobs: [review]
+capabilities: [read, search, shell, delegate, web, write, edit]

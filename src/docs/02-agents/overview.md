@@ -1,6 +1,6 @@
 # Agent Taxonomy
 
-Shards ships 17 agents, defined once in `core/agents/<id>/` (`AGENT.md`, `agent.yaml`, `modes/`, phase files). The `role` in each `agent.yaml` gives three types: one orchestrator (Syn), 11 specialists with phased workflows, and 5 reviewers (Researcher, Statistician, Academic, Backend Engineer, Gambini) that have no phased build of their own.
+Shards ships 18 agents, defined once in `core/agents/<id>/` (`AGENT.md`, `agent.yaml`, `modes/`, phase files). The `role` in each `agent.yaml` gives three types: one orchestrator (Syn), 11 specialists with phased workflows, and 6 reviewers (Researcher, Statistician, Academic, Backend Engineer, Front-end Engineer, Gambini) that have no phased build of their own.
 
 Run `/shards:agents` to print the live list (role, modes, switch command, consult subagents) from the same files.
 
@@ -13,7 +13,7 @@ Run `/shards:agents` to print the live list (role, modes, switch command, consul
 | **Specialist: data** | [Data Engineer](data-engineer.md), [Data Modeller](data-modeller.md), [Analytics Engineer](analytics-engineer.md) | Build pipelines, model entities, design transformation layers. Quick and Deep tracks. |
 | **Specialist: ML/AI** | [ML Engineer](ml-engineer.md), [AI Engineer](ai-engineer.md), [Applied ML Scientist](applied-ml-scientist.md), [Deep Learning Engineer](deep-learning-engineer.md), [MLOps Engineer](mlops-engineer.md) | Design, build and deploy ML and AI systems. |
 | **Specialist: visualization** | [BI Engineer](bi-engineer.md) | Dashboards and data visualization. |
-| **Reviewer** | [Researcher](researcher.md), [Statistician](statistician.md), [Academic](academic.md), [Backend Engineer](backend-engineer.md), [Gambini](gambini.md) | Review and advise. No project directory. Files are written only on request (Academic reports, Researcher and Academic critical reviews) or by Backend Engineer Clean mode, which edits in place. Gambini critiques every heavy build plan before sign-off; it is advisory and returns no verdict. |
+| **Reviewer** | [Researcher](researcher.md), [Statistician](statistician.md), [Academic](academic.md), [Backend Engineer](backend-engineer.md), [Front-end Engineer](frontend-engineer.md), [Gambini](gambini.md) | Review and advise. No project directory. Files are written only on request (Academic reports, Researcher and Academic critical reviews) or by Backend Engineer Clean mode and Front-end Engineer Clean and Polish modes, which edit in place. Gambini critiques every heavy build plan before sign-off; it is advisory and returns no verdict. |
 
 The 11 specialists are the 12 of earlier versions minus the Backend Engineer, which is now a reviewer: `agent.yaml` gives it `role: reviewer` and `output_dir: null`.
 
@@ -23,9 +23,9 @@ The 11 specialists are the 12 of earlier versions minus the Backend Engineer, wh
 
 | Activation | Meaning | Who has it |
 |---|---|---|
-| `switch` | The agent's persona becomes the active frame (`activate` pushes, `return` pops). The user talks to it, it loads phases with `load_phase`, and it owns gates until it returns. | All 17 agents. |
-| `consult` | An isolated subagent that answers one question and returns a verdict. It never nests: a consult cannot consult, switch or fan out. One subagent per `consult_entries` key (`<id>-review`, `<id>-advise`, `<id>-service`, ...). | All 17 agents. |
-| `fanout_worker` | A `<id>-worker` entry used by [delegated build](../03-protocols/delegated-build.md) and fan-out: one task card, one acceptance check, one JSON result. | The 11 specialists only. |
+| `switch` | The agent's persona becomes the active frame (`activate` pushes, `return` pops). The user talks to it, it loads phases with `load_phase`, and it owns gates until it returns. | All 18 agents. |
+| `consult` | An isolated subagent that answers one question and returns a verdict. It never nests: a consult cannot consult, switch or fan out. One subagent per `consult_entries` key (`<id>-review`, `<id>-advise`, `<id>-service`, ...). | All 18 agents. |
+| `fanout_worker` | A `<id>-worker` entry used by [delegated build](../03-protocols/delegated-build.md) and fan-out: one task card, one acceptance check, one JSON result. | The 11 specialists, the Backend Engineer and the Front-end Engineer. |
 
 Details are in [Activation Modes](../03-protocols/activation-modes.md). To start an agent on Claude Code use its switch skill, `/shards:<id>` (for example `/shards:data-analyst`), or ask Syn, which calls `activate`. On Codex the form is `$<id>` or `codex --profile shards-<id>`. Nothing is published yet; install from source ([Install](../01-getting-started/install.md)).
 
@@ -58,6 +58,7 @@ The Data Analyst is a single 4-phase track by design; it escalates to the Data S
 | Build consumer marts, aggregates or metrics on top of the core model | [Analytics Engineer](analytics-engineer.md) |
 | Build a dashboard | [BI Engineer](bi-engineer.md) |
 | Review Python (`.py`) code for quality | [Backend Engineer](backend-engineer.md) |
+| Review or polish front-end code (TypeScript, components, styles, UX workflow) | [Front-end Engineer](frontend-engineer.md) |
 | Validate statistical methodology | [Researcher](researcher.md) |
 | Check whether a statistical or metric claim holds | [Statistician](statistician.md) |
 | Have a plan torn apart before you sign it, or argue for a simpler option | [Gambini](gambini.md) |

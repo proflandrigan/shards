@@ -160,6 +160,12 @@ Each file lands in exactly one bucket:
   or any `.py` importing `streamlit`/`dash`), dashboard configs — only when the
   `dashboard` tag is set. These files leave the Python bucket.
 - **Python:** remaining `*.py`.
+- **Front-end:** `*.ts`, `*.tsx`, `*.js`, `*.jsx`, `*.mjs`, `*.cjs`, `*.vue`,
+  `*.svelte`, `*.css`, `*.scss`, `*.sass`, `*.less`, `*.html`, plus front-end
+  build config (`package.json`, `tsconfig*.json`, `vite.config.*`,
+  `next.config.*`, `tailwind.config.*`, `postcss.config.*`). These files leave
+  the Config/infra bucket. A TypeScript/JavaScript dashboard app stays here
+  (the Dashboard bucket is for Streamlit/Dash).
 - **Notebooks:** `*.ipynb`.
 - **Config/infra:** `Dockerfile`, `docker-compose*.yml`, `*.sh`, remaining
   `*.yaml`/`*.yml`, `*.toml`, `requirements*.txt`, CI workflows, and `*.json`
@@ -185,6 +191,7 @@ then de-dupe.
 |---|---|---|
 | SQL | `analytics-engineer` (grain, joins, performance, dbt tests) | `data-modeller` (entity relationships, conformance) |
 | Python | `backend-engineer` (Python structure, FastAPI, Pydantic, performance) | (tag-driven — see below) |
+| Front-end | `frontend-engineer` (TypeScript, components, styling and design system, accessibility, UX workflow) | `backend-engineer` (client side of the API seam) when the front end calls an API in the same repo; otherwise tag-driven |
 | Notebooks | notebook-primary tiebreaker below | `researcher` (statistical method) when a notebook fits, tests or compares anything; `statistician` when a notebook states claims (Step 1d) |
 | Config/infra | `mlops-engineer` (deployment, monitoring) | `backend-engineer` (config schemas, secrets handling) |
 | Dashboard | `bi-engineer` | `data-analyst` (metric correctness) |
@@ -220,8 +227,8 @@ primary reviews the reports and owns their fixes:
 | `novel-research` | `applied-ml-scientist` → Python, Notebooks; `researcher`, `statistician` → Reports |
 | `dl-model` | `deep-learning-engineer` → Python, Notebooks, Config |
 | `production-service` | `mlops-engineer` → Python, Config |
-| `dashboard` | (already in baseline) |
-| `user-impact` | `academic` → Reports, plus the Python/Notebook files that decide what users see (name them) |
+| `dashboard` | (already in baseline for Streamlit/Dash); `bi-engineer` → Front-end (chart design and metric display when the dashboard is a TypeScript/JavaScript app) |
+| `user-impact` | `academic` → Reports, plus the Python, Notebook or Front-end files that decide what users see (name them) |
 
 **De-duplication:** a given specialist appears at most once per bucket. If
 baseline + overlays produce the same specialist twice (e.g., `mlops-engineer`
@@ -574,12 +581,14 @@ Once all leads have returned, read all `<output_dir>/findings/*.md` files.
 For each fix-type row:
 - One domain reviewer raised it → that reviewer.
 - Several domain reviewers → the one whose lens the issue belongs to (Python
-  structure → backend-engineer; leakage or features → the ML/DS reviewer; grain
-  → analytics-engineer or data-modeller); if unclear, the bucket's primary.
+  structure → backend-engineer; front-end structure, accessibility or UX →
+  frontend-engineer; leakage or features → the ML/DS reviewer; grain →
+  analytics-engineer or data-modeller); if unclear, the bucket's primary.
 - Only lens-only reviewers raised it → the bucket's primary (for reports, the
   report primary). If the bucket has no primary → `unowned`.
 - The owner must be able to edit that file type: never `backend-engineer` for
-  `.ipynb`; notebooks go to the notebook primary.
+  `.ipynb`; notebooks go to the notebook primary. Front-end files go to
+  `frontend-engineer`, never `backend-engineer`.
 
 ### Append the coalesced report
 

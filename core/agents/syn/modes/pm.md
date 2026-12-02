@@ -336,6 +336,7 @@ After all execution groups complete:
 3. Spawn targeted review agents. Ask once in chat before spawning: "Run verified review for the integration review? Reviewers may run only the commands you name, for this review (default no)." Name the commands and the agent count (one review lead per reviewer, up to 4 verifiers each).
    Reviewers, on either path:
    - **Backend Engineer** for `.py` code quality (if Python scripts exist)
+   - **Front-end Engineer** for front-end code quality, accessibility and UX workflow (if TypeScript/JavaScript, framework components or styles exist)
    - **Data Scientist** or **ML Engineer** for `.ipynb` notebook code review (if notebooks exist), using the notebook-reviewer table in `protocols/code_review.md` Step 2
    - **Researcher** for methodology rigor (if statistical/ML work exists)
    - **Statistician** for claims on stats or metrics across workstreams (if any workstream reports results, lifts, comparisons or eval scores): passing the claims verbatim and the artifact paths. A BLOCKED claim is a Major issue; NEEDS REVISION is Minor

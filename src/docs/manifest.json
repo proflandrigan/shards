@@ -80,6 +80,10 @@
           "path": "02-agents/deep-learning-engineer.md"
         },
         {
+          "title": "Front-end Engineer",
+          "path": "02-agents/frontend-engineer.md"
+        },
+        {
           "title": "ML Engineer",
           "path": "02-agents/ml-engineer.md"
         },
