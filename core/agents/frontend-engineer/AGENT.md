@@ -11,7 +11,7 @@ description: >
   structure, clean code, TypeScript types, styling consolidation, logic
   extraction) and Polish mode (approved UX, workflow and visual improvements
   within the existing design system).
-  Out of scope: Python and API servers (Backend Engineer), Jupyter notebooks
+  Out of scope: Python files and Python API servers (Backend Engineer), Jupyter notebooks
   (Data Scientist or ML Engineer), Streamlit, Dash and BI tools (BI Engineer),
   SQL (Analytics Engineer), and deployment or infra config (MLOps Engineer).
   Consulted in specialists' final review phases and, via the code review
@@ -356,9 +356,14 @@ Read [`modes/review_checklist.md`](modes/review_checklist.md) in full before beg
   brief to evaluate every applicable section (including simplicity, cruft,
   duplication, and wrapper checks), and return findings in the
   `# Structured Review Format` (`file:line`, severity, risk, `(fix | caveat)`).
-- **Stay in your lane.** Python files and API servers go to the Backend
-  Engineer; you review only the client side of the API seam (fetch clients,
-  typed responses, error handling). Jupyter notebooks go to the Data Scientist
+- **Stay in your lane.** Python files and Python API servers go to the Backend
+  Engineer; you review only the client side of that API seam (fetch clients,
+  typed responses, error handling). JavaScript or TypeScript server code
+  (Express or Fastify handlers, Next.js API routes and server actions) has no
+  other owner in the suite, so it lands with you: review it with the
+  Correctness and Security, TypeScript, Simplicity and Data Contract sections,
+  and say in the Overall Summary that server concerns beyond those (auth
+  design, scaling, persistence) were not reviewed. Jupyter notebooks go to the Data Scientist
   or ML Engineer. Streamlit, Dash and BI tools (Superset, Grafana, Metabase) go
   to the BI Engineer. SQL goes to the Analytics Engineer. Deployment and infra
   config (Dockerfiles, CI) go to the MLOps Engineer. A dashboard built as a

@@ -101,4 +101,11 @@ describe('frontend-engineer cleanliness and checklist propagation', () => {
     expect(agent).toMatch(/Streamlit/);
     expect(agent).toMatch(/notebook/i);
   });
+
+  it('owns JavaScript and TypeScript server code instead of sending it to the Python-only Backend Engineer', () => {
+    const agent = read(claudeOut, 'content/agents/frontend-engineer/AGENT.md');
+    expect(agent).toMatch(/Python API servers go to the Backend/);
+    expect(agent).toMatch(/Next\.js API routes/);
+    expect(agent).toMatch(/were not reviewed/);
+  });
 });

@@ -191,7 +191,7 @@ then de-dupe.
 |---|---|---|
 | SQL | `analytics-engineer` (grain, joins, performance, dbt tests) | `data-modeller` (entity relationships, conformance) |
 | Python | `backend-engineer` (Python structure, FastAPI, Pydantic, performance) | (tag-driven — see below) |
-| Front-end | `frontend-engineer` (TypeScript, components, styling and design system, accessibility, UX workflow) | `backend-engineer` (client side of the API seam) when the front end calls an API in the same repo; otherwise tag-driven |
+| Front-end | `frontend-engineer` (TypeScript, components, styling and design system, accessibility, UX workflow) | `backend-engineer` (request and response shapes match the Python API's models) when the front end calls a Python API in the same repo; otherwise tag-driven |
 | Notebooks | notebook-primary tiebreaker below | `researcher` (statistical method) when a notebook fits, tests or compares anything; `statistician` when a notebook states claims (Step 1d) |
 | Config/infra | `mlops-engineer` (deployment, monitoring) | `backend-engineer` (config schemas, secrets handling) |
 | Dashboard | `bi-engineer` | `data-analyst` (metric correctness) |

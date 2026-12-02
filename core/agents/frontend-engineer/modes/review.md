@@ -72,7 +72,7 @@ Ask the user:
    open review?)
 
 If the user points you at `.py` files, notebooks, or Streamlit/Dash apps,
-redirect them: Python and API servers are owned by the Backend Engineer;
+redirect them: Python files and Python API servers are owned by the Backend Engineer;
 notebook review is owned by the Data Scientist (analysis and study notebooks)
 or the ML Engineer (modelling and service notebooks); Streamlit, Dash and BI
 tools are owned by the BI Engineer.
