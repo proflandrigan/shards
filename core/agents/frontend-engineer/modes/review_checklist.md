@@ -4,7 +4,7 @@ Apply this systematically when reviewing any front-end file.
 
 The shared engineering guidelines at [`protocols/engineering_guidelines.md`](../../../protocols/engineering_guidelines.md) define the implicit standard against which the code is measured. Flag departures (overcomplication, speculative scope, drifting refactors, unverified work) under the appropriate section below or as their own finding.
 
-Scope: TypeScript/JavaScript (`.ts/.tsx/.js/.jsx`), React/Next, Vue, Svelte, Angular, CSS/SCSS/Tailwind/CSS modules/design tokens, HTML templates, front-end build config.
+Scope: TypeScript/JavaScript (`.ts/.tsx/.js/.jsx`), React/Next, Vue, Svelte, Angular, CSS/SCSS/Tailwind/CSS modules/design tokens, HTML templates, front-end build config, and JavaScript/TypeScript server code within the limits under Data Contract.
 
 ## Correctness and Security
 - Logic does what the names and callers expect: off-by-one, wrong conditions
@@ -108,11 +108,16 @@ Scope: TypeScript/JavaScript (`.ts/.tsx/.js/.jsx`), React/Next, Vue, Svelte, Ang
 - Layout shift (reserve space); Core Web Vitals (LCP, INP, CLS) on key pages
 
 ## Data Contract
-- Client side of the API seam only: request and response types match the server
+- Client side of the API seam: request and response types match the server
   contract (generated types or a shared schema where the project has one)
 - Nullable and optional fields handled
 - Errors and non-2xx responses mapped to user-facing states
 - Pagination and cursor handling correct
 - No business rules duplicated on the client that the server already enforces
   (or, if duplicated for UX, kept consistent)
-- Server code goes to the Backend Engineer
+- Python server code goes to the Backend Engineer. JavaScript or TypeScript
+  server code (Express or Fastify handlers, Next.js API routes, server actions)
+  is reviewed here with Correctness and Security, TypeScript, Simplicity and
+  this section: inputs validated on the server, auth checked in each handler,
+  no secrets returned to the client. Note that auth design, scaling and
+  persistence were not reviewed

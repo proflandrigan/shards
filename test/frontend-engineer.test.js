@@ -107,5 +107,8 @@ describe('frontend-engineer cleanliness and checklist propagation', () => {
     expect(agent).toMatch(/Python API servers go to the Backend/);
     expect(agent).toMatch(/Next\.js API routes/);
     expect(agent).toMatch(/were not reviewed/);
+    const checklist = read(claudeOut, 'content/agents/frontend-engineer/modes/review_checklist.md');
+    expect(checklist).toMatch(/Python server code goes to the Backend Engineer/);
+    expect(checklist).not.toMatch(/^- Server code goes to the Backend Engineer/m);
   });
 });
