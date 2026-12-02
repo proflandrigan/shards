@@ -147,7 +147,7 @@ PreToolUse write rules (`hooks/lib/enforce.js`). They apply to non-gate tools. W
 
 1. Bound caller (`agent_id` bound to a slice of an active lease). Writes must resolve inside one of that slice's paths. Other writes are denied, and the reason lists the allowed paths. A write whose target cannot be determined is denied. Bound callers (fan-out workers and review verifiers) are exempt from the pending-gate check in rule 3 (policy: ADR 0011). Their exec calls (tests, scripts) are not checked against the slice, so rule 1 limits only write tools and detected shell writes.
 2. `fanout_claim` binds (above). This runs even when a gate is pending.
-3. Unbound caller (no `agent_id` bound to a lease: the lead or an unleased subagent). (a) If the top frame has a pending gate, every write or exec call is denied. (b) Otherwise a write whose target is inside, or contains, an active fan-out slice path is denied (`do not edit it from the lead`). Review slices do not count here, so the lead may write inside `.shards/review/`.
+3. Unbound caller (no `agent_id` bound to a lease: the lead or an unleased subagent). (a) If the top frame has a pending gate, every write or exec call is denied. Exception: a pending plan amendment gate (`<agent>-amend-<n>`) denies only the lead; subagents keep working (issue #105). The plan stays protected because the drifted task's dependents are paused and `tasks_set` refuses a replacement until the amendment is confirmed. (b) Otherwise a write whose target is inside, or contains, an active fan-out slice path is denied (`do not edit it from the lead`). Review slices do not count here, so the lead may write inside `.shards/review/`.
 
 `SHARDS_GATE_ENFORCE=0` turns off every deny in rules 1 and 3 and the claim refusal. Binding still records when it succeeds.
 
@@ -323,7 +323,7 @@ The rule (`core/protocols/plan_drift.md`): the plan (`project-specs.md`) and the
 Procedure as documented:
 
 1. Dependents of a deviating task are auto-paused (transitively).
-2. The lead drafts the amendment and raises `gate_request` with `kind=phase`, `id=<agent>-amend-<n>`, `phase=<current>`.
+2. The lead drafts the amendment and raises `gate_request` with `kind=phase`, `id=<agent>-amend-<n>`, `phase=<current>`. Amendment gates show no form: the user approves in chat and the lead relays the reply with `gate_confirm`. Background task notifications in between are skipped. Other leads keep running.
 3. After the user confirms, the lead updates `project-specs.md` and calls `tasks_set` with the revised manifest and `amendment_gate=<gate id>`.
 4. `tasks_set` refuses a replacement while an amendment gate is pending, or after a deviation without a confirmed amendment gate. The lead then resumes or redispatches the paused tasks.
 

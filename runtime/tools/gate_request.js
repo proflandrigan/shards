@@ -8,6 +8,7 @@ const schema = require('../../core/schema/gate-request.schema.json');
 const gates = require('../gates');
 const tier1 = require('../gates/tier1');
 const policyMod = require('../gates/policy');
+const { AMEND_RE } = require('../tasks/drift');
 const { parseValidationSection, checkValidation, _internals } = require('../lib/validation');
 
 const { ERROR_DESCRIPTIONS } = _internals;
@@ -155,8 +156,11 @@ module.exports = defineTool({
     try { tier3 = require('../gates/tier3'); } catch (e) { if (!(e && e.code === 'MODULE_NOT_FOUND' && /tier3/.test(e.message))) throw e; }
     if (tier3) await tier3.markRequest(session, entry.id);
 
-    // Tier 1: MCP elicitation form, per call.
-    const el = await tier1.elicitGate(ctx, entry);
+    // Tier 1: MCP elicitation form, per call. Plan amendment gates (<agent>-amend-<n>) skip the form: they are raised
+    // mid-build while background leads keep reporting, the user is usually answering in chat, and a blocking form
+    // only delays that answer. Chat reply (tier 3) is their path (issue #105).
+    const amendment = AMEND_RE.test(String(entry.id));
+    const el = amendment ? { outcome: 'chat' } : await tier1.elicitGate(ctx, entry);
     if (el.outcome === 'approved') {
       const { entry: done, commit } = await gates.confirmGate(session, entry.id, { decision: 'confirmed', proof: { tier: 'elicitation', level: 1, ts: new Date().toISOString(), action: 'accept' }, ...(el.note ? { note: el.note } : {}) });
       const c = commit || done.commit || null;
@@ -167,9 +171,10 @@ module.exports = defineTool({
       return both(`The user requested changes to gate ${done.id}. Note: ${el.note}\nRevise the work, then call gate_request again.`, { result: 'changes_requested', gate_id: done.id, kind: done.kind, phase: done.phase, status: done.status, note: el.note, tier: 'elicitation' });
     }
     if (configError) lines.push(`WARNING: shards.config.yaml could not be loaded, so gate policy is forced to strict (a human must confirm every gate). Fix the file: ${configError}`, '');
-    const how = tier1.describeConfirmHow(entry.id, ctx.sessionKey, { outcome: el.outcome, host: ctx.host });
+    const how = tier1.describeConfirmHow(entry.id, ctx.sessionKey, { outcome: el.outcome, host: ctx.host, root: ctx.root });
     lines.push(`Gate ${entry.id} is ${result === 'already_pending' ? 'already pending' : result} (kind ${entry.kind}, phase ${entry.phase}).`);
     if (result === 'reopened' && entry.note) lines.push(`Earlier change request note: ${entry.note}`);
+    if (amendment) lines.push('Plan amendment: ask the user in chat to approve or change it. Their reply, relayed with gate_confirm, confirms it. Background leads on unaffected work keep running; tasks that depend on the drifted task stay paused.');
     lines.push('', 'STOP now and wait. You cannot confirm this gate yourself; only the user can.',
       'Do not call further tools for the next phase until the gate is confirmed.', '', how, '',
       'Once the user confirms, call the next step (load the next phase).');

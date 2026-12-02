@@ -125,7 +125,8 @@ describe('gates state', () => {
 
   it('interim confirm text', () => {
     const t = G.describeInterimConfirm('g1', 'k');
-    expect(t).toContain('npx @proflandrigan/shards@next gates confirm g1 --session k');
+    expect(t).toMatch(/node \S*confirm-cli\.js"? g1 --session k/);
+    expect(t).not.toContain('npx');
     expect(t).toContain('--changes');
   });
 

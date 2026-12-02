@@ -262,10 +262,10 @@ function formatConfirmedMessage(entry) {
   return `Gate ${entry.id} already confirmed (${what}), continue.`;
 }
 
-function describeInterimConfirm(gateId, sessionKey) {
+function describeInterimConfirm(gateId, sessionKey, { root } = {}) {
   return [
     `Gate ${gateId} is waiting for human confirmation. Ask the user to run (add --changes "<note>" to request changes instead):`,
-    ...operatorConfirmLines(gateId, sessionKey),
+    ...operatorConfirmLines(gateId, sessionKey, { root }),
     `(Interim Milestone A operator CLI; replaced by Stage 5 confirmation tiers.)`,
   ].join('\n');
 }

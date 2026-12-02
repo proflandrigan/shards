@@ -53,20 +53,25 @@ async function elicitGate(ctx, entry) {
   } finally { clearTimeout(timer); }
 }
 
-// outcome: the elicitGate outcome. Only 'declined' means a form was shown and dismissed.
+// outcome: the elicitGate outcome. Only 'declined' means a form was shown and dismissed. 'chat' means no form
+// was tried on purpose (amendment gates: chat approval is the path, issue #105).
 // (Legacy callers may pass elicitation:true, which is treated as 'declined'.)
-function describeConfirmHow(gateId, sessionKey, { outcome, elicitation = false, host } = {}) {
+function describeConfirmHow(gateId, sessionKey, { outcome, elicitation = false, host, root } = {}) {
   const lines = [];
   const o = outcome || (elicitation ? 'declined' : 'unsupported');
   if (o === 'declined') lines.push('A confirmation form was shown but dismissed without a decision; the gate is still pending.');
-  else if (o === 'timeout' || o === 'error') lines.push('No confirmation form could be completed in this client; the gate is still pending.');
+  else if (o === 'timeout' || o === 'error') {
+    lines.push('No confirmation form could be completed in this client; the gate is still pending.',
+      `Chat reply (below) is the normal path now. To show the form again later, call gate_request for ${gateId} again with the same arguments; it re-prompts the pending gate and does not open a new one.`);
+  }
   lines.push(
     `Gate ${gateId} is waiting for human confirmation. To confirm:`,
-    '  1. The user replies in chat with their decision (approve, or what to change).',
-    `  2. Only after that reply, call gate_confirm(id="${gateId}", decision="confirmed"|"changes_requested", user_reply=<their words>).`,
-    'Never confirm without a fresh user reply.',
+    '  1. Ask the user in chat for their decision (approve, or what to change), then end your turn.',
+    `  2. When they reply, call gate_confirm(id="${gateId}", decision="confirmed"|"changes_requested", user_reply=<their whole message, verbatim>).`,
+    '     Background task notifications are not replies and are skipped; only the user\'s own first message counts.',
+    'Never confirm without a fresh user reply. Do not offer the terminal command below unless chat confirmation was refused for a reason you cannot fix.',
     'Operator alternative; the user can run:',
-    ...operatorConfirmLines(gateId, sessionKey),
+    ...operatorConfirmLines(gateId, sessionKey, { root }),
   );
   if (host === 'codex') lines.push('(Codex: forms and gate_advance are unavailable; chat reply plus gate_confirm is the path.)');
   return lines.join('\n');

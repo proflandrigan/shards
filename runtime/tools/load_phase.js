@@ -71,10 +71,9 @@ function findGate(list, agent, track, phase, id, project) {
   return cand.find((g) => g.status === 'confirmed') || cand[0] || null;
 }
 
-function refusal(gateId, prev, status, sessionKey) {
-  const local = confirmCmd.localConfirmCommand(gateId, sessionKey);
-  const cmd = confirmCmd.confirmCommand(gateId, sessionKey) + (local ? ` (repo checkout: ${local})` : '');
-  return `load_phase refused: gate ${gateId} for phase ${prev} is not confirmed (status: ${status}). Ask the user to confirm it: ${cmd}`;
+function refusal(gateId, prev, status, sessionKey, root) {
+  const cmd = confirmCmd.confirmCommand(gateId, sessionKey, { root });
+  return `load_phase refused: gate ${gateId} for phase ${prev} is not confirmed (status: ${status}). Ask the user to confirm it in chat (then relay their reply with gate_confirm), or they can run: ${cmd}`;
 }
 
 module.exports = defineTool({
@@ -154,7 +153,7 @@ module.exports = defineTool({
     }
     if (need) {
       const g = findGate(all, agent.id, track, need.phase, need.id, top.project || null);
-      if (!g || g.status !== 'confirmed') throw new Error(refusal(need.id, need.phase, g ? g.status : 'missing', ctx.sessionKey));
+      if (!g || g.status !== 'confirmed') throw new Error(refusal(need.id, need.phase, g ? g.status : 'missing', ctx.sessionKey, ctx.root));
     }
 
     // --- render (reuse build/) ---

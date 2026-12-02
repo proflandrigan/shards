@@ -12,7 +12,8 @@
 //     naming a confirmed gate, else Claude gets an `ask` (the human's yes is the explicit confirmation) and
 //     Codex a deny; raw query results are always denied. Applies to every caller, ahead of the other rules.
 //  3. unbound callers (lead, unleased subagent): denied while the
-//     active frame has a pending gate (writes and exec: scripts, package scripts, notebook execution),
+//     active frame has a pending gate (writes and exec: scripts, package scripts, notebook execution); a pending
+//     plan amendment gate (<agent>-amend-<n>) blocks only the lead, not subagents (issue #105),
 //     and denied writes into an active fan-out lease's slice paths. A write whose target can't be
 //     determined (cd, sh -c, eval, find -exec, ...) while a fan-out lease is active: Claude `ask`, Codex deny.
 //  Bound workers: exec-only calls (python x.py, npm test) are not write-checked; unknown-target writes are denied.
@@ -227,7 +228,11 @@ async function enforceRules(n, root, env) {
       return { deny: `shards: gate state could not be read (${String(e.message).split('\n')[0]}); write/exec tools are blocked until it is repaired (fix or delete the session's gates.json, or set SHARDS_GATE_ENFORCE=0)` };
     }
     const g = pendingGate(session);
-    if (g) {
+    // A pending plan amendment gate (<agent>-amend-<n>) does not stall subagents (issue #105): the leads working
+    // unaffected workstreams keep going. The plan itself stays protected: the drifted task's dependents are paused
+    // and tasks_set refuses a manifest replacement until the amendment is confirmed. The lead (main thread) is
+    // still blocked.
+    if (g && !(n.agentId && require('../../runtime/tasks/drift').AMEND_RE.test(String(g.id)))) {
       const tgt = w.paths.length ? ` (target: ${w.paths.map((p) => path.relative(root, p) || p).join(', ')})` : '';
       return { deny: `shards: gate ${g.id} is pending; write/exec tools are blocked until it is confirmed${tgt} (a subagent needs a fanout_claim lease binding to keep working)` };
     }

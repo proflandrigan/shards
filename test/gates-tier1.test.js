@@ -57,13 +57,29 @@ describe('tier 1 elicitation', () => {
     expect(body(r)).toContain('redo the join');
     expect(gates.getGate(session(), ARGS.id)).toMatchObject({ status: 'changes_requested', note: 'redo the join' });
   });
+  it('plan amendment gates skip the form and go straight to chat confirmation (issue #105)', async () => {
+    const seen = [];
+    const c = await connect(async (r) => { seen.push(r.params); return { action: 'accept', content: { decision: 'approve' } }; });
+    const r = await req(c, { id: 'data-analyst-amend-1' });
+    expect(seen).toHaveLength(0);
+    expect(data(r)).toMatchObject({ result: 'opened', status: 'pending' });
+    expect(body(r)).toContain('Plan amendment: ask the user in chat');
+    expect(body(r)).toContain('gate_confirm(id="data-analyst-amend-1"');
+    expect(body(r)).not.toContain('No confirmation form');
+  });
+  it('a timed-out form tells the agent it can re-prompt by calling gate_request again', () => {
+    const t = tier1.describeConfirmHow('g', 'k', { outcome: 'timeout' });
+    expect(t).toContain('call gate_request for g again');
+    expect(t).toContain('Background task notifications are not replies');
+  });
   it('decline leaves pending with how-to-confirm instructions', async () => {
     const c = await connect(async () => ({ action: 'decline' }));
     const r = await req(c);
     expect(data(r).status).toBe('pending');
     expect(body(r)).toContain('STOP');
     expect(body(r)).toContain('gate_confirm');
-    expect(body(r)).toContain('npx @proflandrigan/shards@next gates confirm data-analyst-phase-1 --session s1');
+    expect(body(r)).toMatch(/confirm-cli\.js"? data-analyst-phase-1 --session s1/);
+    expect(body(r)).not.toContain('@next');
     expect(body(r)).toContain('form was shown but dismissed');
     expect(gates.getGate(session(), ARGS.id).status).toBe('pending');
   });

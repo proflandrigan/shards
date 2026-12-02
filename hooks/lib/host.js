@@ -49,6 +49,17 @@ function detectHost(payload, env = process.env, argv = process.argv.slice(2)) {
   return HOSTS.CLAUDE;
 }
 
+// Host envelopes that arrive through UserPromptSubmit but are not a human message (issue #105): Claude Code
+// delivers background-task completions as `<task-notification>` prompts, and `!` bash-mode / local slash-command
+// output as `<bash-*>` / `<local-command-*>` blocks. They are recorded for audit but never count as a gate reply.
+const SYNTHETIC_PROMPT_PREFIXES = ['<task-notification>', '<bash-input>', '<bash-stdout>', '<bash-stderr>', '<local-command-stdout>', '<local-command-stderr>'];
+
+function isSyntheticPrompt(text) {
+  if (typeof text !== 'string') return false;
+  const t = text.trimStart().toLowerCase();
+  return SYNTHETIC_PROMPT_PREFIXES.some((p) => t.startsWith(p));
+}
+
 function str(v) { return typeof v === 'string' && v ? v : undefined; }
 
 // tool_input is always an object for consumers. Codex 0.169 sends apply_patch as {command: "<patch text>"}
@@ -96,4 +107,4 @@ function sessionStartOutput(host, text) { // eslint-disable-line no-unused-vars
   return JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: String(text) } });
 }
 
-module.exports = { HOSTS, GATE_TOOL_RE, isGateTool, argvHost, detectHost, normalize, toSessionKey, sessionStartOutput };
+module.exports = { HOSTS, GATE_TOOL_RE, SYNTHETIC_PROMPT_PREFIXES, isSyntheticPrompt, isGateTool, argvHost, detectHost, normalize, toSessionKey, sessionStartOutput };

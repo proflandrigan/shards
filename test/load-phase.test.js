@@ -64,8 +64,8 @@ describe('load_phase', () => {
     await gate('ml-engineer-phase-1', 1, 'ml-engineer');
     const r = await call({ agent: 'ml-engineer', n: '2' });
     expect(r.isError).toBe(true);
-    expect(text(r)).toBe('load_phase refused: gate ml-engineer-phase-1 for phase 1 is not confirmed (status: pending). Ask the user to confirm it: npx @proflandrigan/shards@next gates confirm ml-engineer-phase-1 --session s1'
-      + ` (repo checkout: node ${q(path.join(__dirname, '..', 'cli', 'shards.js'))} gates confirm ml-engineer-phase-1 --session s1)`);
+    expect(text(r)).toBe('load_phase refused: gate ml-engineer-phase-1 for phase 1 is not confirmed (status: pending). Ask the user to confirm it in chat (then relay their reply with gate_confirm), or they can run: '
+      + `node ${q(path.join(__dirname, '..', 'runtime', 'gates', 'confirm-cli.js'))} ml-engineer-phase-1 --session s1 --root ${q(root)}`);
     expect(frames()[0].phase).toBe(1);
     await gates.confirmGate(sess(), 'ml-engineer-phase-1', { decision: 'confirmed', proof: PROOF }, DEPS);
     const ok = await call({ agent: 'ml-engineer', n: '2' });

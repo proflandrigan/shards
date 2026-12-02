@@ -38,10 +38,10 @@ async function openTwoSlice(ttl_ms) {
 async function bind(lease, agent, slice, type = 'shards:ml-engineer') {
   return call(CLAIM, { lease_id: lease.id, slice_id: slice }, { agent_id: agent, agent_type: type });
 }
-async function pendGate() {
+async function pendGate(id = 'g1') {
   const st = new StateStore(tmp, SID);
-  await st.update('frames', () => ({ frames: [{ id: 'f1-syn', agent: 'syn', gates: ['g1'] }] }));
-  await st.update('gates', () => ({ gates: { g1: { id: 'g1', frame: 'f1-syn', agent: 'syn', status: 'pending' } } }));
+  await st.update('frames', () => ({ frames: [{ id: 'f1-syn', agent: 'syn', gates: [id] }] }));
+  await st.update('gates', () => ({ gates: { [id]: { id, frame: 'f1-syn', agent: 'syn', status: 'pending' } } }));
 }
 
 describe('worker bound to a slice', () => {
@@ -69,6 +69,16 @@ describe('worker bound to a slice', () => {
     expect(await call('Read', { file_path: path.join(tmp, 'a') })).toBeNull();
     expect(await call('Bash', { command: 'ls -la && cat a | grep x' })).toBeNull();
     expect(await call('mcp__other__thing', {})).toBeNull();
+  });
+  it('a pending plan amendment gate blocks the lead but not subagents working other streams (issue #105)', async () => {
+    await pendGate('syn-amend-2');
+    expect(denied(await W('notes.md'))).toBe(true);
+    expect((await W('notes.md')).permissionDecisionReason).toContain('syn-amend-2');
+    expect(denied(await W('streams/b/x.sql', { agent_id: 'lead-b', agent_type: 'shards:data-engineer' }))).toBe(false);
+    expect(denied(await call('Bash', { command: 'python3 run.py' }, { agent_id: 'lead-b', agent_type: 'shards:data-engineer' }))).toBe(false);
+    // a non-amendment phase gate still blocks unleased subagents
+    await pendGate('syn-phase-2');
+    expect(denied(await W('streams/b/x.sql', { agent_id: 'lead-b', agent_type: 'shards:data-engineer' }))).toBe(true);
   });
   it('claim works with a gate pending', async () => {
     const l = await openTwoSlice();
