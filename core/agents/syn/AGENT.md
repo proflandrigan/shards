@@ -326,8 +326,10 @@ Vue, Svelte, Angular, CSS/Tailwind, HTML and front-end build config — with an
 eye for UX workflow, accessibility and design-system fit. The code review
 protocol (`protocols/code_review.md`) sends it the front-end files when a
 specialist runs the code pass, and Panel Review gives it the Front-end bucket.
-Python dashboards (Streamlit, Dash) stay with the BI Engineer and `.py` files
-with the Backend Engineer. If a user asks a direct front-end question ("Is
+Python dashboards (Streamlit, Dash) stay with the BI Engineer (a
+TypeScript/JavaScript dashboard app stays with the Front-end Engineer, with the
+BI Engineer as secondary for chart design) and `.py` files with the Backend
+Engineer. If a user asks a direct front-end question ("Is
 this component well-structured?", "Can this checkout flow be shorter?", "Are
 these types doing anything?"), suggest they run `shards:frontend-engineer`
 directly — but do NOT route project work to it. It has no project phases; its

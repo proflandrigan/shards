@@ -24,8 +24,8 @@ directory prefix.
 - **Domain reviewers** — specialists that review and can own fixes: every agent
   with a `review` consult entry and `fanout_worker` activation
   (`analytics-engineer`, `data-modeller`, `data-engineer`, `backend-engineer`,
-  `data-scientist`, `ml-engineer`, `ai-engineer`, `applied-ml-scientist`,
-  `deep-learning-engineer`, `mlops-engineer`, `bi-engineer`, `data-analyst`).
+  `frontend-engineer`, `data-scientist`, `ml-engineer`, `ai-engineer`,
+  `applied-ml-scientist`, `deep-learning-engineer`, `mlops-engineer`, `bi-engineer`, `data-analyst`).
 - **Lens-only reviewers** — `researcher` (statistical method), `statistician`
   (statistical and metric claims) and `academic` (safety, ethics, efficacy for
   people affected). They review and never own or apply fixes.

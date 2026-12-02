@@ -170,6 +170,7 @@ For each workstream, create:
    - Applied ML Scientist: `shards/<workstream_name>/`
    - Deep Learning Engineer: `shards/<workstream_name>/`
    - Backend Engineer: no directory (review only)
+   - Front-end Engineer: no directory (review only)
 
 2. A `project-specs.md` in each directory with Phase 0 pre-filled by Syn:
    - Routing decision, scope, inputs/outputs, definition of done
