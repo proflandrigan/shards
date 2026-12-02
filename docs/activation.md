@@ -25,6 +25,7 @@ Naming rule: consult subagents exist only if `consult` is in `activation`. The g
 | data-modeller | specialist | switch, consult, fanout_worker | /shards:data-modeller | $shards:data-modeller / shards-data-modeller | data-modeller, -review, -advise, -service, -worker |
 | data-scientist | specialist | switch, consult, fanout_worker | /shards:data-scientist | $shards:data-scientist / shards-data-scientist | data-scientist, -review, -advise, -service, -worker |
 | deep-learning-engineer | specialist | switch, consult, fanout_worker | /shards:deep-learning-engineer | $shards:deep-learning-engineer / shards-deep-learning-engineer | deep-learning-engineer, -review, -advise, -worker |
+| frontend-engineer | reviewer | switch, consult, fanout_worker | /shards:frontend-engineer | $shards:frontend-engineer / shards-frontend-engineer | frontend-engineer, -review, -service, -worker |
 | ml-engineer | specialist | switch, consult, fanout_worker | /shards:ml-engineer | $shards:ml-engineer / shards-ml-engineer | ml-engineer, -review, -advise, -service, -worker |
 | mlops-engineer | specialist | switch, consult, fanout_worker | /shards:mlops-engineer | $shards:mlops-engineer / shards-mlops-engineer | mlops-engineer, -review, -advise, -service, -worker |
 | researcher | reviewer | consult, switch | /shards:researcher | $shards:researcher / shards-researcher | researcher, researcher-service |

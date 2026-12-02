@@ -181,6 +181,7 @@ For every item:
    For a conversation or summary item, find the code it refers to; if it names no
    location, say what you searched.
 2. **Route** it to an owner specialist: Python services → backend-engineer,
+   front-end code (TypeScript/JavaScript, components, styles) → frontend-engineer,
    SQL/dbt marts → analytics-engineer, staging and pipelines → data-engineer,
    notebooks and analysis → data-scientist, LLM/agent code → ai-engineer, ML
    training → ml-engineer, ML serving and deployment → mlops-engineer, dashboards →
@@ -309,7 +310,7 @@ worker's slice instead of editing it yourself.
    or in two owners' fan-outs: the runtime refuses overlapping slices within one
    fan-out and does not check across fan-outs. If a merged slice's items have
    different owners, give it to an owner whose worker can edit every file in it (a
-   slice with a notebook goes to data-scientist; backend-engineer
+   slice with a notebook goes to data-scientist; backend-engineer and frontend-engineer
    workers refuse notebooks), and among those to the owner of the riskiest change.
    Slice id: `item-<n>` (or `item-2-5` for merged items). `paths`: the slice's
    files, project-root-relative (no absolute paths, no `..`). `acceptance`: the

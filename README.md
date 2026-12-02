@@ -169,6 +169,7 @@ Agents also review each other. The Data Scientist asks the Data Modeller to veri
 | **Data Engineer** | Specialist | Grumpy | Sources, staging, pipeline infrastructure |
 | **Data Modeller** | Specialist | Sarcastic | Entities, grain, the core entity model (dims, facts) |
 | **Backend Engineer** | Reviewer | Methodical, precise | Python code review, FastAPI |
+| **Front-end Engineer** | Reviewer | Pleasant, playful, design-driven | Front-end review and polish: TypeScript, components, UX workflow |
 | **Researcher** | Reviewer | Nerdy | Statistical review, methodology validation |
 | **Statistician** | Reviewer | Nit-picky and insufferable | Claim review, Bayesian and frequentist inference, advanced modelling |
 | **Academic** | Reviewer | Cool professor | Safety, ethics, cognitive science |

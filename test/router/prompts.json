@@ -132,6 +132,17 @@
     "note": "plain name"
   },
   {
+    "id": "frontend-engineer",
+    "prompt": "Switch to the front-end engineer.",
+    "expect": {
+      "tool": "activate",
+      "agent": "frontend-engineer",
+      "mode": "switch",
+      "kind": "switch"
+    },
+    "note": "hyphenated name"
+  },
+  {
     "id": "researcher",
     "prompt": "Switch to the researcher.",
     "expect": {

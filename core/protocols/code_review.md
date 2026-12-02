@@ -25,6 +25,7 @@ Use the files Syn's Code Review section listed. Otherwise Glob the `## Placement
 targets and the project folder separately for:
 - **SQL:** `*.sql`
 - **Python scripts:** `*.py`
+- **Front-end:** `*.ts`, `*.tsx`, `*.js`, `*.jsx`, `*.mjs`, `*.cjs`, `*.vue`, `*.svelte`, `*.css`, `*.scss`, `*.sass`, `*.less`, `*.html`, plus front-end build config (`package.json`, `tsconfig*.json`, `vite.config.*`, `next.config.*`, `tailwind.config.*`, `postcss.config.*`). Build config goes here, not to Config/infra. Exclude `node_modules/`, `dist/` and `build/`.
 - **Jupyter notebooks:** `*.ipynb`
 - **Config/infra:** `*.yaml`, `*.yml`, `*.sh`, `*.json`, `Dockerfile`, `requirements.txt`, `*.toml`
 
@@ -71,6 +72,7 @@ up to 4 verifiers each).
   Leads (use the notebook reviewer from Step 2):
   - SQL: {{review_lead analytics-engineer task="SQL code review for <project_name>"}}
   - Python scripts: {{review_lead backend-engineer task="Python code review for <project_name>"}}
+  - Front-end: {{review_lead frontend-engineer task="Front-end code review for <project_name>"}}
   - Notebooks, Data Scientist: {{review_lead data-scientist task="Notebook code review for <project_name>"}}
   - Notebooks, ML Engineer: {{review_lead ml-engineer task="Notebook code review for <project_name>"}}
   - Config/infra: {{review_lead mlops-engineer task="Config/infra code review for <project_name>"}}
@@ -82,7 +84,7 @@ Each reviewer reviews only; none applies fixes. Ordinary consults (not approved)
 naming the bucket, use this brief for each:
 
 ```
-SERVICE MODE — CODE REVIEW. Review the following <SQL files | Python scripts |
+SERVICE MODE — CODE REVIEW. Review the following <SQL files | Python scripts | front-end files |
 Jupyter notebooks | config/infra files> for project <project_name>.
 project-specs.md is at <path>; read it first for context.
 Files to review: <list>
@@ -92,6 +94,7 @@ whether it is a fix or a caveat.
 
 - SQL: {{consult analytics-engineer entry=service task="SQL code review for <project_name>"}}
 - Python scripts: {{consult backend-engineer entry=service task="Python code review for <project_name>"}}
+- Front-end: {{consult frontend-engineer entry=service task="Front-end code review for <project_name>"}}
 - Notebooks, Data Scientist: {{consult data-scientist entry=service task="Notebook code review for <project_name>"}} (start the brief with `SERVICE MODE — NOTEBOOK CODE REVIEW`)
 - Notebooks, ML Engineer: {{consult ml-engineer entry=service task="Notebook code review for <project_name>"}} (start the brief with `SERVICE MODE — NOTEBOOK CODE REVIEW`)
 - Config/infra: {{consult mlops-engineer entry=service task="Config/infra code review for <project_name>"}}
@@ -138,7 +141,7 @@ Append to `project-specs.md` and present it to the user:
 
 ```markdown
 ## Code Review
-- **Reviewers:** <Analytics Engineer (SQL)> + <Backend Engineer (.py)> + <Data Scientist|ML Engineer (.ipynb)> + <MLOps Engineer (config/infra)>
+- **Reviewers:** <Analytics Engineer (SQL)> + <Backend Engineer (.py)> + <Front-end Engineer (front-end)> + <Data Scientist|ML Engineer (.ipynb)> + <MLOps Engineer (config/infra)>
 - **Files reviewed:** N
 - **Issues found:** N
 - **Fixes applied:** N

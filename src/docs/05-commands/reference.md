@@ -37,6 +37,7 @@ Each switchable agent gets a skill that switches the current session to that age
 | `/shards:mlops-engineer` | MLOps Engineer | `shards/<project>/mlops/` |
 | `/shards:bi-engineer` | BI Engineer | `shards/<project>/` |
 | `/shards:backend-engineer` | Backend Engineer | review only, no files |
+| `/shards:frontend-engineer` | Front-end Engineer | review only; Clean and Polish edit in place |
 | `/shards:researcher` | Researcher | review only, no files |
 | `/shards:statistician` | Statistician | review only, no files |
 | `/shards:gambini` | Gambini | critique only, no files |

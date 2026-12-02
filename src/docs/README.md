@@ -36,6 +36,7 @@ This guide is the reference for agents, protocols, Studio, the CLI, outputs, wor
 - [Data Modeller](02-agents/data-modeller.md)
 - [Data Scientist](02-agents/data-scientist.md)
 - [Deep Learning Engineer](02-agents/deep-learning-engineer.md)
+- [Front-end Engineer](02-agents/frontend-engineer.md)
 - [ML Engineer](02-agents/ml-engineer.md)
 - [MLOps Engineer](02-agents/mlops-engineer.md)
 - [Researcher](02-agents/researcher.md)
