@@ -23,13 +23,13 @@ Give Syn a Jira issue key or browse URL to start with a specific target. For an 
 
 ## Modes
 
-Syn's mode files live in `core/agents/syn/modes/`. Two of them are also consult entries (`agent.yaml` `consult_entries`) that other agents call as one-shot subagents.
+Syn's mode files live in `core/agents/syn/modes/`. Three of them are also consult entries (`agent.yaml` `consult_entries`) that other agents call as one-shot subagents.
 
 | Mode | File | Purpose |
 |---|---|---|
 | Brainstorm | `brainstorm.md` | `[B]` Multi-agent ideation with parallel specialist fan-out. Writes `shards/brainstorm/brainstorm_<project>.md`. Also reached through the `brainstorm` skill. |
 | Fixer | `fixer.md` | `[F]` Direct fix mode. Syn implements minor fixes without a specialist handoff. |
-| PM | `pm.md` | `[P]` Project Manager. Orchestrates a multi-specialist project from a `project-plan.md`; each workstream runs under its specialist. Phase 1 consults [Gambini](gambini.md) on the whole plan before sign-off, so workstream leads skip it. |
+| PM | `pm.md` | `[P]` Project Manager. Runs intent discovery against a coverage list (Phase 0), agrees a design with you section by section and has it checked by a clean-context design review before you approve `design.md` (Phase 1), then decomposes it into workstreams with a contract per handoff in `project-plan.md` (Phase 2). Phase 2 consults [Gambini](gambini.md) on the whole plan before sign-off, so workstream leads skip it. Each workstream runs under its specialist, building from its design sections and contracts. |
 | Epic Captain | `epic_captain.md` | Uses the PM workflow to map Jira children to shard leads, check blockers and verify results against each issue. [Working from Jira](../08-bindings/integrations-status.md) |
 | Free Form | `free_form.md` | `[FF]` General assistant mode: no phases or gates, direct work plus spawning shards or any installed agents or skills as subagents. |
 | Panel Review | `panel_review.md` | `[PR]` Multi-specialist review of any directory: one review lead per specialist, whose High findings are checked by verifier subagents (CONFIRMED, PLAUSIBLE or REFUTED; code runs only if you approve it). Findings are coalesced into a prioritized report and a sequencing plan, and approved fixes are applied by the owning specialists as fan-out workers. |
@@ -37,6 +37,7 @@ Syn's mode files live in `core/agents/syn/modes/`. Two of them are also consult 
 | Diff | `diff.md` | `[D]` Cross-project comparison into a structured diff report. |
 | Final Review | `final_review.md` | Consult entry `final_review`. Specialists call it for sign-off; it checks `gates_open` and returns `APPROVED` / `NEEDS REVISION` / `BLOCKED`. |
 | Arbiter | `arbiter.md` | Consult entry `arbiter`. Compares DIVERGE branch reports, builds a leaderboard and recommends a winner. |
+| Design Review | `design_review.md` | Consult entry `review`. The PM Phase 1 design review: a clean-context subagent checks `design.md` before you approve it. |
 
 Reference material comes through the `knowledge` job rather than a Syn mode; see [Knowledge](../03-protocols/knowledge.md).
 
@@ -57,7 +58,7 @@ Syn has no single output directory (`output_dir: null`). It writes to:
 - `shards/brainstorm/` for brainstorm sessions.
 - `shards/fixes/fix_<slug>.md` for a standalone Fixer fix (a fix inside an existing project is appended to its `project-specs.md`).
 - `shards/panels/diff_<project_A>_vs_<project_B>.md` for Diff mode.
-- `shards/<project_name>/` for PM Mode (`project-plan.md` and `workstreams.json`).
+- `shards/<project_name>/` for PM Mode (`design.md`, `project-plan.md` and `workstreams.json`).
 - `shards/panels/<dirname>/` for Panel Review (the default; you can override it).
 - `<project_dir>/.shards/branches/` for DIVERGE branches.
 - The target project directory when acting as final reviewer.

@@ -23,7 +23,7 @@ accessible. Treat missing scope, inaccessible blockers and dependency cycles as
 unresolved. Surface them by key and continue planning independent work. Existing
 assignees and in-flight work need coordination before another lead takes them on.
 
-## Map tickets to workstreams (PM Phases 0–2)
+## Map tickets to workstreams (PM Phases 0–3)
 
 Look for the canonical epic URL in existing project plans before initializing a
 new project. In the PM project-plan.md record that URL and a mapping of child
@@ -33,13 +33,17 @@ Keep workstreams.json in the existing PM format. A child can map to a single
 workstream or share one with related issues if each child's checks remain
 individually verifiable. Give each lead disjoint ownership of its deliverables.
 
-Use the epic and child descriptions to prefill discovery. Ask only about material
-gaps. Through PM's plan gate, confirm the mapping, ready groups, unresolved work,
+Use the epic and child descriptions to prefill discovery: an epic or child
+field can answer a PM Phase 0 coverage item, and you cite the issue key as its
+source. Every coverage item must still be covered; ask about each one the
+issues leave open. In PM Phase 1, the design covers the whole epic; map
+children to `design.md` sections in Phase 2.
+Through PM's plan gate, confirm the mapping, ready groups, unresolved work,
 and any proposed scope changes. Record proposed missing tickets in the plan
 for backlog refinement. Carry the canonical issue references and checks into
 each specialist's project-specs.md and lead brief.
 
-## Dispatch and reconcile (PM Phases 3–5)
+## Dispatch and reconcile (PM Phases 4–6)
 
 Before dispatching a group, refresh its issues, owners and blockers. For a
 dependency on an epic workstream, check the upstream acceptance evidence and

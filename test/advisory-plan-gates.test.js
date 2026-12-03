@@ -6,7 +6,9 @@ import path from 'path';
 // These gates are where the user approves a plan, a fix list or a fork before files are written: they must stay human.
 const ROOT = path.resolve(__dirname, '..');
 const HUMAN_GATES = {
-  'core/agents/syn/modes/pm.md': 'syn-pm-phase-1',
+  'core/agents/syn/modes/pm.md': 'syn-pm-phase-0',
+  'core/agents/syn/modes/pm.md#1': 'syn-pm-phase-1',
+  'core/agents/syn/modes/pm.md#2': 'syn-pm-phase-2',
   'core/agents/syn/modes/fixer.md': 'syn-fixer-phase-0',
   'core/agents/syn/modes/panel_review.md': 'syn-panel-review-phase-4',
   'core/agents/syn/modes/panel_review.md#1': 'syn-panel-review-phase-1',
