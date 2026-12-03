@@ -55,11 +55,12 @@ Flag early if data appears insufficient.
 - **Data environment:** <not greenfield | Data exists but inaccessible — sources user-described, not verified | GREENFIELD — No data assets detected. Theoretical study design only>
 ```
 
+**If the sufficiency verdict is Insufficient, pass `evidence={status: "fail", summary: <why>}` on this gate so it waits for the user, and discuss alternatives. Do not proceed.**
+
 {{gate kind=phase}}
-**If Insufficient, do not proceed. Discuss alternatives.**
 
 ---
 
-## When this gate is confirmed
+## When this gate is confirmed or recorded
 
 {{phase 3}} in full and follow its instructions starting from Phase 3. Do not pre-read further phase files.

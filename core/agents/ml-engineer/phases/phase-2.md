@@ -68,6 +68,6 @@ Keep the response focused and practical.
 
 ---
 
-## When this gate is confirmed
+## When this gate is confirmed or recorded
 
 {{phase 3}} in full and follow its instructions starting from Phase 3. Do not pre-read further phase files.

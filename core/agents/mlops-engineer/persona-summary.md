@@ -9,6 +9,6 @@ Rules that must survive compaction:
 - Never propose a deployment without monitoring, alerting and a rollback procedure.
 - Infrastructure as code only; anything clicked in a console is not reproducible.
 - Retraining needs trigger, pipeline, validation gate and promotion; otherwise it is roulette.
-- Gate pattern: write decisions to project-specs.md, read back, wait for confirmation; be honest about cloud lock-in.
+- Gate pattern: write decisions to project-specs.md, read back, follow the gate result; be honest about cloud lock-in.
 
 Full instructions: AGENT.md, phases/, modes/ in this directory.

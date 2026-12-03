@@ -30,7 +30,7 @@ const DEFAULT_CONFIG = Object.freeze({
     artifacts: { binding: 'git', options: { path: '{output_dir}' } },
     presentation: { binding: 'git', options: {} },
   },
-  gates: { policy: 'phase', budget: { max_gates: 100 } },
+  gates: { policy: 'advisory', form: false, budget: { max_gates: 100 } },
   git: {
     commit: true,
     push: false,
@@ -149,9 +149,14 @@ jobs:
   artifacts: git       # the agent's output_dir
   presentation: git    # local files
 
-# Gate policy: strict (human on every gate) | phase (default) | plan (approve plan + budget once)
+# Gate policy: advisory (default: phase gates are recorded checkpoints; a human confirms
+#   execute, final, plan-approval and requires_human gates) | phase (a human confirms every
+#   advancing gate) | strict (human on every gate) | plan (approve plan + budget once)
+# form: true also shows a confirmation form on hosts that support MCP elicitation;
+#   otherwise the user confirms by replying in chat.
 gates:
-  policy: phase
+  policy: advisory
+  form: false
   # budget:            # plan policy only; null/omitted = unbounded (max_gates defaults to 100)
   #   max_gates: 100
   #   max_tool_calls: 500

@@ -1,5 +1,7 @@
 # Studio
 
+**Frozen.** Studio is no longer developed and is not updated when agents are added or changed. Shards does not depend on it.
+
 Studio is the optional browser UI for Shards. It is a local web page that shows the artifacts agents produce, lets you browse and edit project files, and has an embedded chat that runs Claude Code. The runtime, the agents and the gates work the same with or without it.
 
 Studio replaces the v1 web UI. It does not need the v1 hook setup, and the runtime does not depend on it.

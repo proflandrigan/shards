@@ -1,5 +1,7 @@
 # Chat
 
+**Frozen.** Studio is no longer developed and is not updated when agents are added or changed. Shards does not depend on it.
+
 The chat tab runs Claude Code sessions from inside Studio. It is optional: sessions started in a terminal work the same way, and Studio's artifact panels do not depend on the embedded chat.
 
 ## How it works

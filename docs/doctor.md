@@ -53,6 +53,7 @@ Checks run in this order. `git.head` and `git.merge` appear only when the projec
 | `git.ignore` | `.shards/` is ignored (`git check-ignore`). Not a repo: PASS. | `.shards/` is not ignored. | n/a |
 | `copies` | No queued or stuck external copies (E6.8, `copy_report`). | copies queued for retry at the next gate. | one or more copies are `stuck` after 5 attempts. See `shards sync --status`. |
 | `permissions.gate-tools` | No allow rule covers a gate tool (section 6). | n/a | Any rule covers `gate_advance`, `gate_force_close` or `gate_confirm`. |
+| `legacy.v1` | No `.claude/.shards-manifest.json`. | a v1 install is present (fix: `shards migrate --dry-run`, then `shards migrate`). The v1 installer is no longer packed, so this is where a v1 project is pointed at the migration. | n/a |
 
 Notes on what the checks actually read:
 

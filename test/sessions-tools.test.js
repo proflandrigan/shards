@@ -15,7 +15,7 @@ const ops = require('../runtime/sessions/ops');
 let root; let reg;
 const sdir = () => path.join(root, '.shards', 'sessions');
 const add = (id, extra = {}) => index.appendSession(sdir(), { sessionId: id, agent: 'syn', projectName: 'p', ...extra });
-const call = (name, args = {}, key = 'cur', state) => reg.call(name, args, { root, getConfig: () => ({ config: {} }), state: state || new StateStore(root, key), sessionKey: key });
+const call = (name, args = {}, key = 'cur', state) => reg.call(name, args, { root, getConfig: () => ({ config: { gates: { policy: 'phase' } } }), state: state || new StateStore(root, key), sessionKey: key });
 const data = (r) => { const t = r.content[r.content.length - 1].text; return JSON.parse(t.slice(t.indexOf('{'))); };
 const errText = (r) => r.content.map((c) => c.text).join('\n');
 
@@ -25,7 +25,7 @@ afterEach(() => { fs.rmSync(root, { recursive: true, force: true }); });
 async function openGate(key, id = 'data-analyst-phase-1') {
   const st = new StateStore(root, key);
   await pushFrame(st, { agent: 'data-analyst', project: 'p' });
-  const r = await reg.call('gate_request', { id, kind: 'phase', phase: 1, summary: 's', record_ref: 'r.md' }, { root, getConfig: () => ({ config: {} }), state: st, sessionKey: key });
+  const r = await reg.call('gate_request', { id, kind: 'phase', phase: 1, summary: 's', record_ref: 'r.md' }, { root, getConfig: () => ({ config: { gates: { policy: 'phase' } } }), state: st, sessionKey: key });
   expect(r.isError).toBeFalsy();
   return st;
 }

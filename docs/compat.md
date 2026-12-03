@@ -226,7 +226,7 @@ Sources: https://github.com/pingdotgg/t3code (README fetched), plus search resul
 
 ### WIN-3 Node/Python presence
 
-- Neither host's docs guarantee Node or Python on a user machine. Claude Code ships as a native binary (the installed file is a single 365 MB executable), so it does not imply a system Node. The Shards hooks need `node` on PATH (Node 18+ per CLAUDE.md); notebook walkthrough needs Python plus `jupyter_client`.
+- Neither host's docs guarantee Node or Python on a user machine. Claude Code ships as a native binary (the installed file is a single 365 MB executable), so it does not imply a system Node. The Shards hooks need `node` on PATH (Node 18+ per CLAUDE.md); the notebook tools need Python plus `jupyter_client`.
 - Status: docs-only, unverified. Impact: bundle hooks as an MCP server or document Node as a prerequisite; add a Windows CI runner.
 
 ## Follow-up and risk table

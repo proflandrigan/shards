@@ -9,10 +9,11 @@ const fs = require('fs');
 const path = require('path');
 
 const HUMAN = ['elicitation', 'host-prompt', 'chat-reply', 'operator-cli'];
+const AUTO = ['auto-evidence', 'plan-notice', 'advisory-notice'];
 
 function count(root) {
   const dir = path.join(root, '.shards', 'state', 'sessions');
-  const out = { human: 0, 'auto-evidence': 0, 'plan-notice': 0, other: 0, by_kind: {} };
+  const out = { human: 0, 'auto-evidence': 0, 'plan-notice': 0, 'advisory-notice': 0, other: 0, by_kind: {} };
   let sessions = [];
   try { sessions = fs.readdirSync(dir); } catch (_) { /* none */ }
   for (const s of sessions) {
@@ -21,9 +22,9 @@ function count(root) {
     for (const e of Object.values(g.gates || {})) {
       if (!e || e.status !== 'confirmed' || !e.proof) continue;
       const tier = e.proof.tier;
-      const cat = HUMAN.includes(tier) ? 'human' : (tier === 'auto-evidence' || tier === 'plan-notice') ? tier : 'other';
+      const cat = HUMAN.includes(tier) ? 'human' : AUTO.includes(tier) ? tier : 'other';
       out[cat]++;
-      const k = out.by_kind[e.kind] = out.by_kind[e.kind] || { human: 0, 'auto-evidence': 0, 'plan-notice': 0, other: 0 };
+      const k = out.by_kind[e.kind] = out.by_kind[e.kind] || { human: 0, 'auto-evidence': 0, 'plan-notice': 0, 'advisory-notice': 0, other: 0 };
       k[cat]++;
     }
   }
@@ -39,8 +40,8 @@ function main(argv) {
   const r = count(root);
   if (json) console.log(JSON.stringify(r, null, 2));
   else {
-    console.log(`human approvals: ${r.human}\nauto-evidence:   ${r['auto-evidence']}\nplan-notices:    ${r['plan-notice']}\nother:           ${r.other}`);
-    for (const [k, v] of Object.entries(r.by_kind)) console.log(`  ${k}: human=${v.human} auto-evidence=${v['auto-evidence']} plan-notice=${v['plan-notice']}`);
+    console.log(`human approvals: ${r.human}\nauto-evidence:   ${r['auto-evidence']}\nplan-notices:    ${r['plan-notice']}\nadvisory-notices: ${r['advisory-notice']}\nother:           ${r.other}`);
+    for (const [k, v] of Object.entries(r.by_kind)) console.log(`  ${k}: human=${v.human} auto-evidence=${v['auto-evidence']} plan-notice=${v['plan-notice']} advisory-notice=${v['advisory-notice']}`);
   }
   if (max != null && r.human > max) { console.error(`FAIL: ${r.human} human approvals exceeds max ${max}`); return 1; }
   return 0;

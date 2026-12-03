@@ -33,12 +33,13 @@ Maps each of the six jobs to a binding (`bindings/<name>.md`). Each value is eit
 
 ### `gates.policy`
 
-Controls how much human confirmation a gate needs. Default: `phase`.
+Controls how much human confirmation a gate needs. Default: `advisory`.
 
 | Value | Meaning |
 |-------|---------|
+| `advisory` | Default. `phase`, `handoff`, `checkpoint` and `confirm` gates are recorded as checkpoint notices (proof tier `advisory-notice`) and the agent continues with a one-line note. `execute` and `final` gates, plan approval gates, gates requested with `requires_human: true`, and plan amendments (`<agent>-amend-<n>`), and gates whose evidence is `fail` or `anomaly` wait for a human. Failing evidence stays in force until a human confirms: re-requesting the gate without evidence, or with a later pass, does not clear it. No budget applies. |
 | `strict` | A human confirms every gate, including checkpoint and confirm gates. |
-| `phase` | Default. `phase`, `final`, `execute` and `handoff` gates need a human. `checkpoint` and `confirm` gates are recorded automatically. |
+| `phase` | `phase`, `final`, `execute` and `handoff` gates need a human. `checkpoint` and `confirm` gates are recorded automatically. Set this explicitly to keep the human-confirms-every-phase behaviour. |
 | `plan` | You approve the plan and budget once; everything after that is recorded and shown as a notice. |
 
 Checkpoint and confirm gates are auto-recorded under `phase` only when the agent passes `evidence: { status: "pass" }` to `gate_request`. A `fail` or `anomaly` status, or no evidence, leaves the gate pending for a human. The auto-recorded proof tier is `auto-evidence`.
@@ -55,6 +56,16 @@ gates:
 ```
 
 `scripts/count-approvals.js` counts human approvals, auto-evidence records and plan notices per kind from a project's gate state.
+
+### `gates.form`
+
+Default `false`. When `true`, a gate that needs a human also shows an Approve / Request changes form (MCP elicitation, confirmation tier 1) on hosts that support it. When `false` (the default), no form is shown: the user confirms by replying in chat, and the agent relays the reply with `gate_confirm` (tier 3). `gate_advance` (tier 2, the host permission prompt) is unaffected.
+
+```yaml
+gates:
+  policy: advisory
+  form: false
+```
 
 ### `git`
 

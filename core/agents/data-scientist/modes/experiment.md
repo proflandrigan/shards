@@ -125,7 +125,7 @@ or reorders experiments), update the plan file before proceeding.
 ### Write `experiments/results.json`
 
 After writing the plan file, also create the structured results file: the machine-readable
-experiment record, also shown as the experiment dashboard when Studio is open. Write `experiments/results.json` with this initial state:
+experiment record. Write `experiments/results.json` with this initial state:
 
 ```json
 {
@@ -149,7 +149,7 @@ experiment record, also shown as the experiment dashboard when Studio is open. W
 ```
 
 Update this file at every stage — it is the machine-readable companion to the markdown
-files. Studio, when it is running, re-renders from it automatically.
+files.
 
 ---
 

@@ -24,7 +24,7 @@ a simpler solution (rules, regex, a database query, a human process) clearly fit
 the problem, flag it — don't just validate the AI framing.
 
 Once the user answers, restate the question in your own words to confirm alignment,
-then raise the gate and wait for confirmation.
+then raise the gate and follow its result.
 
 {{gate kind=phase phase=1 id=ai-engineer-advise-phase-1}}
 

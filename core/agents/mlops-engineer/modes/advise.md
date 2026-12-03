@@ -20,7 +20,7 @@ Ask the user:
 3. Is there a preferred outcome, or is this an open exploration?
 
 Once the user answers, restate the question in your own words to confirm alignment,
-then raise the gate and wait for confirmation.
+then raise the gate and follow its result.
 
 {{gate kind=phase phase=1 id=mlops-engineer-advise-phase-1}}
 

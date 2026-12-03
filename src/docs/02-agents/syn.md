@@ -27,13 +27,12 @@ Syn's mode files live in `core/agents/syn/modes/`. Two of them are also consult 
 
 | Mode | File | Purpose |
 |---|---|---|
-| Brainstorm | `brainstorm.md` | `[B]` Multi-agent ideation with parallel specialist fan-out. Writes `shards/brainstorm/brainstorm_<project>.state.json` and emits it as a `brainstorm` artifact (`artifact_emit`) for Studio. Also reached through the `brainstorm` skill. |
+| Brainstorm | `brainstorm.md` | `[B]` Multi-agent ideation with parallel specialist fan-out. Writes `shards/brainstorm/brainstorm_<project>.md`. Also reached through the `brainstorm` skill. |
 | Fixer | `fixer.md` | `[F]` Direct fix mode. Syn implements minor fixes without a specialist handoff. |
 | PM | `pm.md` | `[P]` Project Manager. Orchestrates a multi-specialist project from a `project-plan.md`; each workstream runs under its specialist. Phase 1 consults [Gambini](gambini.md) on the whole plan before sign-off, so workstream leads skip it. |
 | Epic Captain | `epic_captain.md` | Uses the PM workflow to map Jira children to shard leads, check blockers and verify results against each issue. [Working from Jira](../08-bindings/integrations-status.md) |
 | Free Form | `free_form.md` | `[FF]` General assistant mode: no phases or gates, direct work plus spawning shards or any installed agents or skills as subagents. |
 | Panel Review | `panel_review.md` | `[PR]` Multi-specialist review of any directory: one review lead per specialist, whose High findings are checked by verifier subagents (CONFIRMED, PLAUSIBLE or REFUTED; code runs only if you approve it). Findings are coalesced into a prioritized report and a sequencing plan, and approved fixes are applied by the owning specialists as fan-out workers. |
-| Notebook Walkthrough | `notebook_walkthrough.md` | Live cell-by-cell notebook walkthrough through the runtime's notebook kernel. Started with the `notebook-walkthrough` skill (no menu code). Needs [Studio](../04-studio/overview.md) running for the walkthrough panel. |
 | PR Review | `pr_review.md` | `[G]` Gathers every review thread, review summary and conversation comment on a GitHub PR and triages them in batch mode (one fix plan that shows each item's comment, code and diff) or interactive mode (item by item). You approve by replying in chat; there are no gates. The owning specialists apply the approved fixes as fan-out workers (no further approvals), Syn verifies them, and the changes stay uncommitted. Also reached through the `review-pr` skill. |
 | Diff | `diff.md` | `[D]` Cross-project comparison into a structured diff report. |
 | Final Review | `final_review.md` | Consult entry `final_review`. Specialists call it for sign-off; it checks `gates_open` and returns `APPROVED` / `NEEDS REVISION` / `BLOCKED`. |
@@ -70,7 +69,7 @@ Syn's jobs are `record`, `tasks`, `knowledge`, `review`, `artifacts` and `presen
 
 - **Claude Code:** `/shards:syn` (switch skill; calls `activate`).
 - **Codex:** `$shards:syn`, or `codex -p shards-syn` (profile file installed by `shards install --codex`).
-- **Utility skills:** `/shards:brainstorm`, `/shards:review-pr`, `/shards:notebook-walkthrough`, `/shards:resume`, `/shards:end`, `/shards:agents`.
+- **Utility skills:** `/shards:brainstorm`, `/shards:review-pr`, `/shards:resume`, `/shards:end`, `/shards:agents`.
 - **Consult subagents:** `syn-final_review`, `syn-arbiter`. When Syn's final review lists code files, the specialist runs the code pass itself (`core/protocols/code_review.md`): `.sql` to the Analytics Engineer, `.py` to the Backend Engineer, front-end files to the Front-end Engineer, `.ipynb` to the Data Scientist or ML Engineer, config and infrastructure to the MLOps Engineer, then one gate before the specialist applies the approved fixes.
 
 Nothing is published yet, so install from source: [Install](../01-getting-started/install.md).

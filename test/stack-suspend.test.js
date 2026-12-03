@@ -13,7 +13,7 @@ const { handler: promptHook } = require('../hooks/user-prompt-submit');
 
 let root; let reg; let st;
 const KEY = 's1';
-const call = (name, args = {}, extra = {}) => reg.call(name, args, { root, getConfig: () => ({ config: {} }), state: st, sessionKey: KEY, ...extra });
+const call = (name, args = {}, extra = {}) => reg.call(name, args, { root, getConfig: () => ({ config: { gates: { policy: 'phase' } } }), state: st, sessionKey: KEY, ...extra });
 const text = (r) => r.content.map((c) => c.text).join('\n');
 const data = (r) => { const t = r.content[r.content.length - 1].text; return JSON.parse(t.slice(t.indexOf('{'))); };
 const say = (t) => promptHook({ sessionId: KEY, prompt: t, host: 'claude' }, root);
@@ -92,11 +92,25 @@ describe('stack + suspend', () => {
     await sw('syn'); await sw('analytics-engineer'); await openGate();
     const id = 'analytics-engineer-phase-1';
     const r = await call('gate_suspend', { id }, {
+      getConfig: () => ({ config: { gates: { policy: 'phase', form: true } } }),
       clientCapabilities: () => ({ elicitation: { form: {} } }),
       elicit: async () => ({ action: 'accept', content: { decision: 'approve' } }),
     });
     expect(r.isError, text(r)).toBeFalsy();
     expect(G.getGate({ root, sessionKey: KEY, state: st }, id).history.slice(-1)[0]).toMatchObject({ to: 'suspended', by: 'elicitation' });
+  });
+
+  it('without gates.form the suspend form is not shown: a chat reply is required', async () => {
+    await sw('syn'); await sw('analytics-engineer'); await openGate();
+    const id = 'analytics-engineer-phase-1';
+    let shown = 0;
+    const r = await call('gate_suspend', { id }, {
+      clientCapabilities: () => ({ elicitation: { form: {} } }),
+      elicit: async () => { shown += 1; return { action: 'accept', content: { decision: 'approve' } }; },
+    });
+    expect(shown).toBe(0);
+    expect(r.isError).toBe(true);
+    expect(G.getGate({ root, sessionKey: KEY, state: st }, id).status).toBe('pending');
   });
 
   it('suspended gate blocks ending the session and shows in gates_open', async () => {

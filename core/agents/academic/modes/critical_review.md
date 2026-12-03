@@ -55,7 +55,7 @@ Verify the report path exists. If not, halt and re-prompt.
 {{gate kind=phase phase=1 id=academic-critical-review-phase-1}}
 
 Summarize the scope, the lens(es) you'll apply, the audience context, and
-the output preference. Wait for explicit confirmation.
+the output preference, then follow the gate result.
 
 ---
 

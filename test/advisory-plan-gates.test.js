@@ -1,0 +1,30 @@
+import { describe, it, expect } from 'vitest';
+import fs from 'fs';
+import path from 'path';
+
+// Under the default `advisory` policy a kind=phase gate is a notice unless it carries requires_human=true.
+// These gates are where the user approves a plan, a fix list or a fork before files are written: they must stay human.
+const ROOT = path.resolve(__dirname, '..');
+const HUMAN_GATES = {
+  'core/agents/syn/modes/pm.md': 'syn-pm-phase-1',
+  'core/agents/syn/modes/fixer.md': 'syn-fixer-phase-0',
+  'core/agents/syn/modes/panel_review.md': 'syn-panel-review-phase-4',
+  'core/agents/syn/modes/panel_review.md#1': 'syn-panel-review-phase-1',
+  'core/agents/backend-engineer/modes/clean.md': 'backend-engineer-clean-phase-3',
+  'core/agents/frontend-engineer/modes/clean.md': 'frontend-engineer-clean-phase-3',
+  'core/agents/frontend-engineer/modes/polish.md': 'frontend-engineer-polish-phase-3',
+};
+
+describe('approval gates stay human under advisory', () => {
+  for (const [file, id] of Object.entries(HUMAN_GATES)) {
+    it(`${id} is requires_human`, () => {
+      const line = fs.readFileSync(path.join(ROOT, file.split('#')[0]), 'utf8').split('\n').find((l) => l.includes(`id=${id}`) && l.includes('{{gate'));
+      expect(line, `${file}: no gate ${id}`).toBeTruthy();
+      expect(line).toMatch(/requires_human=true/);
+    });
+  }
+  it('DIVERGE proposals and plan amendments ask for requires_human', () => {
+    expect(fs.readFileSync(path.join(ROOT, 'core/protocols/diverge.md'), 'utf8')).toMatch(/gate_request\(kind=phase, requires_human=true\)/);
+    expect(fs.readFileSync(path.join(ROOT, 'core/protocols/plan_drift.md'), 'utf8')).toMatch(/`kind=phase`, `requires_human=true`, `id=<agent>-amend-<n>`/);
+  });
+});

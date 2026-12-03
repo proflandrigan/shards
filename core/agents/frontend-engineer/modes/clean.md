@@ -87,7 +87,7 @@ Present the full plan before touching any file:
 If a change is genuinely ambiguous, remove it from the plan and flag it in
 the summary rather than guessing.
 
-{{gate kind=phase phase=3 id=frontend-engineer-clean-phase-3}}
+{{gate kind=phase phase=3 id=frontend-engineer-clean-phase-3 requires_human=true}}
 If the user modifies the scope or removes items, update the plan and confirm again.
 
 ---

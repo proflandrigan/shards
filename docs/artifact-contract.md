@@ -16,7 +16,7 @@ Schema: [`core/schema/event.schema.json`](../core/schema/event.schema.json).
 - `path`: project-relative POSIX path of the file the panel **reads** (absolute paths inside the root are accepted and normalized; escapes and symlink escapes are rejected). Required for every type except `close`.
 - `meta`: validated against `core/schema/artifacts/<type>.schema.json` (JSON Schema 2020-12). Errors read `invalid meta for <type>: ...`. Unknown extra fields are allowed.
 
-Panels whose file is rewritten as work progresses (experiment/eval dashboards, prompt lab, brainstorm, notebook walkthrough) are **watched**: emit once, then just rewrite the file. Re-emitting with the same `meta.panel_id` updates the panel in place instead of opening a new one.
+Panels whose file is rewritten as work progresses (experiment/eval dashboards, prompt lab) are **watched**: emit once, then just rewrite the file. Re-emitting with the same `meta.panel_id` updates the panel in place instead of opening a new one.
 
 ## Types
 
@@ -31,12 +31,10 @@ All non-`close` types require `meta.title` (string, tab title) and accept option
 | [`eval-dashboard`](../core/schema/artifacts/eval-dashboard.schema.json) | `eval-results.json` | title | panel_id, variant | ml-engineer, ai-engineer |
 | [`model-card`](../core/schema/artifacts/model-card.schema.json) | `model-card.json` | title | panel_id, project | ml-engineer, ai-engineer |
 | [`prompt-lab`](../core/schema/artifacts/prompt-lab.schema.json) | `prompt-lab.json` | title | panel_id, project | ai-engineer |
-| [`brainstorm`](../core/schema/artifacts/brainstorm.schema.json) | `shards/brainstorm/brainstorm_<project>.state.json` (legacy `brainstorm/...`) | title | panel_id, project | syn |
 | [`pr-review`](../core/schema/artifacts/pr-review.schema.json) | JSON `{pr,threads,generalComments,reviews}` | title, pr (integer) | panel_id, url | syn |
-| [`notebook-walkthrough`](../core/schema/artifacts/notebook-walkthrough.schema.json) | `.shards/notebook-walkthrough.json` | title, panel_id | session_id, notebook | data-scientist, ml-engineer, syn |
 | [`close`](../core/schema/artifacts/close.schema.json) | none (null/omitted) | none | panel_id | any |
 
-File-content shapes are those the renderers read today (`packages/studio/js/panels.js`, `notebook-walkthrough.js`); the meta schemas deliberately do not duplicate them.
+File-content shapes are those the renderers read today (`packages/studio/js/panels.js`); the meta schemas deliberately do not duplicate them.
 
 ## `close`
 

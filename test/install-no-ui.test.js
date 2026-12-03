@@ -53,12 +53,4 @@ describe('installer without UI', () => {
     expect(fs.existsSync(path.join(dir, '.claude/.shards-manifest.json'))).toBe(false);
     expect(fs.existsSync(path.join(dir, '.shards/hooks'))).toBe(false);
   });
-
-  it('shards-ui stub: status exits 0, start exits 1', () => {
-    const stub = path.join(root, 'tools/shards-ui.js');
-    const a = spawnSync('node', [stub, 'status'], { encoding: 'utf8' });
-    expect(a.status).toBe(0);
-    expect(a.stdout).toContain('@proflandrigan/shards-studio');
-    expect(spawnSync('node', [stub], { encoding: 'utf8' }).status).toBe(1);
-  });
 });

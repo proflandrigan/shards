@@ -41,6 +41,68 @@ describe('decide', () => {
   });
 });
 
+describe('advisory (default)', () => {
+  it('is the default when no policy is configured', async () => {
+    cfg = {};
+    const d = data(await call(mk({ kind: 'phase' })));
+    expect(d).toMatchObject({ result: 'notice', status: 'confirmed', tier: 'advisory-notice' });
+    expect(policy.DEFAULT_POLICY).toBe('advisory');
+  });
+  it('records phase, handoff, checkpoint and confirm gates as notices', async () => {
+    cfg = { policy: 'advisory' };
+    for (const kind of ['phase', 'handoff', 'checkpoint', 'confirm']) {
+      const d = data(await call(mk({ id: `a-${kind}`, kind })));
+      expect(d).toMatchObject({ result: 'notice', status: 'confirmed' });
+      expect(gate(`a-${kind}`).proof).toMatchObject({ tier: 'advisory-notice', level: 0, policy: 'advisory' });
+    }
+  });
+  it('keeps execute and final gates pending for a human', async () => {
+    cfg = { policy: 'advisory' };
+    for (const kind of ['execute', 'final']) {
+      await state.update('gates', (c) => { c.gates = {}; return c; });
+      const d = data(await call(mk({ id: `h-${kind}`, kind })));
+      expect(d.status).toBe('pending');
+      expect(gate(`h-${kind}`).status).toBe('pending');
+    }
+  });
+  it('keeps plan approvals, plan amendments, requires_human and failed evidence pending', async () => {
+    cfg = { policy: 'advisory' };
+    const cases = [
+      mk({ id: 'plan-approval', kind: 'phase' }),
+      mk({ id: 'rh', kind: 'phase', requires_human: true }),
+      mk({ id: 'data-analyst-amend-1', kind: 'phase' }),
+      mk({ id: 'bad', kind: 'checkpoint', evidence: { status: 'fail', summary: 'x' } }),
+    ];
+    for (const args of cases) {
+      await state.update('gates', (c) => { c.gates = {}; return c; });
+      expect(data(await call(args)).status).toBe('pending');
+    }
+  });
+  it('failing evidence stays sticky: re-requesting without evidence or with a pass does not clear it', async () => {
+    cfg = { policy: 'advisory' };
+    for (const kind of ['phase', 'checkpoint']) {
+      await state.update('gates', (c) => { c.gates = {}; return c; });
+      expect(data(await call(mk({ id: 'st', kind, evidence: { status: 'anomaly', summary: 'x' } }))).status).toBe('pending');
+      expect(data(await call(mk({ id: 'st', kind }))).status).toBe('pending');
+      expect(data(await call(mk({ id: 'st', kind, evidence: PASS }))).status).toBe('pending');
+      expect(data(await call(mk({ id: 'st', kind }))).status).toBe('pending');
+      expect(gate('st').evidence.status).toBe('anomaly');
+      expect(gate('st').status).toBe('pending');
+    }
+  });
+  it('a gate reopened after changes_requested is judged on its new evidence', async () => {
+    cfg = { policy: 'advisory' };
+    expect(data(await call(mk({ id: 'ro', kind: 'phase', evidence: { status: 'fail', summary: 'x' } }))).status).toBe('pending');
+    await gates.confirmGate(sess(), 'ro', { decision: 'changes_requested', note: 'fix it', proof: { tier: 'chat-reply', level: 3, ts: new Date().toISOString() } });
+    await new Promise((r) => setTimeout(r, 5));
+    expect(data(await call(mk({ id: 'ro', kind: 'phase' }))).result).toBe('notice');
+  });
+  it('decide maps advisory kinds', () => {
+    for (const k of ['execute', 'final']) expect(policy.decide('advisory', k)).toBe('human');
+    for (const k of ['phase', 'handoff', 'checkpoint', 'confirm']) expect(policy.decide('advisory', k)).toBe('notice');
+  });
+});
+
 describe('strict and phase', () => {
   it('strict needs a human for checkpoint even with pass evidence', async () => {
     cfg = { policy: 'strict' };
@@ -210,12 +272,17 @@ describe('count-approvals', () => {
     await call(mk({ id: 'a1', kind: 'checkpoint', evidence: PASS }));
     await call(mk({ id: 'a2', kind: 'phase' }));
     await gates.confirmGate(sess(), 'a2', { decision: 'confirmed', proof: { tier: 'elicitation' } }, gateDeps);
+    cfg = { policy: 'advisory' };
+    await call(mk({ id: 'a3', kind: 'handoff' }));
     const script = path.join(__dirname_, 'scripts', 'count-approvals.js');
     const j = JSON.parse(execFileSync('node', [script, root, '--json']).toString());
     expect(j.human).toBe(1);
     expect(j['auto-evidence']).toBe(1);
     expect(j.by_kind.checkpoint['auto-evidence']).toBe(1);
     expect(j.by_kind.phase.human).toBe(1);
+    expect(j['advisory-notice']).toBe(1);
+    expect(j.by_kind.handoff['advisory-notice']).toBe(1);
+    expect(j.other).toBe(0);
     expect(spawnSync('node', [script, root, '--check-max-human', '0']).status).toBe(1);
     expect(spawnSync('node', [script, root, '--check-max-human', '1']).status).toBe(0);
   });

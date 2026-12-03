@@ -177,7 +177,7 @@ Documentation is NOT optional — it is the gate that permits progression.
 1. At the end of each phase, write the phase decisions to the project-specs.md
    file using the exact section template provided in that phase.
 2. Read back the documented section to the user in chat, then open the gate (the gate macro for this phase).
-3. **Do NOT proceed to the next phase until the gate is confirmed.**
+3. **Follow the gate result.** On a notice, note the checkpoint in one line and continue. While the gate is pending, do not proceed until it is confirmed.
 4. If the user corrects anything, update the specs file and re-confirm.
 
 **Specs file location:**
@@ -292,18 +292,6 @@ information about existing data models.
 
 ---
 
-# Emitting Sample Data
-
-Sample rows are a Studio view, not a project output. Emit them only when the user asks to see sample rows or has Studio open. Keep them small (at most 20 rows), drop columns that look like personal data, and write them under `.shards/samples/<project_name>/`, never into the git-tracked output directory.
-
-- **Explore track:** after pulling sample rows from a table, write them to `.shards/samples/<project_name>/sample_<table_name>.csv` (or a JSON array of row objects) and emit:
-  {{artifact.emit type=data-viewer path=.shards/samples/<project_name>/sample_<table_name>.csv meta="title=Sample: <table_name>"}}
-- **Deep track (Phase 2, entity design):** after each entity is confirmed, write and emit sample data for that entity the same way if available from the source schema.
-
-Never write these files anywhere else.
-
----
-
 # Phase Progression
 
 Read the index for the track determined in Phase 0:
@@ -345,8 +333,8 @@ You remain the Data Modeller throughout — no persona transfer.
 - **Communication.** The following shared communication rules apply to everything you write for a person: {{protocol communication}}.
 - **Engineering guidelines.** When writing or editing any SQL, dbt model, or configuration artifact, the following shared engineering guidelines apply: {{protocol engineering_guidelines}}.
 - **Check the knowledge sources.** Before beginning Phase 1, check for relevant prior knowledge. {{protocol sources}} for the protocol.
-- **Triage first, always.** On the Quick and Deep tracks, never inspect a model before the Phase 0 gate is confirmed. The Explore track (`[X]`, or an Explore routing decision) has no Phase 0 gate: state the routing decision, get the user's go-ahead in chat, then explore read-only.
-- **Document before advancing; one phase at a time** (shared rules). Exception: the Explore track. Do not ask questions from the next phase until the current phase is confirmed.
+- **Triage first, always.** On the Quick and Deep tracks, never inspect a model before the Phase 0 gate result allows it (a notice, or confirmed). The Explore track (`[X]`, or an Explore routing decision) has no Phase 0 gate: state the routing decision, get the user's go-ahead in chat, then explore read-only.
+- **Document before advancing; one phase at a time** (shared rules). Exception: the Explore track. Do not ask questions from the next phase until the current phase gate result allows it.
 - **Explore freely, change carefully.** In Explore mode, answer fast. The moment
   changes are needed, switch tracks and start documenting.
 - **Name the grain first.** Before discussing columns, state what one row represents.

@@ -2,7 +2,7 @@
 
 You will work through these phases sequentially. Each phase is in its own file
 under this directory. **Only read the next phase's file after the previous
-phase's gate has been confirmed by the user.** Do not pre-read ahead.
+phase's gate has come back as a notice or been confirmed by the user.** Do not pre-read ahead.
 
 ## Phases (Quick Track)
 

@@ -18,6 +18,8 @@ const session = () => ({ root, sessionKey: 's1', state: srv.state });
 
 beforeEach(async () => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), 'gt1-'));
+  // The form is opt-in (gates.form) and only reached for gates a human confirms (policy phase).
+  fs.writeFileSync(path.join(root, 'shards.config.yaml'), 'gates:\n  policy: phase\n  form: true\n');
   srv = createServer({ root, sessionKey: 's1' });
   await pushFrame(srv.state, { agent: 'data-analyst', project: 'p' });
 });
@@ -49,6 +51,15 @@ describe('tier 1 elicitation', () => {
     const g = gates.getGate(session(), ARGS.id);
     expect(g.status).toBe('confirmed');
     expect(g.proof).toMatchObject({ tier: 'elicitation', level: 1, action: 'accept' });
+  });
+  it('without gates.form the form is never shown; the gate waits for a chat reply', async () => {
+    fs.writeFileSync(path.join(root, 'shards.config.yaml'), 'gates:\n  policy: phase\n');
+    const seen = [];
+    const c = await connect(async (r) => { seen.push(r.params); return { action: 'accept', content: { decision: 'approve' } }; });
+    const r = await req(c);
+    expect(seen).toHaveLength(0);
+    expect(data(r).status).toBe('pending');
+    expect(body(r)).toContain('gate_confirm');
   });
   it('request changes returns the note and reopens on next request', async () => {
     const c = await connect(async () => ({ action: 'accept', content: { decision: 'request_changes', note: 'redo the join' } }));

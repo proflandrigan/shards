@@ -86,7 +86,7 @@ Ask the user:
 4. Are there any known concerns going in? (or is this an open review?)
 
 {{gate kind=phase phase=1 id=ai-engineer-review-phase-1}}
-Summarise what you're reviewing and which Assessment Checklist groups you'll apply. Wait for explicit confirmation.
+Summarise what you're reviewing and which Assessment Checklist groups you'll apply. Follow the gate result.
 
 ---
 

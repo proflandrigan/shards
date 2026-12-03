@@ -21,7 +21,7 @@ const text = (r) => r.content.map((c) => c.text).join('\n');
 describe('cross-project carry-over', () => {
   it('a gate confirmed for projA does not satisfy gate_request for projB', async () => {
     const root = mk(); const state = new StateStore(root, 's1'); const reg = new Registry(loadTools());
-    const ctx = { root, state, sessionKey: 's1', gateDeps: DEPS, getConfig: () => ({ config: { gates: {} } }) };
+    const ctx = { root, state, sessionKey: 's1', gateDeps: DEPS, getConfig: () => ({ config: { gates: { policy: 'phase' } } }) };
     await pushFrame(state, { agent: 'data-analyst', project: 'projA' });
     fs.writeFileSync(path.join(root, 'x.md'), 'x');
     const args = { id: 'data-analyst-phase-1', kind: 'phase', phase: 1, summary: 's', record_ref: 'x.md' };

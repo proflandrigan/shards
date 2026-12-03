@@ -79,6 +79,6 @@ Keep the response focused on serving constraints — I'll handle the operational
 
 ---
 
-## When this gate is confirmed
+## When this gate is confirmed or recorded
 
 {{phase 3}} in full and follow its instructions starting from Phase 3. Do not pre-read further phase files.

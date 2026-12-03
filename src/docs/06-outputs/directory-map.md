@@ -30,7 +30,7 @@ Syn's `output_dir` is mode-dependent.
 | Mode | Directory |
 |---|---|
 | Fixer | appended to the project's `project-specs.md` when the fix belongs to a project; otherwise `shards/fixes/fix_<slug>.md` |
-| Brainstorm | `shards/brainstorm/` (`brainstorm_<project>.md` plus a `.state.json` sidecar) |
+| Brainstorm | `shards/brainstorm/` (`brainstorm_<project>.md`) |
 | Panel Review | `shards/panels/<dirname>/` |
 | PM | `shards/<project>/` (`project-plan.md` and `workstreams.json`; specialists write to their own project folders) |
 | PR Review | none |

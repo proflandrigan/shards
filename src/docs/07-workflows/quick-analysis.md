@@ -26,7 +26,7 @@ Consults (Data Modeller for schema, Researcher for statistical assumptions, Stat
 
 Each phase ends with the agent writing its decisions to `project-specs.md`, reading the section back to you and calling the `gate_request` tool. A gate is a tool call, not text in the reply. Only a human confirms it, and the agent cannot. Confirm with the confirm action in your host or Studio, or from a shell with `shards gates confirm <gate-id>`. Confirming an advancing gate commits the agent's output directory to git. Phase 3 carries `validates=data-analyst`, so the gate expects validation evidence. See [Gate pattern](../03-protocols/gate-pattern.md).
 
-The default policy (`gates.policy: phase`) needs a human for phase, final, execute and handoff gates; checkpoint gates passing with evidence are recorded automatically. See [Configuration](../08-bindings/config.md).
+The default policy (`gates.policy: advisory`) records phase gates as checkpoint notices and the agent continues; final and execute gates still need a human. See [Configuration](../08-bindings/config.md).
 
 ## Example session
 

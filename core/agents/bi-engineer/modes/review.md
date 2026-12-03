@@ -75,7 +75,7 @@ Ask the user:
 Summarise what you're reviewing and what you'll assess, and pass that summary to the gate.
 
 {{gate kind=phase phase=1 id=bi-engineer-review-phase-1}}
-Wait for explicit confirmation.
+Follow the gate result.
 
 ---
 

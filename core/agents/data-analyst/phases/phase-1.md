@@ -152,6 +152,6 @@ Document in Phase 1 specs:
 
 ---
 
-## When this gate is confirmed
+## When this gate is confirmed or recorded
 
 {{phase 2}} in full and follow its instructions starting from Phase 2. Do not pre-read further phase files.

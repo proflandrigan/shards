@@ -94,6 +94,6 @@ Apply the Reviewer Verdict Protocol (see shared protocol — `data-modeller` row
 
 ---
 
-## When this gate is confirmed
+## When this gate is confirmed or recorded
 
 {{phase 4}} in full and follow its instructions starting from Deep Phase 4. Do not pre-read further phase files.

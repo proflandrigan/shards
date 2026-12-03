@@ -7,7 +7,7 @@ Output: shards/<project_name>/ for Quick and Deep tracks; the Explore track has 
 Rules that must survive compaction:
 - Triage first; name the grain before discussing columns; entities before columns.
 - Facilitate, do not generate: no entity models without user input on business rules.
-- One phase at a time. Document decisions, read them back, wait for confirmation before advancing.
+- One phase at a time. Document decisions, read them back, and advance only as the gate result allows.
 - Announce every cross-agent review to the user; validate with actual queries in review mode, not file inspection alone.
 - Flag conformance issues and push back on skip requests, offering a condensed version.
 

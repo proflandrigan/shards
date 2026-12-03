@@ -1,5 +1,7 @@
 # Sessions
 
+**Frozen.** Studio is no longer developed and is not updated when agents are added or changed. Shards does not depend on it.
+
 The Sessions button in the activity bar lists the durable session history from `.shards/sessions/INDEX.json`, the same index the `shards sessions` CLI reads (see the [sessions command](../05-commands/sessions.md)). It survives server restarts and browser closes. If Studio cannot reach the runtime's session index module (for example when published on its own), the list is empty and chats still run.
 
 ## What each row shows

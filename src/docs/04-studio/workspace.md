@@ -1,5 +1,7 @@
 # Workspace
 
+**Frozen.** Studio is no longer developed and is not updated when agents are added or changed. Shards does not depend on it.
+
 The Studio window has a vertical activity bar, a sidebar, a main area of tabs (chat, files, panels) with optional split view, and a status bar (HUD) showing git branch, pinned items and estimated context usage.
 
 ## Activity bar

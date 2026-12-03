@@ -101,7 +101,7 @@ Each task in `<output_dir>/tasks.yaml` cites one of these specifications through
    ```
 
    The file is created initially with `status: "running"` and null values. Update it
-   as each dimension is evaluated (Studio, if open, shows each update live).
+   as each dimension is evaluated.
    When all dimensions are complete, set `status: "complete"`, compute
    `summary.passed`, `summary.failed`, and `summary.overallVerdict`
    (PASS if all pass, FAIL if any fail, PARTIAL if mixed).
@@ -182,6 +182,6 @@ Evidence rows go in the project's `## Validation` section (schema in `protocols/
 
 ---
 
-## When this gate is confirmed
+## When this gate is confirmed or recorded
 
 {{phase 7}} in full and follow its instructions starting from Phase 7. Do not pre-read further phase files.

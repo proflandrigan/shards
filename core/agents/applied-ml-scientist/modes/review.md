@@ -83,7 +83,7 @@ Ask the user:
 4. Are there any known concerns or hypotheses going in? (or is this an open review?)
 
 {{gate kind=phase phase=1 id=applied-ml-scientist-review-phase-1}}
-Summarise what you're reviewing and which Assessment Checklist groups you'll apply. Wait for explicit confirmation.
+Summarise what you're reviewing and which Assessment Checklist groups you'll apply. Follow the gate result.
 
 ---
 

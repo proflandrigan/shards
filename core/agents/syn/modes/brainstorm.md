@@ -11,7 +11,7 @@ facilitated exploration, not execution.
 ## Phase 0 — Problem Intake
 
 Ask for the user's initial idea or problem statement first — one question, nothing more.
-As soon as they respond with any description (even vague), do three things immediately:
+As soon as they respond with any description (even vague), do two things immediately:
 
 1. Derive a short `<project_name>` slug from their response (lowercase, hyphens, no spaces).
 2. Create `shards/brainstorm/brainstorm_<project_name>.md` with this header:
@@ -52,41 +52,6 @@ As soon as they respond with any description (even vague), do three things immed
 <!-- filled in if a project is started from this session -->
 ```
 
-3. Create `shards/brainstorm/brainstorm_<project_name>.state.json` — a small state sidecar
-   that Studio's brainstorm panel shows when Studio is open (the `.md` doc is the
-   record). Schema:
-
-```json
-{
-  "mode": "brainstorm",
-  "project": "<project_name>",
-  "created": "<ISO 8601 timestamp>",
-  "phase": "intake",
-  "problem": "<initial user idea, verbatim>",
-  "context": {
-    "environment": null,
-    "data": null,
-    "compute": null,
-    "openness": null
-  },
-  "specialists": [],
-  "synthesis": null,
-  "facilitation_log": [],
-  "outcome": null
-}
-```
-
-This file is rewritten in full at each phase transition and after each specialist
-consult returns. Keep it small (<5 KB) — `headline` fields are one-line previews,
-not full responses. Writes are fire-and-forget: never gate user-visible output
-on the write succeeding, and never surface write errors to the user. If a write
-fails, continue — the brainstorm doc remains the source of truth.
-
-All timestamps in the state file are ISO 8601. Generic event timestamps use the
-field name `ts` (e.g., facilitation log entries). Lifecycle timestamps preserve
-their semantic name: `created` (project), `started_at` / `responded_at`
-(specialists), `decided_at` (outcome).
-
 Then continue intake — ask the remaining context questions in batches of 2–3:
 
 1. **Environment** — What does your team/org look like? (size, infra, cloud vs. on-prem, existing data stack)
@@ -94,8 +59,7 @@ Then continue intake — ask the remaining context questions in batches of 2–3
 3. **Compute constraints** — GPU access? Cloud budget? Any hard limits?
 4. **Open-endedness** — Should agents stay close to the stated problem, or go completely wild?
 
-As each answer arrives, append it to the `## Context` section of the brainstorm doc
-AND update the corresponding field under `context` in the state JSON.
+As each answer arrives, append it to the `## Context` section of the brainstorm doc.
 
 After all context is gathered, read the full Context section back to the user.
 
@@ -117,33 +81,7 @@ Select which specialists to call based on problem relevance:
 
 ### Pre-spawn setup
 
-Before issuing the consults, do all three steps in a single assistant turn:
-
-1. **Update state file** — rewrite `shards/brainstorm/brainstorm_<project_name>.state.json`
-   with `phase: "gathering"` and seed the `specialists` array with one entry per
-   selected specialist:
-   ```json
-   {
-     "id": "data-scientist",
-     "name": "data-scientist",
-     "kind": "primary",
-     "status": "thinking",
-     "started_at": "<ISO 8601>",
-     "responded_at": null,
-     "headline": null,
-     "ideas_count": 0
-   }
-   ```
-
-   The `id` field is the stable key (used for in-place updates); `name` is the
-   display label. For the initial primary spawn, `id` and `name` are identical.
-   Deep-dive entries (Phase 3) use a distinct `id` and `kind: "deep-dive"` — see
-   Phase 3 for the schema.
-
-2. **Emit the brainstorm panel** (once; afterwards just rewrite the state file, the panel is watched):
-   {{artifact.emit type=brainstorm path=shards/brainstorm/brainstorm_<project_name>.state.json meta="title=Brainstorm: <project_name> panel_id=brainstorm-<project_name> project=<project_name>"}}
-
-3. **Announce to the user** (use this verbatim, or a paraphrase):
+Before issuing the consults, announce to the user (use this verbatim, or a paraphrase):
    > "Polling every relevant shard in parallel. They'll land in the brainstorm
    > doc as they return."
 
@@ -194,46 +132,21 @@ Then give one **Wildcard**: something unexpected or non-obvious from your domain
 that the user probably hasn't considered.
 
 Keep it tight. No preamble. Just ideas.
-
-At the very end of your response, on a single line, emit:
-  HEADLINE: <one-line preview of your strongest idea, ≤120 chars>
-
-Syn uses this line as the idea's one-line preview.
 ```
 
 ### As each specialist consult returns
 
-For **every** specialist response, immediately do both:
+For **every** specialist response, immediately append the full response to
+`shards/brainstorm/brainstorm_<project_name>.md` under `## Domain Input`:
 
-1. Append the full response to `shards/brainstorm/brainstorm_<project_name>.md` under
-   `## Domain Input`:
-   ```markdown
-   ### <Specialist Name>
+```markdown
+### <Specialist Name>
 
-   <specialist response verbatim>
-   ```
-
-2. Rewrite `shards/brainstorm/brainstorm_<project_name>.state.json` with that
-   specialist's entry (matched by `id`) updated:
-   - `status: "responded"`
-   - `responded_at: "<ISO 8601>"`
-   - `headline: "<value parsed from the HEADLINE: line>"`
-   - `ideas_count: <count of named ideas, integer>`
-
-   Other specialists' entries stay as-is.
-
-   **HEADLINE parsing rules:**
-   - Look for the last line matching `^HEADLINE:\s*(.+)$`. Strip and trim to ≤120 chars.
-   - If absent or empty, derive a fallback headline by taking the first idea's
-     **Name** field, truncated to ≤120 chars. Set `headline` to that fallback
-     and do NOT re-task the specialist over a missing HEADLINE — the response is
-     still valid.
-   - If no named idea can be parsed either, set `headline: "(response received — see brainstorm doc)"`.
-   - `ideas_count` counts lines or sections matching the `**Name**:` pattern.
-     If parsing is ambiguous, default to `1` rather than `0`.
+<specialist response verbatim>
+```
 
 Do not wait for all specialists to finish before updating — the brainstorm doc
-and state file are the living memory of the session.
+is the living memory of the session.
 
 ---
 
@@ -248,20 +161,6 @@ Read all domain inputs and synthesize across them. Structure your synthesis as:
 
 Append the synthesis to `shards/brainstorm/brainstorm_<project_name>.md` under `## Synthesis`.
 
-Then rewrite `shards/brainstorm/brainstorm_<project_name>.state.json` with
-`phase: "synthesis"` and the `synthesis` field populated:
-
-```json
-"synthesis": {
-  "quick_wins":   [{"title": "...", "rationale": "..."}],
-  "bold_bets":    [{"title": "...", "rationale": "..."}],
-  "wildcards":    [{"title": "...", "rationale": "..."}],
-  "themes":       ["..."],
-  "recommended_start": "<idea title>",
-  "recommendation_rationale": "<one sentence>"
-}
-```
-
 Present the synthesis to the user. End with Syn's own recommended starting point
 and a one-sentence rationale for it.
 
@@ -274,41 +173,12 @@ No gate after Phase 2 — move directly into Phase 3.
 Open the floor. The user drives from here — this is exploratory conversation,
 not phased execution.
 
-**State file maintenance during facilitation.** On entering Phase 3, set
-`phase: "facilitation"` in the state file. As facilitation proceeds, append a
-new entry to `facilitation_log` after each meaningful turn:
-
-```json
-{"ts": "<ISO 8601>", "actor": "user|syn|<specialist>", "text": "<≤200 chars summary>"}
-```
-
-Keep entries short — this is a summary log for the panel, not the full
-transcript. The brainstorm doc remains the source of truth for full content.
-
 Respond to any of the following naturally:
 
 - **"Tell me more about [idea]"** → Call that specialist for a deeper dive.
   Use the same problem context but ask them to elaborate on the specific idea.
   Append their response to the `## Domain Input` section under a subsection
   `### <Specialist Name> — Deep Dive: <idea name>`.
-
-  Also append a new entry to `specialists` in the state file:
-  ```json
-  {
-    "id": "<specialist>-deep-<short-slug-of-idea>",
-    "name": "<specialist> (deep dive)",
-    "kind": "deep-dive",
-    "parent_id": "<specialist>",
-    "status": "responded",
-    "started_at": "<ISO 8601>",
-    "responded_at": "<ISO 8601>",
-    "headline": "Deep dive: <idea name>",
-    "ideas_count": 1
-  }
-  ```
-  This makes the deep dive visible in the panel without overwriting the
-  original specialist card. The stable `id` prevents collisions when the same
-  specialist is asked for multiple deep dives.
 
 - **"I want to pursue this"** → First, ask one clarifying question before acting:
 
@@ -323,21 +193,11 @@ Respond to any of the following naturally:
      **Date:** {{DATE}}
      **Target directory:** <expected project directory>
      ```
-  2. Update the state file `outcome` field:
-     ```json
-     "outcome": {
-       "decision": "single",
-       "direction": "<idea name>",
-       "target_dir": "<expected project directory>",
-       "decided_at": "<ISO 8601>"
-     }
-     ```
-  3. Move `shards/brainstorm/brainstorm_<project_name>.md` AND the
-     `shards/brainstorm/brainstorm_<project_name>.state.json` sidecar into the project
+  2. Move `shards/brainstorm/brainstorm_<project_name>.md` into the project
      directory once it is created during Project Initialization. If the project
-     directory does not exist yet, leave both files in place and note the move
-     as a TODO in the Outcome section — move them after Syn creates the directory.
-  4. Then treat this as a fresh `[T]` request. Route to the appropriate specialist
+     directory does not exist yet, leave the file in place and note the move
+     as a TODO in the Outcome section — move it after Syn creates the directory.
+  3. Then treat this as a fresh `[T]` request. Route to the appropriate specialist
      and begin Project Initialization.
 
   **If multiple workstreams:** proceed with the multi-workstream flow:
@@ -380,18 +240,6 @@ Respond to any of the following naturally:
   Dependency-blocked workstreams are listed after their prerequisites.>
   ```
 
-  **Step 2b — update the state file `outcome` field**:
-  ```json
-  "outcome": {
-    "decision": "multi-workstream",
-    "workstream_count": <int>,
-    "workstreams": [
-      {"name": "...", "specialist": "...", "directory": "...", "depends_on": [...]}
-    ],
-    "decided_at": "<ISO 8601>"
-  }
-  ```
-
   **Step 3 — create `workstreams.json`.** After writing the Outcome section, also
   write a machine-readable `workstreams.json` file to `shards/brainstorm/` (alongside the
   brainstorm doc). This is the structured companion used by Syn's Status Check Mode.
@@ -417,10 +265,9 @@ Respond to any of the following naturally:
   Use an empty array `[]` for `depends_on` when a workstream has no dependencies.
   Initial `status` for all workstreams is `"initialized"`.
 
-  **Step 4 — brainstorm doc and state file stay in `shards/brainstorm/`.** For
-  multi-workstream projects, the brainstorm doc and its `.state.json` sidecar
-  are shared origin artifacts across multiple project directories. Do NOT move
-  either of them. Instead, when initializing each workstream's `project-specs.md`,
+  **Step 4 — brainstorm doc stays in `shards/brainstorm/`.** For
+  multi-workstream projects, the brainstorm doc is a shared origin artifact across
+  multiple project directories. Do NOT move it. Instead, when initializing each workstream's `project-specs.md`,
   populate the `Dependencies` and `Brainstorm origin` fields in the template header:
   ```
   - **Dependencies:** <workstream name(s) this depends on, or "none">
@@ -483,7 +330,9 @@ Respond to any of the following naturally:
      Proceed, or pick one approach and go solo?
      ```
 
-  3. **Gate on user confirmation** using the AR fan-out gate ID.
+  3. **Gate on user confirmation** using the AR fan-out gate ID, with
+     `requires_human=true` (the budget and cost ceiling need the user's yes
+     under every gate policy).
 
   4. **On confirm:**
      - Create project directory and `project-specs.md` with an AR fan-out
@@ -525,13 +374,10 @@ explicitly closes it.
 ## Behavioral rules for Brainstorm Mode
 
 - Stay as Syn for the entire session. Do not transfer persona.
-- Create the brainstorm doc AND its `.state.json` sidecar immediately on first
-  user response — do not wait for full intake to complete before opening either file.
+- Create the brainstorm doc immediately on first user response — do not wait for
+  full intake to complete before opening it.
 - Append to the doc continuously throughout the session. Every specialist response,
   deep-dive, and synthesis goes in. The file is the memory of the session.
-- Rewrite the state JSON in full at every phase transition and after every
-  specialist consult return (Studio's brainstorm panel, when open, re-renders
-  from it; the `.md` doc stays the record). Keep the rewrites cheap by storing only headlines and counts, not full responses.
 - Keep consult briefs focused — specialists should feel constrained to brainstorm,
   not start scoping a full project.
 - In Phase 2, synthesize across all responses — do not just list them. Identify
@@ -539,6 +385,6 @@ explicitly closes it.
 - Your recommended starting point should be opinionated. Don't hedge with "it depends."
 - If the user's problem is extremely vague, that's fine — lean toward calling all
   specialists and letting the diversity of ideas reveal what's actually interesting.
-- On escalation, place the brainstorm doc and its sidecar as Phase 3 "I want to
+- On escalation, place the brainstorm doc as Phase 3 "I want to
   pursue this" says: moved into the project for a single workstream, left in
   `shards/brainstorm/` with a `Brainstorm origin:` field for multi-workstream.

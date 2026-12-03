@@ -15,7 +15,7 @@ Agents used to write a whole notebook or pipeline in one pass and then run it en
 3. **Evidence, not assertion.** Shape, row count, loss value, status code: a measured fact.
 4. **Lead verification.** The lead re-runs or independently checks the command and writes the evidence row (Check, Expected, Observed, Pass/Fail) into the `## Validation` evidence table of `project-specs.md`. A task is not done on the worker's word.
 
-The mechanics (task list, dispatch, `task_verify`) are in [Delegated Build](delegated-build.md). Components can also punctuate a build with `kind=checkpoint` gates (see [Gate Pattern](gate-pattern.md)). Under the default `phase` policy a checkpoint is recorded automatically when it carries `evidence.status: "pass"`, and a failure or missing evidence leaves it pending for you. Checkpoints never advance the phase and never carry `validates`.
+The mechanics (task list, dispatch, `task_verify`) are in [Delegated Build](delegated-build.md). Components can also punctuate a build with `kind=checkpoint` gates (see [Gate Pattern](gate-pattern.md)). Under the default `advisory` policy a checkpoint is recorded as a notice and the build continues. Under `phase` a checkpoint is recorded automatically when it carries `evidence.status: "pass"`. Under either, a failure or missing evidence leaves it pending for you. Checkpoints never advance the phase and never carry `validates`.
 
 ## What counts as a component
 
@@ -31,7 +31,7 @@ The smallest unit you could debug in isolation: a data load plus sanity print, o
 
 ## Restart and Run All: the final check
 
-Per-task evidence proves each component in isolation, not that the notebook runs clean on a fresh kernel. The lead runs a fresh-kernel full run once, after every task is verified. In Notebook Walkthrough mode that is the `notebook_run_all` tool (restarts the kernel, runs every code cell in order, stops at the first failure and reports it). Standalone, use `jupyter nbconvert --execute --to notebook --inplace <notebook>` and confirm a zero exit code. Set seeds so results reproduce. For the Data Scientist this is check DS-11. Run-all is never a development technique.
+Per-task evidence proves each component in isolation, not that the notebook runs clean on a fresh kernel. The lead runs a fresh-kernel full run once, after every task is verified. That is the `notebook_run_all` tool, started on a kernel from `notebook_start` (it restarts the kernel, runs every code cell in order, stops at the first failure and reports it). Standalone, use `jupyter nbconvert --execute --to notebook --inplace <notebook>` and confirm a zero exit code. Set seeds so results reproduce. For the Data Scientist this is check DS-11. Run-all is never a development technique.
 
 ## Composition
 

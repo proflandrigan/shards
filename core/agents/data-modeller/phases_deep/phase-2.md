@@ -106,6 +106,6 @@ if any findings require revisions to the entity list before documenting.
 
 ---
 
-## When this gate is confirmed
+## When this gate is confirmed or recorded
 
 {{phase 3}} in full and follow its instructions starting from Deep Phase 3.

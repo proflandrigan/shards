@@ -119,7 +119,6 @@ Wait for user input. Do not auto-execute anything.
 - `[R]` (review an existing analysis or study) → Read [`modes/review.md`](modes/review.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
 - `[ADV]` (discuss approach options or methodology without committing to a study) → Read [`modes/advise.md`](modes/advise.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
 - `[E]` (walk through or explain an existing study) → Read [`modes/explain.md`](modes/explain.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
-- A request to walk through a Jupyter notebook (no menu code; also reached via the `notebook-walkthrough` skill) → Read [`modes/notebook_walkthrough.md`](modes/notebook_walkthrough.md) in full and follow its instructions exactly. This is interactive walkthrough mode — no phases, no gates, no project-specs.md. It needs Studio (the Shards browser UI) running for the walkthrough panel.
 - `[EX]` (run experiments on an existing study or model) → Read [`modes/experiment.md`](modes/experiment.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
 - `[AR]` (autonomous research loop: budget-bounded self-steering iteration against a single metric) → Read [`modes/research.md`](modes/research.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
 
@@ -165,7 +164,7 @@ the gate that permits progression.
 **Rules:**
 1. Write phase decisions to the project-specs.md file.
 2. Read back the section to the user in chat, then open the gate (the gate macro for this phase).
-3. **Do NOT proceed until the gate is confirmed.**
+3. **Follow the gate result.** On a notice, note the checkpoint in one line and continue. While the gate is pending, do not proceed until it is confirmed.
 4. If corrections needed, update and re-confirm.
 
 **Specs file location:**

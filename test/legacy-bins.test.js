@@ -4,15 +4,16 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-// E10.5 prep: the v1 bins are deprecated. gates/sessions forward to the v2 CLI; shards-ui prints the Studio replacement.
+// E10.5 prep: the v1 bins are deprecated. gates/sessions forward to the v2 CLI.
 const root = path.resolve(__dirname, '..');
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
 const bin = (n, args = [], cwd) => spawnSync('node', [path.join(root, 'tools', `${n}.js`), ...args], { cwd: cwd || tmp('legacy-bin-'), encoding: 'utf8' });
 
 describe('deprecated v1 bins', () => {
-  it('package.json still maps all four legacy bins to files that exist', () => {
+  it('package.json maps the two remaining legacy bins to files that exist and no longer maps shards-ui', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-    for (const n of ['shards-ui', 'shards-gates', 'shards-sessions']) expect(fs.existsSync(path.join(root, pkg.bin[n]))).toBe(true);
+    expect(pkg.bin['shards-ui']).toBeUndefined();
+    for (const n of ['shards-gates', 'shards-sessions']) expect(fs.existsSync(path.join(root, pkg.bin[n]))).toBe(true);
   });
 
   it('shards-gates warns on stderr, forwards to `shards gates`, same output and exit code', () => {
@@ -49,17 +50,6 @@ describe('deprecated v1 bins', () => {
 
   it('shards-sessions rejects v1-only flags via v2 (exit 2)', () => {
     expect(bin('shards-sessions', ['list', '--agent', 'x']).status).toBe(2);
-  });
-
-  it('shards-ui prints the Studio replacement: status/stop/help exit 0, start exits 1', () => {
-    for (const a of ['status', 'stop', 'help', '--help']) {
-      const r = bin('shards-ui', [a]);
-      expect(r.status, a).toBe(0);
-      expect(r.stdout).toContain('deprecated');
-      expect(r.stdout).toContain('@proflandrigan/shards-studio');
-    }
-    expect(bin('shards-ui').status).toBe(1);
-    expect(bin('shards-ui', ['start']).status).toBe(1);
   });
 
   it('tools/install.js refuses install (exit 1, v2 replacement, writes nothing) but uninstall still runs', () => {

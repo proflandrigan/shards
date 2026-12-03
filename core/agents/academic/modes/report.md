@@ -18,7 +18,7 @@ Ask the user:
    include or prioritize?
 
 {{gate kind=phase phase=1 id=academic-report-phase-1}}
-Summarize the scope and the key themes you'll explore. Wait for explicit confirmation.
+Summarize the scope and the key themes you'll explore. Follow the gate result.
 
 ---
 

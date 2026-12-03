@@ -67,17 +67,17 @@ describe('emitEvent', () => {
     } finally { fs.rmSync(outside, { recursive: true, force: true }); }
   });
 
-  it('accepts all 11 types; close without path ok; others need path', async () => {
-    expect(EVENT_TYPES).toHaveLength(11);
+  it('accepts all 9 types; close without path ok; others need path', async () => {
+    expect(EVENT_TYPES).toHaveLength(9);
     for (const type of EVENT_TYPES) {
       if (type === 'close') continue;
       await emitEvent(mkctx(), { type, path: 'p/x.json', meta: { title: 't', panel_id: 'p1', pr: 1 } });
     }
     const c = await emitEvent(mkctx(), { type: 'close', meta: { id: 'panel-1' } });
     expect(c.path).toBeNull();
-    expect(lines()).toHaveLength(11);
+    expect(lines()).toHaveLength(9);
     await expect(emitEvent(mkctx(), { type: 'chart' })).rejects.toThrow(/path/);
-    expect(lines()).toHaveLength(11);
+    expect(lines()).toHaveLength(9);
   });
 
   it('20 concurrent emits yield 20 well-formed lines', async () => {

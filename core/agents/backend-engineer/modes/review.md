@@ -72,8 +72,7 @@ relevant failure modes — data leakage, split discipline, feature availability
 at inference time — are domain-specific.
 
 {{gate kind=phase phase=1 id=backend-engineer-review-phase-1}}
-Summarise what you're reviewing and which checklist sections you'll apply. Wait for
-explicit confirmation.
+Summarise what you're reviewing and which checklist sections you'll apply. Follow the gate result.
 
 ---
 

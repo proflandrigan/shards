@@ -80,6 +80,6 @@ sql = Path("models/staging/stg_source__table.sql").read_text()
 
 ---
 
-## When this gate is confirmed
+## When this gate is confirmed or recorded
 
 {{phase 7}} in full and follow its instructions starting from Deep Phase 7.

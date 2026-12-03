@@ -41,7 +41,7 @@ describe('core references', () => {
   });
 
   it('user-facing commands use v2 skill names, not v1 slash commands', () => {
-    const names = [...AGENTS, 'shards', 'notebook-walkthrough', 'review-pr', 'brainstorm'];
+    const names = [...AGENTS, 'shards', 'review-pr', 'brainstorm'];
     const re = new RegExp('`/(' + names.join('|') + ')`');
     const bad = [];
     eachLine((f, where, line) => { if (re.test(line)) bad.push(`${where}: ${line.trim()}`); });

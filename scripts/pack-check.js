@@ -19,14 +19,14 @@ const KINDS = {
   cli: {
     allowed: [
       'package.json', 'README.md', 'cli/*', 'build/*', 'core/*', 'hooks/*', 'runtime/*', 'bindings/*',
-      'scripts/validate-agents.js', 'src/commands/*', 'src/docs/*',
-      'tools/install.js', 'tools/legacy-layout.js', 'tools/shards-ui.js', 'tools/shards-gates.js', 'tools/shards-sessions.js',
+      'scripts/validate-agents.js', 'src/docs/*',
+      'tools/legacy-layout.js', 'tools/shards-gates.js', 'tools/shards-sessions.js',
     ],
     required: [
       'package.json', 'README.md', 'cli/shards.js', 'cli/commands/gates.js', 'build/compile.js', 'build/activation-inventory.js',
       'build/assets/icon.png', 'core/agents', 'core/templates', 'runtime/server.js', 'hooks/session-start.js', 'hooks/claude-code.hooks.json',
-      'bindings/README.md', 'bindings/jira.md', 'runtime/tools/jira_context.js', 'scripts/validate-agents.js', 'src/commands/shards.md', 'src/docs/manifest.json',
-      'tools/shards-ui.js', 'tools/shards-gates.js', 'tools/shards-sessions.js', 'tools/install.js', 'tools/legacy-layout.js',
+      'bindings/README.md', 'bindings/jira.md', 'runtime/tools/jira_context.js', 'scripts/validate-agents.js', 'src/docs/manifest.json',
+      'tools/shards-gates.js', 'tools/shards-sessions.js', 'tools/legacy-layout.js',
     ],
     // Never in a tarball, even if a broad glob would allow it.
     forbidden: [/(^|\/)node_modules\//, /(^|\/)__tests__\//, /(^|\/)\.claude\//, /(^|\/)\.shards\//, /^adapters\//, /^plugins\//, /^test\//, /\.test\.js$/],

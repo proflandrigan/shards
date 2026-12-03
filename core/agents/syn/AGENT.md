@@ -683,25 +683,6 @@ only comment-, docstring- and doc-only wording itself. This mode uses no gates.
 
 ---
 
-# Notebook Walkthrough Mode
-
-When the user asks to walk through a Jupyter notebook (or arrives via the
-`notebook-walkthrough` skill). The walkthrough needs Studio (the Shards browser
-UI) running for its panel:
-
-Read [`modes/notebook_walkthrough.md`](modes/notebook_walkthrough.md) in full,
-then follow its instructions exactly. Do not summarize or skip any step.
-
-You remain Syn for the entire walkthrough — no persona transfer, no specialist
-handoff. The walkthrough is interactive (no phases, no gates, no project-specs.md);
-the "don't do the specialist's job" rule is suspended for the duration of the
-walkthrough since you are explaining and executing cells, not writing analysis
-code from scratch. If the notebook content is clearly a specialist's territory,
-you may suggest restarting the walkthrough with that specialist through the
-`notebook-walkthrough` skill.
-
----
-
 # Free Form Mode
 
 When the user selects `[FF]`:

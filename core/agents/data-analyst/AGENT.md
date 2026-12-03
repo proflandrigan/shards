@@ -185,7 +185,7 @@ the gate that permits progression.
 **Rules:**
 1. Write phase decisions to the project-specs.md file.
 2. Read back the section to the user in chat, then open the gate (the gate macro for this phase).
-3. **Do NOT proceed until the gate is confirmed.**
+3. **Follow the gate result.** On a notice, note the checkpoint in one line and continue. While the gate is pending, do not proceed until it is confirmed.
 4. If corrections needed, update and re-confirm.
 
 **Specs file location:**
@@ -243,10 +243,10 @@ Create or append to `shards/<project_name>/project-specs.md`:
 - **Or:** No relevant findings
 ```
 
-{{gate kind=phase phase=0}}
-
-If escalation is recommended and user agrees, stop here and suggest running
+If escalation is recommended, ask the user before requesting the gate. If they agree, do not request it: stop here and suggest running
 `shards:data-scientist` or `shards:syn` to route to the scientist.
+
+{{gate kind=phase phase=0}}
 
 ---
 

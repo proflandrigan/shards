@@ -23,7 +23,7 @@ Node.js 18+. Run the suite with `npm test` (`vitest run`; `vitest.config.js` alr
 | `hooks/` | Host hook shims (SessionStart, UserPromptSubmit, PreToolUse, SubagentStop) for Claude Code and Codex; `hooks/lib/enforce.js` holds the write-blocking rules |
 | `bindings/` | Binding files (`bindings/<name>.md`); git serves all jobs and Jira serves tasks. Format spec in `bindings/README.md` |
 | `cli/` | The `shards` CLI (`cli/shards.js`, commands in `cli/commands/`) |
-| `packages/studio/` | Studio, the optional browser view (`@proflandrigan/shards-studio`); files-only add-on that reads `.shards/events.jsonl` and the v2 gate state in `.shards/state/` |
+| `packages/studio/` | Studio, the optional browser view (`@proflandrigan/shards-studio`), frozen: no further development, do not update it for new agents; files-only add-on that reads `.shards/events.jsonl` and the v2 gate state in `.shards/state/` |
 | `src/docs/` | The Developer Guide (sections 01-08, `manifest.json`, `README.md`) |
 | `docs/` | Runtime and design docs (`runtime.md`, `gates.md`, `activation.md`, `delegation.md`, `sessions.md`, `config.md`, `release.md`, `compat.md`, `knowledge.md`, `studio.md`, `doctor.md`, `dev-install.md`) and `docs/adr/` |
 | `test/` | vitest suite |
@@ -57,7 +57,7 @@ node cli/shards.js migrate --dry-run
 
 **Activation modes** (ADR 0002, 0009, 0013; `docs/activation.md`, `docs/delegation.md`): `switch` (the main thread becomes the agent via the `activate` tool; `return` pops back), `consult` (a one-shot read-only subagent returning a verdict; a reviewer's general subagent can act as a review lead that spawns verifier subagents one level down), `fan-out` (parallel workers over leased slices, or review leases for verified review), and delegated build (worker subagents execute a task list under a gate). The set an agent supports is in its `agent.yaml`. Gambini, the advisory critic, is consulted at the end of every heavy build plan and in PM mode Phase 1 via `core/protocols/critic_review.md`; it returns no verdict and never blocks.
 
-**Gates are tool calls** (ADR 0008; `docs/gates.md`): the agent calls `gate_request`; the runtime records it and the PreToolUse hook blocks writes while a gate is pending. Confirmation uses three tiers (1 elicitation, 2 host permission prompt via `gate_advance`, 3 verbatim chat reply via `gate_confirm`), and `gates.policy` in `shards.config.yaml` (`strict`, `phase` or `plan`) controls how often gates ask; no text fences are involved. ADR 0011: a pending gate blocks subagents without a fan-out lease. Tools: `gate_request`, `gate_advance`, `gate_confirm`, `gate_force_close`, `gate_suspend`, `gate_resume`, `gates_open`, `load_phase`. Each phase file is served only after the previous gate is confirmed.
+**Gates are tool calls** (ADR 0008; `docs/gates.md`): the agent calls `gate_request`; the runtime records it and the PreToolUse hook blocks writes while a gate is pending. Confirmation uses three tiers (1 elicitation form, opt-in via `gates.form: true`; 2 host permission prompt via `gate_advance`; 3 verbatim chat reply via `gate_confirm`, the default), and `gates.policy` in `shards.config.yaml` (`advisory` (default), `strict`, `phase` or `plan`) controls how often gates ask: under `advisory` phase and checkpoint gates are recorded as notices and the agent continues, while execute, final, plan-approval and `requires_human` gates still wait for a human; no text fences are involved. ADR 0011: a pending gate blocks subagents without a fan-out lease. Tools: `gate_request`, `gate_advance`, `gate_confirm`, `gate_force_close`, `gate_suspend`, `gate_resume`, `gates_open`, `load_phase`. Each phase file is served only after the previous gate is confirmed.
 
 **Jobs and bindings** (`docs/config.md`): `shards.config.yaml` maps six jobs (record, tasks, knowledge, review, artifacts, presentation) to bindings. The agent calls the host's own MCP tools; the runtime never holds third-party credentials (ADR 0004). Jira issue intake and epic orchestration use the host’s Atlassian connection.
 
@@ -70,7 +70,7 @@ node cli/shards.js migrate --dry-run
 ## Editing workflow
 
 - **Agent persona, Phase 0, rules:** `core/agents/<id>/AGENT.md`. Metadata and activation: `agent.yaml` (validated by `core/schema/agent.schema.json` and `scripts/validate-agents.js`).
-- **Phases:** `core/agents/<id>/phases*/phase-<N>.md`. Update `index.md` and the "When this gate is confirmed" pointers if you add or remove a phase. Gate ids follow `<agent>-phase-<N>`.
+- **Phases:** `core/agents/<id>/phases*/phase-<N>.md`. Update `index.md` and the "When this gate is confirmed" (or "confirmed or recorded", for a gate that can come back as an advisory notice) pointers if you add or remove a phase. Gate ids follow `<agent>-phase-<N>`.
 - **Shared protocols:** `core/protocols/`. **Templates:** `core/templates/`.
 - **Runtime behaviour:** `runtime/` plus its doc in `docs/`. If `runtime/` gains a `require` that reaches outside it, update `scripts/stage-runtime-package.js`, `MCP_FILES` in `build/package.js` and the allowed/required lists (`KINDS`) in `scripts/pack-check.js` (see `docs/release.md`).
 - **Developer Guide:** edit pages under `src/docs/`; if you add or remove a page, update `src/docs/manifest.json` (every page must be listed there and linked).
@@ -79,4 +79,4 @@ node cli/shards.js migrate --dry-run
 
 ## Legacy (v1) remnants
 
-Kept for migration and compatibility; do not extend: `tools/install.js` (v1 installer), `tools/shards-ui.js`, `tools/shards-gates.js`, `tools/shards-sessions.js` (legacy bins), `src/commands/` (v1 slash commands) and `docs/history/`. `shards migrate` is the supported path off v1 (`cli/commands/migrate.js`, `migrate-legacy.js`, `tools/legacy-layout.js`).
+Kept for migration and compatibility; do not extend: `tools/install.js` (v1 installer), `src/commands/` (v1 slash commands) and `docs/history/` (repo only, not packed). Packed legacy bins: `tools/shards-gates.js`, `tools/shards-sessions.js`. `tools/shards-ui.js` is deleted; the UI moved to Studio. `shards migrate` is the supported path off v1 (`cli/commands/migrate.js`, `migrate-legacy.js`, `tools/legacy-layout.js`).
