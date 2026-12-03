@@ -135,37 +135,9 @@ async function run(argv) {
 
   if (sub === 'confirm') {
     if (rest.length !== 1) { console.error(usage()); return 2; }
-    const id = rest[0];
-    if (o.changes !== undefined && !o.changes.trim()) { console.error('shards gates confirm: --changes needs a non-empty note'); return 2; }
-    let key = o.session;
-    if (!key) {
-      const hits = sessionKeys(root).filter((k) => { const g = gates.getGate({ root, sessionKey: k }, id); return g && g.status === 'pending'; });
-      if (hits.length === 0) { console.error(`shards gates confirm: no session has a pending gate '${id}' under ${root}`); return 1; }
-      if (hits.length > 1) {
-        console.error(`shards gates confirm: gate '${id}' is pending in several sessions; pass --session. Candidates:\n${hits.map((k) => `  ${k}`).join('\n')}`);
-        return 2;
-      }
-      key = hits[0];
-    }
-    const state = new StateStore(root, key);
-    const decision = o.changes !== undefined ? 'changes_requested' : 'confirmed';
-    const ts = new Date().toISOString();
-    let user = 'unknown';
-    try { user = os.userInfo().username; } catch (_) { /* ignore */ }
-    const proof = { tier: 'operator-cli', user, ts };
-    let out;
-    try {
-      out = await gates.confirmGate({ root, sessionKey: key, state }, id, { decision, proof, ...(o.changes !== undefined ? { note: o.changes } : {}) });
-    } catch (e) { console.error(`shards gates confirm: ${e.message}`); return 1; }
-    const commit = out.commit || null;
-    const { lockedAppend } = require('../../runtime/state/append');
-    await lockedAppend(path.join(root, '.shards', 'state', 'gate-operator.log.jsonl'), JSON.stringify({
-      ts, session: key, gate: id, decision: out.result, user, tier: 'operator-cli',
-      ...(o.changes !== undefined ? { note: o.changes } : {}), ...(commit ? { commit } : {}),
-    }));
-    if (out.result === 'changes_requested') console.log(`gate ${id} (session ${key}): changes requested; no commit. Note: ${o.changes}`);
-    else console.log(`gate ${id} (session ${key}): ${out.result}; commit ${commitText(commit)}`);
-    return 0;
+    const r = await require('../../runtime/gates/operator').operatorConfirm(root, rest[0], { sessionKey: o.session, changes: o.changes });
+    (r.code === 0 ? console.log : console.error)(r.message);
+    return r.code;
   }
 
   console.error(usage());

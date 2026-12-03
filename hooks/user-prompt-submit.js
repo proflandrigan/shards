@@ -19,6 +19,7 @@ async function handler(n, root) {
     const hooks = store.read('hooks');
     const promptId = (Number.isInteger(hooks.promptSeq) ? hooks.promptSeq : 0) + 1;
     const rec = { v: 1, session_id: n.sessionId, prompt_id: promptId, ts: new Date().toISOString(), text, sha256: common.sha256(text), host: n.host };
+    if (host.isSyntheticPrompt(text)) rec.synthetic = true; // host envelope, not a human reply (issue #105)
     if (n.turnId) rec.turn_id = n.turnId;
     if (n.permissionMode) rec.permission_mode = n.permissionMode;
     fs.appendFileSync(path.join(store.sessionDir, 'prompts.jsonl'), JSON.stringify(rec) + '\n', 'utf8');

@@ -38,10 +38,10 @@ async function openTwoSlice(ttl_ms) {
 async function bind(lease, agent, slice, type = 'shards:ml-engineer') {
   return call(CLAIM, { lease_id: lease.id, slice_id: slice }, { agent_id: agent, agent_type: type });
 }
-async function pendGate() {
+async function pendGate(id = 'g1') {
   const st = new StateStore(tmp, SID);
-  await st.update('frames', () => ({ frames: [{ id: 'f1-syn', agent: 'syn', gates: ['g1'] }] }));
-  await st.update('gates', () => ({ gates: { g1: { id: 'g1', frame: 'f1-syn', agent: 'syn', status: 'pending' } } }));
+  await st.update('frames', () => ({ frames: [{ id: 'f1-syn', agent: 'syn', gates: [id] }] }));
+  await st.update('gates', () => ({ gates: { [id]: { id, frame: 'f1-syn', agent: 'syn', status: 'pending' } } }));
 }
 
 describe('worker bound to a slice', () => {
@@ -69,6 +69,37 @@ describe('worker bound to a slice', () => {
     expect(await call('Read', { file_path: path.join(tmp, 'a') })).toBeNull();
     expect(await call('Bash', { command: 'ls -la && cat a | grep x' })).toBeNull();
     expect(await call('mcp__other__thing', {})).toBeNull();
+  });
+  it('a pending plan amendment gate blocks the lead but not subagents working other streams (issue #105)', async () => {
+    await pendGate('syn-amend-2');
+    expect(denied(await W('notes.md'))).toBe(true);
+    expect((await W('notes.md')).permissionDecisionReason).toContain('syn-amend-2');
+    expect(denied(await W('streams/b/x.sql', { agent_id: 'lead-b', agent_type: 'shards:data-engineer' }))).toBe(false);
+    expect(denied(await call('Bash', { command: 'python3 run.py' }, { agent_id: 'lead-b', agent_type: 'shards:data-engineer' }))).toBe(false);
+    // a non-amendment phase gate still blocks unleased subagents
+    await pendGate('syn-phase-2');
+    expect(denied(await W('streams/b/x.sql', { agent_id: 'lead-b', agent_type: 'shards:data-engineer' }))).toBe(true);
+  });
+  it('no agent can run the operator confirm / force-close command while a gate is open (issue #105)', async () => {
+    const cmd = `node ${JSON.stringify(path.join(ROOT, 'runtime', 'gates', 'confirm-cli.js'))} syn-amend-2 --session k --root ${tmp}`;
+    const lead = { agent_id: 'lead-b', agent_type: 'shards:data-engineer' };
+    await pendGate('syn-amend-2');
+    for (const c of [cmd, 'node cli/shards.js gates confirm syn-amend-2', 'npx @proflandrigan/shards gates force-close --all']) {
+      const sub = await call('Bash', { command: c }, lead);
+      expect(denied(sub), c).toBe(true);
+      expect(sub.permissionDecisionReason).toContain('operator gate commands');
+      expect(denied(await call('Bash', { command: c })), c).toBe(true);
+    }
+    // reading the script is not running it
+    expect(denied(await call('Bash', { command: 'cat runtime/gates/confirm-cli.js' }, lead))).toBe(false);
+    // no pending or suspended gate: nothing to self-confirm, so the guard stays out of the way
+    const st = new StateStore(tmp, SID);
+    await st.update('gates', (cur) => { cur.gates['syn-amend-2'].status = 'confirmed'; return cur; });
+    expect(denied(await call('Bash', { command: 'node cli/shards.js gates confirm x' }, lead))).toBe(false);
+    await st.update('gates', (cur) => { cur.gates['syn-amend-2'].status = 'suspended'; return cur; });
+    expect(denied(await call('Bash', { command: 'node cli/shards.js gates confirm syn-amend-2' }, lead))).toBe(true);
+    process.env.SHARDS_GATE_ENFORCE = '0';
+    expect(denied(await call('Bash', { command: 'node cli/shards.js gates confirm syn-amend-2' }, lead))).toBe(false);
   });
   it('claim works with a gate pending', async () => {
     const l = await openTwoSlice();

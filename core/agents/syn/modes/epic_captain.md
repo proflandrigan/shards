@@ -75,7 +75,10 @@ amendment procedure. {{protocol plan_drift}} Syn records the proposed change
 by issue key and requests a fresh phase gate with id `syn-amend-<n>`, using
 the next unused number. The original PM plan gate cannot approve new scope.
 Wait for the user's decision on this amendment before applying changes or
-dispatching affected work. After approval, update the affected workstream
+dispatching affected work. The decision is a chat reply relayed with
+gate_confirm; leads on unaffected workstreams keep running meanwhile, so do not
+hold the amendment back until they finish, and never give the user a terminal
+confirm command in advance. After approval, update the affected workstream
 specs, groups and briefs. When a started manifest must be replaced, the lead
 uses its original scope and the confirmed amendment_gate for the remaining
 cards. Preserve the prior verification evidence in the project record.

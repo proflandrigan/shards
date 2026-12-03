@@ -12,7 +12,8 @@
 //     naming a confirmed gate, else Claude gets an `ask` (the human's yes is the explicit confirmation) and
 //     Codex a deny; raw query results are always denied. Applies to every caller, ahead of the other rules.
 //  3. unbound callers (lead, unleased subagent): denied while the
-//     active frame has a pending gate (writes and exec: scripts, package scripts, notebook execution),
+//     active frame has a pending gate (writes and exec: scripts, package scripts, notebook execution); a pending
+//     plan amendment gate (<agent>-amend-<n>) blocks only the lead, not subagents (issue #105),
 //     and denied writes into an active fan-out lease's slice paths. A write whose target can't be
 //     determined (cd, sh -c, eval, find -exec, ...) while a fan-out lease is active: Claude `ask`, Codex deny.
 //  Bound workers: exec-only calls (python x.py, npm test) are not write-checked; unknown-target writes are denied.
@@ -26,7 +27,11 @@
 //     read-only single command (boundBashAllow). Unbound subagents get no rule 6 allow (rule 7 may apply). Denies above still win.
 //  7. a Shards subagent (bound worker, or Claude agent_type shards:*) that rules 0-6 left undecided: allow or deny,
 //     never the host prompt (subagent-policy.js).
-// SHARDS_GATE_ENFORCE=0 disables every deny and allow path (rules 1 and 3-7); binding (rule 2) still records.
+//  8. (issue #105) any caller: a shell command that runs the operator confirm or force-close (runtime/gates/confirm-cli.js,
+//     `shards gates confirm|force-close`) is denied while a gate is pending or suspended. Those commands are the human's
+//     path (their own terminal, or `!` in Claude Code, which runs no PreToolUse hook); an agent running one would confirm
+//     its own gate. Checked ahead of rules 1-7, because amendment gates exempt subagents from rule 3.
+// SHARDS_GATE_ENFORCE=0 disables every deny and allow path (rules 1 and 3-8); binding (rule 2) still records.
 const fs = require('fs');
 const path = require('path');
 const host = require('./host');
@@ -123,6 +128,21 @@ function claimAgentType(n) {
 
 const enforceOff = (env) => String(env.SHARDS_GATE_ENFORCE) === '0';
 
+// Rule 8: the operator confirm / force-close commands, however they are launched (node <abs>/confirm-cli.js <id>,
+// node cli/shards.js gates confirm, shards gates ..., npx @proflandrigan/shards[@tag] gates ...). confirm-cli.js
+// must be followed by an argument, so reading the file (cat/grep/sed ... confirm-cli.js) is not caught.
+const OPERATOR_CMD_RE = /confirm-cli\.js["']?[ \t]+[^\s|;&><)]|(?:\bshards(?:\.js)?|@proflandrigan\/shards(?:@[\w.-]+)?)["']?\s+gates\s+(?:confirm|force-close)\b/;
+const isOperatorGateCommand = (cmd) => typeof cmd === 'string' && OPERATOR_CMD_RE.test(cmd);
+
+function operatorCommandGuard(n, state, hasGates, env) {
+  if (!hasGates || enforceOff(env) || n.toolName !== 'Bash') return null;
+  if (!isOperatorGateCommand(n.toolInput && n.toolInput.command)) return null;
+  let open;
+  try { open = Object.values(state.read('gates').gates || {}).find((g) => g && (g.status === 'pending' || g.status === 'suspended')); } catch (_) { open = true; }
+  if (!open) return null;
+  return { deny: 'shards: the operator gate commands (confirm-cli.js, shards gates confirm/force-close) are for the user to run in their own terminal, not for an agent; running one would confirm your own gate. Ask the user to reply in chat and relay it with gate_confirm, or ask them to run the command themselves (in Claude Code they can type `! <command>`).' };
+}
+
 function pendingGate(session) {
   const frames = session.state.read('frames').frames || [];
   const top = frames[frames.length - 1];
@@ -185,6 +205,8 @@ async function enforceRules(n, root, env) {
   }
   const g0 = await externalWriteGuard(n, state, root, env);
   if (g0) return g0;
+  const g8 = operatorCommandGuard(n, state, hasGates, env);
+  if (g8) return g8;
   if (!hasLeases && !hasGates) return null;
 
   const now = Date.now();
@@ -227,7 +249,11 @@ async function enforceRules(n, root, env) {
       return { deny: `shards: gate state could not be read (${String(e.message).split('\n')[0]}); write/exec tools are blocked until it is repaired (fix or delete the session's gates.json, or set SHARDS_GATE_ENFORCE=0)` };
     }
     const g = pendingGate(session);
-    if (g) {
+    // A pending plan amendment gate (<agent>-amend-<n>) does not stall subagents (issue #105): the leads working
+    // unaffected workstreams keep going. The plan itself stays protected: the drifted task's dependents are paused
+    // and tasks_set refuses a manifest replacement until the amendment is confirmed. The lead (main thread) is
+    // still blocked.
+    if (g && !(n.agentId && require('../../runtime/tasks/drift').AMEND_RE.test(String(g.id)))) {
       const tgt = w.paths.length ? ` (target: ${w.paths.map((p) => path.relative(root, p) || p).join(', ')})` : '';
       return { deny: `shards: gate ${g.id} is pending; write/exec tools are blocked until it is confirmed${tgt} (a subagent needs a fanout_claim lease binding to keep working)` };
     }
@@ -262,4 +288,4 @@ function allowOutput(reason) {
   return JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'allow', permissionDecisionReason: reason } });
 }
 
-module.exports = { enforce, subagentGuard, denyOutput, askOutput, allowOutput, CLAIM_RE };
+module.exports = { enforce, subagentGuard, denyOutput, askOutput, allowOutput, CLAIM_RE, isOperatorGateCommand };

@@ -52,7 +52,9 @@ describe('tier 3 chat reply', () => {
   it('refuses with no recorder / no prompt / invented reply', async () => {
     await open('g1');
     let r = await confirm('g1', 'looks good');
-    expect(r).toMatchObject({ ok: false, first: true, refusal: T3.FIXED_REFUSAL });
+    expect(r).toMatchObject({ ok: false, first: true });
+    expect(r.refusal.startsWith(T3.FIXED_REFUSAL)).toBe(true);
+    expect(r.reason).toMatch(/not replied/);
     await say('something else');
     r = await confirm('g1', 'looks good');
     expect(r.ok).toBe(false);
@@ -104,8 +106,10 @@ describe('tier 3 chat reply', () => {
   it('refusal text shown in full once per gate', async () => {
     await open('g1'); await open('g2', frame('f2'));
     const a = await confirm('g1', 'x'); const b = await confirm('g1', 'x');
-    expect(a).toMatchObject({ first: true, refusal: T3.FIXED_REFUSAL });
-    expect(b).toMatchObject({ ok: false, first: false, refusal: 'Gate still waiting for the user. Stop and wait.' });
+    expect(a.first).toBe(true);
+    expect(a.refusal.startsWith(T3.FIXED_REFUSAL)).toBe(true);
+    expect(b).toMatchObject({ ok: false, first: false });
+    expect(b.refusal.startsWith('Gate still waiting for the user. Stop and wait.')).toBe(true);
     expect((await confirm('g2', 'x')).first).toBe(true);
     expect(T3.FIXED_REFUSAL).not.toMatch(/ask again|ask the user/i);
   });
@@ -133,11 +137,77 @@ describe('tier 3 chat reply', () => {
     await T3.markRequest({ root, sessionKey: 'a', state }, 'g1');
     const bad = await reg.call('gate_confirm', { id: 'g1', decision: 'confirmed', user_reply: 'yes' }, ctx);
     expect(bad.isError).toBe(true);
-    expect(bad.content[1].text).toBe(T3.FIXED_REFUSAL);
+    expect(bad.content[1].text.startsWith(T3.FIXED_REFUSAL)).toBe(true);
     await say('yes');
     const good = await reg.call('gate_confirm', { id: 'g1', decision: 'confirmed', user_reply: 'yes' }, ctx);
     expect(good.isError).toBeFalsy();
     expect(G.getGate({ root, sessionKey: 'a', state }, 'g1').status).toBe('confirmed');
+  });
+});
+
+describe('tier 3 with host envelopes in the prompt log (issue #105)', () => {
+  const NOTE = '<task-notification>\n<task-id>abc</task-id>\n<status>completed</status>\n</task-notification>';
+  it('the hook tags task notifications and bash/local-command output as synthetic', async () => {
+    await say(NOTE); await say('<bash-stdout>ok</bash-stdout>'); await say('approved');
+    const recs = fs.readFileSync(path.join(root, '.shards', 'state', 'sessions', 'a', 'prompts.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    expect(recs.map((r) => !!r.synthetic)).toEqual([true, true, false]);
+  });
+  it('mark -> notification -> reply: accepted', async () => {
+    await open('g1');
+    await say(NOTE);
+    await say('approved');
+    const r = await confirm('g1', 'approved');
+    expect(r.ok).toBe(true);
+    expect(G.getGate(sess(), 'g1').proof.prompt_id).toBe(2);
+  });
+  it('mark -> several notifications -> reply: accepted', async () => {
+    await open('g1');
+    await say(NOTE); await say(NOTE); await say('<local-command-stdout>x</local-command-stdout>');
+    await say('go ahead with the amendment');
+    expect((await confirm('g1', 'go ahead with the amendment')).ok).toBe(true);
+  });
+  it('mark -> reply -> notification: accepted', async () => {
+    await open('g1');
+    await say('approved');
+    await say(NOTE);
+    expect((await confirm('g1', 'approved')).ok).toBe(true);
+  });
+  it('mark -> notification only: refused, and a notification can never be relayed as the reply', async () => {
+    await open('g1');
+    await say(NOTE);
+    const r = await confirm('g1', 'approved');
+    expect(r.ok).toBe(false);
+    expect(r.reason).toMatch(/not replied/);
+    expect((await confirm('g1', NOTE)).ok).toBe(false);
+    expect(G.getGate(sess(), 'g1').status).toBe('pending');
+  });
+  it('legacy records without the synthetic flag are still skipped', async () => {
+    await open('g1');
+    fs.appendFileSync(path.join(root, '.shards', 'state', 'sessions', 'a', 'prompts.jsonl'), JSON.stringify({ v: 1, prompt_id: 1, text: NOTE, sha256: 'x' }) + '\n');
+    const st = new StateStore(root, 'a');
+    await st.update('hooks', (h) => ({ ...h, promptSeq: 1 }));
+    await say('approved');
+    expect((await confirm('g1', 'approved')).ok).toBe(true);
+  });
+  it('a mismatch says why without revealing the text, and re-requesting the gate re-opens the reply window', async () => {
+    await open('g1');
+    await say('what does the amendment change?');
+    const r = await confirm('g1', 'approved');
+    expect(r.ok).toBe(false);
+    expect(r.reason).toMatch(/first message since gate g1 was requested is not the text you relayed/);
+    expect(r.refusal).not.toContain('what does the amendment change');
+    await T3.markRequest(sess(), 'g1'); // what gate_request does for an already-pending gate
+    await say(NOTE);
+    await say('approved');
+    expect((await confirm('g1', 'approved')).ok).toBe(true);
+  });
+  it('suspend by reply also skips notifications', async () => {
+    await open('g1');
+    await say(NOTE);
+    await say('park it');
+    const r = await T3.suspendByReply(sess(), { id: 'g1', user_reply: 'park it' });
+    expect(r.ok).toBe(true);
+    expect(G.getGate(sess(), 'g1').status).toBe('suspended');
   });
 });
 
