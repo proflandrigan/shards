@@ -68,7 +68,8 @@ with the finding as feedback.
 ## Step 4 — Validate and report
 
 When every card is verified, run the full test suite, linter and type checker
-once more and, for a service, start it and hit one endpoint per router. Record
+once more and, for a service, exercise one endpoint per router through the app
+(for FastAPI, a `TestClient` smoke test; do not leave a server running). Record
 the results in `## Validation` ({{protocol validation}}). Then return the
 structured report from Syn's brief, including integration notes on the API
 contract (base URL, endpoints, models, auth) for downstream workstreams.

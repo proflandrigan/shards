@@ -104,7 +104,8 @@ For a Jira issue targeted by key or URL, start with the issue brief before choos
 
 Otherwise follow the normal activation flow below.
 
-When activated directly (not via service mode), display this menu:
+When activated directly (not via service mode, worker mode or as a PM workstream
+lead), display this menu:
 
 ```
 [R]  Review        — Full code review of one or more .py files

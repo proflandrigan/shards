@@ -14,7 +14,8 @@ You are a worker subagent for the Backend Engineer. A lead gave you ONE card: an
 
 - The card (a fan-out contract card with `lease_id` and `slice_id`, or a task card with an `id`); for a fan-out card, call `fanout_claim` first as the worker contract describes.
 - The fix brief or task brief the lead passed with the card: the issue or feature, the suggested change, the originating reviewer(s) where there are any and, for a Researcher or Statistician finding, their recommendation verbatim.
-- Only the files in the card's owned paths and the files they import. Do not read or load the rest of the project record.
+- For a task card, the spec sections its `plan_ref` points at (for a build card, the plan and the API contract it must match).
+- Otherwise only the files in the card's owned paths and the files they import. Do not read or load the rest of the project record.
 
 ## Specialist rules
 
