@@ -4,7 +4,8 @@
 //
 //  advisory (default): execute/final gates, plan approvals, plan amendments and requires_human gates need a human. Every other
 //          kind (phase, handoff, checkpoint, confirm) is recorded as a checkpoint notice (proof tier
-//          'advisory-notice') and the agent continues; evidence that fails or shows an anomaly needs a human.
+//          'advisory-notice') and the agent continues; evidence that fails or shows an anomaly needs a human,
+//          and stays in force across re-requests until a human decides (a reopen after changes_requested starts fresh).
 //  strict: every kind needs a human.
 //  phase : phase/final/execute/handoff need a human. checkpoint/confirm with evidence.status 'pass'
 //          are auto-recorded (proof tier 'auto-evidence'); fail/anomaly/no evidence -> human.
@@ -176,7 +177,8 @@ async function apply(session, entry, evidence, cfg = {}, deps = {}) {
   // (a gate reopened after changes_requested) does not count.
   const prior = entry.status === 'pending' && entry.evidence && entry.evidence.status !== 'pass'
     && !(Date.parse(entry.evidence.ts) < Date.parse(entry.requested_at)) ? entry.evidence : null;
-  if (ev) entry = await recordEvidence(session, entry, ev, policy);
+  // A later pass never overwrites the failing evidence of the same pending request (else a third re-request would wash it out).
+  if (ev && !(prior && ev.status === 'pass')) entry = await recordEvidence(session, entry, ev, policy);
   if (entry.status !== 'pending') return { handled: false };
   if (isPlanGate(entry)) return { handled: false, reason: 'plan-approval needs a human' };
   if (entry.requires_human) return { handled: false, reason: 'requires_human: a human must confirm this gate' };

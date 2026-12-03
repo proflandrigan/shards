@@ -85,6 +85,8 @@ describe('advisory (default)', () => {
       expect(data(await call(mk({ id: 'st', kind, evidence: { status: 'anomaly', summary: 'x' } }))).status).toBe('pending');
       expect(data(await call(mk({ id: 'st', kind }))).status).toBe('pending');
       expect(data(await call(mk({ id: 'st', kind, evidence: PASS }))).status).toBe('pending');
+      expect(data(await call(mk({ id: 'st', kind }))).status).toBe('pending');
+      expect(gate('st').evidence.status).toBe('anomaly');
       expect(gate('st').status).toBe('pending');
     }
   });
