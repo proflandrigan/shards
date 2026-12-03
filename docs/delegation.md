@@ -149,7 +149,9 @@ PreToolUse write rules (`hooks/lib/enforce.js`). They apply to non-gate tools. W
 2. `fanout_claim` binds (above). This runs even when a gate is pending.
 3. Unbound caller (no `agent_id` bound to a lease: the lead or an unleased subagent). (a) If the top frame has a pending gate, every write or exec call is denied. Exception: a pending plan amendment gate (`<agent>-amend-<n>`) denies only the lead; subagents keep working (issue #105). The plan stays protected because the drifted task's dependents are paused and `tasks_set` refuses a replacement until the amendment is confirmed. (b) Otherwise a write whose target is inside, or contains, an active fan-out slice path is denied (`do not edit it from the lead`). Review slices do not count here, so the lead may write inside `.shards/review/`.
 
-`SHARDS_GATE_ENFORCE=0` turns off every deny in rules 1 and 3 and the claim refusal. Binding still records when it succeeds.
+Any caller, ahead of rules 1 and 3: while a gate is pending or suspended, a Bash call that runs the operator confirm or force-close (`runtime/gates/confirm-cli.js <id>`, `shards gates confirm|force-close`) is denied. Those commands are the user's; without this an exempt subagent could confirm a pending amendment gate itself.
+
+`SHARDS_GATE_ENFORCE=0` turns off every deny in rules 1 and 3, the operator-command deny and the claim refusal. Binding still records when it succeeds.
 
 Fail-open. An exception in the enforcement step is logged to `<root>/.shards/state/hook-errors.log`, and the call goes ahead. The hook exits 0 in all cases. One exception: an error while binding a `fanout_claim` (including a state I/O error) is turned into a deny, unless `SHARDS_GATE_ENFORCE=0`.
 

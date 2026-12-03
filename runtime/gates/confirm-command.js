@@ -2,8 +2,9 @@
 // The operator command a user runs to confirm a gate from a terminal (issue #105).
 // The primary form runs runtime/gates/confirm-cli.js by absolute path: it ships inside runtime/, so it exists
 // for every install and needs no npm download. The old `npx @proflandrigan/shards@next` form is no longer
-// printed: that dist-tag was never published, so the command could not run. A repo checkout (runtime/ with a
-// sibling cli/shards.js) also gets the full CLI form.
+// printed: that dist-tag was never published, so the command could not run. localConfirmCommand still builds
+// the repo-checkout CLI form (runtime/ with a sibling cli/shards.js) for callers that want it; the printed lines
+// use confirm-cli.js only. The PreToolUse hook denies an agent running either form while a gate is open.
 const fs = require('fs');
 const path = require('path');
 
