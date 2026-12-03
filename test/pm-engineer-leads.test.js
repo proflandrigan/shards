@@ -20,6 +20,8 @@ describe('PM mode can task the backend and front-end engineers as workstream lea
       expect(build).toContain('{{protocol delegated_build}}');
       expect(build).toContain(`worker: ${id}`);
       expect(read(`agents/${id}/AGENT.md`)).toContain('# How Workstream Lead Mode Works');
+      // The built lead subagent's prompt is the persona summary: it must point the lead at build.md.
+      expect(read(`agents/${id}/persona-summary.md`)).toMatch(/Entry lead[\s\S]*`build\.md`/);
       // PM planning consults these engineers through `service` (no advise entry); it must handle the pre-check brief.
       expect(read(`agents/${id}/modes/service.md`)).toContain('You are in\nADVISORY MODE');
     });

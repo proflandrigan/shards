@@ -233,6 +233,8 @@ INSTRUCTIONS:
 - Your scope for every task tool call is `scope=<workstream dir>`. Your task
   list is <workstream dir>/tasks.yaml.
 - Skip your activation menu and Phase 0 — Syn has already scoped your work.
+  <Backend or Front-end Engineer lead only: "Your lead phases are `build.md`,
+  in the same `modes/` directory as your worker entry file.">
 - Read your project-specs.md at <path> for your full brief.
 - Execute all phases without waiting for user confirmation at gates.
   When you would normally gate, document your decision in project-specs.md
