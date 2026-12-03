@@ -27,12 +27,13 @@ jobs:
 
 ### `gates.policy`
 
-How much human confirmation a gate needs. Default `phase`.
+How much human confirmation a gate needs. Default `advisory`.
 
 | Value | Meaning |
 |-------|---------|
+| `advisory` | Default. `phase`, `handoff`, `checkpoint` and `confirm` gates are recorded as checkpoint notices and the agent continues. `execute` and `final` gates, plan approval gates, `requires_human` gates, and gates whose evidence fails or shows an anomaly wait for a human. No budget applies. |
 | `strict` | A human confirms every gate, including checkpoint and confirm gates. |
-| `phase` | Default. `phase`, `final`, `execute` and `handoff` gates need a human; `checkpoint` and `confirm` gates are recorded automatically when the agent passes `evidence: { status: "pass" }` to `gate_request`. |
+| `phase` | `phase`, `final`, `execute` and `handoff` gates need a human; `checkpoint` and `confirm` gates are recorded automatically when the agent passes `evidence: { status: "pass" }` to `gate_request`. |
 | `plan` | You approve a plan and budget once per run through a plan approval gate (the reserved `plan-approval`, or an agent's Phase 1 gate marked as the plan approval); later gates in that project are recorded as notices until evidence fails or the budget runs out. A new run needs a new approval. Without a confirmed plan approval, behaves like `phase`. |
 
 Plan budget:
@@ -45,6 +46,8 @@ gates:
     max_minutes: 120     # optional
     max_tool_calls: 500  # optional
 ```
+
+`gates.form` (default `false`) shows an Approve / Request changes form on hosts that support MCP elicitation when set to `true`. By default the user confirms by replying in chat.
 
 See [Gate pattern](../03-protocols/gate-pattern.md) for gate kinds and proof tiers.
 

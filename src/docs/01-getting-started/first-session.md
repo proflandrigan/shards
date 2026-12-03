@@ -26,7 +26,7 @@ At the end of a phase the agent calls the `gate_request` tool with a summary and
 2. A host permission prompt for `gate_advance`.
 3. Replying in chat; the agent relays your very next message verbatim with `gate_confirm`, and the runtime accepts it only if it is your real reply.
 
-Approving an advancing gate commits the agent's output paths to your current branch with `Shards-Gate:` trailers. Checkpoint gates between components can be recorded automatically when the agent supplies passing evidence; `gates.policy` in `shards.config.yaml` (`strict`, `phase`, `plan`) controls how much confirmation is needed. See [The Gate Pattern](../03-protocols/gate-pattern.md).
+Approving an advancing gate commits the agent's output paths to your current branch with `Shards-Gate:` trailers. Checkpoint gates between components can be recorded automatically when the agent supplies passing evidence; `gates.policy` in `shards.config.yaml` (`advisory` by default, `strict`, `phase`, `plan`) controls how much confirmation is needed. See [The Gate Pattern](../03-protocols/gate-pattern.md).
 
 ## Reviews and consults
 

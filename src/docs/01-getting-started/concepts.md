@@ -31,7 +31,7 @@ Each specialist runs a numbered workflow, loaded one phase at a time through `lo
 
 ## Gates and tiers
 
-A gate is a human checkpoint requested with the `gate_request` tool (not a text fence, ADR 0008). Kinds: `phase`, `final`, `execute`, `handoff` (advancing, committed) and `checkpoint`, `confirm` (non-advancing). The **policy** (`strict`, `phase`, `plan`) sets how many gates need a human. The **confirmation tier** is how the human answers: 1 elicitation prompt, 2 host permission prompt, 3 exact chat reply. Only a human can confirm. See [The Gate Pattern](../03-protocols/gate-pattern.md).
+A gate is a human checkpoint requested with the `gate_request` tool (not a text fence, ADR 0008). Kinds: `phase`, `final`, `execute`, `handoff` (advancing, committed) and `checkpoint`, `confirm` (non-advancing). The **policy** (`advisory`, `strict`, `phase`, `plan`) sets how many gates need a human; `advisory` is the default and records phase and checkpoint gates as notices. The **confirmation tier** is how the human answers: 1 elicitation form (only when `gates.form` is true), 2 host permission prompt, 3 exact chat reply (the default). Only a human can confirm. See [The Gate Pattern](../03-protocols/gate-pattern.md).
 
 ## project-specs.md
 

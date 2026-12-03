@@ -50,7 +50,7 @@ After the ML Engineer ships a trained model with evaluation and a model card, th
 
 ## Gates and evidence
 
-Every phase ends with a `gate_request` tool call after the agent writes `project-specs.md` and reads the section back. Build phases (Data Scientist 6, ML Engineer 6, MLOps 6) are validated: the gate carries `validates=<agent>` and expects executed evidence of correctness. During builds, the [incremental-testing protocol](../03-protocols/incremental-testing.md) adds `checkpoint` gates between components; under the default `phase` policy they are recorded automatically when the agent passes `evidence: { status: "pass" }`. Each confirmed advancing gate commits that agent's output directory. See [Gate pattern](../03-protocols/gate-pattern.md).
+Every phase ends with a `gate_request` tool call after the agent writes `project-specs.md` and reads the section back. Build phases (Data Scientist 6, ML Engineer 6, MLOps 6) are validated: the gate carries `validates=<agent>` and expects executed evidence of correctness. During builds, the [incremental-testing protocol](../03-protocols/incremental-testing.md) adds `checkpoint` gates between components; under the default `advisory` policy they are recorded as notices and the build continues; a failing or missing checkpoint waits for you. Each confirmed advancing gate commits that agent's output directory. See [Gate pattern](../03-protocols/gate-pattern.md).
 
 ## Delegated build
 
