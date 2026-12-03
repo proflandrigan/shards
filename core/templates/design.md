@@ -137,7 +137,7 @@ A section that does not apply says `N/A — <reason>`.
 
 ## 13. Approval log
 
-<!-- One row per section the user approved in Phase 1, plus the design review row. -->
+<!-- One row per section the user approved in Phase 0 or Phase 1, plus the design review row. -->
 
 | Section | Approved by | Date | Notes |
 |---------|-------------|------|-------|

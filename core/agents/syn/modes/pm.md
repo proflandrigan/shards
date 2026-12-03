@@ -173,7 +173,7 @@ each one.
    artifact, its schema or format, cadence, and how the receiver validates it.
    A vague handoff ("the model output goes to the dashboard") is a risk signal:
    probe until it is concrete.
-3. **Verification**: how each success criterion in §3 will be checked. Fill the
+3. **Verification**: how each success criterion in §3 will be checked. Confirm or sharpen the
    Measure column in §3 and name the check in §9's Validation column where it
    belongs.
 4. **Risks** (§10): the risks and how the design mitigates each.
