@@ -6,7 +6,7 @@ A panel is a structured view of an artifact an agent emitted. Panels come from `
 
 ## Panel types
 
-The 10 types accepted by `artifact_emit`:
+The 9 types accepted by `artifact_emit`:
 
 | Type | Shows |
 |---|---|
@@ -17,10 +17,9 @@ The 10 types accepted by `artifact_emit`:
 | `eval-dashboard` | Evaluation results |
 | `model-card` | A model card |
 | `prompt-lab` | Prompt editing and evaluation |
-| `brainstorm` | Multi-specialist brainstorm: specialist cards, synthesis, outcome |
 | `pr-review` | A pull request review |
 
-Studio also renders a `diagram` panel (entity or architecture diagrams, drawn with the same renderer as `dag`). It is a Studio panel kind, not one of the 10 `artifact_emit` types.
+Studio also renders a `diagram` panel (entity or architecture diagrams, drawn with the same renderer as `dag`). It is a Studio panel kind, not one of the 9 `artifact_emit` types.
 
 ## Related views
 

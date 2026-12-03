@@ -52,7 +52,7 @@ A denied tool call (`permission_denied` in the stream) is logged to `.shards/stu
 
 ## Artifact types
 
-Studio renders the 10 artifact types that `artifact_emit` accepts:
+Studio renders the 9 artifact types that `artifact_emit` accepts:
 
 | Type | Shows |
 |------|-------|
@@ -63,10 +63,9 @@ Studio renders the 10 artifact types that `artifact_emit` accepts:
 | `eval-dashboard` | Evaluation results |
 | `model-card` | A model card |
 | `prompt-lab` | Prompt editing and evaluation |
-| `brainstorm` | Brainstorm results from several specialists |
 | `pr-review` | A pull request review |
 
-Studio also has two Studio-only panels, `diagram` and `diff`. They are not among the 10 types above.
+Studio also has two Studio-only panels, `diagram` and `diff`. They are not among the 9 types above.
 
 ## Retired commands
 
