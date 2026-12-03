@@ -80,7 +80,14 @@ Probe into:
 For each workstream define:
 
 - **Workstream name** (short label)
-- **Specialist** (which shard owns it)
+- **Specialist** (which shard owns it). Any of the 11 build specialists, plus
+  the **Backend Engineer** for a Python service or API workstream (FastAPI,
+  Pydantic contracts, service modules) and the **Front-end Engineer** for a UI
+  workstream (TypeScript/JavaScript app, components, pages, API client). Both
+  are reviewers elsewhere, but in PM mode they can own and lead a build
+  workstream. Python dashboards (Streamlit, Dash) and BI tools stay with the
+  BI Engineer; notebooks stay with the Data Scientist or ML Engineer.
+  Researcher, Statistician, Academic and Gambini never own a workstream.
 - **Scope** (what this specialist builds, specifically)
 - **Inputs** (what it needs from other workstreams or existing systems)
 - **Outputs** (what it produces for downstream workstreams)
@@ -104,7 +111,7 @@ Group 3: LLM Judge [AIE] ← depends on Group 2
 
 Call each specialist in advisory mode to validate feasibility:
 
-Run this consult (shown for `data-scientist`; for another specialist use the same call with its id and an entry its `agent.yaml` declares):
+Run this consult (shown for `data-scientist`; for another specialist use the same call with its id and an entry its `agent.yaml` declares; the Backend and Front-end Engineers have no `advise` entry, so use `service` with this same brief; their service mode treats it as a pre-check, not a file review):
 
 {{consult data-scientist entry=advise}}
 
@@ -169,8 +176,8 @@ For each workstream, create:
    - BI Engineer: `shards/<workstream_name>/`
    - Applied ML Scientist: `shards/<workstream_name>/`
    - Deep Learning Engineer: `shards/<workstream_name>/`
-   - Backend Engineer: no directory (review only)
-   - Front-end Engineer: no directory (review only)
+   - Backend Engineer: `shards/<workstream_name>/` (Python service or API workstream; leads through `agents/backend-engineer/modes/build.md`)
+   - Front-end Engineer: `shards/<workstream_name>/` (UI or TypeScript/JavaScript app workstream; leads through `agents/frontend-engineer/modes/build.md`)
 
 2. A `project-specs.md` in each directory with Phase 0 pre-filled by Syn:
    - Routing decision, scope, inputs/outputs, definition of done
@@ -226,6 +233,8 @@ INSTRUCTIONS:
 - Your scope for every task tool call is `scope=<workstream dir>`. Your task
   list is <workstream dir>/tasks.yaml.
 - Skip your activation menu and Phase 0 — Syn has already scoped your work.
+  <Backend or Front-end Engineer lead only: "Your lead phases are `build.md`,
+  in the same `modes/` directory as your worker entry file.">
 - Read your project-specs.md at <path> for your full brief.
 - Execute all phases without waiting for user confirmation at gates.
   When you would normally gate, document your decision in project-specs.md
