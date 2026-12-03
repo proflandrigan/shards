@@ -304,7 +304,7 @@ this review only. Running a repro or acceptance check later needs its own approv
 at the Phase 4 gate. If the target is outside the project root, do not ask: say that
 code execution is not available here.
 
-{{gate kind=phase phase=1 id=syn-panel-review-phase-1}}
+{{gate kind=phase phase=1 id=syn-panel-review-phase-1 requires_human=true}}
 
 ---
 

@@ -37,7 +37,7 @@ Controls how much human confirmation a gate needs. Default: `advisory`.
 
 | Value | Meaning |
 |-------|---------|
-| `advisory` | Default. `phase`, `handoff`, `checkpoint` and `confirm` gates are recorded as checkpoint notices (proof tier `advisory-notice`) and the agent continues with a one-line note. `execute` and `final` gates, plan approval gates, gates requested with `requires_human: true`, and gates whose evidence is `fail` or `anomaly` (or missing) wait for a human. No budget applies. |
+| `advisory` | Default. `phase`, `handoff`, `checkpoint` and `confirm` gates are recorded as checkpoint notices (proof tier `advisory-notice`) and the agent continues with a one-line note. `execute` and `final` gates, plan approval gates, gates requested with `requires_human: true`, and plan amendments (`<agent>-amend-<n>`), and gates whose evidence is `fail` or `anomaly` wait for a human. Failing evidence stays in force until a human confirms: re-requesting the gate without evidence, or with a later pass, does not clear it. No budget applies. |
 | `strict` | A human confirms every gate, including checkpoint and confirm gates. |
 | `phase` | `phase`, `final`, `execute` and `handoff` gates need a human. `checkpoint` and `confirm` gates are recorded automatically. Set this explicitly to keep the human-confirms-every-phase behaviour. |
 | `plan` | You approve the plan and budget once; everything after that is recorded and shown as a notice. |

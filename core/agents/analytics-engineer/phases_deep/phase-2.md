@@ -96,8 +96,9 @@ If it does:
 - **Data environment:** <not greenfield | Staging exists, transform layer missing | GREENFIELD — no transformation layer detected. Contract-first design only>
 ```
 
+**If the sufficiency verdict is Insufficient, pass `evidence={status: "fail", summary: <why>}` on this gate so it waits for the user, and discuss alternatives. Do not proceed.**
+
 {{gate kind=phase}}
-**If Insufficient, do not proceed. Discuss alternatives.**
 
 ---
 

@@ -81,8 +81,9 @@ After the Data Modeller responds (and any greenfield path is resolved), apply th
 - **Data environment:** <not greenfield | Source exists but schema inaccessible — architecture sound, implementation pending | GREENFIELD — No source data detected. Contract-first design only>
 ```
 
+**If the sufficiency verdict is Insufficient, pass `evidence={status: "fail", summary: <why>}` on this gate so it waits for the user, and discuss alternatives. Do not proceed.**
+
 {{gate kind=phase}}
-**If Insufficient, do not proceed. Discuss alternatives.**
 
 ---
 

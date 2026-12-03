@@ -134,9 +134,9 @@ second gate.
   with the extra argument `plan_approval: "<run-id>"`. The run id names this
   run only, for example `<project>-ar-<UTC yyyymmddThhmm>` (letters, digits,
   `.`, `_`, `-`). Then STOP and wait for the user; never confirm it yourself.
-  The user confirms via the in-host prompt (elicitation, or the permission
-  prompt `gate_advance` raises) or by replying in chat, in which case relay
-  their verbatim reply with `gate_confirm`.
+  The user confirms by replying in chat (relay their verbatim reply with
+  `gate_confirm`), or through the permission prompt `gate_advance` raises; a
+  confirmation form appears only when `gates.form` is true.
 - **Otherwise:** call the same gate without `plan_approval`.
 
 A plan approval covers one run in one project. Each new run raises its own
@@ -525,9 +525,9 @@ cannot observe its own usage, so the cost ceiling is not a stop condition
 **Micro-gate (opt-in, overnight preset):** micro-gates are a user-interrupt
 window requested every K iterations (default K=5) with
 `gate_request(kind=confirm, evidence={status, checks})`. Under the default
-`phase` policy a `confirm` gate with `evidence.status: "pass"` is recorded
-automatically and does not block, so it is not an interrupt window. Under
-`strict` it blocks until the user confirms. Under `plan` it is a notice.
+`advisory` policy, and under `phase`, a `confirm` gate with `evidence.status:
+"pass"` is recorded automatically and does not block, so it is not an interrupt
+window. Under `strict` it blocks until the user confirms. Under `plan` it is a notice.
 
 **Default behavior:** do NOT request micro-gates during Phase 2 unless the user
 has explicitly opted in at Phase 0 with the understanding that, under `strict`,

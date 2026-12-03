@@ -171,6 +171,11 @@ function planStatus(session, budget, cur, entry) {
 async function apply(session, entry, evidence, cfg = {}, deps = {}) {
   const policy = cfg.policy || DEFAULT_POLICY;
   const ev = evidenceOf(evidence);
+  // Failing evidence already recorded on this pending request is sticky: re-requesting the gate with no
+  // evidence (or with a later pass) must not turn it into a notice. Evidence older than the request
+  // (a gate reopened after changes_requested) does not count.
+  const prior = entry.status === 'pending' && entry.evidence && entry.evidence.status !== 'pass'
+    && !(Date.parse(entry.evidence.ts) < Date.parse(entry.requested_at)) ? entry.evidence : null;
   if (ev) entry = await recordEvidence(session, entry, ev, policy);
   if (entry.status !== 'pending') return { handled: false };
   if (isPlanGate(entry)) return { handled: false, reason: 'plan-approval needs a human' };
@@ -178,10 +183,11 @@ async function apply(session, entry, evidence, cfg = {}, deps = {}) {
   // A plan amendment (`<agent>-amend-<n>`) changes the approved plan: always a human, whatever the flag says.
   if (AMEND_RE.test(String(entry.id))) return { handled: false, reason: 'plan amendment: a human must confirm this gate' };
   if (policy === 'strict') return { handled: false, reason: 'strict policy: human required' };
-  const failed = ev && ev.status !== 'pass';
+  const failedEv = prior || (ev && ev.status !== 'pass' ? ev : null);
+  const failed = !!failedEv;
 
   if (policy === 'advisory') {
-    if (failed) return { handled: false, reason: `evidence ${ev.status}: human required` };
+    if (failed) return { handled: false, reason: `evidence ${failedEv.status}: human required` };
     if (ADVISORY_HUMAN_KINDS.includes(entry.kind)) return { handled: false, reason: `advisory policy: a human confirms ${entry.kind} gates` };
     const { entry: done, commit } = await machine.confirmGate(session, entry.id, { decision: 'confirmed', proof: { tier: 'advisory-notice', level: 0, ts: new Date().toISOString(), policy: 'advisory' }, ...(ev && ev.summary ? { note: ev.summary } : {}) }, deps);
     return { handled: true, mode: 'notice', entry: done, commit: commit || done.commit || null };
@@ -190,7 +196,7 @@ async function apply(session, entry, evidence, cfg = {}, deps = {}) {
   if (policy === 'plan') {
     const ps = planStatus(session, cfg.budget, undefined, entry);
     if (ps.active) {
-      if (failed) return { handled: false, reason: `evidence ${ev.status}: human required` };
+      if (failed) return { handled: false, reason: `evidence ${failedEv.status}: human required` };
       if (ps.exhausted) return { handled: false, reason: `budget exhausted: ${ps.exhausted}` };
       // Re-check the budget under the policy lock so concurrent gates cannot overspend it.
       let exhausted = null; let key = ps.key;
@@ -208,7 +214,7 @@ async function apply(session, entry, evidence, cfg = {}, deps = {}) {
     }
   }
   // phase behaviour (also plan without a confirmed plan approval)
-  if (decide('phase', entry.kind) === 'evidence' && ev && ev.status === 'pass') {
+  if (decide('phase', entry.kind) === 'evidence' && ev && ev.status === 'pass' && !failed) {
     const { entry: done, commit } = await machine.confirmGate(session, entry.id, { decision: 'confirmed', proof: { tier: 'auto-evidence', level: 0, ts: new Date().toISOString(), policy: 'phase' }, ...(ev.summary ? { note: ev.summary } : {}) }, deps);
     return { handled: true, mode: 'evidence', entry: done, commit: commit || done.commit || null };
   }

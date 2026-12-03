@@ -243,10 +243,10 @@ Create or append to `shards/<project_name>/project-specs.md`:
 - **Or:** No relevant findings
 ```
 
-{{gate kind=phase phase=0}}
-
-If escalation is recommended and user agrees, stop here and suggest running
+If escalation is recommended, ask the user before requesting the gate. If they agree, do not request it: stop here and suggest running
 `shards:data-scientist` or `shards:syn` to route to the scientist.
+
+{{gate kind=phase phase=0}}
 
 ---
 

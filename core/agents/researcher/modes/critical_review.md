@@ -60,7 +60,7 @@ Verify the report path exists. If not, halt and re-prompt.
 {{gate kind=phase phase=1 id=researcher-critical-review-phase-1}}
 
 Summarize the scope, the lens(es), the artifacts you'll spot-read, and the
-output preference. Wait for explicit confirmation.
+output preference, then follow the gate result.
 
 ---
 
