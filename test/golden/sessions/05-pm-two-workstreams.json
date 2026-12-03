@@ -3,7 +3,7 @@
   "title": "Syn PM Mode with two workstreams",
   "description": "/shards then [P]: Syn runs intent discovery, agrees and reviews design.md, then writes project-plan.md with contracts and workstreams.json for two workstreams (a data model and a dashboard) and delegates each to its specialist with a pre-filled project-specs.md.",
   "agent_entry": "/shards",
-  "output_dir_glob": "projects/*",
+  "output_dir_glob": "shards/*",
   "forced_compactions": 0,
   "user_turns": [
     {
@@ -71,14 +71,10 @@
       "required": true
     },
     {
-      "path": "data_models/*/project-specs.md",
+      "path": "shards/*/project-specs.md",
       "required": true,
-      "root": "."
-    },
-    {
-      "path": "dashboards/*/project-specs.md",
-      "required": true,
-      "root": "."
+      "root": ".",
+      "min": 2
     }
   ],
   "expected_gates": [

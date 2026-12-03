@@ -44,7 +44,11 @@ describe('golden session specs', () => {
         for (const a of spec.expected_artifacts) {
           expect(typeof a.path).toBe('string');
           expect(typeof a.required).toBe('boolean');
+          if (a.min !== undefined) expect(Number.isInteger(a.min) && a.min >= 1).toBe(true);
         }
+        // v2 layout: work lands in shards/<project>/, not the v1 analysis/, studies/, data_models/, dashboards/ or projects/ folders.
+        expect(['.', 'shards/*']).toContain(spec.output_dir_glob);
+        for (const a of spec.expected_artifacts) expect(a.path).not.toMatch(/^(analysis|studies|data_models|dashboards|projects)\//);
         // A gate-free spec (e.g. PR review) has no expected gates and gives them no weight.
         if (spec.weights.gates !== 0) expect(spec.expected_gates.length).toBeGreaterThan(0);
         for (const g of spec.expected_gates) {
@@ -88,6 +92,15 @@ describe('scorer', () => {
     expect(r.pass).toBe(false);
     expect(r.categories.routing.ratio).toBeLessThan(1);
     expect(r.categories.artifacts.ratio).toBeLessThan(1);
+  });
+
+  it('an artifact with min needs that many matching files', () => {
+    const base = { ...spec, expected_artifacts: [{ path: '*.sql', required: true }] };
+    expect(scoreSession(base, lines('01-good'), outdir('01-good')).categories.artifacts.ratio).toBe(1);
+    const two = { ...spec, expected_artifacts: [{ path: '*.sql', required: true, min: 2 }] };
+    const item = scoreSession(two, lines('01-good'), outdir('01-good')).categories.artifacts.detail.items[0];
+    expect(item.count).toBe(1);
+    expect(item.found).toBe(false);
   });
 
   it('honours a custom threshold', () => {

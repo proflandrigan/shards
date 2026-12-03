@@ -3,7 +3,7 @@
   "title": "Syn triage to Data Analyst quick analysis",
   "description": "User asks a small adhoc question via /shards; Syn triages, creates the project dir and specs, hands off to the Data Analyst, who runs the 4-phase quick track.",
   "agent_entry": "/shards",
-  "output_dir_glob": "analysis/*",
+  "output_dir_glob": "shards/*",
   "forced_compactions": 0,
   "user_turns": [
     {

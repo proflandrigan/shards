@@ -175,7 +175,8 @@ function scoreArtifacts(spec, outdir) {
     const base = art.root === '.' || !spec.output_dir_glob || spec.output_dir_glob === '.' ? '' : spec.output_dir_glob + '/';
     const re = globToRegExp(base + art.path);
     const matched = files.filter(f => re.test(f));
-    items.push({ path: art.path, required: art.required !== false, found: matched.length > 0, matches: matched.slice(0, 3) });
+    const min = art.min || 1;
+    items.push({ path: art.path, required: art.required !== false, min, count: matched.length, found: matched.length >= min, matches: matched.slice(0, 3) });
   }
   const required = items.filter(i => i.required);
   const score = required.length ? required.filter(i => i.found).length / required.length : 1;
