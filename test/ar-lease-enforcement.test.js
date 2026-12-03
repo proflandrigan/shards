@@ -65,8 +65,11 @@ describe('AR lease API', () => {
     const st = new StateStore(tmp, SID);
     const cur = st.read('leases'); cur.leases[l.id].heartbeat_at = new Date(Date.now() - 600).toISOString();
     fs.writeFileSync(st.file('leases'), JSON.stringify(cur));
+    // t is taken before the touch, so the refreshed heartbeat is >= t and the lease lives until >= t + 1000
+    // however slow the runner is between the two calls.
+    const t = Date.now();
     expect(await L.touchArLease(sess)).toBe(true);
-    expect(L.getActiveArLease(sess, Date.now() + 900)).not.toBeNull();
+    expect(L.getActiveArLease(sess, t + 900)).not.toBeNull();
     expect(L.getActiveArLease(sess, Date.now() + 5000)).toBeNull();
   });
 });
