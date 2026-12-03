@@ -41,6 +41,48 @@ describe('decide', () => {
   });
 });
 
+describe('advisory (default)', () => {
+  it('is the default when no policy is configured', async () => {
+    cfg = {};
+    const d = data(await call(mk({ kind: 'phase' })));
+    expect(d).toMatchObject({ result: 'notice', status: 'confirmed', tier: 'advisory-notice' });
+    expect(policy.DEFAULT_POLICY).toBe('advisory');
+  });
+  it('records phase, handoff, checkpoint and confirm gates as notices', async () => {
+    cfg = { policy: 'advisory' };
+    for (const kind of ['phase', 'handoff', 'checkpoint', 'confirm']) {
+      const d = data(await call(mk({ id: `a-${kind}`, kind })));
+      expect(d).toMatchObject({ result: 'notice', status: 'confirmed' });
+      expect(gate(`a-${kind}`).proof).toMatchObject({ tier: 'advisory-notice', level: 0, policy: 'advisory' });
+    }
+  });
+  it('keeps execute and final gates pending for a human', async () => {
+    cfg = { policy: 'advisory' };
+    for (const kind of ['execute', 'final']) {
+      await state.update('gates', (c) => { c.gates = {}; return c; });
+      const d = data(await call(mk({ id: `h-${kind}`, kind })));
+      expect(d.status).toBe('pending');
+      expect(gate(`h-${kind}`).status).toBe('pending');
+    }
+  });
+  it('keeps plan approvals, requires_human and failed evidence pending', async () => {
+    cfg = { policy: 'advisory' };
+    const cases = [
+      mk({ id: 'plan-approval', kind: 'phase' }),
+      mk({ id: 'rh', kind: 'phase', requires_human: true }),
+      mk({ id: 'bad', kind: 'checkpoint', evidence: { status: 'fail', summary: 'x' } }),
+    ];
+    for (const args of cases) {
+      await state.update('gates', (c) => { c.gates = {}; return c; });
+      expect(data(await call(args)).status).toBe('pending');
+    }
+  });
+  it('decide maps advisory kinds', () => {
+    for (const k of ['execute', 'final']) expect(policy.decide('advisory', k)).toBe('human');
+    for (const k of ['phase', 'handoff', 'checkpoint', 'confirm']) expect(policy.decide('advisory', k)).toBe('notice');
+  });
+});
+
 describe('strict and phase', () => {
   it('strict needs a human for checkpoint even with pass evidence', async () => {
     cfg = { policy: 'strict' };

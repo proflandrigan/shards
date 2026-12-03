@@ -15,7 +15,7 @@ function planBudget(ctx, run) {
     if (!plan) return null;
     const { gates: g } = policy.resolveGatesConfig(ctx);
     const b = policy.effectiveBudget(session, plan, g.budget);
-    return { gate: plan.id, status: plan.status, policy: g.policy || 'phase', max_gates: b.max_gates != null ? b.max_gates : policy.DEFAULT_MAX_GATES, max_minutes: b.max_minutes != null ? b.max_minutes : null };
+    return { gate: plan.id, status: plan.status, policy: g.policy || policy.DEFAULT_POLICY, max_gates: b.max_gates != null ? b.max_gates : policy.DEFAULT_MAX_GATES, max_minutes: b.max_minutes != null ? b.max_minutes : null };
   } catch (_) { return null; }
 }
 

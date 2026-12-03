@@ -12,7 +12,7 @@ const gates = require('../runtime/gates');
 const schema = require('../core/schema/gate-request.schema.json');
 
 let root; let state; let reg;
-const call = (args, key = 's1', st = state) => reg.call('gate_request', args, { root, getConfig: () => ({ config: {} }), state: st, sessionKey: key });
+const call = (args, key = 's1', st = state) => reg.call('gate_request', args, { root, getConfig: () => ({ config: { gates: { policy: 'phase' } } }), state: st, sessionKey: key });
 const header = (r) => r.content[0].text;
 const text = (r) => r.content[1].text;
 const ok = (over = {}) => ({ id: 'data-analyst-phase-1', kind: 'phase', phase: 1, summary: 'scoped', record_ref: 'analysis/p/project-specs.md', ...over });

@@ -53,7 +53,7 @@ Validate the list with the tasks_set tool; the rules are in {{protocol delegated
 
 Before the gate, summarize the plan and state the task count and the path `shards/<project_name>/tasks.yaml`, so the user confirms plan and task list together.
 
-{{gate kind=phase validates=analytics-engineer}}
+{{gate kind=phase validates=analytics-engineer requires_human=true}}
 
 ---
 

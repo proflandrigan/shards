@@ -1,7 +1,10 @@
 'use strict';
-// Gate policies (E11.8): strict | phase | plan. Decides who must confirm a gate and records
+// Gate policies (E11.8): advisory | strict | phase | plan. Decides who must confirm a gate and records
 // evidence / plan notices through the public machine API. Never confirms a gate that needs a human.
 //
+//  advisory (default): execute/final gates, plan approvals and requires_human gates need a human. Every other
+//          kind (phase, handoff, checkpoint, confirm) is recorded as a checkpoint notice (proof tier
+//          'advisory-notice') and the agent continues; evidence that fails or shows an anomaly needs a human.
 //  strict: every kind needs a human.
 //  phase : phase/final/execute/handoff need a human. checkpoint/confirm with evidence.status 'pass'
 //          are auto-recorded (proof tier 'auto-evidence'); fail/anomaly/no evidence -> human.
@@ -29,12 +32,16 @@ const machine = require('./machine');
 
 const PLAN_GATE_ID = 'plan-approval';
 const NON_ADVANCING = ['checkpoint', 'confirm'];
+// Under `advisory`, the kinds that still stop for a human: approving execution and the final sign-off.
+const ADVISORY_HUMAN_KINDS = ['execute', 'final'];
+const DEFAULT_POLICY = 'advisory';
 const DEFAULT_MAX_GATES = 100;
 
 // decide(policy, kind) -> what the policy allows for a kind in the best case.
 function decide(policy, kind) {
   if (policy === 'strict') return 'human';
   if (policy === 'plan') return 'notice';
+  if (policy === 'advisory') return ADVISORY_HUMAN_KINDS.includes(kind) ? 'human' : 'notice';
   return NON_ADVANCING.includes(kind) ? 'evidence' : 'human';
 }
 
@@ -161,7 +168,7 @@ function planStatus(session, budget, cur, entry) {
 //   { handled:false, reason? }                          (needs a human: fall through to normal tiers)
 //   { handled:true, mode:'evidence'|'notice', entry, commit }
 async function apply(session, entry, evidence, cfg = {}, deps = {}) {
-  const policy = cfg.policy || 'phase';
+  const policy = cfg.policy || DEFAULT_POLICY;
   const ev = evidenceOf(evidence);
   if (ev) entry = await recordEvidence(session, entry, ev, policy);
   if (entry.status !== 'pending') return { handled: false };
@@ -169,6 +176,13 @@ async function apply(session, entry, evidence, cfg = {}, deps = {}) {
   if (entry.requires_human) return { handled: false, reason: 'requires_human: a human must confirm this gate' };
   if (policy === 'strict') return { handled: false, reason: 'strict policy: human required' };
   const failed = ev && ev.status !== 'pass';
+
+  if (policy === 'advisory') {
+    if (failed) return { handled: false, reason: `evidence ${ev.status}: human required` };
+    if (ADVISORY_HUMAN_KINDS.includes(entry.kind)) return { handled: false, reason: `advisory policy: a human confirms ${entry.kind} gates` };
+    const { entry: done, commit } = await machine.confirmGate(session, entry.id, { decision: 'confirmed', proof: { tier: 'advisory-notice', level: 0, ts: new Date().toISOString(), policy: 'advisory' }, ...(ev && ev.summary ? { note: ev.summary } : {}) }, deps);
+    return { handled: true, mode: 'notice', entry: done, commit: commit || done.commit || null };
+  }
 
   if (policy === 'plan') {
     const ps = planStatus(session, cfg.budget, undefined, entry);
@@ -211,4 +225,4 @@ function resolveGatesConfig(ctx) {
   }
 }
 
-module.exports = { resolveGatesConfig, PLAN_GATE_ID, DEFAULT_MAX_GATES, decide, recordEvidence, isPlanGate, activePlan, planRunOf, effectiveBudget, planStatus, apply };
+module.exports = { resolveGatesConfig, PLAN_GATE_ID, DEFAULT_POLICY, ADVISORY_HUMAN_KINDS, DEFAULT_MAX_GATES, decide, recordEvidence, isPlanGate, activePlan, planRunOf, effectiveBudget, planStatus, apply };

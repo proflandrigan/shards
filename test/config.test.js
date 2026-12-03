@@ -18,7 +18,7 @@ describe('loadOrCreateConfig', () => {
     expect(r.path).toBe(path.join(dir, 'shards.config.yaml'));
     const text = fs.readFileSync(r.path, 'utf8');
     expect(text).toContain('#');
-    expect(r.config.gates.policy).toBe('phase');
+    expect(r.config.gates.policy).toBe('advisory');
     expect(r.config.git).toMatchObject({ commit: true, push: false });
     for (const j of ['record', 'tasks', 'knowledge', 'review', 'artifacts', 'presentation']) {
       expect(r.config.jobs[j].binding).toBe('git');
@@ -41,7 +41,7 @@ describe('loadOrCreateConfig', () => {
 
   it('accepts an empty file', () => {
     fs.writeFileSync(path.join(dir, 'shards.config.yaml'), '');
-    expect(loadOrCreateConfig(dir).config.gates.policy).toBe('phase');
+    expect(loadOrCreateConfig(dir).config.gates.policy).toBe('advisory');
   });
 
   it('throws a readable ConfigError for an invalid policy', () => {
@@ -49,7 +49,7 @@ describe('loadOrCreateConfig', () => {
     expect(() => loadOrCreateConfig(dir)).toThrow(ConfigError);
     try { loadOrCreateConfig(dir); } catch (e) {
       expect(e.message).toContain('gates.policy');
-      expect(e.message).toContain('strict | phase | plan');
+      expect(e.message).toContain('advisory | strict | phase | plan');
     }
   });
 

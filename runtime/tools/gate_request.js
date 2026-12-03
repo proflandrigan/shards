@@ -91,7 +91,7 @@ function normPhase(p) { return typeof p === 'string' && /^\d+$/.test(p) ? Number
 
 module.exports = defineTool({
   name: 'gate_request',
-  description: 'Request a human gate at the end of a phase. Opens (or re-opens) a pending gate owned by your switch frame; you cannot confirm it. After calling, stop and wait for the user to confirm. With `validates`, the record must contain a complete `## Validation` section. A confirmed gate returns "already confirmed" and is never reopened. Pass `targets` (project-root-relative paths) to record the deliverable locations the user is confirming at this gate; confirmed targets are included in the gate\'s git snapshot. Pass `plan_approval: "<run>"` to make this gate the plan approval for that run under the `plan` gate policy (a new run needs a fresh approval). Pass `requires_human: true` for a gate that must always be confirmed by a human, whatever the gate policy (e.g. adopting autonomous-research results).',
+  description: 'Request a gate at the end of a phase. Under the default `advisory` policy most gates are recorded as checkpoint notices and you continue; execute, final, plan-approval and requires_human gates stay pending for a human. Follow the result: on `notice` or `recorded_evidence` continue; on `pending` stop and wait for the user, since you cannot confirm it yourself. With `validates`, the record must contain a complete `## Validation` section. A confirmed gate returns "already confirmed" and is never reopened. Pass `targets` (project-root-relative paths) to record the deliverable locations the user is confirming at this gate; confirmed targets are included in the gate\'s git snapshot. Pass `plan_approval: "<run>"` to make this gate the plan approval for that run under the `plan` gate policy (a new run needs a fresh approval). Pass `requires_human: true` for a gate that must always be confirmed by a human, whatever the gate policy (e.g. adopting autonomous-research results).',
   inputSchema: schema,
   async handler(args, ctx) {
     if (!ctx.sessionKey || !ctx.state) throw new Error('gate_request requires a resolved session');
@@ -160,7 +160,8 @@ module.exports = defineTool({
     // mid-build while background leads keep reporting, the user is usually answering in chat, and a blocking form
     // only delays that answer. Chat reply (tier 3) is their path (issue #105).
     const amendment = AMEND_RE.test(String(entry.id));
-    const el = amendment ? { outcome: 'chat' } : await tier1.elicitGate(ctx, entry);
+    // The form is opt-in (`gates.form: true`): chat reply is the default path on every host.
+    const el = amendment || gcfg.form !== true ? { outcome: 'chat' } : await tier1.elicitGate(ctx, entry);
     if (el.outcome === 'approved') {
       const { entry: done, commit } = await gates.confirmGate(session, entry.id, { decision: 'confirmed', proof: { tier: 'elicitation', level: 1, ts: new Date().toISOString(), action: 'accept' }, ...(el.note ? { note: el.note } : {}) });
       const c = commit || done.commit || null;

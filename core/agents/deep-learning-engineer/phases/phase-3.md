@@ -104,7 +104,7 @@ Append to `project-specs.md`:
 
 Before the gate, summarize the plan and state the task count and the path `shards/<project_name>/tasks.yaml`, so the user confirms plan and task list together.
 
-{{gate kind=phase}}
+{{gate kind=phase requires_human=true}}
 
 ---
 

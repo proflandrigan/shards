@@ -23,7 +23,8 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "policy": { "enum": ["strict", "phase", "plan"], "default": "phase" },
+        "policy": { "enum": ["advisory", "strict", "phase", "plan"], "default": "advisory" },
+        "form": { "type": "boolean", "default": false, "description": "Also show a confirmation form (MCP elicitation) where the host supports it. Off: the user confirms by replying in chat." },
         "budget": {
           "type": "object",
           "additionalProperties": false,

@@ -13,7 +13,7 @@ const { handler: promptHook } = require('../hooks/user-prompt-submit');
 
 let root; let reg; let st;
 const KEY = 's1';
-const call = (name, args = {}, extra = {}) => reg.call(name, args, { root, getConfig: () => ({ config: {} }), state: st, sessionKey: KEY, ...extra });
+const call = (name, args = {}, extra = {}) => reg.call(name, args, { root, getConfig: () => ({ config: { gates: { policy: 'phase' } } }), state: st, sessionKey: KEY, ...extra });
 const text = (r) => r.content.map((c) => c.text).join('\n');
 const data = (r) => { const t = r.content[r.content.length - 1].text; return JSON.parse(t.slice(t.indexOf('{'))); };
 const say = (t) => promptHook({ sessionId: KEY, prompt: t, host: 'claude' }, root);

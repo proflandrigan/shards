@@ -52,7 +52,7 @@ describe('validation library (VALIDATION_SPEC test plan)', () => {
 
 describe('validation through gate_request', () => {
   let root; let state; let reg; let prev; let core;
-  const call = (args) => reg.call('gate_request', args, { root, getConfig: () => ({ config: {} }), state, sessionKey: 's1' });
+  const call = (args) => reg.call('gate_request', args, { root, getConfig: () => ({ config: { gates: { policy: 'phase' } } }), state, sessionKey: 's1' });
   const text = (r) => r.content[1].text;
   const base = (extra) => ({ id: 'data-modeller-phase-3', kind: 'phase', phase: 3, summary: 'phase done', record_ref: 'specs/project-specs.md', ...extra });
   beforeEach(async () => {

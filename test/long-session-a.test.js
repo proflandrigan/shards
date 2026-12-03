@@ -66,7 +66,7 @@ let root; let home; let st; let reg;
 let opened; // id -> number of times a gate_request returned result "opened"
 let falseBlocks; // read-only tool calls that were denied while a gate was pending
 const sess = (s = st, k = KEY) => ({ root, sessionKey: k, state: s });
-const ctx = (extra = {}) => ({ root, getConfig: () => ({ config: {} }), state: st, sessionKey: KEY, host: 'claude-code', ...extra });
+const ctx = (extra = {}) => ({ root, getConfig: () => ({ config: { gates: { policy: 'phase' } } }), state: st, sessionKey: KEY, host: 'claude-code', ...extra });
 const call = (name, args = {}, extra = {}) => reg.call(name, args, ctx(extra));
 const text = (r) => r.content.map((c) => c.text).join('\n');
 const data = (r) => { const t = r.content[r.content.length - 1].text; return JSON.parse(t.slice(t.indexOf('{'))); };
