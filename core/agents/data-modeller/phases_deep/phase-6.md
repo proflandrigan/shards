@@ -137,6 +137,6 @@ Apply {{protocol reviewer_verdict}}. For NEEDS REVISION or BLOCKED findings, the
 
 ---
 
-## When this gate is confirmed
+## When this gate is confirmed or recorded
 
 {{phase 7}} in full and follow its instructions starting from Deep Phase 7.

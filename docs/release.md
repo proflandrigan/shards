@@ -34,7 +34,7 @@ The root `bin` map keeps `shards-gates` and `shards-sessions` (under `tools/`) t
 |---|---|
 | `shards-gates <sub>` | stderr notice, then forwards to `shards gates <sub>` (exact equivalent; bare `force-close` still maps to `--all`) |
 | `shards-sessions <sub>` | stderr notice, then forwards to `shards sessions <sub>`; v1-only flags (`--agent`, `--project`) now exit 2 |
-| `tools/install.js` (v1 installer) | not packed. Kept in the repo only; the repo's tests exercise it from a checkout. |
+| `tools/install.js` (v1 installer) | not packed. Kept in the repo only; the repo's tests exercise it from a checkout. A project with a v1 install is pointed at `shards migrate` by `shards doctor` (`legacy.v1`), which the release dry run checks. |
 
 Removal is the E10.5 step itself and is out of scope here.
 

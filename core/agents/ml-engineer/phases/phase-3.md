@@ -117,6 +117,6 @@ Present findings, then ask:
 
 ---
 
-## When this gate is confirmed
+## When this gate is confirmed or recorded
 
 {{phase 4}} in full and follow its instructions starting from Phase 4. Do not pre-read further phase files.

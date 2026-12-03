@@ -305,6 +305,6 @@ Evidence rows go in the project's `## Validation` section (schema in `protocols/
 
 ---
 
-## When this gate is confirmed
+## When this gate is confirmed or recorded
 
 If Phase 6.5 is applicable for this project (based on the state classification in this phase), {{phase 6-5}} in full and follow its instructions. Otherwise, {{phase 7}} in full and follow its instructions starting from Phase 7. Do not pre-read further phase files.

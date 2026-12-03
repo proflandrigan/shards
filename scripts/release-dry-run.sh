@@ -146,8 +146,13 @@ legacy_ok() {
   grep -q 'shards gates status' <<<"$out" || { echo "  shards-gates did not print v2 replacement"; return 1; }
   out="$(cd "$DOC" && timeout 20 "$BIN/shards-sessions" list 2>&1)" || true
   grep -q 'shards sessions list' <<<"$out" || { echo "  shards-sessions did not print v2 replacement"; return 1; }
+  # The v1 installer is no longer packed; shards doctor is where a v1 project finds its migration path.
+  [ ! -e "$PROJ/node_modules/@proflandrigan/shards/tools/install.js" ] || { echo "  v1 installer should not be packed"; return 1; }
+  mkdir -p "$SCRATCH/v1/.claude" && echo '{}' > "$SCRATCH/v1/.claude/.shards-manifest.json"
+  out="$(cd "$SCRATCH/v1" && timeout 30 "$BIN/shards" doctor --root "$SCRATCH/v1" 2>&1)" || true
+  grep -q 'shards migrate --dry-run' <<<"$out" || { echo "  shards doctor did not point a v1 install at shards migrate"; return 1; }
 }
-step "deprecated v1 bins (gates/sessions) print v2 replacements" legacy_ok
+step "deprecated v1 bins (gates/sessions) print v2 replacements; v1 installs are pointed at shards migrate" legacy_ok
 
 # ---- 7b. release plugin + marketplace pass `claude plugin validate --strict` (skipped when the claude CLI is absent) ----
 validate_ok() {

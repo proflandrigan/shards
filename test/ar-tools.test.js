@@ -26,8 +26,8 @@ else {
 
 let root; let state; let reg; let key;
 const ctx = () => ({ root, getConfig: () => ({ config: {} }), state, sessionKey: key });
-const call = async (name, args) => {
-  const r = await reg.call(name, args, ctx());
+const call = async (name, args, extra = {}) => {
+  const r = await reg.call(name, args, { ...ctx(), ...extra });
   if (r.isError) throw new Error(r.content[1].text);
   const t = r.content[1].text;
   try { return JSON.parse(t); } catch (_) { return t; }
@@ -89,8 +89,15 @@ describe('ar_start', () => {
   it('reports the plan budget raised to cover the AR budget when the run has a plan approval', async () => {
     const at = new Date().toISOString();
     await state.update('gates', (cur) => { cur.gates = { 'ml-engineer-research-phase-1': { id: 'ml-engineer-research-phase-1', kind: 'execute', status: 'confirmed', plan_run: 'r1', requested_at: at, decided_at: at } }; return cur; });
+    const s = await call('ar_start', startArgs({ budget: { iterations: 150, minutes: 600 } }), { getConfig: () => ({ config: { gates: { policy: 'plan' } } }) });
+    expect(s.plan).toMatchObject({ gate: 'ml-engineer-research-phase-1', status: 'confirmed', policy: 'plan', max_gates: 152, max_minutes: null });
+  });
+
+  it('reports no budget for the plan approval under the default advisory policy', async () => {
+    const at = new Date().toISOString();
+    await state.update('gates', (cur) => { cur.gates = { 'ml-engineer-research-phase-1': { id: 'ml-engineer-research-phase-1', kind: 'execute', status: 'confirmed', plan_run: 'r1', requested_at: at, decided_at: at } }; return cur; });
     const s = await call('ar_start', startArgs({ budget: { iterations: 150, minutes: 600 } }));
-    expect(s.plan).toMatchObject({ gate: 'ml-engineer-research-phase-1', status: 'confirmed', max_gates: 152, max_minutes: null });
+    expect(s.plan).toEqual({ gate: 'ml-engineer-research-phase-1', status: 'confirmed', policy: 'advisory', budget: null });
   });
 
   it('refuses a dirty mutable scope and a failing baseline', async () => {

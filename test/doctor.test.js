@@ -23,6 +23,17 @@ const commit = () => { w(path.join(root, 'a.txt'), 'a'); execFileSync('git', ['a
 beforeEach(() => { root = mk(); home = mk(); empty = mk(); });
 afterEach(() => { for (const d of [root, home, empty]) fs.rmSync(d, { recursive: true, force: true }); });
 
+describe('legacy.v1', () => {
+  it('passes without a v1 manifest and warns with the migrate fix when one is present', async () => {
+    expect((await check('legacy.v1')).status).toBe('PASS');
+    fs.mkdirSync(path.join(root, '.claude'), { recursive: true });
+    fs.writeFileSync(path.join(root, '.claude', '.shards-manifest.json'), '{}');
+    const c = await check('legacy.v1');
+    expect(c.status).toBe('WARN');
+    expect(c.fix).toMatch(/shards migrate --dry-run/);
+  });
+});
+
 describe('prerequisites', () => {
   it('node/python3/git pass here', async () => {
     const cs = await runChecks({ root, home, repoRoot: empty });

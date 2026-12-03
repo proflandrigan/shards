@@ -264,6 +264,10 @@ async function runChecks(opts = {}) {
   checks.push(hits.length
     ? { id: 'permissions.gate-tools', status: 'FAIL', message: `allow rule(s) cover gate tools (would skip the gate prompt): ${hits.map((h) => `${h.file}: ${h.rule}`).join('; ')}`, fix: 'remove these rules; gate_advance, gate_force_close and gate_confirm must always prompt' }
     : { id: 'permissions.gate-tools', status: 'PASS', message: 'no allow rule covers gate_advance, gate_force_close or gate_confirm' });
+  // A v1 install (tools/install.js, no longer packed) left its manifest here: point at the supported migration.
+  checks.push(fs.existsSync(path.join(root, '.claude', '.shards-manifest.json'))
+    ? { id: 'legacy.v1', status: 'WARN', message: 'a legacy v1 Shards install is present (.claude/.shards-manifest.json)', fix: 'shards migrate --dry-run, then shards migrate' }
+    : { id: 'legacy.v1', status: 'PASS', message: 'no legacy v1 install' });
   return checks;
 }
 

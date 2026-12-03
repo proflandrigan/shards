@@ -42,6 +42,6 @@ Let the conversation flow. Surface these topics naturally when the user's respon
 
 ---
 
-## When this gate is confirmed
+## When this gate is confirmed or recorded
 
 {{phase 2}} in full and follow its instructions starting from Deep Phase 2.

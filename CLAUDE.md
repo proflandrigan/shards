@@ -70,7 +70,7 @@ node cli/shards.js migrate --dry-run
 ## Editing workflow
 
 - **Agent persona, Phase 0, rules:** `core/agents/<id>/AGENT.md`. Metadata and activation: `agent.yaml` (validated by `core/schema/agent.schema.json` and `scripts/validate-agents.js`).
-- **Phases:** `core/agents/<id>/phases*/phase-<N>.md`. Update `index.md` and the "When this gate is confirmed" pointers if you add or remove a phase. Gate ids follow `<agent>-phase-<N>`.
+- **Phases:** `core/agents/<id>/phases*/phase-<N>.md`. Update `index.md` and the "When this gate is confirmed" (or "confirmed or recorded", for a gate that can come back as an advisory notice) pointers if you add or remove a phase. Gate ids follow `<agent>-phase-<N>`.
 - **Shared protocols:** `core/protocols/`. **Templates:** `core/templates/`.
 - **Runtime behaviour:** `runtime/` plus its doc in `docs/`. If `runtime/` gains a `require` that reaches outside it, update `scripts/stage-runtime-package.js`, `MCP_FILES` in `build/package.js` and the allowed/required lists (`KINDS`) in `scripts/pack-check.js` (see `docs/release.md`).
 - **Developer Guide:** edit pages under `src/docs/`; if you add or remove a page, update `src/docs/manifest.json` (every page must be listed there and linked).

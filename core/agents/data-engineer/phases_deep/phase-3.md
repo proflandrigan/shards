@@ -52,6 +52,6 @@ Present as a DAG:
 
 ---
 
-## When this gate is confirmed
+## When this gate is confirmed or recorded
 
 {{phase 4}} in full and follow its instructions starting from Deep Phase 4.

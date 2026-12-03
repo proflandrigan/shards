@@ -182,6 +182,6 @@ Evidence rows go in the project's `## Validation` section (schema in `protocols/
 
 ---
 
-## When this gate is confirmed
+## When this gate is confirmed or recorded
 
 {{phase 7}} in full and follow its instructions starting from Phase 7. Do not pre-read further phase files.

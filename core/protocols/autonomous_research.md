@@ -148,7 +148,8 @@ run id for `plan_approval` and `ar_start`'s `run_id`: the runtime then raises
 that plan's budget to cover the AR budget (`max_gates` at least iterations + 2,
 `max_minutes` at least the AR wall-clock window plus slack), so a long run does
 not exhaust the plan before its own budget. `ar_start` reports the effective
-plan budget as `plan`.
+plan budget as `plan` under the `plan` policy; under any other policy no notice
+budget applies and it reports `budget: null`.
 
 Tell the user the activation is optional:
 - **With plan approval:** after the user confirms, mid-loop gates (opted-in
