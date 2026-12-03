@@ -200,7 +200,7 @@ Subagent MCP tools. A Claude subagent with a `tools:` list gets no `mcp__` tools
 | `syn` (general) | no | none |
 | `<id>-worker` | no | `fanout_claim` |
 | `<id>-verify` | no | `fanout_claim` |
-| `<id>-review`, `-advise`, `-service`, `-final_review`, `-arbiter` | no | none |
+| `<id>-review`, `-advise`, `-service`, `-final_review`, `-design_review`, `-arbiter` | no | none |
 
 `review_snapshot` is not in the lead's list (section 9). `core/protocols/review_panel.md` has the main-thread caller run `start` before dispatch and `check` after the leads return, so this is consistent today. Add it to the list if a lead must call it.
 

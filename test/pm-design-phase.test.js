@@ -1,6 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { createRequire } from 'module';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
+
+const require = createRequire(import.meta.url);
 
 const root = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -47,7 +51,7 @@ describe('PM mode intent discovery and design phase', () => {
     const p1 = slice(pm, '## Phase 1', '## Phase 2');
     expect(p1).toContain('Propose approaches');
     expect(p1).toContain('one section at a time');
-    expect(p1).toContain('{{consult syn entry=review');
+    expect(p1).toContain('{{consult syn entry=design_review');
     expect(p1).toContain('requires_human=true');
     expect(p1).not.toContain('{{lead ');
   });
@@ -72,10 +76,34 @@ describe('PM mode intent discovery and design phase', () => {
   });
 
   it('Syn registers the design review entry', () => {
-    expect(read('core/agents/syn/agent.yaml')).toContain('review: modes/design_review.md');
+    expect(read('core/agents/syn/agent.yaml')).toContain('design_review: modes/design_review.md');
     const t = read('core/agents/syn/modes/design_review.md');
     for (const w of ['APPROVED', 'NEEDS REVISION', 'BLOCKED', 'TBD']) {
       expect(t).toContain(w);
     }
+  });
+});
+
+describe('Syn design review entry in the build and hooks', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'shards-pm-design-'));
+  beforeAll(() => {
+    const { compile } = require('../build/compile');
+    expect(compile({ target: 'claude', outDir: out, bundleDeps: false }).errors).toEqual([]);
+  }, 120000);
+  afterAll(() => { fs.rmSync(out, { recursive: true, force: true }); });
+
+  it('emits syn-design_review and no verifier for Syn', () => {
+    const agents = fs.readdirSync(path.join(out, 'agents'));
+    expect(agents).toContain('syn-design_review.md');
+    expect(agents).not.toContain('syn-verify.md');
+    expect(agents).not.toContain('syn-review.md');
+    const body = fs.readFileSync(path.join(out, 'agents/syn-design_review.md'), 'utf8');
+    expect(body).toContain('# Design Review Mode');
+    expect(body).not.toContain('{{template');
+  });
+
+  it('the subagent hook treats syn-design_review as a consult', () => {
+    const { roleOf } = require('../hooks/lib/subagent-policy');
+    expect(roleOf({ agentId: 'a1', agentType: 'shards:syn-design_review' }, false)).toBe('consult');
   });
 });

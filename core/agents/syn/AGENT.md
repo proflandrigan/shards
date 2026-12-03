@@ -580,6 +580,8 @@ When the user asks for status (`[S]`):
    - Per-workstream status with execution group context
    - Current execution group progress
    - Any blocked or revision-looping workstreams
+   - A PM project whose `status` is `design` has no workstreams yet: report the
+     `design.md` Status and the last confirmed PM gate instead
 3. A `workstreams.json` in `shards/brainstorm/` or legacy `brainstorm/` indicates a
    brainstorm multi-workstream project. Parse it and display a consolidated view:
    - Project name (from the JSON)

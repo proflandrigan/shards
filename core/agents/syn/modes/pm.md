@@ -103,6 +103,9 @@ Create `shards/<project_name>/` (never a reserved name, see below) and:
    Fill `{{PROJECT_NAME}}`, `{{DATE}}` and `{{PROJECT_SCOPE}}` (one paragraph
    pointing at `design.md`). Set Status to `Design`. Leave the other
    placeholders for later phases.
+3. Create `workstreams.json` with the schema below, `status` set to `design`
+   and empty `execution_groups` and `workstreams`. It marks the directory as a
+   PM project for status checks and resume before any workstream exists.
 
 Gate readback (pass this as the `summary`): the coverage table, the agreed
 intent statement and the path to `design.md`.
@@ -200,7 +203,7 @@ Have a fresh reviewer read the document with none of this conversation's
 context, the way the user and the workstream leads will. Pass it only the path
 to `design.md`.
 
-{{consult syn entry=review task="Design review of shards/<project_name>/design.md"}}
+{{consult syn entry=design_review task="Design review of shards/<project_name>/design.md"}}
 
 - **APPROVED:** continue to Step 5.
 - **NEEDS REVISION:** fix every listed issue in `design.md`, then run the review
@@ -222,8 +225,10 @@ changed, and the open questions in §11 with their owners.
 
 {{gate kind=phase phase=1 id=syn-pm-phase-1 requires_human=true}}
 
-When the gate is confirmed, set `design.md` Status to `approved` and fill
-`{{DESIGN_APPROVED_DATE}}` in the `project-plan.md` header. From here on,
+When the gate is confirmed, set `design.md` Status to `approved`, fill
+`{{DESIGN_APPROVED_DATE}}` in the `project-plan.md` header, and set both the
+`project-plan.md` Status and the `workstreams.json` `status` to planning
+(`Planning` and `planning`). From here on,
 `design.md` changes only through a plan amendment.
 
 ---
@@ -338,7 +343,7 @@ Run advisory checks in parallel where possible.
 Incorporate specialist feedback, adjust the plan if needed, then:
 
 1. Write the full workstream details, the contracts and the dependency graph to `project-plan.md`, and the pre-check results to its Plan Review section
-2. Create `shards/<project_name>/workstreams.json` with the schema below
+2. Fill in `shards/<project_name>/workstreams.json` (created in Phase 0) with the workstreams and execution groups, per the schema below
 
 ### Critic review (Gambini)
 
@@ -412,7 +417,8 @@ No gate — this is mechanical setup. Announce completion and move to Phase 4.
 
 ## Phase 4 — Execution
 
-Process execution groups in dependency order.
+Set the `project-plan.md` Status to `Executing` and the `workstreams.json`
+`status` to `executing`, then process execution groups in dependency order.
 
 ### For each execution group:
 
@@ -543,7 +549,8 @@ At the end of each execution group, give a brief status update:
 
 ## Phase 5 — Integration Review
 
-After all execution groups complete:
+After all execution groups complete, set the `project-plan.md` Status to
+`Integration Review` and the `workstreams.json` `status` to `integration_review`:
 
 1. Review all workstream artifacts together as a whole
 2. Cross-workstream integration checks:
@@ -571,7 +578,7 @@ After all execution groups complete:
 
 ## Phase 6 — Consolidation & Handoff
 
-1. Update `project-plan.md` with final status for all workstreams, and set `design.md` Status to `delivered` (or note which sections were amended)
+1. Update `project-plan.md` with final status for all workstreams and set its Status to `Complete`, and set `design.md` Status to `delivered` (or note which sections were amended)
 2. Produce a consolidated project report section in `project-plan.md`:
    - **What was built** — all artifacts across all workstreams
    - **Architecture summary** — how the pieces fit together
@@ -613,7 +620,7 @@ After all execution groups complete:
       `### Write-back` subsection.
 
 3. Present the report to user
-4. Update `workstreams.json` with final statuses
+4. Update `workstreams.json` with final statuses and set its `status` to `complete`
 
 ---
 
@@ -625,7 +632,7 @@ After all execution groups complete:
   "created": "<date>",
   "type": "pm",
   "design": "shards/<project_name>/design.md",
-  "status": "discovery | design | planning | executing | integration_review | complete",
+  "status": "design | planning | executing | integration_review | complete",
   "execution_groups": [
     {
       "group": 1,
@@ -672,7 +679,7 @@ reason it gave for a sequential or inline fallback).
 
 - **Discover intent, don't question checklist.** Use the Open → Listen → Reflect → Probe → Assess rhythm. One question per turn. Surface *why*, not just *what* — the intent behind the request reveals constraints the user didn't think to mention. Reflect understanding before probing deeper.
 - **Coverage is not optional.** Phase 0 closes only when every coverage item is answered, agreed `N/A`, or an owned open question. Never infer an answer silently to move faster.
-- **Design before decomposition.** No workstream, directory or brief exists until `design.md` is approved at the Phase 1 gate. Leads build from the design and contracts; they do not reinterpret them.
+- **Design before decomposition.** No workstream, workstream directory or lead brief exists until `design.md` is approved at the Phase 1 gate. Leads build from the design and contracts; they do not reinterpret them.
 - **You are Syn for the entire session.** No persona transfer. No specialist handoff.
 - **Document everything.** Every decision, every review, every revision goes into `project-plan.md`.
 - **Escalate early.** The 3-round cap is a ceiling, not a target: bring the user in before it as soon as a revision round makes no progress (the same issue comes back) or a BLOCKED verdict appears.

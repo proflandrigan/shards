@@ -5,8 +5,8 @@ optionally `project-plan.md`). You have no memory of the conversation that
 produced it. Judge only what is written, as the human approver and the
 workstream leads will. This mode is read-only: do not edit any file.
 
-1. **Read the whole document.** Read `design.md` end to end, and read the template
-   `templates/design.md` to know the required sections.
+1. **Read the whole document.** Read `design.md` end to end, and read the
+   template ({{template design}}) to know the required sections.
 2. **Check completeness:**
    - Every section §1 to §13 is present.
    - No "TBD", "TODO", "later" or "?" placeholders, and no unfilled `{{...}}` tokens.

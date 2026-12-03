@@ -37,7 +37,7 @@ Syn's mode files live in `core/agents/syn/modes/`. Three of them are also consul
 | Diff | `diff.md` | `[D]` Cross-project comparison into a structured diff report. |
 | Final Review | `final_review.md` | Consult entry `final_review`. Specialists call it for sign-off; it checks `gates_open` and returns `APPROVED` / `NEEDS REVISION` / `BLOCKED`. |
 | Arbiter | `arbiter.md` | Consult entry `arbiter`. Compares DIVERGE branch reports, builds a leaderboard and recommends a winner. |
-| Design Review | `design_review.md` | Consult entry `review`. The PM Phase 1 design review: a clean-context subagent checks `design.md` before you approve it. |
+| Design Review | `design_review.md` | Consult entry `design_review`. The PM Phase 1 design review: a clean-context subagent checks `design.md` before you approve it. |
 
 Reference material comes through the `knowledge` job rather than a Syn mode; see [Knowledge](../03-protocols/knowledge.md).
 
