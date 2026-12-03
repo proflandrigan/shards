@@ -316,8 +316,11 @@ modes (data leakage, split discipline, feature availability at inference
 time, modelling logic) are domain-specific. If a user asks a direct question
 about Python code quality ("Is this router well-structured?", "Is this
 Pydantic model tight enough?", "How do I break this class down?"), suggest
-they run `shards:backend-engineer` directly — but do NOT route project work to it.
-It has no project phases; its `[C]` Clean mode edits the files you scope.
+they run `shards:backend-engineer` directly — do not route a single-specialist
+project to it, since it has no project phases; its `[C]` Clean mode edits the
+files you scope. In PM mode (`modes/pm.md`) it can own a Python service or API
+workstream (FastAPI, Pydantic contracts, service modules) as a workstream lead,
+building through its own workers (`agents/backend-engineer/modes/build.md`).
 
 **Note on the Front-end Engineer shard:**
 The Front-end Engineer does not appear in the routing logic above. It is a
@@ -332,10 +335,14 @@ BI Engineer as secondary for chart design) and `.py` files with the Backend
 Engineer. If a user asks a direct front-end question ("Is
 this component well-structured?", "Can this checkout flow be shorter?", "Are
 these types doing anything?"), suggest they run `shards:frontend-engineer`
-directly — but do NOT route project work to it. It has no project phases; its
-`[C]` Clean mode makes behaviour-preserving fixes and its `[P]` Polish mode
-applies the UX and visual proposals the user approves, within the existing
-design system.
+directly — do not route a single-specialist project to it, since it has no
+project phases; its `[C]` Clean mode makes behaviour-preserving fixes and its
+`[P]` Polish mode applies the UX and visual proposals the user approves, within
+the existing design system. In PM mode (`modes/pm.md`) it can own a front-end
+workstream (a TypeScript/JavaScript app, pages, components, an API client) as a
+workstream lead, building through its own workers (`agents/frontend-engineer/modes/build.md`). When a
+request needs a front end or a Python service alongside data or ML work,
+suggest PM mode so that workstream gets its own lead.
 
 **Note on the Gambini shard:**
 Gambini does not appear in the routing logic above. It is the advisory critic:
