@@ -1,9 +1,10 @@
 'use strict';
 // gate_suspend (E5.5, D2): park a pending gate so its frame can be left. Needs the same human
-// proof as a confirmation (tier 1 elicitation if available, else tier 3 chat reply).
+// proof as a confirmation (tier 1 elicitation when `gates.form: true` and the host supports it, else tier 3 chat reply).
 const { defineTool } = require('../registry');
 const gates = require('../gates');
 const tier1 = require('../gates/tier1');
+const policyMod = require('../gates/policy');
 const tier3 = require('../gates/tier3');
 
 module.exports = defineTool({
@@ -23,8 +24,11 @@ module.exports = defineTool({
     if (!g) throw new Error(`Unknown gate ${args.id}`);
     if (g.status !== 'pending') throw new Error(`Gate ${args.id} is ${g.status}; only a pending gate can be suspended`);
 
-    // Tier 1: ask via form (approve = suspend).
-    const el = await tier1.elicitGate(ctx, { ...g, summary: `SUSPEND this gate (leave its phase unfinished and return to the previous agent). Approve = suspend. ${g.summary || ''}`.trim() });
+    // Tier 1: ask via form (approve = suspend). The form is opt-in (`gates.form: true`), as for gate_request.
+    const { gates: gcfg } = policyMod.resolveGatesConfig(ctx);
+    const el = gcfg.form === true
+      ? await tier1.elicitGate(ctx, { ...g, summary: `SUSPEND this gate (leave its phase unfinished and return to the previous agent). Approve = suspend. ${g.summary || ''}`.trim() })
+      : { outcome: 'chat' };
     if (el.outcome === 'approved') {
       const entry = await gates.suspendGate(session, args.id, { proof: { tier: 'elicitation', level: 1, ts: new Date().toISOString(), action: 'accept' } });
       return { data: { result: 'suspended', gate_id: entry.id, status: entry.status, tier: 'elicitation' } };

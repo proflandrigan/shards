@@ -67,7 +67,7 @@ Ask the user:
 Summarise what you're reviewing and which checklist groups you'll apply, and pass that as the gate `summary`:
 
 {{gate kind=phase phase=1 id=ml-engineer-review-phase-1}}
-Wait for explicit confirmation.
+Follow the gate result.
 
 ---
 

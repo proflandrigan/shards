@@ -2,7 +2,7 @@
 // Gate policies (E11.8): advisory | strict | phase | plan. Decides who must confirm a gate and records
 // evidence / plan notices through the public machine API. Never confirms a gate that needs a human.
 //
-//  advisory (default): execute/final gates, plan approvals and requires_human gates need a human. Every other
+//  advisory (default): execute/final gates, plan approvals, plan amendments and requires_human gates need a human. Every other
 //          kind (phase, handoff, checkpoint, confirm) is recorded as a checkpoint notice (proof tier
 //          'advisory-notice') and the agent continues; evidence that fails or shows an anomaly needs a human.
 //  strict: every kind needs a human.
@@ -29,6 +29,7 @@
 //
 // Counters live in <session>/policy.json: {notices:int, plan_gate, started_at}.
 const machine = require('./machine');
+const { AMEND_RE } = require('../tasks/drift');
 
 const PLAN_GATE_ID = 'plan-approval';
 const NON_ADVANCING = ['checkpoint', 'confirm'];
@@ -174,6 +175,8 @@ async function apply(session, entry, evidence, cfg = {}, deps = {}) {
   if (entry.status !== 'pending') return { handled: false };
   if (isPlanGate(entry)) return { handled: false, reason: 'plan-approval needs a human' };
   if (entry.requires_human) return { handled: false, reason: 'requires_human: a human must confirm this gate' };
+  // A plan amendment (`<agent>-amend-<n>`) changes the approved plan: always a human, whatever the flag says.
+  if (AMEND_RE.test(String(entry.id))) return { handled: false, reason: 'plan amendment: a human must confirm this gate' };
   if (policy === 'strict') return { handled: false, reason: 'strict policy: human required' };
   const failed = ev && ev.status !== 'pass';
 

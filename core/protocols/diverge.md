@@ -75,7 +75,7 @@ so you can pick the winner.
   the project slug). This is required to avoid collision with planning-phase
   IDs when both DIVERGE forms occur in the same project's state file.
 
-Then call `gate_request(kind=phase)` with the proposal above as the `summary`, STOP and wait for the user. Never confirm the gate yourself.
+Then call `gate_request(kind=phase, requires_human=true)` with the proposal above as the `summary`, STOP and wait for the user: a fork always needs the user's choice, under every gate policy. Never confirm the gate yourself.
 
 The user must explicitly confirm DIVERGE. If they pick a single approach, proceed with the standard phased workflow — no fork. If they confirm DIVERGE, continue to Section C.
 

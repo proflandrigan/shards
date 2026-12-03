@@ -764,7 +764,7 @@ sequencing plan back to the user. Then:
   Without a yes, fix workers do not run code: their acceptance is recorded as
   `not run (code execution not approved)`, and Phase 6 does not rerun the repros.
 
-{{gate kind=phase phase=4 id=syn-panel-review-phase-4}}
+{{gate kind=phase phase=4 id=syn-panel-review-phase-4 requires_human=true}}
 
 If the user's answer assigns owners, resolves contradictions or changes the
 approved set, update the findings table and `sequencing-plan.md` (recompute the

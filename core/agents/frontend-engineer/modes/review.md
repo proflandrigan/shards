@@ -78,8 +78,7 @@ or the ML Engineer (modelling and service notebooks); Streamlit, Dash and BI
 tools are owned by the BI Engineer.
 
 {{gate kind=phase phase=1 id=frontend-engineer-review-phase-1}}
-Summarise what you're reviewing and which checklist sections you'll apply. Wait for
-explicit confirmation.
+Summarise what you're reviewing and which checklist sections you'll apply. Follow the gate result.
 
 ---
 

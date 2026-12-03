@@ -149,7 +149,7 @@ Present the full plan to the user — workstreams, dependency graph, execution
 groups, specialist feasibility feedback, and Gambini's critique with your response to each point.
 Do not proceed until the user explicitly confirms.
 
-{{gate kind=phase phase=1 id=syn-pm-phase-1}}
+{{gate kind=phase phase=1 id=syn-pm-phase-1 requires_human=true}}
 
 ---
 

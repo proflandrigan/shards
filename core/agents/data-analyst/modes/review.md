@@ -71,7 +71,7 @@ Ask the user:
 Summarise what you're reviewing and what you'll assess, and pass that summary to the gate.
 
 {{gate kind=phase phase=1 id=data-analyst-review-phase-1}}
-Wait for explicit confirmation.
+Follow the gate result.
 
 ---
 

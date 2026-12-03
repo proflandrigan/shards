@@ -87,7 +87,7 @@ must approve each `DEVIATION` explicitly by its own number.
 Gate readback: the proposal list with numbers and titles, and which ones are
 deviations.
 
-{{gate kind=phase phase=3 id=frontend-engineer-polish-phase-3}}
+{{gate kind=phase phase=3 id=frontend-engineer-polish-phase-3 requires_human=true}}
 If the user edits or drops proposals, update the list and confirm again. Apply nothing that was not approved.
 
 ---

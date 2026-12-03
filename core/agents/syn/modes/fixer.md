@@ -168,7 +168,7 @@ Gate readback (pass this as the `summary`):
 
 "Apply the fix? (y/n)"
 
-{{gate kind=phase phase=0 id=syn-fixer-phase-0}}
+{{gate kind=phase phase=0 id=syn-fixer-phase-0 requires_human=true}}
 
 If the specialist returned BLOCKED and the user hasn't already decided:
 > "[Specialist] thinks this is bigger than a quick fix: [reason]. Want me to

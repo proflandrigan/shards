@@ -330,7 +330,9 @@ Respond to any of the following naturally:
      Proceed, or pick one approach and go solo?
      ```
 
-  3. **Gate on user confirmation** using the AR fan-out gate ID.
+  3. **Gate on user confirmation** using the AR fan-out gate ID, with
+     `requires_human=true` (the budget and cost ceiling need the user's yes
+     under every gate policy).
 
   4. **On confirm:**
      - Create project directory and `project-specs.md` with an AR fan-out
