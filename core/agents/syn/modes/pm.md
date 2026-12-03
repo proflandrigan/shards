@@ -111,7 +111,7 @@ Group 3: LLM Judge [AIE] ← depends on Group 2
 
 Call each specialist in advisory mode to validate feasibility:
 
-Run this consult (shown for `data-scientist`; for another specialist use the same call with its id and an entry its `agent.yaml` declares; the Backend and Front-end Engineers have no `advise` entry, so use `service` and say in the brief that it is an advisory pre-check of a build workstream):
+Run this consult (shown for `data-scientist`; for another specialist use the same call with its id and an entry its `agent.yaml` declares; the Backend and Front-end Engineers have no `advise` entry, so use `service` with this same brief; their service mode treats it as a pre-check, not a file review):
 
 {{consult data-scientist entry=advise}}
 
