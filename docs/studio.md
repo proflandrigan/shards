@@ -1,5 +1,7 @@
 # Studio
 
+**Frozen.** Studio is no longer developed and is not updated when agents are added or changed. Shards does not depend on it.
+
 Studio is the optional browser UI for Shards. It is a files-only add-on: it reads what the runtime writes and does not run agents, gates or hooks itself.
 
 ## What it is
@@ -63,7 +65,6 @@ Studio renders the 10 artifact types that `artifact_emit` accepts:
 | `prompt-lab` | Prompt editing and evaluation |
 | `brainstorm` | Brainstorm results from several specialists |
 | `pr-review` | A pull request review |
-| `notebook-walkthrough` | A notebook walked cell by cell |
 
 Studio also has two Studio-only panels, `diagram` and `diff`. They are not among the 10 types above.
 

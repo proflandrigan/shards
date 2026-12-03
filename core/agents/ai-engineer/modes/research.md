@@ -145,8 +145,7 @@ complete, reviewer verdict, cost warning, convergence). Status values:
 `"reviewing"` in Phase 3, `"complete"` after Phase 3.
 
 **Cost visibility.** After every iteration update `results.json.costAccounting`
-(tokens, dollars, reviewer tasks spawned); the dashboard renders it as a running
-strip. When cost reaches 50% / 80% of the ceiling, re-emit explicitly so the
+(tokens, dollars, reviewer tasks spawned). When cost reaches 50% / 80% of the ceiling, re-emit explicitly so the
 warning shows.
 
 **Fan-out sessions.** Emit one panel per branch, using the branch slug:

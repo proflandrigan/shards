@@ -106,7 +106,7 @@ Sessionless tools (`list_agents`) still run when resolution fails. Every other t
 **Events log (`.shards/events.jsonl`, E2.9).** The `artifact_emit(type, path, meta)` tool (`runtime/tools/artifact_emit.js`, logic in `runtime/lib/events.js`) appends one JSON line per call through `lockedAppend`, replacing the UI's `ui-push` path.
 
 - Line shape (v1): `{v:1, ts, session, agent, type, path, meta}`. Schema: `core/schema/event.schema.json`.
-- `type` is one of the 10 artifact types (data-viewer, chart, dag, experiment-dashboard, eval-dashboard, model-card, prompt-lab, brainstorm, pr-review, notebook-walkthrough) or `close`. Unknown types are rejected.
+- `type` is one of the 9 artifact types (data-viewer, chart, dag, experiment-dashboard, eval-dashboard, model-card, prompt-lab, brainstorm, pr-review) or `close`. Unknown types are rejected.
 - `path` is stored relative to the project root with `/` separators. Traversal (`..`), absolute paths outside the root, NUL bytes and symlink escapes are rejected. `close` may omit it (stored as null).
 - `agent` is the top frame's agent, or null.
 

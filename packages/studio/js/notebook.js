@@ -86,7 +86,7 @@ function renderCellOutputs(outputs) {
 }
 
 // Render one cell's input + outputs as static HTML. Used by the standalone
-// notebook view below and by the notebook-walkthrough panel renderer.
+// notebook view below.
 // No Monaco, no edit handlers — read-only display only.
 function renderStaticCellHtml(cell) {
   if (!cell) return '';

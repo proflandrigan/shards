@@ -6,7 +6,7 @@ Status: **nothing is published yet.** The npm packages (`@proflandrigan/shards`,
 
 - **Node.js 18 or newer.** Required by the CLI and the MCP runtime.
 - **git.** Gate confirmations commit your output paths on the current branch ([Git as source of truth](concepts.md#git-as-the-source-of-truth)). Shards still runs without a repository, but records gates elsewhere.
-- **Python 3**, only for notebook modes (Notebook Walkthrough, notebook execution). `shards doctor` warns, never fails, if it is missing.
+- **Python 3**, only for notebook execution (the `notebook_*` tools). `shards doctor` warns, never fails, if it is missing.
 - A host: Claude Code (the verified path), or Codex / another Agent Skills host (unverified, see below).
 
 ## From source (works today)

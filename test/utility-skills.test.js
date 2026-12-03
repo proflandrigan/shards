@@ -17,7 +17,7 @@ const ls = (d) => (fs.existsSync(d) ? fs.readdirSync(d).sort() : []);
 const front = (t) => YAML.parse(t.split('---')[1]);
 const agents = ls(path.join(REPO, 'core/agents')).map((id) => ({ id, y: YAML.parse(read(REPO, `core/agents/${id}/agent.yaml`)) }));
 
-const UTILITY = ['agents', 'brainstorm', 'end', 'notebook-walkthrough', 'resume', 'review-pr'];
+const UTILITY = ['agents', 'brainstorm', 'end', 'resume', 'review-pr'];
 
 beforeAll(() => {
   const opts = { bundleDeps: false };
@@ -49,7 +49,6 @@ describe('E7.2 utility skills', () => {
     expect(c('brainstorm')).toContain('mcp__plugin_shards_shards__activate`(agent="syn", mode="switch")');
     expect(c('brainstorm')).toContain('${CLAUDE_PLUGIN_ROOT}/content/agents/syn/modes/brainstorm.md');
     expect(c('review-pr')).toContain('${CLAUDE_PLUGIN_ROOT}/content/agents/syn/modes/pr_review.md');
-    for (const a of ['data-scientist', 'ml-engineer', 'syn']) expect(c('notebook-walkthrough')).toContain(`\${CLAUDE_PLUGIN_ROOT}/content/agents/${a}/modes/notebook_walkthrough.md`);
     expect(c('resume')).toContain('mcp__plugin_shards_shards__sessions_list');
     expect(c('resume')).toContain('mcp__plugin_shards_shards__sessions_resume');
     const x = read(D.codex, 'skills/brainstorm/SKILL.md');

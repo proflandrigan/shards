@@ -1,5 +1,7 @@
 # Artifact Panels
 
+**Frozen.** Studio is no longer developed and is not updated when agents are added or changed. Shards does not depend on it.
+
 A panel is a structured view of an artifact an agent emitted. Panels come from `.shards/events.jsonl` (see [Overview](overview.md)), not from the chat stream, and they refresh when the underlying file changes. Closing an artifact (its event) closes the panel.
 
 ## Panel types
@@ -17,7 +19,6 @@ The 10 types accepted by `artifact_emit`:
 | `prompt-lab` | Prompt editing and evaluation |
 | `brainstorm` | Multi-specialist brainstorm: specialist cards, synthesis, outcome |
 | `pr-review` | A pull request review |
-| `notebook-walkthrough` | A notebook walked cell by cell |
 
 Studio also renders a `diagram` panel (entity or architecture diagrams, drawn with the same renderer as `dag`). It is a Studio panel kind, not one of the 10 `artifact_emit` types.
 

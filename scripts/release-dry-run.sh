@@ -64,7 +64,7 @@ if ! npm install --no-audit --no-fund --loglevel=error "$CLI_TGZ" "$MCP_TGZ" >"$
     done
     cp -r "$SCRATCH/x/cli/package" node_modules/@proflandrigan/shards
     cp -r "$SCRATCH/x/mcp/package" node_modules/@proflandrigan/shards-mcp
-    for b in shards:@proflandrigan/shards/cli/shards.js shards-ui:@proflandrigan/shards/tools/shards-ui.js shards-gates:@proflandrigan/shards/tools/shards-gates.js shards-sessions:@proflandrigan/shards/tools/shards-sessions.js shards-mcp:@proflandrigan/shards-mcp/runtime/server.js; do
+    for b in shards:@proflandrigan/shards/cli/shards.js shards-gates:@proflandrigan/shards/tools/shards-gates.js shards-sessions:@proflandrigan/shards/tools/shards-sessions.js shards-mcp:@proflandrigan/shards-mcp/runtime/server.js; do
       ln -s "../${b#*:}" "node_modules/.bin/${b%%:*}"
     done
   fi
@@ -146,13 +146,8 @@ legacy_ok() {
   grep -q 'shards gates status' <<<"$out" || { echo "  shards-gates did not print v2 replacement"; return 1; }
   out="$(cd "$DOC" && timeout 20 "$BIN/shards-sessions" list 2>&1)" || true
   grep -q 'shards sessions list' <<<"$out" || { echo "  shards-sessions did not print v2 replacement"; return 1; }
-  out="$(cd "$DOC" && timeout 20 "$BIN/shards-ui" status 2>&1)" || true
-  grep -q 'shards-studio' <<<"$out" || { echo "  shards-ui did not print Studio replacement"; return 1; }
-  out="$(cd "$DOC" && timeout 20 node "$PROJ/node_modules/@proflandrigan/shards/tools/install.js" 2>&1)" && { echo "  v1 installer should exit non-zero"; return 1; }
-  grep -q 'shards build --target claude --dev' <<<"$out" || { echo "  v1 installer did not print v2 replacement"; return 1; }
-  [ -z "$(ls -A "$DOC")" ] || { echo "  v1 installer wrote files"; return 1; }
 }
-step "deprecated v1 bins (shards-ui/gates/sessions/install) print v2 replacements" legacy_ok
+step "deprecated v1 bins (gates/sessions) print v2 replacements" legacy_ok
 
 # ---- 7b. release plugin + marketplace pass `claude plugin validate --strict` (skipped when the claude CLI is absent) ----
 validate_ok() {

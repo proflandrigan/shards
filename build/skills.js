@@ -14,12 +14,6 @@ const DEFERRED_SKILLS = ['connect', 'doctor', 'publish-knowledge', 'sync'];
 const MODE_FILES = {
   brainstorm: ['agents/syn/modes/brainstorm.md'],
   'review-pr': ['agents/syn/modes/pr_review.md'],
-  'notebook-walkthrough': [
-    'agents/data-scientist/modes/notebook_walkthrough.md',
-    'agents/ml-engineer/modes/notebook_walkthrough.md',
-    'agents/syn/modes/notebook_walkthrough.md',
-    'protocols/notebook_walkthrough.md',
-  ],
 };
 
 function agentsSkill(target) {
@@ -35,13 +29,6 @@ function directModeSkill(name, description, title, agent, file, target, start) {
   const pre = prefixOf(target);
   const body = `# ${title}\n\n1. Call \`${pre}activate\`(agent="${agent}", mode="switch"). Adopt the returned \`persona_summary\`.\n2. Do not show the activation menu. Read ${contentPath(target, file)} in full and follow it exactly, starting from ${start}.\n3. Load phases with \`${pre}load_phase\` only when the mode file says to. Leave with \`${pre}return\` when the session is done.\n`;
   return fm({ name, description }) + '\n' + body;
-}
-
-function notebookSkill(target) {
-  const pre = prefixOf(target);
-  const description = 'Start an interactive cell-by-cell walkthrough of a Jupyter notebook with a Shards agent. Needs Shards Studio (the browser UI) running.';
-  const body = `# Notebook walkthrough\n\nInteractive only: no phases, no gates, no project-specs.md.\n\nBefore any other output, ask the user:\n\n1. Which notebook? A path to a \`.ipynb\` file. If they name only a project or study, look for \`.ipynb\` files under shards/, studies/, models/, services/, analysis/, research/ and dashboards/ and offer the matches.\n2. Which agent? \`data-scientist\` (analysis, methodology, anything under studies/ or analysis/, or a shards/ analysis project), \`ml-engineer\` (training, evaluation, anything under models/, services/ or research/, or a shards/ modelling project) or \`syn\` (neutral guide). Suggest one; the user picks.\n\nThen call \`${pre}activate\`(agent=<choice>, mode="switch"), adopt the returned \`persona_summary\`, and read that agent's walkthrough mode in full and follow it:\n\n- data-scientist: ${contentPath(target, 'agents/data-scientist/modes/notebook_walkthrough.md')}\n- ml-engineer: ${contentPath(target, 'agents/ml-engineer/modes/notebook_walkthrough.md')}\n- syn: ${contentPath(target, 'agents/syn/modes/notebook_walkthrough.md')}\n\nShared protocol: ${contentPath(target, 'protocols/notebook_walkthrough.md')}. Where it describes the kernel helper, use the notebook tools instead: \`${pre}notebook_start\` (once, with notebook and session), \`${pre}notebook_exec\` (one cell by session and cell), \`${pre}notebook_run_all\`, and \`${pre}notebook_stop\` at the end. Never run notebook code through ad-hoc Bash or direct Python. If \`notebook_start\` returns an install hint, the user needs \`pip install jupyter_client ipykernel\` in their Python environment.\n\nNever change cells without explicit user confirmation. The walkthrough needs Shards Studio (the browser UI) for its panel. Before step 1, tell the user to run \`npx @proflandrigan/shards-studio\` in the project directory if it is not already open.\n`;
-  return fm({ name: 'notebook-walkthrough', description }) + '\n' + body;
 }
 
 function resumeSkill(target) {
@@ -64,7 +51,6 @@ function utilitySkills(target) {
   m.set('skills/agents/SKILL.md', agentsSkill(target));
   m.set('skills/brainstorm/SKILL.md', directModeSkill('brainstorm', 'Start a Shards brainstorm session: Syn gathers context, polls the relevant specialists and synthesizes ideas.', 'Brainstorm', 'syn', MODE_FILES.brainstorm[0], target, 'Phase 0'));
   m.set('skills/review-pr/SKILL.md', directModeSkill('review-pr', 'Triage every GitHub PR review thread, review summary and conversation comment, in batch (one fix plan showing each item) or interactively (item by item). Approve by replying in chat; the owning specialists apply the fixes and Syn verifies them.', 'PR review', 'syn', MODE_FILES['review-pr'][0], target, 'Phase 0'));
-  m.set('skills/notebook-walkthrough/SKILL.md', notebookSkill(target));
   m.set('skills/resume/SKILL.md', resumeSkill(target));
   m.set('skills/end/SKILL.md', endSkill(target));
   if (target === 'claude') m.set('skills/shards-conventions/SKILL.md', require('./conventions').conventionsSkill());

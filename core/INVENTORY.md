@@ -156,7 +156,7 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 133 | `src/agents/specific_instructions/data_scientist/explain.md` | `core/agents/data-scientist/modes/explain.md` |  |
 | 134 | `src/agents/specific_instructions/data_scientist/greenfield_data.md` | `core/agents/data-scientist/modes/greenfield_data.md` |  |
 | 135 | `src/agents/specific_instructions/data_scientist/ml_engineer_handoff.md` | `core/agents/data-scientist/modes/ml_engineer_handoff.md` |  |
-| 136 | `src/agents/specific_instructions/data_scientist/notebook_walkthrough.md` | `core/agents/data-scientist/modes/notebook_walkthrough.md` |  |
+| 136 | `src/agents/specific_instructions/data_scientist/notebook_walkthrough.md` | (dropped) |  |
 | 137 | `src/agents/specific_instructions/data_scientist/phases.md` | -> deleted (orphaned v1 monolith; phases live in `phases*/`) |  |
 | 138 | `src/agents/specific_instructions/data_scientist/phases/index.md` | `core/agents/data-scientist/phases/index.md` |  |
 | 139 | `src/agents/specific_instructions/data_scientist/phases/phase-1.md` | `core/agents/data-scientist/phases/phase-1.md` |  |
@@ -186,7 +186,7 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 163 | `src/agents/specific_instructions/ml_engineer/bi_engineer_handoff.md` | `core/agents/ml-engineer/modes/bi_engineer_handoff.md` |  |
 | 164 | `src/agents/specific_instructions/ml_engineer/experiment.md` | `core/agents/ml-engineer/modes/experiment.md` |  |
 | 165 | `src/agents/specific_instructions/ml_engineer/experiment_ui_mode.md` | (dropped) | UI mode folded into `artifact_emit` (E-ui fold); UI hook removed |
-| 166 | `src/agents/specific_instructions/ml_engineer/notebook_walkthrough.md` | `core/agents/ml-engineer/modes/notebook_walkthrough.md` |  |
+| 166 | `src/agents/specific_instructions/ml_engineer/notebook_walkthrough.md` | (dropped) |  |
 | 167 | `src/agents/specific_instructions/ml_engineer/phases.md` | -> deleted (orphaned v1 monolith; phases live in `phases*/`) |  |
 | 168 | `src/agents/specific_instructions/ml_engineer/phases/index.md` | `core/agents/ml-engineer/phases/index.md` |  |
 | 169 | `src/agents/specific_instructions/ml_engineer/phases/phase-1.md` | `core/agents/ml-engineer/phases/phase-1.md` |  |
@@ -231,7 +231,7 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 208 | `src/agents/specific_instructions/shared/knowledge_checkpoint.md` | (dropped) | deleted in E4 (Knowledge Ledger removed) |
 | 209 | `src/agents/specific_instructions/shared/knowledge_harvest.md` | (dropped) | deleted in E4 (Knowledge Ledger removed) |
 | 210 | `src/agents/specific_instructions/shared/knowledge_retrieval.md` | (dropped) | deleted in E4 (Knowledge Ledger removed) |
-| 211 | `src/agents/specific_instructions/shared/notebook_walkthrough_protocol.md` | `core/protocols/notebook_walkthrough.md` |  |
+| 211 | `src/agents/specific_instructions/shared/notebook_walkthrough_protocol.md` | (dropped) |  |
 | 212 | `src/agents/specific_instructions/shared/reviewer_verdict_protocol.md` | `core/protocols/reviewer_verdict.md` |  |
 | 213 | `src/agents/specific_instructions/shared/swarm_protocol.md` | `core/protocols/swarm.md` |  |
 | 214 | `src/agents/specific_instructions/shared/validation_protocol.md` | `core/protocols/validation.md` |  |
@@ -243,7 +243,7 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 220 | `src/agents/specific_instructions/syn/fixer.md` | `core/agents/syn/modes/fixer.md` |  |
 | 221 | `src/agents/specific_instructions/syn/free_form.md` | `core/agents/syn/modes/free_form.md` |  |
 | 222 | `src/agents/specific_instructions/syn/knowledge.md` | (dropped) | deleted in E4 (Knowledge Ledger removed) |
-| 223 | `src/agents/specific_instructions/syn/notebook_walkthrough.md` | `core/agents/syn/modes/notebook_walkthrough.md` |  |
+| 223 | `src/agents/specific_instructions/syn/notebook_walkthrough.md` | (dropped) |  |
 | 224 | `src/agents/specific_instructions/syn/panel_review.md` | `core/agents/syn/modes/panel_review.md` |  |
 | 225 | `src/agents/specific_instructions/syn/pm.md` | `core/agents/syn/modes/pm.md` |  |
 | 226 | `src/agents/specific_instructions/syn/pr_review.md` | `core/agents/syn/modes/pr_review.md` |  |

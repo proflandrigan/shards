@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-kernel.py — agent-driven Jupyter kernel helper for the Notebook
-Walkthrough mode.
+kernel.py — agent-driven Jupyter kernel helper behind the notebook_*
+MCP tools (notebook_start, notebook_exec, notebook_run_all, notebook_stop).
 
 Subcommands:
   start    <session_id> <notebook_path>   spawn a kernel, persist its connection
                                           file under .shards/notebooks/<session>/,
-                                          create the walkthrough state JSON.
+                                          create the session state JSON.
   exec     <session_id> <cell_index>      execute a single cell against the live
                                           kernel; stream outputs into the
-                                          walkthrough state JSON and the .ipynb
+                                          session state JSON and the .ipynb
                                           file on disk.
   restart  <session_id>                   restart the kernel; mark all previously
                                           executed cells stale.
@@ -26,14 +26,13 @@ Jupyter kernel — agents never speak to jupyter_client directly. Each subcomman
 is a one-shot process that connects to the persistent kernel via the saved
 connection file.
 
-State layout (per walkthrough session):
+State layout (per notebook session):
 
   .shards/notebooks/<session_id>/
     kernel.json              jupyter_client connection file
     kernel.pid               PID of the kernel process
-    notebook.path            absolute path of the .ipynb under walkthrough
-    state.json               walkthrough state (mirrored to <project>/.shards/
-                             notebook-walkthrough.json by the agent for the UI)
+    notebook.path            absolute path of the .ipynb under test
+    state.json               session state (cell summaries and last outputs)
 
 Output: every subcommand prints a single JSON object on stdout for the agent
 to parse. Errors are reported with {"ok": false, "error": "..."} — exit code
@@ -149,7 +148,7 @@ def cells_summary(nb: dict) -> list:
 
 
 # ────────────────────────────────────────────────────────────────────────────
-# Walkthrough state
+# Session state
 # ────────────────────────────────────────────────────────────────────────────
 
 
@@ -384,7 +383,7 @@ def capture_outputs(kc, msg_id: str, timeout_s: float = 120.0) -> tuple[list, st
 
 
 def short_summary(outputs: list, max_chars: int = 200) -> str:
-    """Compact text summary of cell outputs for the walkthrough state."""
+    """Compact text summary of cell outputs for the session state."""
     parts: list[str] = []
     for o in outputs:
         t = o.get("output_type")
@@ -539,7 +538,7 @@ def cmd_exec(session_id: str, cell_index: int) -> None:
     nb["cells"] = cells
     write_notebook(nb_path, nb)
 
-    # Update walkthrough state.
+    # Update session state.
     summary = short_summary(outputs)
     state = load_state(session_id)
     if not state.get("cells") or len(state["cells"]) != len(cells):

@@ -11,7 +11,7 @@
     "session": { "type": "string" },
     "agent": { "type": ["string", "null"] },
     "type": {
-      "enum": ["data-viewer", "chart", "dag", "experiment-dashboard", "eval-dashboard", "model-card", "prompt-lab", "brainstorm", "pr-review", "notebook-walkthrough", "close"]
+      "enum": ["data-viewer", "chart", "dag", "experiment-dashboard", "eval-dashboard", "model-card", "prompt-lab", "brainstorm", "pr-review", "close"]
     },
     "path": { "type": ["string", "null"] },
     "meta": { "type": "object" }

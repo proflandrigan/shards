@@ -36,7 +36,7 @@ Shards v2 is released on GitHub as [`v2.0.0`](https://github.com/proflandrigan/s
 
 - [Node.js](https://nodejs.org) 18 or newer
 - git (git is the source of truth for everything Shards writes)
-- Python 3 with `jupyter_client` and `ipykernel`, only if you use Notebook Walkthrough or the notebook tools
+- Python 3 with `jupyter_client` and `ipykernel`, only if you use the notebook tools
 - One host: Claude Code, Codex, or an Agent Skills host such as T3 Code
 
 ## Install
@@ -175,7 +175,7 @@ Agents also review each other. The Data Scientist asks the Data Modeller to veri
 | **Academic** | Reviewer | Cool professor | Safety, ethics, cognitive science |
 | **Gambini** | Reviewer (advisory) | Moody, argumentative | Plan critique before sign-off: gaps, risks, simpler options |
 
-Utility skills: `agents` (list agents), `brainstorm`, `review-pr`, `notebook-walkthrough`, `resume`, `end`, plus `shards-conventions` in the Claude Code plugin. In the Claude Code plugin they are namespaced, for example `/shards:syn`, `/shards:data-analyst`.
+Utility skills: `agents` (list agents), `brainstorm`, `review-pr`, `resume`, `end`, plus `shards-conventions` in the Claude Code plugin. In the Claude Code plugin they are namespaced, for example `/shards:syn`, `/shards:data-analyst`.
 
 ## Common commands
 

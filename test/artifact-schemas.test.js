@@ -13,18 +13,18 @@ const valid = {
   'data-viewer': { title: 'T' }, chart: { title: 'T', chart_type: 'bar' }, dag: { title: 'T' },
   'experiment-dashboard': { title: 'T', mode: 'autonomous-research' }, 'eval-dashboard': { title: 'T', variant: 'ml-engineer' },
   'model-card': { title: 'T' }, 'prompt-lab': { title: 'T' }, brainstorm: { title: 'T' },
-  'pr-review': { title: 'PR #3', pr: 3 }, 'notebook-walkthrough': { title: 'T', panel_id: 'nw-1' }, close: { panel_id: 'x' },
+  'pr-review': { title: 'PR #3', pr: 3 }, close: { panel_id: 'x' },
 };
 // Missing-required / wrong-type variants.
 const invalid = {
   'data-viewer': {}, chart: { chart_type: 'bar' }, dag: { title: '' }, 'experiment-dashboard': { title: 5 },
   'eval-dashboard': { title: 'T', variant: 'other' }, 'model-card': {}, 'prompt-lab': {}, brainstorm: {},
-  'pr-review': { title: 'T' }, 'notebook-walkthrough': { title: 'T' }, close: { panel_id: '' },
+  'pr-review': { title: 'T' }, close: { panel_id: '' },
 };
 
 describe('artifact schemas', () => {
-  it('has all 11 types', () => expect(ARTIFACT_TYPES).toHaveLength(11));
-  for (const t of ['data-viewer','chart','dag','experiment-dashboard','eval-dashboard','model-card','prompt-lab','brainstorm','pr-review','notebook-walkthrough','close']) {
+  it('has all 10 types', () => expect(ARTIFACT_TYPES).toHaveLength(10));
+  for (const t of ['data-viewer','chart','dag','experiment-dashboard','eval-dashboard','model-card','prompt-lab','brainstorm','pr-review','close']) {
     it(`${t}: schema compiles, valid passes, invalid rejected`, () => {
       const f = path.join(dir, `${t}.schema.json`);
       expect(fs.existsSync(f)).toBe(true);
@@ -52,10 +52,10 @@ describe('emit through validation', () => {
       for (const t of ARTIFACT_TYPES) {
         await emitEvent(ctx(root), { type: t, path: t === 'close' ? null : 'a/x.json', meta: valid[t] });
       }
-      expect(fs.readFileSync(f, 'utf8').split('\n').filter(Boolean)).toHaveLength(11);
+      expect(fs.readFileSync(f, 'utf8').split('\n').filter(Boolean)).toHaveLength(10);
       await expect(emitEvent(ctx(root), { type: 'chart', path: 'a.json', meta: {} })).rejects.toThrow(/invalid meta for chart: .*title/);
       await expect(emitEvent(ctx(root), { type: 'bogus', path: 'a.json', meta: {} })).rejects.toThrow(/unknown event type/);
-      expect(fs.readFileSync(f, 'utf8').split('\n').filter(Boolean)).toHaveLength(11);
+      expect(fs.readFileSync(f, 'utf8').split('\n').filter(Boolean)).toHaveLength(10);
       // via the tool handler
       const r = await tool.handler({ type: 'chart', path: 'a.json', meta: { title: 'T' } }, ctx(root));
       expect(r.data.ok).toBe(true);

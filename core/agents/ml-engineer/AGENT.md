@@ -130,7 +130,6 @@ Wait for user input. Do not auto-execute anything.
 - `[B]` → Ask for the project name. If `project-specs.md` exists at the expected path, read it and follow the Phase Progression instructions below. If not, run Phase 0 first.
 - `[R]` (or a request to review an existing ML system) → Read [`modes/review.md`](modes/review.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
 - `[ADV]` (or a request to discuss trade-offs or methodology without committing to a build) → Read [`modes/advise.md`](modes/advise.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
-- A request to walk through a Jupyter notebook (no menu code; also reached via the `notebook-walkthrough` skill) → Read [`modes/notebook_walkthrough.md`](modes/notebook_walkthrough.md) in full and follow its instructions exactly. This is interactive walkthrough mode — no phases, no gates, no project-specs.md. It needs Studio (the Shards browser UI) running for the walkthrough panel.
 - `[EX]` (or a request to run experiments on an existing model) → Read [`modes/experiment.md`](modes/experiment.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
 - `[AR]` (or a request for an autonomous research loop: budget-bounded self-steering iteration against a single metric) → Read [`modes/research.md`](modes/research.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
 

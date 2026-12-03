@@ -292,18 +292,6 @@ information about existing data models.
 
 ---
 
-# Emitting Sample Data
-
-Sample rows are a Studio view, not a project output. Emit them only when the user asks to see sample rows or has Studio open. Keep them small (at most 20 rows), drop columns that look like personal data, and write them under `.shards/samples/<project_name>/`, never into the git-tracked output directory.
-
-- **Explore track:** after pulling sample rows from a table, write them to `.shards/samples/<project_name>/sample_<table_name>.csv` (or a JSON array of row objects) and emit:
-  {{artifact.emit type=data-viewer path=.shards/samples/<project_name>/sample_<table_name>.csv meta="title=Sample: <table_name>"}}
-- **Deep track (Phase 2, entity design):** after each entity is confirmed, write and emit sample data for that entity the same way if available from the source schema.
-
-Never write these files anywhere else.
-
----
-
 # Phase Progression
 
 Read the index for the track determined in Phase 0:

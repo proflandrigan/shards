@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 
 const TYPES = ['data-viewer', 'chart', 'dag', 'experiment-dashboard', 'eval-dashboard',
-  'model-card', 'prompt-lab', 'brainstorm', 'pr-review', 'notebook-walkthrough'];
+  'model-card', 'prompt-lab', 'brainstorm', 'pr-review'];
 
 let dir, srv, eventsFile;
 

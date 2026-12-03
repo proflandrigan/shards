@@ -66,7 +66,7 @@ describe('core macros render valid runtime tool arguments', () => {
     expect(av.length).toBe(rawCount.auto_verify);
     expect(em.length).toBe(rawCount['artifact.emit']);
     expect(av.length).toBeGreaterThanOrEqual(8);
-    expect(em.length).toBeGreaterThanOrEqual(25);
+    expect(em.length).toBeGreaterThanOrEqual(24);
     expect(found.filter((f) => f.errors).map((f) => `${f.where}: ${f.errors.join('; ')}`)).toEqual([]);
   });
 

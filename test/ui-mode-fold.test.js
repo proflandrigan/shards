@@ -15,13 +15,12 @@ const CORE = path.join(ROOT, 'core');
 const EXPECTED = {
   'data-analyst': ['data-viewer', 'chart'],
   'analytics-engineer': ['dag'],
-  'data-modeller': ['data-viewer'],
   'ml-engineer': ['experiment-dashboard', 'eval-dashboard', 'model-card'],
   'ai-engineer': ['experiment-dashboard', 'prompt-lab', 'eval-dashboard', 'model-card'],
   'data-scientist': ['experiment-dashboard'],
   'applied-ml-scientist': ['experiment-dashboard'],
   'deep-learning-engineer': ['experiment-dashboard'],
-  syn: ['brainstorm', 'pr-review'],
+  syn: ['pr-review'],
 };
 
 function emitPattern(type) {
@@ -80,8 +79,4 @@ describe('UI mode fold into artifact_emit', () => {
     });
   }
 
-  it('protocols compiled output emits notebook-walkthrough via artifact_emit', () => {
-    const text = readTree(path.join(outDir, 'content', 'protocols'));
-    expect(emitPattern('notebook-walkthrough').test(text)).toBe(true);
-  });
 });

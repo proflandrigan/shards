@@ -165,14 +165,6 @@ function updatePanelData(panelId, newData) {
     return;
   }
 
-  if (p.panel === 'notebook-walkthrough') {
-    if (typeof cleanupNotebookWalkthrough === 'function') cleanupNotebookWalkthrough(p);
-    if (typeof renderNotebookWalkthrough === 'function') {
-      renderNotebookWalkthrough(document.getElementById('file-rendered-view'), p);
-    }
-    return;
-  }
-
   if (p.panel === 'brainstorm') {
     cleanupBrainstorm(p);
     renderBrainstorm(document.getElementById('file-rendered-view'), p);
@@ -262,14 +254,6 @@ function renderPanelPane(panelId) {
     tableView.classList.remove('visible');
     renderedView.classList.add('visible');
     renderPRReviewPanel(renderedView, p);
-  } else if (p.panel === 'notebook-walkthrough') {
-    tableView.classList.remove('visible');
-    renderedView.classList.add('visible');
-    if (typeof renderNotebookWalkthrough === 'function') {
-      renderNotebookWalkthrough(renderedView, p);
-    } else {
-      renderedView.innerHTML = '<div class="no-file-msg">notebook-walkthrough renderer not loaded.</div>';
-    }
   } else if (p.panel === 'brainstorm') {
     tableView.classList.remove('visible');
     renderedView.classList.add('visible');

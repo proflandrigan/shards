@@ -15,7 +15,6 @@
   "author": "proflandrigan",
   "bin": {
     "shards": "cli/shards.js",
-    "shards-ui": "tools/shards-ui.js",
     "shards-gates": "tools/shards-gates.js",
     "shards-sessions": "tools/shards-sessions.js"
   },
@@ -43,11 +42,8 @@
     "runtime/",
     "bindings/",
     "scripts/validate-agents.js",
-    "src/commands/",
     "src/docs/",
-    "tools/install.js",
     "tools/legacy-layout.js",
-    "tools/shards-ui.js",
     "tools/shards-gates.js",
     "tools/shards-sessions.js",
     "README.md"
