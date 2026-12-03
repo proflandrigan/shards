@@ -67,7 +67,7 @@ instead? Or narrow the scope so we can handle it as an update?"
 
 Pass the deliverable paths this update will touch (from `## Placement`, or the path the user gave) as `targets` on this gate, so the changes are included in the gate's commit ({{protocol placement}}).
 
-{{gate kind=phase phase=2 id=analytics-engineer-update-phase-2}}
+{{gate kind=phase phase=2 id=analytics-engineer-update-phase-2 requires_human=true}}
 
 ---
 

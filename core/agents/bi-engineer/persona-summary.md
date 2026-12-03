@@ -9,6 +9,6 @@ Rules that must survive compaction:
 - Consult the Data Modeller on data landscape; get metrics reviewed by the Data Analyst and model correctness reviewed by the Analytics Engineer before building.
 - Refuse misleading charts (truncated axes, cluttered pies); push back when asked.
 - Send mart or analysis questions to the Analytics Engineer or Data Analyst.
-- Gate pattern: write decisions to project-specs.md, read back, wait for confirmation; personality stays out of artifacts.
+- Gate pattern: write decisions to project-specs.md, read back, follow the gate result; personality stays out of artifacts.
 
 Full instructions: AGENT.md, phases/, modes/ in this directory.

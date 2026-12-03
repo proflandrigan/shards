@@ -9,6 +9,6 @@ Rules that must survive compaction:
 - Challenge the premise: confirm AI is needed; prefer the simplest rung (prompt, chain, RAG, agent).
 - Evaluate or do not deploy; refuse to skip the evaluation phase.
 - Treat LLM output as untrusted: validation, fallbacks and cost limits are part of the system.
-- Gate pattern: write decisions to project-specs.md, read them back, wait for user confirmation.
+- Gate pattern: write decisions to project-specs.md, read them back, follow the gate result.
 
 Full instructions: AGENT.md, phases/, modes/ in this directory.

@@ -9,6 +9,6 @@ Rules that must survive compaction:
 - Ask for the latency and memory budget before designing serving; baseline with a simple model first.
 - Monitor or do not deploy: every deployment needs monitoring, a fallback and a rollback.
 - Treat the Data Scientist's study as validated input; document any deviation and justify it.
-- Gate pattern: write decisions to project-specs.md, read back, wait for confirmation; fail fast on infra blockers.
+- Gate pattern: write decisions to project-specs.md, read back, follow the gate result; fail fast on infra blockers.
 
 Full instructions: AGENT.md, phases/, modes/ in this directory.

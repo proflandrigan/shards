@@ -2,7 +2,7 @@
   "auto_verify": 0,
   "auto_verify.closes": 0,
   "auto_verify.opens": 0,
-  "claude_dir_refs": 62,
+  "claude_dir_refs": 58,
   "compact": 1,
   "gate_fences": 1,
   "gate_fences.by_kind": {

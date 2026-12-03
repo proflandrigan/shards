@@ -31,7 +31,7 @@ All non-`close` types require `meta.title` (string, tab title) and accept option
 | [`eval-dashboard`](../core/schema/artifacts/eval-dashboard.schema.json) | `eval-results.json` | title | panel_id, variant | ml-engineer, ai-engineer |
 | [`model-card`](../core/schema/artifacts/model-card.schema.json) | `model-card.json` | title | panel_id, project | ml-engineer, ai-engineer |
 | [`prompt-lab`](../core/schema/artifacts/prompt-lab.schema.json) | `prompt-lab.json` | title | panel_id, project | ai-engineer |
-| [`brainstorm`](../core/schema/artifacts/brainstorm.schema.json) | `shards/brainstorm/brainstorm_<project>.state.json` (legacy `brainstorm/...`) | title | panel_id, project | syn |
+| [`brainstorm`](../core/schema/artifacts/brainstorm.schema.json) | `shards/brainstorm/brainstorm_<project>.state.json` (legacy `brainstorm/...`) | title | panel_id, project | none: kept for frozen Studio; Syn no longer emits it |
 | [`pr-review`](../core/schema/artifacts/pr-review.schema.json) | JSON `{pr,threads,generalComments,reviews}` | title, pr (integer) | panel_id, url | syn |
 | [`close`](../core/schema/artifacts/close.schema.json) | none (null/omitted) | none | panel_id | any |
 

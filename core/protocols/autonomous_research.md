@@ -155,9 +155,11 @@ Tell the user the activation is optional:
   micro-gates, §B.12) are recorded as notices and the loop keeps running. A
   gate with failing or anomalous evidence, or budget exhaustion, puts a human
   back in the loop: that gate waits for the user.
-- **Without it (default `phase` policy):** the loop still runs autonomously
-  per §B. `confirm`/`checkpoint` gates with `evidence.status: "pass"` are
-  recorded automatically; a failure or anomaly blocks until the user confirms.
+- **Without it (default `advisory` policy):** the loop still runs autonomously
+  per §B. `phase`, `confirm` and `checkpoint` gates are recorded as checkpoint
+  notices; a failure or anomaly in their evidence blocks until the user
+  confirms. (Under `phase`, only `confirm`/`checkpoint` gates with
+  `evidence.status: "pass"` are recorded automatically.)
   Under `strict`, a human confirms every gate.
 
 **Per-iteration evidence is recorded, not gated.** Phase 2 does not call

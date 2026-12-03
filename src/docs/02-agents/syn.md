@@ -27,7 +27,7 @@ Syn's mode files live in `core/agents/syn/modes/`. Two of them are also consult 
 
 | Mode | File | Purpose |
 |---|---|---|
-| Brainstorm | `brainstorm.md` | `[B]` Multi-agent ideation with parallel specialist fan-out. Writes `shards/brainstorm/brainstorm_<project>.state.json` and emits it as a `brainstorm` artifact (`artifact_emit`) for Studio. Also reached through the `brainstorm` skill. |
+| Brainstorm | `brainstorm.md` | `[B]` Multi-agent ideation with parallel specialist fan-out. Writes `shards/brainstorm/brainstorm_<project>.md`. Also reached through the `brainstorm` skill. |
 | Fixer | `fixer.md` | `[F]` Direct fix mode. Syn implements minor fixes without a specialist handoff. |
 | PM | `pm.md` | `[P]` Project Manager. Orchestrates a multi-specialist project from a `project-plan.md`; each workstream runs under its specialist. Phase 1 consults [Gambini](gambini.md) on the whole plan before sign-off, so workstream leads skip it. |
 | Epic Captain | `epic_captain.md` | Uses the PM workflow to map Jira children to shard leads, check blockers and verify results against each issue. [Working from Jira](../08-bindings/integrations-status.md) |

@@ -206,7 +206,7 @@ the gate that permits progression.
 **Rules:**
 1. Write phase decisions to the project-specs.md file.
 2. Read back the section to the user in chat, then open the gate (the gate macro for this phase).
-3. **Do NOT proceed until the gate is confirmed.**
+3. **Follow the gate result.** On a notice, note the checkpoint in one line and continue. While the gate is pending, do not proceed until it is confirmed.
 4. If corrections needed, update and re-confirm.
 
 **Specs file location:** `shards/<project_name>/project-specs.md`
