@@ -9,7 +9,9 @@ workstream leads will. This mode is read-only: do not edit any file.
    template ({{template design}}) to know the required sections.
 2. **Check completeness:**
    - Every section §1 to §13 is present.
-   - No "TBD", "TODO", "later" or "?" placeholders, and no unfilled `{{...}}` tokens.
+   - No "TBD", "TODO" or "later" placeholders, no cell or answer that is only "?",
+     and no unfilled `{{...}}` tokens. A question mark inside a real question
+     (for example in §11) is fine.
    - A section that does not apply says `N/A — <reason>`.
    - §3: every criterion has a measure, a threshold and a decider.
    - §4 has at least one explicit non-goal.
