@@ -51,23 +51,22 @@ The directory passed as `--outdir` is the project root the session ran in (the `
 
 ```
 <outdir>/
-  analysis/<project>/       data-analyst        (spec field output_dir_glob: analysis/*)
-  studies/<project>/        data-scientist
-  data_models/<project>/    data-modeller, analytics-engineer
-  dashboards/<project>/     bi-engineer
-  projects/<project>/       Syn PM mode (project-plan.md, workstreams.json)
+  shards/<project>/         every specialist's project directory (spec field output_dir_glob: shards/*)
+  shards/<project_name>/    Syn PM mode (design.md, project-plan.md, workstreams.json)
+  shards/<workstream>/      each PM workstream's directory (project-specs.md and its outputs)
   .shards/gates/            gate state (optional evidence)
 ```
 
 `expected_artifacts[].path` is relative to `output_dir_glob`, with `*`, `**` and `?` globs. An artifact may set
-`"root": "."` to be resolved from the outdir root instead (used for sibling output directories in PM sessions).
+`"root": "."` to be resolved from the outdir root instead (used for sibling output directories in PM sessions), and
+`"min": <n>` to require at least n matching files (default 1; the PM session uses it to count workstream directories).
 `output_dir_glob: "."` means the outdir root.
 
 ## Spec fields
 
 `id`, `title`, `description`, `agent_entry` (slash command prefixed to turn 1), `output_dir_glob`,
 `forced_compactions`, `user_turns[] {text, kind}` (`request|confirm|revise|answer|compact|resume`),
-`expected_routing[]`, `expected_artifacts[] {path, required, root?}`,
+`expected_routing[]`, `expected_artifacts[] {path, required, root?, min?}`,
 `expected_gates[] {id, kind, min, allowed_reemits?, max_human_approvals?}`, `forbidden[]`, `weights`, `next_build_targets`.
 
 ## Running

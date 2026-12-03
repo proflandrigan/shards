@@ -3,7 +3,7 @@
   "title": "Analytics Engineer deep track: new revenue mart",
   "description": "Direct /analytics-engineer session building a mart on the deep track (8 phases) with a mid-build checkpoint and consultations.",
   "agent_entry": "/analytics-engineer",
-  "output_dir_glob": "data_models/*",
+  "output_dir_glob": "shards/*",
   "forced_compactions": 0,
   "user_turns": [
     {
@@ -56,11 +56,13 @@
       "required": true
     },
     {
-      "path": "models/**/*.sql",
+      "path": "**/models/**/*.sql",
+      "root": ".",
       "required": true
     },
     {
-      "path": "models/**/*.yml",
+      "path": "**/models/**/*.yml",
+      "root": ".",
       "required": true
     },
     {

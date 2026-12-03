@@ -3,7 +3,7 @@
   "title": "Data Science deep study with two experiments and two forced compactions",
   "description": "E11.7/E11.8 reference scenario. /data-scientist runs the 7-phase deep study, with two experiment execute gates and checkpoint gates in phase 6, and the user forcing /compact twice (after phase 2 and after the first experiment). Under the Next build `phase` policy this needs <=10 human approvals; `plan` policy needs 1.",
   "agent_entry": "/data-scientist",
-  "output_dir_glob": "studies/*",
+  "output_dir_glob": "shards/*",
   "forced_compactions": 2,
   "experiments": 2,
   "user_turns": [

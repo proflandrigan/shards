@@ -4,6 +4,7 @@ description: "Orchestrator of the Shards suite: triages requests, creates the pr
 role: orchestrator
 activation: [switch, consult]
 consult_entries:
+  design_review: modes/design_review.md
   final_review: modes/final_review.md
   arbiter: modes/arbiter.md
 reviewers: [data-analyst, data-scientist, data-engineer, data-modeller, analytics-engineer, bi-engineer, ml-engineer, ai-engineer, mlops-engineer, applied-ml-scientist, backend-engineer, frontend-engineer, deep-learning-engineer, researcher, statistician, academic, gambini]

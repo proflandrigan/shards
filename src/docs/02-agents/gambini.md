@@ -20,7 +20,7 @@ Gambini is pulled in automatically at the end of planning, before the plan gate.
 | [Data Scientist](data-scientist.md) | Phase 5 |
 | [Applied ML Scientist](applied-ml-scientist.md) | Phase 3 |
 | [Deep Learning Engineer](deep-learning-engineer.md) | Phase 3 |
-| [Syn](syn.md) | PM mode, Phase 1 |
+| [Syn](syn.md) | PM mode, Phase 2 |
 
 Quick tracks, the Data Analyst, review, experiment and autonomous-research modes do not call it. Workstream leads under PM mode skip it because Syn already critiqued the project plan.
 

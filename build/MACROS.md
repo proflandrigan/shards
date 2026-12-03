@@ -56,7 +56,7 @@ Compiles to runtime `activate(agent, mode="switch")`. The agent takes over the m
 ### 3.2 `{{consult <agent> entry=<entry> [task="..."]}}`
 
 Example: `{{consult researcher entry=service task="review the split strategy"}}`
-Args: `agent` (positional, required), `entry` (required; one of `review|advise|service|final_review|arbiter|code_review|worker`), `task` (optional free text appended to the instruction).
+Args: `agent` (positional, required), `entry` (required; one of `review|advise|service|final_review|design_review|arbiter|code_review|worker`), `task` (optional free text appended to the instruction).
 Validation: agent exists; `activation` contains `consult` (or `fanout_worker` for `entry=worker`); `entry` is a key of the agent's `consult_entries`; the mapped file `core/agents/<agent>/<file>` exists (except the allowlisted `worker`). Resolution: entry key -> `consult_entries[entry]` -> content path `content/agents/<agent>/<file>`.
 Rendered instruction (all targets): run `<agent>` as an isolated consultant in entry `<entry>`, give it only the task and the referenced record sections, tell it to read the entry file first and answer with a verdict per the reviewer-verdict protocol, then continue with the result. Consultants never hold gates and never consult further (D2). Per-target mechanics in section 5.
 

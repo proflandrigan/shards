@@ -7,9 +7,9 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 describe('PM mode launches workstream leads (issue 89)', () => {
   const pm = read('core/agents/syn/modes/pm.md');
-  const phase3 = pm.slice(pm.indexOf('## Phase 3'), pm.indexOf('## Phase 4'));
+  const phase3 = pm.slice(pm.indexOf('## Phase 4'), pm.indexOf('## Phase 5'));
 
-  it('Phase 3 uses {{lead and no {{fanout', () => {
+  it('Phase 4 (Execution) uses {{lead and no {{fanout', () => {
     expect(phase3).toContain('{{lead ');
     expect(phase3).not.toContain('{{fanout');
     expect(phase3).toContain('WORKSTREAM LEAD');

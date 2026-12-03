@@ -31,7 +31,7 @@ Naming rule: consult subagents exist only if `consult` is in `activation`. The g
 | researcher | reviewer | consult, switch | /shards:researcher | $shards:researcher / shards-researcher | researcher, researcher-service |
 | statistician | reviewer | consult, switch | /shards:statistician | $shards:statistician / shards-statistician | statistician, statistician-service, statistician-advise |
 | gambini | reviewer | consult, switch | /shards:gambini | $shards:gambini / shards-gambini | gambini, gambini-advise |
-| syn | orchestrator | switch, consult | /shards:syn | $shards:syn / shards-syn | syn, syn-final_review, syn-arbiter |
+| syn | orchestrator | switch, consult | /shards:syn | $shards:syn / shards-syn | syn, syn-final_review, syn-design_review, syn-arbiter |
 
 Entries abbreviated with a leading `-` are `<id>` plus the suffix (e.g. `analytics-engineer-review`). Every agent with a `review` or `service` entry also gets `<id>-verify` (a verifier with no Task tool, ADR 0013); the table omits it. Regenerate by reading `activation` and `consult_entries` keys from each `agent.yaml`.
 

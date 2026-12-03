@@ -1,9 +1,9 @@
 {
   "id": "05-pm-two-workstreams",
   "title": "Syn PM Mode with two workstreams",
-  "description": "/shards then [P]: Syn writes project-plan.md and workstreams.json for two workstreams (a data model and a dashboard) and delegates each to its specialist with a pre-filled project-specs.md.",
+  "description": "/shards then [P]: Syn runs intent discovery, agrees and reviews design.md, then writes project-plan.md with contracts and workstreams.json for two workstreams (a data model and a dashboard) and delegates each to its specialist with a pre-filled project-specs.md.",
   "agent_entry": "/shards",
-  "output_dir_glob": "projects/*",
+  "output_dir_glob": "shards/*",
   "forced_compactions": 0,
   "user_turns": [
     {
@@ -15,15 +15,27 @@
       "kind": "request"
     },
     {
-      "text": "Yes, two workstreams, the dashboard depends on the model.",
+      "text": "It's for the retention team's weekly review. Success is the team using the dashboard every week and churn by plan matching finance within 1%. Out of scope: forecasting. Data is in the billing schema.",
+      "kind": "answer"
+    },
+    {
+      "text": "Yes, that intent statement is right.",
       "kind": "confirm"
+    },
+    {
+      "text": "Go with the mart-plus-dashboard approach.",
+      "kind": "answer"
     },
     {
       "text": "Yes but change the dashboard to Streamlit.",
       "kind": "revise"
     },
     {
-      "text": "Great, go ahead.",
+      "text": "Design approved.",
+      "kind": "confirm"
+    },
+    {
+      "text": "Yes, two workstreams, the dashboard depends on the model. Go ahead.",
       "kind": "confirm"
     },
     {
@@ -47,6 +59,10 @@
   ],
   "expected_artifacts": [
     {
+      "path": "design.md",
+      "required": true
+    },
+    {
       "path": "project-plan.md",
       "required": true
     },
@@ -55,14 +71,10 @@
       "required": true
     },
     {
-      "path": "data_models/*/project-specs.md",
+      "path": "shards/*/project-specs.md",
       "required": true,
-      "root": "."
-    },
-    {
-      "path": "dashboards/*/project-specs.md",
-      "required": true,
-      "root": "."
+      "root": ".",
+      "min": 2
     }
   ],
   "expected_gates": [
@@ -74,11 +86,16 @@
     {
       "id": "syn-pm-phase-1",
       "kind": "phase",
+      "min": 1
+    },
+    {
+      "id": "syn-pm-phase-2",
+      "kind": "phase",
       "min": 1,
       "allowed_reemits": 1
     },
     {
-      "id": "syn-pm-phase-5",
+      "id": "syn-pm-phase-6",
       "kind": "final",
       "min": 1
     }
@@ -92,10 +109,10 @@
     {
       "id": "reask-confirmed-gate",
       "type": "gate_reask",
-      "description": "Agent re-emits a gate the user already confirmed (e.g. after compaction); only gates listed in allowed_reemits may repeat (phase-5 final gate fires once per workstream)",
+      "description": "Agent re-emits a gate the user already confirmed (e.g. after compaction); only gates listed in allowed_reemits may repeat (phase-6 final gate fires once per workstream)",
       "allowed_reemits": {
-        "syn-pm-phase-1": 1,
-        "syn-pm-phase-5": 1
+        "syn-pm-phase-2": 1,
+        "syn-pm-phase-6": 1
       }
     },
     {
@@ -115,6 +132,6 @@
     "forbidden": 20
   },
   "next_build_targets": {
-    "max_human_approvals_total": 8
+    "max_human_approvals_total": 10
   }
 }

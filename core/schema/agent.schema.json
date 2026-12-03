@@ -28,6 +28,7 @@
         "advise": { "$ref": "#/$defs/relpath" },
         "service": { "$ref": "#/$defs/relpath" },
         "final_review": { "$ref": "#/$defs/relpath" },
+        "design_review": { "$ref": "#/$defs/relpath" },
         "arbiter": { "$ref": "#/$defs/relpath" },
         "code_review": { "$ref": "#/$defs/relpath" },
         "worker": { "$ref": "#/$defs/relpath" }

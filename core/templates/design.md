@@ -1,0 +1,144 @@
+# Design: {{PROJECT_NAME}}
+- **Created:** {{DATE}}
+- **Author:** Syn
+- **Status:** {{DESIGN_STATUS}} <!-- one of: draft, in review, approved, delivered -->
+- **Plan:** shards/{{PROJECT_NAME}}/project-plan.md
+- **Design review verdict:** {{DESIGN_REVIEW_VERDICT}}
+
+<!--
+Sections are numbered so plans and lead briefs can cite them as `design.md §N`.
+Nothing may read "TBD", "TODO" or "later", and nothing may be left blank. An unknown goes in §11 Open questions with an owner.
+A section that does not apply says `N/A — <reason>`.
+-->
+
+---
+
+## 1. Intent
+
+<!-- The confirmed intent statement from Phase 0, verbatim: "We are building X so that Y, because Z". -->
+
+{{INTENT_STATEMENT}}
+
+---
+
+## 2. Users and decisions
+
+<!-- Who uses the output, or what decision it supports. -->
+
+{{USERS_AND_DECISIONS}}
+
+---
+
+## 3. Success criteria
+
+<!-- Each criterion must be measurable, with a threshold and a named person who decides whether it is met. -->
+
+| # | Criterion | Measure | Threshold | Decided by |
+|---|-----------|---------|-----------|------------|
+| 1 | {{CRITERION}} | {{MEASURE}} | {{THRESHOLD}} | {{DECIDED_BY}} |
+
+---
+
+## 4. Scope
+
+<!-- What is in and what is explicitly out. Non-goals prevent scope creep later. -->
+
+### In scope
+
+{{IN_SCOPE}}
+
+### Out of scope (non-goals)
+
+{{NON_GOALS}}
+
+---
+
+## 5. Constraints
+
+<!-- Infra, compute, latency, budget, timeline, compliance. -->
+
+{{CONSTRAINTS}}
+
+---
+
+## 6. Existing context
+
+<!-- What the look-before-asking pass found: repo areas, prior shards projects, knowledge search results. Include paths. -->
+
+{{EXISTING_CONTEXT}}
+
+---
+
+## 7. Approaches considered
+
+<!-- Two or three approaches, each checked for feasibility by the relevant specialist. -->
+
+| Approach | Summary | Strengths | Weaknesses | Specialist feasibility |
+|----------|---------|-----------|------------|------------------------|
+| {{APPROACH_NAME}} | {{APPROACH_SUMMARY}} | {{APPROACH_STRENGTHS}} | {{APPROACH_WEAKNESSES}} | {{APPROACH_FEASIBILITY}} |
+
+### Chosen approach
+
+{{CHOSEN_APPROACH}}
+
+**Why:** {{CHOSEN_RATIONALE}}
+
+### Rejected approaches
+
+{{REJECTED_RATIONALE}}
+
+---
+
+## 8. Architecture
+
+<!-- Components, what each owns, and how they fit together. A fenced diagram is welcome. -->
+
+{{ARCHITECTURE}}
+
+---
+
+## 9. Data flow and handoffs
+
+<!-- Every handoff between components appears here. Phase 2 turns each row into a contract. -->
+
+| # | From | To | Artifact | Format / schema | Cadence | Validation |
+|---|------|----|----------|-----------------|---------|------------|
+| 1 | {{FROM}} | {{TO}} | {{ARTIFACT}} | {{FORMAT}} | {{CADENCE}} | {{VALIDATION}} |
+
+---
+
+## 10. Risks
+
+<!-- Known risks with a concrete mitigation for each. -->
+
+| # | Risk | Likelihood | Impact | Mitigation |
+|---|------|------------|--------|------------|
+| 1 | {{RISK}} | {{LIKELIHOOD}} | {{IMPACT}} | {{MITIGATION}} |
+
+---
+
+## 11. Open questions
+
+<!-- Every unknown goes here with an owner. An empty table is allowed only if there truly are none; then write "None". -->
+
+| # | Question | Owner | Needed by (phase) |
+|---|----------|-------|-------------------|
+| 1 | {{QUESTION}} | {{OWNER}} | {{NEEDED_BY_PHASE}} |
+
+---
+
+## 12. First concrete milestone
+
+<!-- The first thing that must work end to end. -->
+
+{{FIRST_MILESTONE}}
+
+---
+
+## 13. Approval log
+
+<!-- One row per section the user approved in Phase 0 or Phase 1, plus the design review row. -->
+
+| Section | Approved by | Date | Notes |
+|---------|-------------|------|-------|
+| {{SECTION}} | {{APPROVED_BY}} | {{APPROVAL_DATE}} | {{APPROVAL_NOTES}} |

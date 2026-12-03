@@ -31,7 +31,7 @@ const EDIT_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'apply
 const SCRATCH_RE = /(^|\/)\.shards\/(review|branches|worktrees)\//;
 const SHARDS_TOOL_RE = /^mcp__.*shards.*__/i;
 
-const CONSULT_ENTRIES = /-(advise|arbiter|final_review|code_review|review|service|critique|verify|worker)$/;
+const CONSULT_ENTRIES = /-(advise|arbiter|final_review|design_review|code_review|review|service|critique|verify|worker)$/;
 
 // 'worker' | 'consult' | 'lead' | null (not a Shards subagent)
 function roleOf(n, bound) {
