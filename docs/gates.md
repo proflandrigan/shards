@@ -258,6 +258,7 @@ From a repo checkout, `node cli/shards.js gates ...` is the same command. Plugin
 - Without `--session`, the CLI searches sessions for a pending gate with that id. It fails with exit 1 if none match, and with exit 2 if several match (it lists them).
 - `--changes` records `changes_requested` with the note and makes no commit. Without it, the gate is confirmed and the commit runs.
 - Proof is `{tier: 'operator-cli', user: <OS username>, ts}`.
+- `shards gates force-close <gate-id> | --all [--reason "<text>"]` ends a stuck gate as `force_closed`. It is never counted as confirmed, the agent can request a fresh gate afterwards, and it also resets any open auto-verify block. The `gate_force_close` tool does the same for one gate but follows the tier 2 rule (the user approves the host prompt).
 - Each successful confirm appends one line to `<root>/.shards/state/gate-operator.log.jsonl` through `lockedAppend`. A throw from `confirmGate` exits 1 with no log line.
 - An already-confirmed gate is logged with `decision: already_confirmed`, and the CLI prints `commit -`. Minor, but it can be confusing.
 
@@ -287,6 +288,8 @@ The PreToolUse hook denies any call with `agent_id` set (a subagent) to `gate_re
 `AskUserQuestion`, and turns any `ask` outcome into a deny for subagents. Subagents put their questions under "Open
 questions for the caller" and return them. The runtime `gate_request` also refuses when no switched frame exists. Set
 `SHARDS_GATE_ENFORCE=0` to disable the hook rule.
+
+Reads are never blocked by a pending gate, and a suspended gate does not block writes. `return` refuses on a pending gate. A suspended gate lets the frame leave, but `final_review` and `sessions_end` refuse while any gate is suspended. `fanout_start` refuses while a gate is pending or suspended (`docs/delegation.md` section 3.1). `gates_open` lists open gates.
 
 Rule 6 auto-approves calls from a bound worker only (fan-out, task or review lease; see `delegation.md` section 3.1).
 On Claude, the hook answers `allow` (no host prompt) for: `Write`, `Edit`, `MultiEdit`, `NotebookEdit` or `apply_patch`

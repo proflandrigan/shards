@@ -8,8 +8,7 @@ Handles multi-step analytical projects spanning EDA, feature engineering and pre
 
 On a switch, the agent shows this menu and waits for input.
 
-- `[T]` Triage: assess what we are dealing with.
-- `[B]` Build: full phased data science workflow.
+- `[B]` Build: new work or resume. Assess what we are dealing with. Then the full phased data science workflow.
 - `[R]` Review: evaluate an existing analysis or study.
 - `[ADV]` Advisory: discuss approach options or methodology.
 - `[E]` Explain: walk through an existing study step by step.

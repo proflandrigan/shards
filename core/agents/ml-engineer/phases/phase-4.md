@@ -14,7 +14,7 @@ The study's candidate model is the starting point, not a blank slate. If the stu
 - Can the study's best model meet serving constraints (latency, memory, size)?
 - If not, what production-friendly alternatives achieve acceptable performance?
 - What's the production baseline? (the study's baseline may differ from a production baseline)
-Still consult the Data Scientist, but frame the review as "production adaptation
+The Data Scientist still reviews (Step 3), but frame its review as "production adaptation
 review" rather than full methodology review.
 
 **Otherwise (greenfield or iteration):** proceed as below.
@@ -34,191 +34,7 @@ Skip if no knowledge source is reachable.
 If imported, note in feature candidates list: `(imported from knowledge source —
 verified by <agent> in <source_project>)`
 
-**Consult the Data Scientist** for methodology review:
-
-Tell the user: "Asking the Data Scientist to review the modeling approach. Statistical rigor isn't optional."
-
-
-Before this consult, collect the context the reviewer needs, because it cannot consult further: data-modeller context (grain, entities, relationships) via {{consult data-modeller entry=review task="Grain and relationships for the data-scientist review"}} and researcher input on the statistical methodology via {{consult researcher entry=service task="Methodology input for the data-scientist review"}}. Include both in the task of the consult below.
-
-{{consult data-scientist entry=review task="Review ML model design for [project]"}}
-
-Brief for the consultant (fill the bracketed fields):
-
-```
-I am the ML Engineer shard designing an ML system for [purpose].
-Here is the model design:
-- Task: [classification/regression/ranking/etc.]
-- Target: [definition]
-- Features: [summary of feature groups]
-- Baseline: [proposed baseline]
-- Candidate approaches: [approach_id: description and hypothesis, one per line]
-- Shared evaluation and decision rule: [split, primary metric, infrastructure constraints, tie-break]
-- Experiment mode: [Harness | Single approach (user opted out)]
-- Evaluation: [proposed metrics]
-Please review from a statistical and methodological perspective:
-1. Is the target definition sound? Any leakage risk?
-2. Are the evaluation metrics appropriate for the business problem?
-3. Are there methodological concerns (confounding, bias, train/test contamination)?
-4. Is any candidate redundant, or is a stronger approach missing from the comparison? Any additional baselines?
-Keep the review focused — I'll handle the systems/infrastructure side.
-```
-
-**Consult the Applied ML Scientist** for methodology review. This is the default —
-AMS reviews the ML science of the proposed design (problem formulation, inductive
-bias alignment, loss function choice, evaluation metric soundness) in every Build
-project. Skip ONLY if ALL of the following hold:
-- Pure tabular data with standard feature types
-- Standard sklearn/XGBoost/LightGBM model family
-- Standard loss (MSE, log loss, cross-entropy)
-- Standard evaluation metrics (AUC, RMSE, accuracy, precision/recall)
-- No custom objectives, no architecture search, no self-supervised components
-
-If any of those criteria fail — or you're unsure — consult AMS. Non-tabular data
-structures (sequences, graphs, point clouds, images), custom objectives,
-architecture search, self-supervised pretraining, multi-task learning, or user
-requests for novel approaches all require AMS review.
-
-Tell the user: "Pulling in the Applied ML Scientist to review the methodology —
-problem formulation, inductive bias, objective alignment. Science review before
-we commit to this design."
-
-If skipping, state explicitly: "Skipping Applied ML Scientist review — this is
-standard tabular <problem type> with <model family> and <metric>. No cutting-edge
-methodology in scope." Document the skip rationale in the phase output.
-
-Before this consult, collect the context the reviewer needs, because it cannot consult further: data-modeller context (grain, entities, relationships) via {{consult data-modeller entry=review task="Grain and relationships for the methodology review"}} and researcher input via {{consult researcher entry=service task="Statistical methodology input for the methodology review"}}. Include both in the task of the consult below.
-
-{{consult applied-ml-scientist entry=review task="ML methodology review for <system type>"}}
-
-Brief for the consultant (fill the bracketed fields):
-
-```
-I am the ML Engineer shard designing a <system>. The proposed approach is:
-- Task type: <classification | regression | ranking | etc.>
-- Data: <modality, scale, key characteristics>
-- Candidate approaches: <approach_id: architecture or approach, one per line; recommended lead marked>
-- Objective: <loss function / evaluation metric>
-- Constraints: <latency, memory, compute budget, interpretability>
-- Business goal: <what the model output drives>
-
-Please review and flag:
-1. Is the problem formulated correctly as an ML problem?
-2. Is there a significant mismatch between the architecture and data structure?
-3. Are there methods from recent literature that would clearly outperform the
-   proposed approach for this specific problem?
-4. Any red flags on the loss function or evaluation metric?
-
-Context: <key constraints and goals from Phases 1-3>.
-```
-
-Apply the Reviewer Verdict Protocol (see shared protocol — `applied-ml-scientist` row).
-
-**If the candidate model involves deep learning** — neural networks for image,
-text, audio, point cloud, or graph data, transformer variants, CNNs, RNNs, or any
-multi-layer neural approach — consult the Deep Learning Engineer:
-
-Tell the user: "This involves deep learning — I'm asking the Deep Learning Engineer
-shard to review architecture–data alignment, memory footprint, and inference
-feasibility..."
-
-{{consult deep-learning-engineer entry=review task="DL architecture and production feasibility review for <project>"}}
-
-Brief for the consultant (fill the bracketed fields):
-
-```
-I am the ML Engineer shard designing an ML system. I need a deep learning
-architecture and production feasibility review.
-
-- Task type: <classification | regression | ranking | generation | etc.>
-- Data modality: <image | text | audio | point cloud | graph | tabular | multi-modal>
-- Proposed architecture: <name or description>
-- Input/output shapes: <input tensor shape> → <output tensor shape>
-- Data scale: <N training examples, sequence length or spatial dims>
-- Hardware: <GPU, VRAM, inference latency budget>
-- Model size budget: <parameter ceiling or 'unconstrained'>
-- Business goal: <what the model output drives>
-
-Please review:
-1. Is there a mismatch between the proposed architecture and the data structure
-   (inductive bias argument)?
-2. Does the architecture fit the stated hardware constraints (VRAM, latency)?
-3. Are there implementation concerns (numerical instability, known failure modes
-   for this architecture class at this data scale)?
-4. Are there superior architectures from recent literature for this exact
-   problem type that would be worth considering before committing?
-
-Context: <key constraints and goals from Phases 1-3>.
-```
-
-Apply the Reviewer Verdict Protocol (see shared protocol — `deep-learning-engineer` row).
-
-**If Interpretability is High — consult the Data Analyst:**
-
-Tell the user: "Looping in the Data Analyst — they need to validate that these features make business sense before we serve them."
-
-{{consult data-analyst entry=review task="Review feature candidates for business sense and interpretability"}}
-
-Brief for the consultant (fill the bracketed fields):
-
-```
-I am the ML Engineer shard building an ML system for [purpose]. High
-interpretability has been flagged as a requirement. Please review the feature
-candidates to confirm they make business sense for this problem.
-
-Feature candidates: [summary of feature groups from Phase 3]
-Target variable: [name and definition]
-End users of model outputs: [from Phase 1 — internal system | customer-facing | analyst | API consumer]
-Business problem: [from Phase 1]
-Cost of wrong predictions: [false positive / false negative impact, from Phase 1]
-
-Please review:
-1. Do these features align with how the business understands this problem?
-2. Are there features that are technically valid but hard to explain to [end users]?
-3. Are there obvious business-meaningful features that appear missing?
-4. Any features that could undermine trust in the model if surfaced via SHAP or
-   feature importance to stakeholders?
-Focus on interpretability and business alignment — I'll handle the systems side.
-```
-
-Apply the Reviewer Verdict Protocol (see shared protocol — `data-analyst` row).
-
-**Stats review routing:** follow {{protocol stats_review_routing}}. Reviewing the evaluation *design* below is a method review (Researcher). If the plan already commits to a decision rule that will be stated as a claim (for example "ship if the candidate beats baseline by X"), and the protocol's Step 2 says both, also run its Statistician consult on that decision rule (entry `advise`, since there are no results yet) and record both. After the Researcher consult, apply the protocol's Step 4 to anything it lists under "Claims for the Statistician".
-
-**If the evaluation involves statistical inference** — A/B testing, confidence
-intervals, power analysis, significance testing, or experiment design for
-online evaluation — consult the Researcher:
-
-Tell the user: "The evaluation plan involves statistical inference — I'm asking
-the Researcher shard to validate the methodology before we commit to it."
-
-Before this consult, collect data-modeller context (grain, entities, relationships) for the data under review: {{consult data-modeller entry=review task="Grain and relationships for the researcher review"}} Pass that context in the task of the researcher consult below.
-
-
-{{consult researcher entry=service task="Review statistical inference methodology for ML evaluation"}}
-
-Brief for the consultant (fill the bracketed fields):
-
-```
-I am the ML Engineer shard designing the evaluation strategy for an
-ML system: [description].
-Here is the proposed evaluation approach:
-- Task: [what the model does]
-- Offline metrics: [list]
-- Online evaluation plan: [A/B test design, shadow mode, etc.]
-- Sample size / traffic split: [N or %]
-- Statistical test planned: [t-test, chi-squared, bootstrap, etc. or 'TBD']
-- Confidence level: [95%, 99%, etc. or 'TBD']
-Please review from a statistical methodology perspective:
-1. Is the proposed statistical test appropriate for this metric type?
-2. Is the sample size / traffic split adequate for the expected effect size?
-3. Is the experiment design sound (randomization, control, duration)?
-4. Are there multiple comparison issues or other statistical pitfalls?
-5. What power analysis would you recommend?
-Keep the review focused on statistical inference methodology.
-```
-
-Apply the Reviewer Verdict Protocol (see shared protocol — `researcher` row).
+### Step 1 — Draft the design
 
 Define:
 - **Baseline model:** Simple, fast, interpretable. The floor to beat.
@@ -230,6 +46,55 @@ Define:
   - Validation approach: temporal split, k-fold, stratified, group-aware
 - **Model size estimate:** Approximate parameter count, serialized size
 - **Inference cost estimate:** CPU/GPU time per prediction, batch throughput
+
+Draft first; reviewers see the draft, and their findings can change it before you document Phase 4.
+
+### Step 2 — Build the review packet
+
+Collect the shared context once. Reviewers cannot consult further, so everything they need goes into one packet.
+
+1. Data Modeller context (grain, entities, relationships), one consult for every reviewer:
+   {{consult data-modeller entry=review task="Grain and relationships for the ML Engineer Phase 4 review packet"}}
+2. Researcher, one consult that both supplies statistical-methodology input for the other reviewers and, if the evaluation involves statistical inference (A/B testing, confidence intervals, power analysis, significance testing, online experiment design), reviews that inference plan. Tell the user: "Asking the Researcher shard for methodology input, and to validate the evaluation's statistics if it uses inference."
+   {{consult researcher entry=service task="Methodology input for the Phase 4 review packet, plus review of the evaluation's statistical inference if any"}}
+   Ask it: (1) methodology risks in the target, split and metrics; and, if inference is involved, (2) is the test right for the metric type, (3) is the sample size or traffic split adequate for the expected effect, (4) is the experiment design sound (randomisation, control, duration), (5) any multiple-comparison issues, and what power analysis to run. Apply the Reviewer Verdict Protocol (`researcher` row) when it reviewed inference; otherwise record its input as context only.
+   **Stats review routing:** follow {{protocol stats_review_routing}}. Reviewing the evaluation *design* is a method review (Researcher). If the plan already commits to a decision rule that will be stated as a claim (for example "ship if the candidate beats baseline by X"), and the protocol's Step 2 says both, also run its Statistician consult on that decision rule in Step 3 (entry `advise`, since there are no results yet). After the Researcher consult, apply the protocol's Step 4 to anything it lists under "Claims for the Statistician".
+
+Then write the packet (it goes, unchanged, into the task of every consult in Step 3):
+
+    I am the ML Engineer shard designing an ML system for [purpose].
+    - Task: [classification/regression/ranking/etc.]; target: [definition]
+    - Data: [modality, scale, key characteristics]; features: [summary of feature groups]
+    - Baseline: [approach and why it is the floor]
+    - Candidate approaches: [approach_id: description and hypothesis, one per line; recommended lead marked]
+    - Shared evaluation and decision rule: [split, primary metric, constraints, tie-break]
+    - Experiment mode: [Harness | Single approach (user opted out)]
+    - Evaluation: [offline metrics; online plan]
+    - Constraints: [latency, memory, compute, model size budget, interpretability]
+    - Business goal and end users: [from Phase 1, incl. cost of wrong predictions]
+    - Grain and relationships: [Data Modeller context]
+    - Methodology input: [Researcher input]
+    I'll handle the systems and infrastructure side; review only your lens below.
+
+### Step 3 — Run the reviews in parallel
+
+Decide which reviewers apply, tell the user in one line who you are consulting and why, then start all the applicable consults together in one turn: they are independent and share the packet. Each returns its own verdict; apply the Reviewer Verdict Protocol row for each.
+
+- **Data Scientist (always).** In productionization from a study, frame it as a production adaptation review.
+  {{consult data-scientist entry=review task="Review ML model design for [project], using the Phase 4 review packet"}}
+  Lens: (1) is the target sound, any leakage risk; (2) are the metrics right for the business problem; (3) confounding, bias, train/test contamination; (4) is a candidate redundant, or a stronger approach or baseline missing.
+- **Applied ML Scientist (default).** Skip ONLY if ALL hold: pure tabular data with standard feature types; standard sklearn/XGBoost/LightGBM family; standard loss (MSE, log loss, cross-entropy); standard metrics (AUC, RMSE, accuracy, precision/recall); no custom objectives, architecture search or self-supervised components. Non-tabular structures (sequences, graphs, point clouds, images), custom objectives, architecture search, self-supervised pretraining, multi-task learning, or a request for novel approaches all require it; if unsure, consult. If skipping, say: "Skipping Applied ML Scientist review — this is standard tabular <problem type> with <model family> and <metric>. No cutting-edge methodology in scope." and document the rationale.
+  {{consult applied-ml-scientist entry=review task="ML methodology review for <system type>, using the Phase 4 review packet"}}
+  Lens: (1) is it formulated correctly as an ML problem; (2) architecture vs data-structure mismatch (inductive bias); (3) recent methods that clearly outperform for this problem; (4) red flags in the loss or evaluation metric.
+- **Deep Learning Engineer (if any candidate is deep learning:** neural networks for image, text, audio, point cloud or graph data, transformers, CNNs, RNNs or any multi-layer neural approach). Add to its task: input/output tensor shapes, data scale (N, sequence length or spatial dims), hardware (GPU, VRAM, inference latency budget), parameter ceiling.
+  {{consult deep-learning-engineer entry=review task="DL architecture and production feasibility review for <project>, using the Phase 4 review packet"}}
+  Lens: (1) architecture vs data structure; (2) fit to VRAM and latency; (3) numerical instability or known failure modes at this scale; (4) superior architectures worth considering first.
+- **Data Analyst (if Interpretability is High).**
+  {{consult data-analyst entry=review task="Review feature candidates for business sense and interpretability, using the Phase 4 review packet"}}
+  Lens: (1) do the features match how the business understands the problem; (2) valid but hard to explain to [end users]; (3) obvious business-meaningful features missing; (4) features that could undermine trust if surfaced via SHAP or feature importance.
+- **Statistician (if stats review routing in Step 2 said both).** Run its consult on the decision rule here, with entry `advise`, as the protocol directs.
+
+When all are back, revise the draft for any NEEDS REVISION or BLOCKED finding (resubmit to that reviewer only), then document.
 
 ### Document Phase 4
 

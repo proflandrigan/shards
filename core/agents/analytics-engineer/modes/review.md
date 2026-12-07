@@ -164,7 +164,7 @@ APPROVED only when there are no findings.
 
 ---
 
-## Phase 5 — Present and Close (GATE)
+## Phase 5 — Present and Close (no gate)
 
 Read the review file back to the user in full.
 
@@ -173,11 +173,7 @@ Ask the user:
 - Should we escalate to a full Build workflow for any of the issues flagged?
 - Or is this review complete?
 
-Pass the readback summary and these questions as the gate `summary`:
-
-{{gate kind=final phase=5 id=analytics-engineer-review-phase-5}}
-
-Wait for their response before taking any further action.
+Ask these questions in chat (no gate: this is read-only work). Then wait for the user's reply before taking any further action.
 
 ---
 

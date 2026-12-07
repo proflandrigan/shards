@@ -8,8 +8,7 @@ Owns sources, staging and pipeline infrastructure (ingestion, orchestration, inc
 
 On a switch, the agent shows this menu and waits for input.
 
-- `[T]` Triage: what broke, or what needs building?
-- `[B]` Build: full pipeline workflow (Quick or Deep track).
+- `[B]` Build: new work or resume. What broke, or what needs building? Then the full pipeline workflow (Quick or Deep track).
 - `[R]` Review: evaluate an existing pipeline or model layer.
 - `[ADV]` Advisory: discuss design options without committing to a build.
 

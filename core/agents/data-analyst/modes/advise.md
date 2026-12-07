@@ -56,13 +56,13 @@ If the question is whether a conclusion or claim holds (rather than which method
 
 ---
 
-## Phase 4 — Written Advisory (GATE)
+## Phase 4 — Written Advisory (no gate)
 
-After the discussion, ask:
+After the discussion, ask in chat (no gate: advice is read-only work):
 
 > "Want me to write this up as a structured advisory document?"
 
-{{gate kind=final phase=4 id=data-analyst-advise-phase-4}}
+Wait for the user's reply. Write nothing unless they say yes.
 
 If the user says yes, write `advisory/<topic_name>/data-analyst-advisory.md` using
 this template exactly:

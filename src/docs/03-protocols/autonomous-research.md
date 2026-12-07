@@ -44,7 +44,7 @@ Edit `experiments/research_brief.md` while the loop runs. The next iteration rea
 
 ## Unattended loops: the `plan` gate policy
 
-Goal mode is the `plan` gate policy. At the Phase 1 gate the specialist offers an unattended Phase 2. It presents the plan and budget (iterations, wall-clock minutes, metric, target, floor). If you choose unattended, the specialist marks its Phase 1 gate as the plan approval for this run, and you confirm it. The loop then runs without prompts: each iteration's evidence is recorded in `results.json` and the git checkpoint, not gated, and any mid-loop gate is a notice. It stops on a failure, an anomaly or budget exhaustion, and then the next gate waits for you again. An approval covers one run: the next run asks again. The Phase 3 adoption gate always waits for you: it is requested with `requires_human`, which no policy can turn into a notice. When the plan approval and the AR run share a run id, the runtime raises the plan's gate budget to cover the AR budget. On an unattended run, a reviewer retro-revert or pause and a metric floor breach do not stop the loop. The specialist records them with `ar_defer`, the loop continues from a safe state, and the Phase 3 gate lists them for you to confirm. To run overnight, drive a headless host from a shell loop until `shards research status --json` reports `done` (see `docs/research.md`, "Running overnight"). Without plan approval, the default `advisory` policy still lets the loop run. Convergence and safety rails are the same either way. See [Gate Pattern](gate-pattern.md).
+Goal mode is the `plan` gate policy. At the Phase 1 gate the specialist offers an unattended Phase 2; if you approve the plan and budget, the loop runs without prompts and stops on a failure, an anomaly or budget exhaustion. The Phase 3 adoption gate always waits for you. For the approval flow, the budget rules, deferred decisions and running overnight, see the [runtime reference](https://github.com/proflandrigan/shards/blob/main/docs/research.md#unattended-runs-h3). See also [Gate Pattern](gate-pattern.md).
 
 ## Reviewer cadence
 
@@ -64,14 +64,7 @@ Convergence checks start only after an activation floor of `max(10, budget * 0.2
 
 ## AR fan-out (branch leads and worktrees)
 
-When the approach space itself is unclear, AR can fan out: 2 to 4 approach families explored in parallel. You confirm the fan-out (and the plan) at the Phase 1 gate; it is decided at AR session start only, never mid-loop. Then:
-
-- The initiator (Syn or the specialist) launches one **branch lead** per family. A lead follows the lead contract: no gates, no conversation with you, reviewer consults allowed.
-- Each branch gets its own **git worktree** under `.shards/worktrees/<run>/<branch>`, detached at your current commit. Your checkout and branch are never touched, and no git branch is created. Each branch journals to its own ref, `refs/shards/research/<project>/<run>/<branch>`.
-- The lead writes no code. Each iteration is a task card for one worker, scoped to the branch's mutable files inside its worktree. After the worker reports, the runtime re-runs the eval itself (`ar_iterate`) and keeps or reverts the change. A reverted iteration is a normal outcome, not a failed task.
-- When every branch has ended, `ar_status` gives a leaderboard of the branch refs and the Syn Arbiter compares them, using the refs and their trailers rather than prose reports. You pick the winner at the human gate. Its kept diff is applied to your working tree, and the Phase 3 gate commits it. Worktrees are removed when each branch ends.
-
-Projects without git fall back to plain branch directories (the manual path). See [DIVERGE](diverge.md) and `docs/research.md`.
+When the approach space itself is unclear, AR can fan out: 2 to 4 approach families explored in parallel, each by a branch lead in its own git worktree, so your checkout and branch are never touched. You confirm the fan-out at the Phase 1 gate, and pick the winning branch at the human gate. For leads, worktrees, refs and promotion, see the [runtime reference](https://github.com/proflandrigan/shards/blob/main/docs/research.md#fan-out-branch-runs-and-worktrees-h4). See also [DIVERGE](diverge.md).
 
 ## Studio
 
@@ -82,4 +75,5 @@ The Studio `experiment-dashboard` panel type displays experiment and AR results 
 - [DIVERGE](diverge.md)
 - [Experiment Versioning](experiment-versioning.md)
 - [Gate Pattern](gate-pattern.md)
+- Runtime reference: [docs/research.md](https://github.com/proflandrigan/shards/blob/main/docs/research.md)
 - Source: `core/protocols/autonomous_research.md`, `core/protocols/goal_mode.md`

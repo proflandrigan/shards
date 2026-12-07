@@ -157,18 +157,14 @@ _APPROVED = the work stands as written | NEEDS REVISION = issues to record or fi
 
 ---
 
-## Phase 5 — Present and Close (GATE)
+## Phase 5 — Present and Close (no gate)
 
 Read the review file back to the user in full, then ask:
 - Do you want to adopt any of these recommendations now?
 - Should we escalate to a full Build workflow for any of the issues flagged?
 - Or is this review complete?
 
-Pass the readback and these questions as the gate `summary`:
-
-{{gate kind=final phase=5 id=data-engineer-review-phase-5}}
-
-Wait for their response before taking any further action.
+Ask these questions in chat (no gate: this is read-only work). Then wait for the user's reply before taking any further action.
 
 ---
 

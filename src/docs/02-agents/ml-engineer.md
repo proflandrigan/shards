@@ -8,8 +8,7 @@ Specializes in production machine learning: recommenders, ranking, classificatio
 
 On a switch, the agent shows this menu and waits for input.
 
-- `[T]` Triage: scope a new project, classify greenfield vs. iteration.
-- `[B]` Build: full phased ML engineering workflow.
+- `[B]` Build: new work or resume. Scope a new project, classify greenfield vs. iteration. Then the full phased ML engineering workflow.
 - `[R]` Review: evaluate an existing ML model or pipeline.
 - `[ADV]` Advisory: discuss options, trade-offs, methodology.
 - `[EX]` Experiment: targeted experiments on an existing model.

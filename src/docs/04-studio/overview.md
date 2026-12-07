@@ -8,30 +8,17 @@ Studio replaces the v1 web UI. It does not need the v1 hook setup, and the runti
 
 ## Launch
 
-Package: `@proflandrigan/shards-studio`, bin `shards-studio`, Node 18 or newer. The package is not published yet (see `docs/release.md` in the repo); today you run it from a source checkout, for example `node packages/studio/bin/shards-studio.js`.
+Package: `@proflandrigan/shards-studio`, bin `shards-studio`, Node 18 or newer. Run it from the project root:
 
 ```bash
 shards-studio [start] [--project <dir>] [--port <n>] [--no-open]
-shards-studio stop   [--project <dir>]
-shards-studio status [--project <dir>]
 ```
 
-- `start` is the default. It runs the server in the background for the project (`--project`, default the current directory), waits for it, prints `http://localhost:<port>` and opens the browser (skip with `--no-open`). If Studio is already running for that project it just prints the address.
-- The server is bound to localhost and picks the first free port in 7842-7845. `--port <n>` or the `SHARDS_STUDIO_PORT` environment variable pins one.
-- State files live in the project's `.shards/` directory: `studio.pid`, `studio.port` (port plus a per-process auth token) and `studio.log`.
-- There is no desktop build in v2.0 (ADR 0010); Studio is browser-only.
+It serves a page on localhost and opens the browser. There is no desktop build in v2.0; Studio is browser-only. For the other commands, ports and state files, see [How to run](https://github.com/proflandrigan/shards/blob/main/docs/studio.md#how-to-run).
 
 ## Where its data comes from
 
-Studio reads files; it does not run agents or gates itself.
-
-1. `.shards/events.jsonl`. Each `artifact_emit(type, path, meta)` call from the runtime appends one line. Studio replays the file on start, then tails it, and turns each line into a panel. Line shape: `core/schema/event.schema.json`; rules for `path`: `docs/artifact-contract.md`.
-2. The files at the paths named in those events, which Studio watches so a rewritten file refreshes its panel.
-3. `.shards/state/sessions/<key>/gates.json`, the runtime's gate state, for the gate banner in the chat. Read-only.
-4. `.shards/sessions/INDEX.json`, the durable session index written by the runtime, for the [Sessions](sessions.md) panel.
-5. The project tree itself, for the file explorer, editor and git views.
-
-If a panel does not appear, check that `.shards/events.jsonl` exists and has lines, and that the artifact path is inside the project.
+Studio reads files; it does not run agents or gates itself. It replays and tails `.shards/events.jsonl` to build panels, and also reads the gate state, the session index and the project tree. If a panel does not appear, check that `.shards/events.jsonl` exists and has lines, and that the artifact path is inside the project. Details: [Where its data comes from](https://github.com/proflandrigan/shards/blob/main/docs/studio.md#where-its-data-comes-from).
 
 ## The embedded chat
 

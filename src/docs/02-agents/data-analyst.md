@@ -8,8 +8,7 @@ Handles adhoc analyses that fit in a few SQL queries. There is no deep track: if
 
 On a switch, the agent shows this menu and waits for input.
 
-- `[T]` Triage: what do you need to know?
-- `[B]` Build: full analysis workflow.
+- `[B]` Build: new work or resume. What do you need to know? Then the full analysis workflow.
 - `[R]` Review: evaluate an existing analysis or queries.
 - `[ADV]` Advisory: discuss approach options without committing to a build.
 - `[U]` Update: iterate on an existing analysis.

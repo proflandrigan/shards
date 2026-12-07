@@ -30,3 +30,19 @@ describe('approval gates stay human under advisory', () => {
     expect(fs.readFileSync(path.join(ROOT, 'core/protocols/plan_drift.md'), 'utf8')).toMatch(/`kind=phase`, `requires_human=true`, `id=<agent>-amend-<n>`/);
   });
 });
+
+describe('read-only modes end without a final gate', () => {
+  const agentsDir = path.join(ROOT, 'core/agents');
+  const files = fs.readdirSync(agentsDir).flatMap((id) => ['review.md', 'advise.md', 'explain.md']
+    .map((m) => path.join(agentsDir, id, 'modes', m))
+    .filter((f) => fs.existsSync(f)));
+  it('finds the read-only mode files', () => {
+    expect(files.length).toBeGreaterThan(20);
+  });
+  for (const file of files) {
+    const rel = path.relative(ROOT, file);
+    it(`${rel} has no kind=final gate`, () => {
+      expect(fs.readFileSync(file, 'utf8')).not.toMatch(/\{\{gate[^}]*kind=final/);
+    });
+  }
+});

@@ -57,11 +57,11 @@ Confirming an advancing gate commits the agent's output directory to git (ADR 00
 
 ## Enforcement
 
-- **PreToolUse hook** (Claude Code plugin hooks): while the top frame has a pending gate, write and exec calls from callers without a fan-out lease are denied. This includes subagents without a lease binding (ADR 0011). A worker holding a lease may write inside its slice. Reads are never blocked. Suspended gates do not block writes.
-- **`fanout_start`** refuses while a gate is pending or suspended.
-- **`return`, `final_review` and `sessions_end`**: `return` refuses on a pending gate. A suspended gate (`gate_suspend`, which needs the same human proof as a confirmation) lets the frame leave, but `final_review` and `sessions_end` refuse while any gate is suspended. `gates_open` lists open gates.
-- The hook is a guardrail on Claude Code. Codex calls carry no `agent_id`, so every Codex caller is treated as unbound.
+- While a gate is pending, writes are blocked, except for fan-out workers holding a lease.
+- `return`, `final_review` and `sessions_end` refuse on pending or suspended gates.
 - `SHARDS_GATE_ENFORCE=0` turns off the hook's deny paths. Use it sparingly.
+
+See [docs/gates.md](https://github.com/proflandrigan/shards/blob/main/docs/gates.md) for the full rules.
 
 ## Operator CLI
 
@@ -76,16 +76,15 @@ shards gates confirm <gate-id> [--changes "<note>"]
 shards gates force-close <gate-id> | --all [--reason "<text>"]
 ```
 
-Without a global `shards` install (plugin users have no `cli/`), confirm with `node <runtime>/gates/confirm-cli.js <gate-id> --session <key> --root <project>`; that is the form the runtime prints when a gate is waiting, with the absolute path filled in. It ships inside the installed runtime, so it needs no download. From a repo checkout, `node cli/shards.js gates ...` also works. In practice a chat reply is usually enough: answer the gate in chat and the agent relays your message with `gate_confirm`. Plan amendment gates (`<agent>-amend-<n>`, raised mid-build) use chat approval only, with no form.
-
-`force-close` ends a stuck gate as `force_closed`. It is never counted as confirmed, and the agent can request a fresh gate afterwards. It also resets any open auto-verify block. The `gate_force_close` tool does the same for one gate but follows the tier 2 rule (you must approve the host prompt). See [CLI](../05-commands/cli.md).
+In practice, answer the gate in chat; the agent relays your reply with `gate_confirm`. See [CLI](../05-commands/cli.md) and [docs/gates.md](https://github.com/proflandrigan/shards/blob/main/docs/gates.md) section 7.
 
 ## Exceptions
 
-Two modes do not use the phase gate chain:
+Some modes do not use the full phase gate chain:
 
 - **Syn Fixer mode** (`[F]`): a single confirm gate before the fix is applied, not the phase chain.
 - **Explore mode** (Data Modeller `[X]`): pure exploration produces no files and no gates.
+- **Review and Advise modes** (`[R]`, `[ADV]`): the Phase 1 scope gate stays, but the closing phase raises no gate. The agent asks its closing questions in chat and waits for your reply; an advisory document is written only if you say yes.
 
 ## Legacy
 
@@ -96,4 +95,5 @@ Earlier versions used `::GATE:: ... ::ENDGATE::` text fences and a transcript-pa
 - [Behavioral Rules](behavioral-rules.md)
 - [Reviewer Verdicts](reviewer-verdicts.md)
 - [Auto-Verify](auto-verify.md)
-- Source: `core/protocols/behavioral_rules.md`, `docs/gates.md`
+- Runtime reference: [docs/gates.md](https://github.com/proflandrigan/shards/blob/main/docs/gates.md)
+- Source: `core/protocols/behavioral_rules.md`
