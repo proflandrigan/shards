@@ -61,7 +61,7 @@ If the question touches areas that benefit from external review, consult as appr
 
 ## Phase 4 — Written Advisory (no gate)
 
-After the discussion, ask in chat (no gate: advice is read-only work):
+After the discussion, ask in chat (no gate: advice changes no project code):
 
 > "Want me to write this up as a structured advisory document?"
 

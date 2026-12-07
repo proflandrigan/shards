@@ -119,7 +119,8 @@ When all are back, revise the draft for any NEEDS REVISION or BLOCKED finding (r
   - Verdict: APPROVED | NEEDS REVISION
   - Tier: Proceed | Proceed with caveats
   - Reviewer resolution: Approved | User override — <rationale>
-- **Researcher review:** N/A — no statistical inference in evaluation | <summary if consulted>
+- **Researcher input (review packet):** <methodology risks in target, split and metrics>
+- **Researcher review:** N/A — no statistical inference in evaluation | <summary of the inference review>
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED
   - Tier: Proceed | Proceed with caveats | Halt
   - Reviewer resolution: Approved | Approved on resubmit | User override — <rationale> | Project stopped

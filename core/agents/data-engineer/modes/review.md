@@ -164,7 +164,7 @@ Read the review file back to the user in full, then ask:
 - Should we escalate to a full Build workflow for any of the issues flagged?
 - Or is this review complete?
 
-Ask these questions in chat (no gate: this is read-only work). Then wait for the user's reply before taking any further action.
+Ask these questions in chat (no gate: the review changes no project code). Then wait for the user's reply before taking any further action.
 
 ---
 

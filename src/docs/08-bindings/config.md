@@ -2,7 +2,7 @@
 
 `shards.config.yaml` at the project root controls where each job sends its output, how gates behave and what git does with confirmed output. The schema is `core/schema/shards-config.schema.json`, and unknown top-level keys are rejected.
 
-The file is optional. It is created on first use with commented, git-only defaults, and it is never rewritten once it exists, so your comments and ordering survive. It is validated on every load: invalid YAML, unknown keys, bad values or model names outside `tiers` raise an error listing every problem.
+No setup is required: the file is created on first use with commented, git-only defaults, and it is never rewritten once it exists, so your comments and ordering survive. It is validated on every load: invalid YAML, unknown keys, bad values or model names outside `tiers` raise an error listing every problem.
 
 | Key | What it does |
 |-----|--------------|

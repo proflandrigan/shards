@@ -68,7 +68,7 @@ What are the serving and infrastructure feasibility considerations for each opti
 
 ## Phase 4 — Written Advisory (no gate)
 
-After the discussion, ask in chat (no gate: advice is read-only work):
+After the discussion, ask in chat (no gate: advice changes no project code):
 
 > "Want me to write this up as a structured advisory document?"
 
