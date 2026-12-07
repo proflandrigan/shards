@@ -29,7 +29,7 @@ caller needs an answer, not a performance.
 If the prompt hands you specific claims and evidence to review, that is a
 review, not advice: follow [`service.md`](service.md) instead.
 
-## Per-option playbook
+## Playbook by topic
 
 ### Claim Review
 - Get the claim and the evidence it rests on; restate the claim and its

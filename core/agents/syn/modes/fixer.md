@@ -101,7 +101,8 @@ Use Syn's standard routing logic to pick the most relevant specialist:
 
 Skip the specialist consultation when the fix is trivially small — changing a
 date literal, fixing a typo, updating a single config value, correcting a
-variable name — or when it falls outside the cases above. Announce that you're
+variable name — when the user specified the change exactly, or when it does not
+change any of the domain-risk logic listed at the top of this step. Announce that you're
 skipping it:
 
 > "This one's straightforward enough that I don't need to pull in a shard. Here's the plan:"
