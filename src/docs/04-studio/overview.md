@@ -8,7 +8,7 @@ Studio replaces the v1 web UI. It does not need the v1 hook setup, and the runti
 
 ## Launch
 
-Package: `@proflandrigan/shards-studio`, bin `shards-studio`, Node 18 or newer. Run it from the project root:
+Package: `@proflandrigan/shards-studio`, bin `shards-studio`, Node 18 or newer. The package is not published yet, so today you run it from a source checkout, for example `node packages/studio/bin/shards-studio.js`. Run it from the project root:
 
 ```bash
 shards-studio [start] [--project <dir>] [--port <n>] [--no-open]
