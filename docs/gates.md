@@ -289,7 +289,7 @@ The PreToolUse hook denies any call with `agent_id` set (a subagent) to `gate_re
 questions for the caller" and return them. The runtime `gate_request` also refuses when no switched frame exists. Set
 `SHARDS_GATE_ENFORCE=0` to disable the hook rule.
 
-Reads are never blocked by a pending gate, and a suspended gate does not block writes. `return` refuses on a pending gate. A suspended gate lets the frame leave, but `final_review` and `sessions_end` refuse while any gate is suspended. `fanout_start` refuses while a gate is pending or suspended (`docs/delegation.md` section 3.1). `gates_open` lists open gates.
+Reads are never blocked by a pending gate, and a suspended gate does not block writes. `return` refuses on a pending gate. A suspended gate lets the frame leave, but `final_review` and `sessions_end` refuse while any gate is pending or suspended. `fanout_start` refuses while a gate is pending or suspended (`docs/delegation.md` section 3.1). `gates_open` lists open gates.
 
 Rule 6 auto-approves calls from a bound worker only (fan-out, task or review lease; see `delegation.md` section 3.1).
 On Claude, the hook answers `allow` (no host prompt) for: `Write`, `Edit`, `MultiEdit`, `NotebookEdit` or `apply_patch`
