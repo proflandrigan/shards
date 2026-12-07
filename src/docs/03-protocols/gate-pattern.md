@@ -58,7 +58,7 @@ Confirming an advancing gate commits the agent's output directory to git (ADR 00
 ## Enforcement
 
 - While a gate is pending, writes are blocked, except for fan-out workers holding a lease.
-- `return`, `final_review` and `sessions_end` refuse on pending or suspended gates.
+- `return` refuses on a pending gate. A suspended gate lets the frame leave, but `final_review` and `sessions_end` refuse while any gate is pending or suspended.
 - `SHARDS_GATE_ENFORCE=0` turns off the hook's deny paths. Use it sparingly.
 
 See [docs/gates.md](https://github.com/proflandrigan/shards/blob/main/docs/gates.md) for the full rules.
@@ -76,7 +76,7 @@ shards gates confirm <gate-id> [--changes "<note>"]
 shards gates force-close <gate-id> | --all [--reason "<text>"]
 ```
 
-In practice, answer the gate in chat; the agent relays your reply with `gate_confirm`. See [CLI](../05-commands/cli.md) and [docs/gates.md](https://github.com/proflandrigan/shards/blob/main/docs/gates.md) section 7.
+In practice, answer the gate in chat; the agent relays your reply with `gate_confirm`. Plugin and skills installs ship no `shards` CLI: when a gate is waiting, the runtime prints the equivalent `node <runtime>/gates/confirm-cli.js <gate-id> --session <key> --root <project>` command with the absolute path filled in (in Claude Code, run it with `! <command>`). See [CLI](../05-commands/cli.md) and [docs/gates.md](https://github.com/proflandrigan/shards/blob/main/docs/gates.md) section 7.
 
 ## Exceptions
 

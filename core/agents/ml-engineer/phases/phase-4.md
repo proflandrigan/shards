@@ -58,7 +58,7 @@ Collect the shared context once. Reviewers cannot consult further, so everything
 2. Researcher, one consult that both supplies statistical-methodology input for the other reviewers and, if the evaluation involves statistical inference (A/B testing, confidence intervals, power analysis, significance testing, online experiment design), reviews that inference plan. Tell the user: "Asking the Researcher shard for methodology input, and to validate the evaluation's statistics if it uses inference."
    {{consult researcher entry=service task="Methodology input for the Phase 4 review packet, plus review of the evaluation's statistical inference if any"}}
    Ask it: (1) methodology risks in the target, split and metrics; and, if inference is involved, (2) is the test right for the metric type, (3) is the sample size or traffic split adequate for the expected effect, (4) is the experiment design sound (randomisation, control, duration), (5) any multiple-comparison issues, and what power analysis to run. Apply the Reviewer Verdict Protocol (`researcher` row) when it reviewed inference; otherwise record its input as context only.
-   **Stats review routing:** follow {{protocol stats_review_routing}}. Reviewing the evaluation *design* is a method review (Researcher). If the plan already commits to a decision rule that will be stated as a claim (for example "ship if the candidate beats baseline by X"), and the protocol's Step 2 says both, also run its Statistician consult on that decision rule in Step 3 (entry `advise`, since there are no results yet). After the Researcher consult, apply the protocol's Step 4 to anything it lists under "Claims for the Statistician".
+   **Stats review routing:** {{protocol stats_review_routing}}. Reviewing the evaluation *design* is a method review (Researcher). If the plan already commits to a decision rule that will be stated as a claim (for example "ship if the candidate beats baseline by X"), and the protocol's Step 2 says both, also run its Statistician consult on that decision rule in Step 3 (entry `advise`, since there are no results yet). After the Researcher consult, apply the protocol's Step 4 to anything it lists under "Claims for the Statistician".
 
 Then write the packet (it goes, unchanged, into the task of every consult in Step 3):
 
@@ -78,7 +78,7 @@ Then write the packet (it goes, unchanged, into the task of every consult in Ste
 
 ### Step 3 — Run the reviews in parallel
 
-Decide which reviewers apply, tell the user in one line who you are consulting and why, then start all the applicable consults together in one turn: they are independent and share the packet. Each returns its own verdict; apply the Reviewer Verdict Protocol row for each.
+Decide which reviewers apply, tell the user in one line who you are consulting and why, then start all the applicable consults together in one turn: they are independent and share the packet. Where a consult runs in this thread instead of an isolated context, run them one after another. Each returns its own verdict; apply the Reviewer Verdict Protocol row for each.
 
 - **Data Scientist (always).** In productionization from a study, frame it as a production adaptation review.
   {{consult data-scientist entry=review task="Review ML model design for [project], using the Phase 4 review packet"}}
