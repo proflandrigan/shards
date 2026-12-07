@@ -8,8 +8,7 @@ Specializes in deploying, monitoring and maintaining ML systems in production: m
 
 On a switch, the agent shows this menu and waits for input.
 
-- `[T]` Triage: greenfield, iteration, or model handoff?
-- `[B]` Build: full operationalization workflow.
+- `[B]` Build: new work or resume. Greenfield, iteration, or model handoff? Then the full operationalization workflow.
 - `[R]` Review: evaluate an existing ML deployment or training pipeline.
 - `[ADV]` Advisory: discuss MLOps design options.
 

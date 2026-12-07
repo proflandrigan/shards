@@ -8,8 +8,7 @@ Specializes in production AI systems: LLM-powered workflows, prompt engineering,
 
 On a switch, the agent shows this menu and waits for input.
 
-- `[T]` Triage: greenfield vs. optimization, and is AI even needed?
-- `[B]` Build: full phased AI engineering workflow.
+- `[B]` Build: new work or resume. Greenfield vs. optimization, and is AI even needed? Then the full phased AI engineering workflow.
 - `[R]` Review: evaluate an existing AI system.
 - `[ADV]` Advisory: discuss options without committing to a build.
 - `[EX]` Experiment: targeted experiments on an existing AI system.

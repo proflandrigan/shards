@@ -21,13 +21,27 @@ npx @proflandrigan/shards-studio
 
 Studio serves a page on localhost and prints the address. Open it in a browser. It reads the project in the directory you ran it from, so run it there.
 
+The package is not published yet (see [`release.md`](release.md)); until then, run it from a source checkout, for example `node packages/studio/bin/shards-studio.js`. The bin takes these commands:
+
+```bash
+shards-studio [start] [--project <dir>] [--port <n>] [--no-open]
+shards-studio stop   [--project <dir>]
+shards-studio status [--project <dir>]
+```
+
+- `start` is the default. It runs the server in the background for the project (`--project`, default the current directory), waits for it, prints `http://localhost:<port>` and opens the browser (skip with `--no-open`). If Studio is already running for that project it just prints the address.
+- The server is bound to localhost and picks the first free port in 7842-7845. `--port <n>` or the `SHARDS_STUDIO_PORT` environment variable pins one.
+- `.shards/studio.port` holds the port plus a per-process auth token.
+
 ## Where its data comes from
 
-Studio has no relay and no runtime hooks. It reads three things:
+Studio has no relay and no runtime hooks. It reads these things (the first three drive the artifact panels and the gate banner; the last two serve the Sessions panel and the workspace views):
 
 1. **`.shards/events.jsonl`.** Each `artifact_emit(type, path, meta)` call appends one line. Studio uses these lines to decide which artifact to show and where it lives. The line shape and the rules for `path` are in [`docs/runtime.md`](runtime.md) (section on the events log) and in [`docs/artifact-contract.md`](artifact-contract.md).
 2. **The project's output folders.** Studio reads the files at the paths named in the events, and watches them, so a re-written file refreshes its view.
 3. **Gate state.** `.shards/state/sessions/<sessionKey>/gates.json`, written by the runtime (see [`docs/gates.md`](gates.md)). Studio polls these files and shows a banner while a gate is `pending`, with the `shards gates confirm` command to run. Studio never parses chat text for gates and never writes gate state. Server routes: `GET /gates`, `GET /gates/stream` (SSE `gate-update` events), `GET /gates/mode`.
+4. **`.shards/sessions/INDEX.json`.** The durable session index written by the runtime, for the Sessions panel (see Standalone install below).
+5. **The project tree itself.** For the file explorer, editor and git views.
 
 Studio's server is same-origin only. It sends no CORS headers, refuses any request whose `Host` is not on its allowed-host list (DNS rebinding), and refuses any request whose `Origin` is not its own origin. The `Host` check applies on every bind address. The page carries a Content-Security-Policy (`connect-src 'self'`, no external images) and rendered markdown is sanitized with DOMPurify. Events whose `path` resolves outside the project (absolute paths, `../`, symlinks) are dropped, never read or broadcast. The gate banner's confirm command includes `--root <project>` so it works from any directory.
 
@@ -73,7 +87,7 @@ The `/shards-ui` and `/shards-guide` commands are retired. Start Studio with `np
 
 ## Developer Guide
 
-The Developer Guide is the markdown tree under `src/docs/` with its `manifest.json` as the table of contents. Studio's guide panel reads that one manifest; there is no separate copy. It looks for the guide in this order: the project's `docs/shards-guide/` (the installed copy), `docs/` inside the Studio package, then `src/docs/` of a monorepo checkout. When you add or remove a guide page, update `src/docs/manifest.json` only. The published package carries its own copy: `npm pack`/`npm publish` in `packages/studio` runs `prepack` (`node scripts/pack-docs.js copy`, which copies `src/docs` into `packages/studio/docs/`) and `postpack` (removes it again). `packages/studio/docs/` is gitignored; never edit it.
+The Developer Guide is the markdown tree under `src/docs/` with its `manifest.json` as the table of contents. Studio's guide panel reads that one manifest; there is no separate copy. It looks for the guide in this order: the project's `docs/shards-guide/` (the installed copy), `docs/` inside the Studio package, then `src/docs/` of a monorepo checkout. When you add or remove a guide page, update `src/docs/manifest.json` only. The published package carries its own copy: `npm pack`/`npm publish` in `packages/studio` runs `prepack` (`node scripts/pack-docs.js copy`, which copies `src/docs` into `packages/studio/docs/`) and `postpack` (removes it again). `packages/studio/docs/` is gitignored; never edit it. The Studio pages of the guide start at [`src/docs/04-studio/overview.md`](../src/docs/04-studio/overview.md).
 
 ## Standalone install
 

@@ -188,6 +188,8 @@ The run state lives in `.shards/state/sessions/<key>/research.json` as `{active:
 
 ## Unattended runs (H3)
 
+Unattended is the `plan` gate policy (goal mode). At the Phase 1 gate the specialist offers an unattended Phase 2 and presents the plan and budget (iterations, wall-clock minutes, metric, target, floor). If the user chooses unattended, the specialist marks its Phase 1 gate as the plan approval for the run and the user confirms it. The loop then runs without prompts: each iteration's evidence is recorded in `results.json` and the git checkpoint, not gated, and any mid-loop gate is a notice. It stops on a failure, an anomaly or budget exhaustion, and then the next gate waits for the user again. An approval covers one run: the next run asks again. Without plan approval, the default `advisory` policy still lets the loop run. Convergence and safety rails are the same either way. On an unattended run, a reviewer retro-revert or pause and a metric floor breach do not stop the loop: the specialist records them with `ar_defer`, the loop continues from a safe state, and the Phase 3 gate lists them for the user to confirm.
+
 ### `requires_human` gates
 
 `gate_request` takes `requires_human: true`. Such a gate is never turned into a notice under `plan`, never auto-recorded as evidence under `phase`, and always goes to the human tiers (elicitation, host prompt, verbatim chat reply). The flag sticks to the gate when it is re-requested. Every AR agent's Phase 3 adoption gate passes it, via `{{gate ... requires_human=true}}` ([`build/MACROS.md`](../build/MACROS.md) §3.8). So a plan approval can carry an overnight loop, but it can never adopt the results. As a backstop, once every run of the plan's run id has ended the plan stops covering gates, so an adoption gate requested without the flag still waits for a human.
@@ -231,6 +233,8 @@ Fallback heartbeat: inside an interactive session, the host's own recurring prom
 During the run, decisions that need a human go to `ar_defer`, not to gates. The steering notes in the research brief still work, and a `STOP` there ends the run at the next iteration.
 
 ## Fan-out: branch runs and worktrees (H4)
+
+Fan-out explores 2 to 4 approach families in parallel when the approach space itself is unclear. The user confirms it (with the plan) at the Phase 1 gate; it is decided at AR session start only, never mid-loop. The initiator launches one branch lead per family. A reverted iteration is a normal outcome, not a failed task. When every branch has ended, `ar_status` gives a leaderboard of the branch refs and the Syn Arbiter compares them, using the refs and their trailers rather than prose reports. The user picks the winner at the human gate (see [Promotion](#promotion)). Each branch's worktree is removed when the branch ends.
 
 An AR fan-out runs one **branch run** per approach family. All branch runs share one `run_id`; each has its own `branch` name. The protocol (`autonomous_research.md` §H) puts each branch under a lead → worker model, like Syn's PM mode:
 

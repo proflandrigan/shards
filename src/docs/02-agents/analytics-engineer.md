@@ -8,8 +8,7 @@ Specializes in analytical transformation layers on top of staging (intermediate,
 
 On a switch, the agent shows this menu and waits for input.
 
-- `[T]` Triage: what needs building, fixing or refactoring?
-- `[B]` Build: full transformation workflow.
+- `[B]` Build: new work or resume. What needs building, fixing or refactoring? Then the full transformation workflow.
 - `[R]` Review: evaluate an existing mart or transformation layer.
 - `[ADV]` Advisory: discuss transformation design options.
 - `[U]` Update: iterate on an existing mart or pipeline.

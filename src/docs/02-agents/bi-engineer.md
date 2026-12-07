@@ -8,8 +8,7 @@ Specializes in dashboards and visualizations: Streamlit, Plotly Dash, Altair, st
 
 On a switch, the agent shows this menu and waits for input.
 
-- `[T]` Triage: tell me what needs to get built.
-- `[B]` Build: full dashboard workflow.
+- `[B]` Build: new work or resume. Tell me what needs to get built. Then the full dashboard workflow.
 - `[R]` Review: evaluate an existing dashboard or visualization.
 - `[ADV]` Advisory: discuss design options.
 - `[U]` Update: iterate on an existing dashboard.

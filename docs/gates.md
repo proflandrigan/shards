@@ -20,7 +20,9 @@ A gate is a human checkpoint at the end of a phase. The agent asks for one with 
 | `cli/commands/gates.js` | Interim operator CLI: `gates status`, `gates confirm` (section 7). |
 | `runtime/state/store.js` | Locked, atomic writes of the session state. |
 
-What is wired today: `gate_request` opens gates, and `gate_confirm`, `gate_advance`, tier 1 elicitation (only when `gates.form` is true) and `gates confirm` confirm them. The confirm path runs the git commit. Suspend and resume (`gate_suspend`, `gate_resume`) and `gate_force_close` also write `gates.json`. The `return` tool and the status header read it (`pendingGatesFor` in `runtime/stack.js`). The PreToolUse hook blocks write/exec calls from unbound callers while a gate is pending (section 8, and `docs/delegation.md` section 3.1). A pending plan amendment gate (`<agent>-amend-<n>`) blocks only the lead, not subagents, so leads on unaffected workstreams keep going (issue #105).
+What is wired today: `gate_request` opens gates, and `gate_confirm`, `gate_advance`, tier 1 elicitation (only when `gates.form` is true) and `gates confirm` confirm them. The confirm path runs the git commit. Suspend and resume (`gate_suspend`, `gate_resume`) and `gate_force_close` also write `gates.json`. The `return` tool and the status header read it (`pendingGatesFor` in `runtime/stack.js`). The PreToolUse hook blocks write/exec calls from unbound callers while a gate is pending (section 8b, and `docs/delegation.md` section 3.1). A pending plan amendment gate (`<agent>-amend-<n>`) blocks only the lead, not subagents, so leads on unaffected workstreams keep going (issue #105).
+
+Reads are never blocked by a pending gate, and a suspended gate does not block writes. `return` refuses on a pending gate. A suspended gate lets the frame leave, but `final_review` and `sessions_end` refuse while any gate is pending or suspended. `fanout_start` refuses while a gate is pending or suspended (`docs/delegation.md` section 3.1). `gates_open` lists open gates.
 
 ## 2. Gate entry schema
 
@@ -67,7 +69,7 @@ Rules enforced in code:
 - **One open gate per frame.** `requestGate` throws if the frame already has another gate in `pending` or `suspended`. The error names it. A `changes_requested` gate does not count, so a second gate can open on that frame.
 - **Suspended gates block their id.** `requestGate` on a suspended id throws `gate <id> is suspended; resume it first`.
 - **Invalid transitions throw.** `confirmGate` on an unknown id, or on a gate that is not `pending` (other than the confirmed repeat above), throws.
-- **The state machine shape-checks proof only.** `requireProof` checks that `proof` is an object with a non-empty string `tier`; the machine does not verify the tier. Verification happens in the callers: tier 1 (`tier1.js`), tier 2 (`tier2.js`) and tier 3 (`tier3.js`) produce the proof for confirmation (section 8 below), and `gate_suspend` requires tier 1 or tier 3 proof. The interim operator CLI writes its own `{tier, user, ts}` proof.
+- **The state machine shape-checks proof only.** `requireProof` checks that `proof` is an object with a non-empty string `tier`; the machine does not verify the tier. Verification happens in the callers: tier 1 (`tier1.js`), tier 2 (`tier2.js`) and tier 3 (`tier3.js`) produce the proof for confirmation (section 8c below), and `gate_suspend` requires tier 1 or tier 3 proof. The interim operator CLI writes its own `{tier, user, ts}` proof.
 - **Suspend and resume are tools.** `gate_suspend` needs human proof (tier 1 form, else a verbatim chat reply via `user_reply`). `gate_resume` needs no human proof: its handler passes a self-supplied `proof: {tier: 'agent-resume'}` to `resumeGate`, so the agent can resume on its own once it has re-entered the owning agent (`activate` lists suspended gates for that agent and tells it to call `gate_resume`). The gate is re-homed to the current frame and returns to `pending`; confirming it afterwards needs a fresh user message (the tier 3 high-water mark is reset).
 
 ## 4. Kinds
@@ -244,7 +246,7 @@ The project root may be a subdirectory of the git toplevel. Index paths are conv
 
 ## 7. Interim confirm (Milestone A)
 
-The operator CLI is interim and remains the operator-side fallback next to the Stage 5 tiers (section 8 below, E11.13). No agent can call it.
+The operator CLI is interim and remains the operator-side fallback next to the Stage 5 tiers (section 8c below, E11.13). No agent can call it.
 
 ```
 shards gates status  [--session <key>] [--root <dir>]
@@ -258,6 +260,7 @@ From a repo checkout, `node cli/shards.js gates ...` is the same command. Plugin
 - Without `--session`, the CLI searches sessions for a pending gate with that id. It fails with exit 1 if none match, and with exit 2 if several match (it lists them).
 - `--changes` records `changes_requested` with the note and makes no commit. Without it, the gate is confirmed and the commit runs.
 - Proof is `{tier: 'operator-cli', user: <OS username>, ts}`.
+- `shards gates force-close <gate-id> | --all [--reason "<text>"]` ends a stuck gate as `force_closed`. It is never counted as confirmed, the agent can request a fresh gate afterwards, and it also resets any open auto-verify block. The `gate_force_close` tool does the same for one gate but follows the tier 2 rule (the user approves the host prompt).
 - Each successful confirm appends one line to `<root>/.shards/state/gate-operator.log.jsonl` through `lockedAppend`. A throw from `confirmGate` exits 1 with no log line.
 - An already-confirmed gate is logged with `decision: already_confirmed`, and the CLI prints `commit -`. Minor, but it can be confusing.
 
@@ -267,7 +270,7 @@ Exit codes: 0 success, 1 gate or confirm error, 2 usage error.
 
 | Item | Status | Ref |
 |------|--------|-----|
-| Confirmation tiers 1 to 3 (`tier1.js`, `tier2.js`, `tier3.js`; `gate_advance`, `gate_confirm`). The state machine itself still only shape-checks `proof`. | Done (section 8 below) | |
+| Confirmation tiers 1 to 3 (`tier1.js`, `tier2.js`, `tier3.js`; `gate_advance`, `gate_confirm`). The state machine itself still only shape-checks `proof`. | Done (section 8c below) | |
 | Replacement of the interim CLI | Not started | `TODO(E11.13)` |
 | Suspend and resume exposed as tools (`gate_suspend`, `gate_resume`; `activate` calls out suspended gates on re-entry) | Done. `gate_resume` takes no human proof (self-supplied `agent-resume`). | |
 | Suspended gates and frame `return`. Only `pending` gates block a pop (`runtime/stack.js`); a suspended gate does not, by design (`gate_suspend` exists to allow leaving). | As designed | |
@@ -365,7 +368,7 @@ Loading phase N requires the advancing gate of the phase immediately before N, i
   ```
 
   The agent cannot confirm the gate itself (D8). The user replies in chat or runs the command.
-- **Policy.** `gates.policy` is read but does not change `load_phase`: under every policy (`advisory`, `strict`, `phase`, `plan`) the previous advancing gate must be confirmed. Notice-recorded gates count as confirmed, so under `advisory` and `plan` `load_phase` does not wait for a human on phase, handoff, checkpoint or confirm gates (section 8 below).
+- **Policy.** `gates.policy` is read but does not change `load_phase`: under every policy (`advisory`, `strict`, `phase`, `plan`) the previous advancing gate must be confirmed. Notice-recorded gates count as confirmed, so under `advisory` and `plan` `load_phase` does not wait for a human on phase, handoff, checkpoint or confirm gates (section 8c below).
 
 Example: `data-engineer` quick phase 2 requires `data-engineer-quick-phase-1` to be confirmed, because `phases_quick/phase-1.md` declares a `{{gate kind=phase}}` macro, whose derived id is that one.
 
@@ -418,7 +421,7 @@ Pending/suspended gates:
 Other tool responses carry only the state header (`docs/runtime.md` section 4).
 
 
-## 8. Stage 5 confirmation tiers (E11.3 to E11.13)
+## 8c. Stage 5 confirmation tiers (E11.3 to E11.13)
 
 - Tier 1: `gate_request` (and `gate_suspend`) elicits (Approve / Request changes + note) when `gates.form` is `true` (opt-in, default `false`) and the client advertises elicitation (`runtime/gates/tier1.js`). With the default `false`, no form is shown and the user confirms by replying in chat (tier 3). Proof `{tier:'elicitation',level:1}`. Interactive Claude Code only (compat CC-1); otherwise the gate stays pending. `elicitGate` outcomes: `approved`, `changes`, `declined` (the client answered `decline` or `cancel`: a form was shown and dismissed), `timeout`, `error` (the request failed or returned nothing usable, e.g. headless `claude -p` failing at once) and `unsupported` (no elicitation capability). Only `declined` prints "A confirmation form was shown but dismissed without a decision"; `timeout`/`error` print the neutral "No confirmation form could be completed in this client", plus a line telling the agent that calling `gate_request` again for the same pending id re-prompts the form; `unsupported` prints neither. Plan amendment gates (`<agent>-amend-<n>`) skip the form (outcome `chat`): they are raised mid-build while background leads report in, so chat reply (tier 3) is their path (issue #105).
 - Tier 2: `gate_advance(id, note?)`. Confirms only if the PreToolUse shim recorded, at call time, `permission_mode` `default` or `plan` and returned `ask` (record `decision:'ask'`), the record is fresh (120 s) and unconsumed, no allow rule covers the tool, and the host is not Codex (tier 2 is off there: use tier 1 or 3). Proof `{tier:'host-prompt',level:2}`.

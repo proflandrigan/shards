@@ -106,7 +106,7 @@ no findings is APPROVED; say what makes it sound.
 
 ---
 
-## Phase 3 — Present Findings (GATE)
+## Phase 3 — Present Findings (no gate)
 
 Present the full review to the user using the **Structured Review Format** from the
 core agent file. Include the per-file sections and the Overall Summary (which
@@ -117,11 +117,7 @@ After presenting, ask:
 - Should we switch to `[C] Clean` mode to apply structural fixes for any issues flagged?
 - Or is this review complete?
 
-Gate readback (pass this as the `summary`): the overall verdict, the High
-findings, and the three questions above.
-
-{{gate kind=final phase=3 id=backend-engineer-review-phase-3}}
-Wait for their response before taking any further action.
+Ask these questions in chat (no gate: the review changes no project code). Then wait for the user's reply before taking any further action.
 
 ---
 

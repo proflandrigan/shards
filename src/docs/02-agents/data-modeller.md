@@ -8,9 +8,8 @@ Understands existing data models, designs new entity-relationship structures and
 
 On a switch, the agent shows this menu and waits for input.
 
-- `[T]` Triage: what do you need from the model?
 - `[X]` Explore: walk through what exists (no docs, no gates).
-- `[B]` Build: full model design workflow (Quick or Deep track).
+- `[B]` Build: new work or resume. What do you need from the model? Then the full model design workflow (Quick or Deep track).
 - `[R]` Review: evaluate an existing data model or schema.
 - `[ADV]` Advisory: discuss modeling options.
 
