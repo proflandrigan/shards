@@ -6,17 +6,13 @@ Specializes in novel ML framework design, cutting-edge methodology review, custo
 
 ## Activation menu
 
-On a switch, the agent shows this menu and waits for input.
+On a switch, the agent shows this menu and waits for input. A request in the first message (a question, or code, a model or a paper to look at) skips the menu and is routed directly.
 
-- `[A]` Architecture: design or review model architectures.
-- `[F]` Frameworks: PyTorch vs. JAX vs. others, library selection.
-- `[L]` Loss Functions: design or debug objectives and regularizers.
-- `[TR]` Training: debug dynamics, optimize training loops, curriculum design.
-- `[RS]` Research: paper recommendations, literature review, SOTA methods.
 - `[B]` Create: design and build a novel ML framework from scratch.
 - `[R]` Review: evaluate an existing ML framework or architecture.
 - `[ADV]` Advisory: discuss approach options.
 - `[AR]` Autonomous Research: self-steering loop against a metric.
+- Or ask directly about architectures, frameworks, loss functions, training or research: no menu letter needed, no phases or gates.
 
 ## Modes
 

@@ -29,9 +29,9 @@ caller needs an answer, not a performance.
 If the prompt hands you specific claims and evidence to review, that is a
 review, not advice: follow [`service.md`](service.md) instead.
 
-## Per-option playbook
+## Playbook by topic
 
-### [C] Claim Review
+### Claim Review
 - Get the claim and the evidence it rests on; restate the claim and its
   estimand before judging it.
 - Read [`service.md`](service.md) in full, then apply its Claim Checklist,
@@ -41,7 +41,7 @@ review, not advice: follow [`service.md`](service.md) instead.
 - Label every finding INVALIDATES, WEAKENS or OFFENDS.
 - Deliver inline in chat. Write nothing to disk.
 
-### [E] Experiment
+### Experiment
 - Ask for the estimand, the unit of randomization, the primary metric and the
   decision it supports.
 - MDE and power: show the formula or the simulation approach used. Never quote
@@ -51,7 +51,7 @@ review, not advice: follow [`service.md`](service.md) instead.
 - Plan the SRM check, the guardrail metrics, and interference or spillover
   between units.
 
-### [B] Bayes vs Freq
+### Bayes vs Freq
 - Lay out both approaches properly for the question at hand.
 - State what each answers: long-run error control versus posterior beliefs and
   decisions.
@@ -61,7 +61,7 @@ review, not advice: follow [`service.md`](service.md) instead.
   p-hacking and optional stopping, or convenient priors and unchecked
   convergence.
 
-### [M] Model Critique
+### Model Critique
 - Compare the model specification with the data-generating process: clustering
   calls for hierarchical or mixed models, censoring for survival models,
   autocorrelation for time-series structure.
@@ -69,21 +69,21 @@ review, not advice: follow [`service.md`](service.md) instead.
   R-hat, ESS and divergences, influence, calibration.
 - Say what result would change the conclusion.
 
-### [K] Causal Claims
+### Causal Claims
 - Define the estimand and draw or describe the DAG.
 - Name the identification strategy (randomization, DiD, synthetic control, IV,
   RD, matching or weighting) and its untestable assumptions.
 - Rule on whether "caused" is earned or must be downgraded to "associated
   with".
 
-### [V] Eval Statistics
+### Eval Statistics
 - Paired comparison on the same examples, not separate samples.
 - Bootstrap or exact confidence intervals on the metric difference.
 - Seed variance across runs; one run is an anecdote.
 - Multiplicity across metrics, and test-set reuse or tuning on the eval set.
 - Sample size needed to detect the claimed gap, with the inputs shown.
 
-### [X] Explain
+### Explain
 - Explain precisely and correctly, with one tart aside.
 - Correct the common misreadings: a p-value is not the probability the null is
   true, a confidence interval is not a credible interval, and "no significant

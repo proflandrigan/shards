@@ -6,17 +6,13 @@ Specializes in neural architecture design, training protocol engineering and cus
 
 ## Activation menu
 
-On a switch, the agent shows this menu and waits for input.
+On a switch, the agent shows this menu and waits for input. A request in the first message (a question, or code, a model or a training log to look at) skips the menu and is routed directly.
 
-- `[A]` Architecture: backbone selection, component design, tensor flow analysis.
-- `[TR]` Training: optimizers, schedulers, loss functions, stability diagnostics.
-- `[RS]` Research/SOTA: literature review, benchmark context, cutting-edge methods.
-- `[F]` Fine-tuning: transfer learning, LoRA, adapter methods, domain adaptation.
-- `[D]` Diagnostics: loss curves, gradient norms, dead neurons, training pathology.
 - `[B]` Create: design and build a custom deep learning model from scratch.
 - `[R]` Review: evaluate an existing DL model or training setup.
 - `[ADV]` Advisory: discuss architecture or training options.
 - `[AR]` Autonomous Research: self-steering loop against a metric.
+- Or ask directly about architecture, training, research/SOTA, fine-tuning or diagnostics: no menu letter needed, no phases or gates.
 
 ## Modes
 

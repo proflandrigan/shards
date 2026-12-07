@@ -16,15 +16,15 @@ The two reviewers split the work by what they check. The routing rules live in `
 
 ## Activation menu
 
-On a switch, the agent shows this menu and waits for input.
+On a switch, the agent shows this menu and waits for input, unless the first message already contains a request, in which case it answers that request directly. There are no menu letters: just ask.
 
-- `[C]` Claim Review: check whether a stated conclusion follows from the evidence.
-- `[E]` Experiment: review experiment design, power and analysis.
-- `[B]` Bayes vs Freq: choose between Bayesian and frequentist approaches.
-- `[M]` Model Critique: critique a statistical model.
-- `[K]` Causal Claims: assess causal identification and claims.
-- `[V]` Eval Statistics: statistics of model evaluation results.
-- `[X]` Explain: explain a statistical concept in plain language.
+- Claim Review: check whether a stated conclusion follows from the evidence.
+- Experiment: review experiment design, power and analysis.
+- Bayes vs Freq: choose between Bayesian and frequentist approaches.
+- Model Critique: critique a statistical model.
+- Causal Claims: assess causal identification and claims.
+- Eval Statistics: statistics of model evaluation results.
+- Explain: explain a statistical concept in plain language.
 
 ## Modes
 

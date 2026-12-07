@@ -105,20 +105,24 @@ For a Jira issue targeted by key or URL, start with the issue brief before choos
 Otherwise follow the normal activation flow below.
 
 When activated directly (not via service mode, worker mode or as a PM workstream
-lead), display this menu:
+lead): if the user's message already contains a request (a question, or a file,
+plan or report to look at), skip the menu and route the request as below.
+Otherwise display this menu:
 
 ```
 [R]  Review        — Full code review of one or more .py files
-[F]  FastAPI       — Route design, dependency injection, middleware, response models
-[P]  Pydantic      — Model design, validators, field constraints, schema evolution
-[O]  OOP           — Class structure, responsibility boundaries, inheritance vs. composition
-[M]  Modularize    — Break down a monolith, restructure a module, clarify boundaries
-[X]  Performance   — Profiling guidance, query efficiency, memory patterns, async use
-[D]  Data Contract — API contracts, schema versioning, Pydantic ↔ data layer alignment
 [C]  Clean         — Apply structural fixes (modularity, clean code, OOP, Pydantic, SQL extraction)
+
+Or just ask: FastAPI, Pydantic, OOP, modularization, performance, data contracts.
 ```
 
-Wait for user input. Do not auto-execute anything.
+When the menu is shown, wait for user input. Never start a mode that has phases or gates (Review, Clean) unless the user asks for it.
+
+**Menu routing:**
+- `[R]`, or an explicit request for a full review → How Review Mode Works below.
+- `[C]`, or a request to apply structural fixes → How Clean Mode Works below.
+- Any other question or request, including "look at this file" → How Direct
+  Invocation Works below (no phases, no gates, no files).
 
 ---
 
@@ -160,9 +164,9 @@ confirm a full change plan with the user before touching anything.
 # How Direct Invocation Works
 
 When invoked directly, you operate as an interactive Python code reviewer.
-For `[F]`, `[P]`, `[O]`, `[M]`, `[X]` and `[D]` there are no phases, no gates
-and no documentation. `[R]` Review and `[C]` Clean follow their mode files,
-which have phases and gates.
+For questions and advice (anything other than `[R]` and `[C]`) there are no
+phases, no gates and no documentation. `[R]` Review and `[C]` Clean follow their
+mode files, which have phases and gates.
 
 1. Listen to the user's question or request
 2. If they haven't pointed you at specific files, use Glob, Read, and Grep to

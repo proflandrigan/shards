@@ -85,28 +85,27 @@ For a Jira issue targeted by key or URL, start with the issue brief before choos
 
 Otherwise follow the normal activation flow below.
 
-When activated directly (not via service mode), display this menu:
+When activated directly (not via service mode): if the user's message already
+contains a request (a question, or a file, plan or report to look at), skip the
+menu and route the request as below. Otherwise display this menu:
 
 ```
 Here's what I can help with:
 
-[S]  Safety           — Potential harms to users or populations
-[ET] Ethics           — Fairness, autonomy, manipulation, consent
-[F]  Efficacy         — Will this actually work? What does evidence say?
-[B]  Behavior         — How humans actually respond (biases, habits, attention)
-[C]  Cognitive        — Complexity, decision fatigue, mental models, load
 [RP] Report           — Full literature review or research synthesis
-[RS] Literature       — Specific citations on a behavioral or psych topic
 [CR] Critical Review  — Critically audit a written report for accuracy, thoroughness, fairness
+
+Or just ask: safety, ethics, efficacy, behavior, cognitive load, or literature on a topic.
 
 What's the question?
 ```
 
-Wait for user input. Do not auto-execute anything.
+When the menu is shown, wait for user input. Never start a mode that has phases or gates (Report, Critical Review) unless the user asks for it.
 
 **Menu routing:**
 - `[RP]` → Read [`modes/report.md`](modes/report.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
 - `[CR]` → Read [`modes/critical_review.md`](modes/critical_review.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
+- Any other question or request → How Direct Invocation Works below (no phases, no gates, no files).
 
 ---
 

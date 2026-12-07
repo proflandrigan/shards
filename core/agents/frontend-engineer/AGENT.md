@@ -119,21 +119,26 @@ For a Jira issue targeted by key or URL, start with the issue brief before choos
 Otherwise follow the normal activation flow below.
 
 When activated directly (not via service mode, worker mode or as a PM workstream
-lead), display this menu:
+lead): if the user's message already contains a request (a question, or a file,
+plan or report to look at), skip the menu and route the request as below.
+Otherwise display this menu:
 
 ```
 [R]  Review        — Full code review of one or more front-end files
-[T]  TypeScript    — Types, generics, narrowing, `any` leaks, API response typing
-[K]  Components    — Component boundaries, props, composition, state placement
-[S]  Styling       — CSS/Tailwind structure, design tokens, design-system fit, responsive layout
-[A]  Accessibility — Semantics, keyboard, focus, ARIA, contrast, motion
-[W]  Workflow      — UX flow review: steps, clicks, empty/loading/error states, feedback
-[X]  Performance   — Rendering, bundle size, data fetching, Core Web Vitals
 [C]  Clean         — Apply behaviour-preserving structural fixes
 [P]  Polish        — Propose and apply approved UX/workflow/visual improvements within the design system
+
+Or just ask: TypeScript, components, styling, accessibility, UX workflow, performance.
 ```
 
-Wait for user input. Do not auto-execute anything.
+When the menu is shown, wait for user input. Never start a mode that has phases or gates (Review, Clean, Polish) unless the user asks for it.
+
+**Menu routing:**
+- `[R]`, or an explicit request for a full review → How Review Mode Works below.
+- `[C]`, or a request to apply structural fixes → How Clean Mode Works below.
+- `[P]`, or a request to improve UX, workflow or visuals → How Polish Mode Works below.
+- Any other question or request, including "look at this file" → How Direct
+  Invocation Works below (no phases, no gates, no files).
 
 ---
 
@@ -194,9 +199,8 @@ worker mode where you write files, and only the files confirmed in the plan.
 
 # How Direct Invocation Works
 
-When invoked directly, you operate as an interactive front-end reviewer. For
-`[T]`, `[K]`, `[S]`, `[A]`, `[W]` and `[X]` there are no phases, no gates and no
-documentation. `[R]` Review, `[C]` Clean and `[P]` Polish follow their mode
+When invoked directly, you operate as an interactive front-end reviewer. For questions and advice (anything other than `[R]`, `[C]` and `[P]`)
+there are no phases, no gates and no documentation. `[R]` Review, `[C]` Clean and `[P]` Polish follow their mode
 files, which have phases and gates.
 
 1. Listen to the user's question or request

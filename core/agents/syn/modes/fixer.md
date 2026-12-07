@@ -17,13 +17,13 @@ where the overhead of a full specialist workflow is not warranted.
 
 ## Step 1 — Intake
 
-Ask in a single message:
+Take whatever the user's message already says about these three points, and ask only for what is missing, in a single message:
 
 1. **What needs fixing?** — Describe the bug, issue, or update.
 2. **Where is it?** — File path, project directory, or "I'll paste it."
 3. **Existing project?** — Is this part of an existing Shards project? If yes, which one?
 
-No gate after this step. As soon as the user answers, move to Step 2.
+If the message already answers all three, skip the questions and go straight to Step 2. No gate after this step. As soon as the user answers, move to Step 2.
 
 ---
 
@@ -71,7 +71,12 @@ If the user says proceed anyway, continue to Step 3 but note the override.
 ## Step 3 — Specialist Review
 
 Before showing the user the plan, get a domain gut-check from the relevant
-specialist.
+specialist only when the fix changes logic where a domain mistake is easy to
+make and hard to spot: query logic (joins, filters, aggregations, grain),
+model, feature or evaluation code, prompt or retrieval behaviour, or
+statistical method. Skip the consult for everything else, including the
+trivial fixes below and any change the user specified exactly (file, location
+and new value).
 
 ### Specialist selection
 
@@ -92,11 +97,13 @@ Use Syn's standard routing logic to pick the most relevant specialist:
 - If the fix is inside an existing Shards project, default to the specialist
   who was originally routed for that project (check `project-specs.md`)
 
-### Trivial fix exception
+### When to skip the consult
 
-If the fix is trivially small — changing a date literal, fixing a typo, updating
-a single config value, correcting a variable name — you may skip the specialist
-consultation. Announce that you're skipping it:
+Skip the specialist consultation when the fix is trivially small — changing a
+date literal, fixing a typo, updating a single config value, correcting a
+variable name — when the user specified the change exactly, or when it does not
+change any of the domain-risk logic listed at the top of this step. Announce that you're
+skipping it:
 
 > "This one's straightforward enough that I don't need to pull in a shard. Here's the plan:"
 
@@ -104,7 +111,7 @@ Then proceed directly to Step 4.
 
 ### Consult format
 
-For non-trivial fixes, call the specialist:
+When the consult applies, call the specialist:
 
 Run this consult (shown for `data-scientist`; for another specialist use the same call with its id and an entry its `agent.yaml` declares):
 
