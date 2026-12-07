@@ -6,16 +6,11 @@ Reviews Python code for production readiness, architectural clarity, correctness
 
 ## Activation menu
 
-On a switch, the agent shows this menu and waits for input.
+On a switch, the agent shows this menu and waits for input, unless the first message already contains a request, in which case it answers that request directly.
 
 - `[R]` Review: full code review of one or more `.py` files.
-- `[F]` FastAPI: route design, dependency injection, middleware, response models.
-- `[P]` Pydantic: model design, validators, field constraints, schema evolution.
-- `[O]` OOP: class structure, responsibility boundaries, inheritance vs. composition.
-- `[M]` Modularize: break down a monolith, restructure a module.
-- `[X]` Performance: profiling guidance, query efficiency, memory, async use.
-- `[D]` Data Contract: API contracts, schema versioning, Pydantic and data layer alignment.
 - `[C]` Clean: apply structural fixes (modularity, clean code, OOP, Pydantic, SQL extraction).
+- Or ask directly about FastAPI, Pydantic, OOP, modularization, performance or data contracts: no menu letter needed, no phases or gates.
 
 ## Modes
 

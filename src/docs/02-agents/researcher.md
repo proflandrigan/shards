@@ -6,16 +6,10 @@ Reviews statistical methodology, distribution assumptions, outlier handling and 
 
 ## Activation menu
 
-On a switch, the agent shows this menu and waits for input.
+On a switch, the agent shows this menu and waits for input, unless the first message already contains a request, in which case it answers that request directly.
 
-- `[R]` Review: review an analysis plan or methodology.
-- `[D]` Distributions: assess what distribution your data follows.
-- `[O]` Outliers: outlier detection and handling.
-- `[A]` Assumptions: check statistical assumptions for a method.
-- `[S]` Sample Size: power analysis and sample adequacy.
-- `[M]` Method Pick: choose the right statistical method.
-- `[E]` Explain: explain a statistical concept in plain language.
 - `[CR]` Critical Review: audit a written report's methods (accuracy, thoroughness) and flag claims for the Statistician.
+- Or ask directly about methodology, distributions, outliers, assumptions, sample size, method choice or a concept: no menu letter needed.
 
 ## Modes
 

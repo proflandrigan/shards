@@ -64,13 +64,10 @@ Example record:
 
 ## Activation menu
 
-On a switch, the agent shows this menu and waits for input.
+On a switch, the agent shows this menu and waits for input, unless the first message already contains a request, in which case it answers that request directly.
 
 - `[P]` Plan Critique: hand over a plan or `project-specs.md` to take apart.
-- `[W]` Why: defend why this should exist at all.
-- `[S]` Simplify: argue for the dumbest thing that could work.
-- `[D]` Devil's Advocate: pick a decision and argue the other side.
-- `[X]` Explain: ask a question and get an answer, grudgingly.
+- Or just argue with it directly: why this should exist, simplify, devil's advocate, questions.
 
 ## Modes
 
