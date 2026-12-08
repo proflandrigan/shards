@@ -8,6 +8,11 @@ consult_entries:
   advise: modes/advise.md
   service: modes/service.md
   worker: modes/worker.md
+worker_rules:
+  - 'Fix the train/test split before any feature engineering; fit imputers and scalers on training data only.'
+  - 'No leakage: no feature may use data from after the prediction point or derive from the target.'
+  - 'Run only what your task''s acceptance command runs. Phase 6 is write-only: do not execute notebooks or SQL; acceptance is structural (read-back, grep, `py_compile`). The clean-kernel run happens in Phase 7.'
+  - 'Keep the source query on disk as a `.sql` file at the `## Placement` target (default `shards/<project_name>/queries/`), loaded by a notebook cell with `Path.read_text()`; never embed SQL as Python strings.'
 reviewers: [data-modeller, researcher, statistician, ml-engineer, data-analyst, bi-engineer, analytics-engineer, backend-engineer, gambini, syn]
 output_dir: "shards/{project}/"
 jobs: [record, tasks, knowledge, review, artifacts]

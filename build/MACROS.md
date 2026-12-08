@@ -39,7 +39,9 @@ Always-on checks:
 | markdown link `[t](rel/path)` (not `http:`, `mailto:`, `#`, absolute, or containing `{{`) whose file does not exist relative to the source file; links in fenced code are ignored | `broken link 'rel/path'` |
 | duplicate gate id within one file | `duplicate gate id` |
 
-Allowlist (single, in `build/resolve.js` `KNOWN_MISSING`): `worker: modes/worker.md` is allowed to be missing until E12.2 creates it. A `{{consult X entry=worker}}` is then accepted and renders normally.
+Allowlist (single, in `build/resolve.js`): `worker: modes/worker.md` may have no file in the agent directory. A `{{consult X entry=worker}}` is then accepted and renders normally.
+
+Shared worker entry: when `core/modes/worker.md` exists, every agent with a `worker` consult entry gets that entry rendered from this one template, emitted at the usual `content/agents/<id>/modes/worker.md`. Before the macro pass the build fills `{{AGENT_ID}}` (the agent id), `{{AGENT_NAME}}` (`display_name`) and `{{WORKER_RULES}}` (one `- ` bullet per `worker_rules` item in `agent.yaml`); the result is then validated and rendered like any agent file. Errors: an agent that still has its own `modes/worker.md` (`has its own modes/worker.md`), a worker entry with no `worker_rules` (`needs a non-empty worker_rules list`), and `worker_rules` without a worker entry. Links from other agent files to `modes/worker.md` resolve to the generated entry.
 
 `--strict` (later stages) additionally fails, per occurrence, on: `subagent_type`, `.claude/`, `/compact`, `::GATE::`, `::ENDGATE::`, `::AUTO-VERIFY::`, `::ENDAUTO::` anywhere in a source file, and on a `model:` line inside frontmatter of any AGENT.md or a `model` key in agent.yaml (D7). Without `--strict` none of these are checked.
 

@@ -72,7 +72,7 @@ function resolveMacro(macro, core, ctx) {
         if (!rel) err(`unknown entry '${entry}' for agent '${a.id}'; its consult_entries: ${Object.keys(a.doc.consult_entries || {}).join(', ') || '(none)'}`);
         else {
           model.file = rel;
-          if (!fs.existsSync(path.join(a.dir, rel)) && !(entry === 'worker' && rel === 'modes/worker.md')) err(`entry '${entry}' file '${rel}' for agent '${a.id}' does not exist`);
+          if (!(a.files || []).includes(rel) && !fs.existsSync(path.join(a.dir, rel)) && !(entry === 'worker' && rel === 'modes/worker.md')) err(`entry '${entry}' file '${rel}' for agent '${a.id}' does not exist`);
         }
       }
       Object.assign(model, { agent: vals.agent, entry, slices: vals.slices, task: vals.task });

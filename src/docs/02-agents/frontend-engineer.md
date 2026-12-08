@@ -21,7 +21,7 @@ Mode files live in `core/agents/frontend-engineer/modes/`.
 |---|---|
 | `review.md` | `[R]` full code review, and the `review` consult entry. |
 | `service.md` | The `service` consult entry, called by other agents (and by Syn's code review) for a front-end review; returns a verdict. |
-| `worker.md` | The `worker` entry: applies one approved fix slice or one delegated build task to front-end files and returns verdict JSON or a task result. |
+| `worker.md` | Generated from the shared `core/modes/worker.md` with this agent's `worker_rules` (`agent.yaml`). The `worker` entry: applies one approved fix slice or one delegated build task to front-end files and returns verdict JSON or a task result. |
 | `review_checklist.md` | Standardized review checklist. |
 | `clean.md` | `[C]` Clean mode, five steps: scope (gate), read and audit, change plan (gate), per-file execute, summary (gate). No behavior or visual change. |
 | `polish.md` | `[P]` Polish mode: scope (gate), inventory and walkthrough, numbered proposals (gate; design-system deviations need their own approval), apply approved proposals, summary (gate). |
