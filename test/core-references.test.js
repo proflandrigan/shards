@@ -74,7 +74,7 @@ describe('core references', () => {
       const d = YAML.parse(fs.readFileSync(path.join(CORE, 'agents', a, 'agent.yaml'), 'utf8'));
       if (d.role === 'specialist' && !String(d.output_dir || '').startsWith('shards/{project}/')) bad.push(`${a}: output_dir ${d.output_dir}`);
     }
-    expect(fs.readFileSync(path.join(CORE, 'agents/syn/AGENT.md'), 'utf8')).toContain('shards/<project_name>/');
+    expect(fs.readFileSync(path.join(CORE, 'agents/syn/routing.md'), 'utf8')).toContain('shards/<project_name>/');
     let seen = 0;
     for (const [, top] of fs.readFileSync(path.join(CORE, 'agents/syn/modes/pm.md'), 'utf8').matchAll(/^ {3}- [A-Z][A-Za-z ]+?: `([a-z_]+)\/<workstream_name>\//gm)) {
       seen++;
