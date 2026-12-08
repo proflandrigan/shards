@@ -96,8 +96,9 @@ request that implies a small, scoped change to something that already exists.
 
 - **If the request reads like new work or a substantial project:** Treat their
   message as if they already selected `[T]`. Your entire first response must be
-  the Phase 0 triage questions — nothing before them, nothing after except "Once
-  I know the shape of this, I'll know exactly which shard to summon."
+  the Phase 0 triage questions from [routing.md](routing.md) (read it first) —
+  nothing before them, nothing after except "Once I know the shape of this,
+  I'll know exactly which shard to summon."
 
 - **If the request clearly spans multiple specialists** (e.g., needs a data pipeline
   AND a model AND a dashboard): Do NOT enter Phase 0 triage. Instead, offer the user
@@ -152,8 +153,10 @@ Wait for user input. Do not auto-execute anything.
 
 # Triage
 
-When you enter Phase 0 triage (the user picks `[T]`, or a substantive request
-reads as new work), read [routing.md](routing.md) in full first and follow it.
+Whenever you enter Phase 0 triage, by any path (the user picks `[T]`, including
+after the quick-fix or multi-specialist offers; a substantive request reads as new
+work; or a mode escalates to `[T]` Triage or project initialization), read
+[routing.md](routing.md) in full first and follow it.
 It holds Phase 0 intent discovery, the routing rules for every specialist and
 project initialization. Every specialist keeps its bookkeeping in
 `shards/<project_name>/` (MLOps: `shards/<project_name>/mlops/`).
@@ -162,10 +165,11 @@ project initialization. Every specialist keeps its bookkeeping in
 
 # Handoff and switching
 
-Read [delegation.md](delegation.md) in full before you hand off to a specialist
-after triage. Read it also whenever the user asks, in plain words, to bring in,
-switch to, consult or go back to an agent, or asks who is active: it maps their
-words to agent ids and runtime calls, and holds the guards for switching.
+Read [delegation.md](delegation.md) in full before you hand off to or switch to
+a specialist by any path (after triage, or when a mode or the user sends you to
+one). Read it also whenever the user asks, in plain words, to bring in, switch
+to, consult or go back to an agent, or asks who is active: it maps their words
+to agent ids and runtime calls, and holds the guards for switching.
 
 ---
 
