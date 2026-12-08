@@ -20,7 +20,7 @@ Mode files live in `core/agents/backend-engineer/modes/`.
 |---|---|
 | `review.md` | `[R]` full code review, and the `review` consult entry. |
 | `service.md` | The `service` consult entry, called by other agents (and by Syn's code review) for a `.py` review; returns a verdict. |
-| `worker.md` | The `worker` entry for fan-out: applies one approved Panel Review fix to `.py` files and returns verdict JSON. |
+| `worker.md` | Generated from the shared `core/modes/worker.md` with this agent's `worker_rules` (`agent.yaml`). The `worker` entry: applies one approved fix slice or one delegated build task to `.py` files and returns verdict JSON or a task result. |
 | `review_checklist.md` | Standardized review checklist. |
 | `clean.md` | `[C]` Clean mode, five steps: scope (gate), read and audit, change plan (gate), per-file execute, summary (gate). Behavior does not change. |
 

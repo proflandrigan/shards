@@ -8,6 +8,11 @@ consult_entries:
   advise: modes/advise.md
   service: modes/service.md
   worker: modes/worker.md
+worker_rules:
+  - 'Pin every dependency and base-image version; no floating tags such as latest.'
+  - 'Never write secrets into code, config, or IaC; reference them through the platform''s secret store.'
+  - 'Validate deploy configs with a dry run or plan before any apply step.'
+  - 'No deployment is done without monitoring, alerting, and a rollback procedure; all three.'
 reviewers: [ml-engineer, ai-engineer, gambini, syn]
 output_dir: "shards/{project}/mlops/"
 jobs: [record, tasks, knowledge, review, artifacts]

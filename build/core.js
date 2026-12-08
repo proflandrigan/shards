@@ -23,6 +23,23 @@ function label(file) {
   return rel.startsWith('..') || path.isAbsolute(rel) ? file : rel.split(path.sep).join('/');
 }
 
+// Shared worker entry (core/modes/worker.md): one template for every specialist's worker entry. Placeholders:
+// {{AGENT_ID}}, {{AGENT_NAME}} (display_name) and {{WORKER_RULES}} (agent.yaml worker_rules, one bullet each).
+const SHARED_WORKER = 'modes/worker.md';
+
+function renderSharedWorker(template, id, doc) {
+  const rules = doc.worker_rules.map((r) => `- ${String(r).trim()}`).join('\n');
+  return template.split('{{AGENT_ID}}').join(id)
+    .split('{{AGENT_NAME}}').join(doc.display_name || id)
+    .split('{{WORKER_RULES}}').join(rules);
+}
+
+// Source text of an agent file: the generated text when it has one, else the file on disk.
+function agentSource(agent, rel) {
+  if (agent.generated && Object.prototype.hasOwnProperty.call(agent.generated, rel)) return agent.generated[rel];
+  return fs.readFileSync(path.join(agent.dir, rel), 'utf8');
+}
+
 function loadCore(coreDir) {
   const errors = [];
   const agentsDir = path.join(coreDir, 'agents');
@@ -42,19 +59,39 @@ function loadCore(coreDir) {
     const id = msg.split(':')[0];
     errors.push(`${label(path.join(agentsDir, id, 'agent.yaml'))}:1: ${msg.slice(id.length + 1).trim()}`);
   }
+  const sharedWorkerPath = path.join(coreDir, SHARED_WORKER);
+  const sharedWorker = fs.existsSync(sharedWorkerPath) ? fs.readFileSync(sharedWorkerPath, 'utf8') : null;
   for (const a of good) {
     const dir = path.join(agentsDir, a.dir);
     const doc = a.doc || {};
-    for (const [entry, rel] of Object.entries(doc.consult_entries || {})) {
-      if (!fs.existsSync(path.join(dir, rel))) {
-        errors.push(`${label(path.join(dir, 'agent.yaml'))}:1: consult entry '${entry}' file '${rel}' does not exist`);
+    const yamlLabel = label(path.join(dir, 'agent.yaml'));
+    const files = walk(dir).filter((f) => f !== 'agent.yaml');
+    // Source text for files that have no copy on disk: the worker entry renders from the shared template.
+    const generated = {};
+    const workerRel = (doc.consult_entries || {}).worker;
+    const hasRules = Array.isArray(doc.worker_rules) && doc.worker_rules.length > 0;
+    if (sharedWorker && workerRel) {
+      if (files.includes(workerRel)) {
+        errors.push(`${label(path.join(dir, workerRel))}:1: agent '${a.dir}' has its own ${workerRel}; worker entries render from the shared ${label(sharedWorkerPath)}, so delete this file and put its specialist rules in worker_rules in agent.yaml`);
+      } else if (!hasRules) {
+        errors.push(`${yamlLabel}:1: consult entry 'worker' renders from the shared ${label(sharedWorkerPath)} and needs a non-empty worker_rules list`);
+      } else {
+        generated[workerRel] = renderSharedWorker(sharedWorker, a.dir, doc);
+        files.push(workerRel);
+        files.sort((x, y) => (x < y ? -1 : 1));
       }
     }
-    agents.set(a.dir, { id: a.dir, doc, dir, files: walk(dir).filter((f) => f !== 'agent.yaml') });
+    if (hasRules && !workerRel) errors.push(`${yamlLabel}:1: worker_rules is set but consult_entries has no worker entry`);
+    for (const [entry, rel] of Object.entries(doc.consult_entries || {})) {
+      if (!generated[rel] && !files.includes(rel) && !fs.existsSync(path.join(dir, rel))) {
+        errors.push(`${yamlLabel}:1: consult entry '${entry}' file '${rel}' does not exist`);
+      }
+    }
+    agents.set(a.dir, { id: a.dir, doc, dir, files, generated });
   }
   const protocols = new Set(walk(path.join(coreDir, 'protocols')));
   const templates = new Set(walk(path.join(coreDir, 'templates')));
   return { coreDir, agents, protocols, templates, errors };
 }
 
-module.exports = { loadCore, walk, label };
+module.exports = { loadCore, walk, label, agentSource, renderSharedWorker, SHARED_WORKER };

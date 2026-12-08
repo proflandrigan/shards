@@ -54,8 +54,11 @@ function lintNesting(core, opts = {}) {
   const loaded = typeof core === 'string' ? loadCore(core) : core;
   const reported = new Set();
   const cache = new Map();
+  // Generated agent files (the shared worker entry) have no copy on disk: scan their generated text.
+  const generated = new Map();
+  for (const a of loaded.agents.values()) for (const [rel, text] of Object.entries(a.generated || {})) generated.set(path.join(a.dir, rel), text);
   const read = (f) => {
-    if (!cache.has(f)) cache.set(f, fs.existsSync(f) ? scan(f, fs.readFileSync(f, 'utf8')) : []);
+    if (!cache.has(f)) cache.set(f, generated.has(f) ? scan(f, generated.get(f)) : fs.existsSync(f) ? scan(f, fs.readFileSync(f, 'utf8')) : []);
     return cache.get(f);
   };
 

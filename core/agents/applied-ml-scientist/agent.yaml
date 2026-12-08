@@ -7,6 +7,11 @@ consult_entries:
   review: modes/review.md
   advise: modes/advise.md
   worker: modes/worker.md
+worker_rules:
+  - 'State the research question as a falsifiable claim with its metric and scope before building.'
+  - 'Run trivial and strong baselines on the same evaluation splits used for the novel method.'
+  - 'Isolate each claimed source of improvement with an ablation run; keep baseline and ablation configs on disk.'
+  - 'Make runs reproducible: fixed seeds, recorded configs, and results written to files.'
 reviewers: [researcher, deep-learning-engineer, backend-engineer, data-modeller, statistician, gambini, syn]
 output_dir: "shards/{project}/"
 jobs: [record, tasks, knowledge, review, artifacts]

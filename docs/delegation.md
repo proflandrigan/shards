@@ -13,6 +13,7 @@ The lead owns the plan. A worker's `deviations` do not change anything by themse
 | `core/schema/tasks.schema.json` | Manifest schema (`<output_dir>/tasks.yaml`). |
 | `core/schema/task-result.schema.json` | Worker result schema. |
 | `core/protocols/worker_contract.md` | Worker rules and result format. |
+| `core/modes/worker.md` | Shared worker entry template, rendered per agent with its `worker_rules` from `agent.yaml` (`build/core.js`); emitted at `content/agents/<id>/modes/worker.md`, the path `task_dispatch` cards point at. |
 | `core/protocols/plan_drift.md` | Lead-side amendment procedure. |
 | `runtime/tasks/index.js` | Manifest validation, per-session task state, `TASKS.md` mirror. |
 | `runtime/tools/tasks_set.js` | Tool `tasks_set`. |

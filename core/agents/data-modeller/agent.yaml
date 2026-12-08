@@ -8,6 +8,11 @@ consult_entries:
   advise: modes/advise.md
   service: modes/service.md
   worker: modes/worker.md
+worker_rules:
+  - 'Declare one grain per entity before writing any DDL or dbt model, and state it in the model header.'
+  - 'Give every relationship an explicit cardinality; resolve M:M relationships through a bridge entity.'
+  - 'Name the PK and FK sides and check key uniqueness and nulls against the source before accepting a key design.'
+  - 'For any change to a conformed dimension, list the downstream models it affects.'
 reviewers: [analytics-engineer, data-engineer, data-analyst, gambini, syn]
 output_dir: "shards/{project}/"
 jobs: [record, tasks, knowledge, review, artifacts]

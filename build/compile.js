@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const YAML = require('yaml');
-const { loadCore, label } = require('./core');
+const { loadCore, label, agentSource } = require('./core');
 const { expandText } = require('./macros');
 const { resolveMacro, fileContext } = require('./resolve');
 const { render, TARGETS } = require('./render');
@@ -28,6 +28,15 @@ function splitFrontmatter(text) {
   return { meta, body: text.slice(m[0].length), fmLines: m[0].split('\n').length - 1, raw: m[1] };
 }
 
+// True when abs is an agent file generated at build time (the shared worker entry): it has no copy on disk,
+// but the rendered output holds it at the same path, so links to it are valid.
+function isGenerated(core, abs) {
+  for (const a of core.agents.values()) {
+    for (const rel of Object.keys(a.generated || {})) if (path.join(a.dir, rel) === abs) return true;
+  }
+  return false;
+}
+
 // Renders one source file. rel is posix path relative to coreDir.
 const GATE_ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*-phase-\d+(-\d+)?(\.[a-z0-9]+(-[a-z0-9]+)*)?$/;
 
@@ -49,7 +58,8 @@ function processFile(core, rel, text, { target, strict }) {
         const t = m[1];
         if (/^(https?:|mailto:|#|\/)/.test(t) || t.includes('{{')) continue;
         const p = t.split('#')[0];
-        if (p && !fs.existsSync(path.join(core.coreDir, path.dirname(rel), p))) add(i + 1, `broken link '${t}'`);
+        const target = path.join(core.coreDir, path.dirname(rel), p);
+        if (p && !fs.existsSync(target) && !isGenerated(core, target)) add(i + 1, `broken link '${t}'`);
       }
     }
     if (strict) for (const [re, what] of STRICT_PATTERNS) if (re.test(ln)) add(i + 1, `--strict: legacy ${what}`);
@@ -82,10 +92,10 @@ function compile({ target, coreDir = path.join(ROOT, 'core'), outDir, dev = fals
   const personas = new Map();
   const agentBodies = new Map();
 
-  const handle = (rel, outRel) => {
+  const handle = (rel, outRel, source) => {
     const full = path.join(coreDir, rel);
     if (!rel.endsWith('.md')) { rendered.set(outRel, fs.readFileSync(full)); return null; }
-    const src = fs.readFileSync(full, 'utf8');
+    const src = source !== undefined ? source : fs.readFileSync(full, 'utf8');
     const r = processFile(core, rel, src, { target, strict });
     errors.push(...r.errors);
     const sp = splitFrontmatter(r.text);
@@ -97,7 +107,7 @@ function compile({ target, coreDir = path.join(ROOT, 'core'), outDir, dev = fals
 
   for (const [id, a] of core.agents) {
     for (const f of a.files) {
-      const res = handle(`agents/${id}/${f}`, `content/agents/${id}/${f}`);
+      const res = handle(`agents/${id}/${f}`, `content/agents/${id}/${f}`, f.endsWith('.md') ? agentSource(a, f) : undefined);
       if (f === 'AGENT.md' && res) { agentBodies.set(id, res); personas.set(id, res.body); }
     }
   }

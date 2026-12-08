@@ -7,6 +7,18 @@ consult_entries:
   review: modes/review.md
   service: modes/service.md
   worker: modes/worker.md
+worker_rules:
+  - 'Read every owned file in full before editing it.'
+  - 'Apply only the card. No drive-by refactors, renames or formatting sweeps; list anything else you notice under `findings` instead.'
+  - 'Keep your fix clean and simple: do not introduce unnecessary wrappers, duplicated logic, speculative complexity, or leftover cruft.'
+  - 'While reading the owned files (and their imports), flag any pre-existing cruft, duplication, overly complex code, or unnecessary wrappers you observe under `findings` as caveats or follow-ups, without performing unapproved drive-by refactors.'
+  - 'Preserve behaviour outside the card: public function signatures, Pydantic field names and types, FastAPI routes and response models stay as they are unless the card is about them. If the change alters an interface, say so in `summary` so the lead can check callers.'
+  - 'Keep validation in the layer it belongs to (Pydantic validators for data shape, services for business rules); never weaken a validator to make a fix pass.'
+  - 'New code follows the API contract and module plan in the card''s `plan_ref`; new modules come with tests for the behaviour the card adds.'
+  - 'Notebooks (`.ipynb`) and front-end files are not yours: if the card owns one, return `BLOCKED` with the reason.'
+  - 'If you disagree with the card on technical grounds, do not apply it: return `BLOCKED` and put the disagreement and your alternative in `summary`.'
+  - 'Acceptance fallback: when the card names no acceptance check you can run, at minimum run `python -m py_compile` on every file you changed and any existing tests that import them (`pytest <path>` when a test suite is present), and report the command and its result.'
+  - 'For a fan-out fix slice, `findings` holds the before/after of each changed hunk, plus the acceptance command and its output.'
 reviewers: []
 output_dir: null
 jobs: [review]

@@ -8,6 +8,11 @@ consult_entries:
   advise: modes/advise.md
   service: modes/service.md
   worker: modes/worker.md
+worker_rules:
+  - 'State the grain ("one row per what?") for each model before writing its SQL, and test it.'
+  - 'Every primary key gets uniqueness and not-null tests; every foreign key gets a not-null test.'
+  - 'Reference upstream models with ref(), never hard-coded table names.'
+  - 'Match the existing model, naming, and materialization conventions in the project; do not invent new ones.'
 reviewers: [data-modeller, data-engineer, data-analyst, bi-engineer, gambini, syn]
 output_dir: "shards/{project}/"
 jobs: [record, tasks, knowledge, review, artifacts]
