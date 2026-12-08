@@ -14,7 +14,7 @@ Node.js 18+. Run the suite with `npm test` (`vitest run`; `vitest.config.js` alr
 
 | Path | Purpose |
 |------|---------|
-| `core/agents/<id>/` | One directory per agent: `AGENT.md` (persona, Phase 0, rules), `agent.yaml` (role, activation modes, consult entries, reviewers, output_dir, jobs), `persona-summary.md`, `modes/` (variants such as review, service, experiment, research), `phases/` (or `phases_quick/` + `phases_deep/`) |
+| `core/agents/<id>/` | One directory per agent: `AGENT.md` (persona, Phase 0, rules), `agent.yaml` (role, activation modes, consult entries, worker_rules, reviewers, output_dir, jobs), `persona-summary.md`, `modes/` (variants such as review, service, experiment, research), `phases/` (or `phases_quick/` + `phases_deep/`) |
 | `core/modes/worker.md` | The one shared worker entry template; the build renders it per agent (to `content/agents/<id>/modes/worker.md`) with the agent's `display_name` and `worker_rules` from `agent.yaml` |
 | `core/protocols/*.md` | Shared protocols (behavioral rules, validation, swarm, diverge, delegated build, worker contract, plan drift, auto-verify, critic review, ...) |
 | `core/templates/` | Output templates with `{{PLACEHOLDER}}` tokens (`project-specs.md`, `project-plan.md`, reports, model card) |
