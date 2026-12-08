@@ -82,4 +82,4 @@ Nothing is published yet, so install from source: [Install](../01-getting-starte
 - [DIVERGE](../03-protocols/diverge.md): Syn Arbiter mode
 - [Decompose & Swarm](../03-protocols/swarm.md): parallel slices for large work
 - [Activation Modes](../03-protocols/activation-modes.md)
-- Source: `core/agents/syn/AGENT.md`, `core/agents/syn/agent.yaml`
+- Source: `core/agents/syn/AGENT.md` (core persona), `core/agents/syn/routing.md` (triage, read on demand), `core/agents/syn/delegation.md` (handoff and switching, read on demand), `core/agents/syn/agent.yaml`

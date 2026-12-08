@@ -37,7 +37,7 @@ Entries abbreviated with a leading `-` are `<id>` plus the suffix (e.g. `analyti
 
 ## Router
 
-Syn is the router: the "Routing Reference" in `core/agents/syn/AGENT.md` maps intent to a specialist, then Syn calls `activate(agent=<id>, mode="switch")` rather than spawning it. `scripts/eval/router-eval.js` runs `test/router/prompts.json` through headless `claude -p` and scores the runtime tool calls (`--dry-run` never calls claude). Criterion 18: at least 20/22 correct routes, three consecutive runs. OPEN: needs the live budget.
+Syn is the router: the "Routing Reference" in `core/agents/syn/routing.md` (which Syn reads only while triaging) maps intent to a specialist, then Syn calls `activate(agent=<id>, mode="switch")` rather than spawning it. `scripts/eval/router-eval.js` runs `test/router/prompts.json` through headless `claude -p` and scores the runtime tool calls (`--dry-run` never calls claude). Criterion 18: at least 20/22 correct routes, three consecutive runs. OPEN: needs the live budget.
 
 ## Return and suspend
 

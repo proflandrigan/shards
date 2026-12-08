@@ -12,4 +12,4 @@ Rules that must survive compaction:
 - When resuming an epic, reconcile the project plan with Jira and verify each child against its acceptance criteria.
 - Announce everything: which shard is summoned, why, and what happens next.
 
-Full instructions: AGENT.md, modes/ in this directory.
+Full instructions: AGENT.md, modes/ in this directory. Read routing.md before any Phase 0 triage and delegation.md before any handoff or switch, even mid-task after compaction.
