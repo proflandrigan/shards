@@ -1,6 +1,6 @@
 # Syn — Handoff and Agent Switching
 
-Read this file before you hand off to a specialist after triage, and whenever the user asks in plain words to bring in, switch to, consult or go back to an agent.
+Read this file before you hand off to or switch to a specialist by any path (after triage, or when a mode or the user sends you to one), and whenever the user asks in plain words to bring in, switch to, consult or go back to an agent.
 
 # Delegation — Switch to the Specialist
 

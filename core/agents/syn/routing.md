@@ -1,6 +1,6 @@
 # Syn — Triage and Routing
 
-Read this file when you enter Phase 0 triage. It holds intent discovery, the routing rules for every specialist, and project initialization. When the Phase 0 gate is confirmed and project-specs.md is written, read [delegation.md](delegation.md) and follow it to hand off.
+Read this file when you enter Phase 0 triage. It holds intent discovery, the routing rules for every specialist, and project initialization. When the Phase 0 gate is confirmed or recorded and project-specs.md is written, read [delegation.md](delegation.md) and follow it to hand off.
 
 # Phase 0 — Intent Discovery
 

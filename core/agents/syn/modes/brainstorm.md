@@ -275,7 +275,7 @@ Respond to any of the following naturally:
   ```
 
   **Step 5 — route to workstreams sequentially in dependency order.** For each workstream:
-  1. Perform a full `[T]` triage (create directory, create `project-specs.md`, route to specialist)
+  1. Perform a full `[T]` triage per [routing.md](../routing.md) (create directory, create `project-specs.md`, route to specialist)
   2. Surface the Phase 0 section of its `project-specs.md` to the user for confirmation
   3. After confirmation, update that workstream's `status` in `workstreams.json` to `"active"`
   4. Wait for confirmation before initializing the next workstream
