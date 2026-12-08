@@ -8,6 +8,9 @@ activation: [consult, switch]
 consult_entries:
   service: modes/service.md
   advise: modes/advise.md
+entry_descriptions:
+  service: 'check stats claims follow from evidence; verdict'
+  advise: 'answer a statistical question; ends with verdict'
 reviewers: []
 output_dir: null
 jobs: [review]

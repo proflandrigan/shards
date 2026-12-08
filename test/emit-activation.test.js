@@ -96,6 +96,29 @@ describe('E5.3 native subagents', () => {
     const all = ls(path.join(co, 'content/agents')).map((d) => fs.readdirSync(path.join(co, 'content/agents', d), { recursive: true }).filter((f) => f.endsWith('.md')).map((f) => read(co, 'content/agents', d, f)).join('\n')).join('\n');
     expect(all).toMatch(/run the `[a-z-]+-[a-z_]+` subagent by name/);
   });
+  it('base entry keeps the full description; extra entries get a short one', () => {
+    for (const a of consulting) {
+      const head = read(co, 'agents', `${a.id}.md`).split('---')[1];
+      expect(YAML.parse(head).description).toBe(a.y.description);
+      const name = a.y.display_name || a.id;
+      for (const e of Object.keys(a.y.consult_entries || {})) {
+        const d = YAML.parse(read(co, 'agents', `${a.id}-${e}.md`).split('---')[1]).description;
+        expect(d.startsWith(`${name} ${e} entry: `)).toBe(true);
+        expect(d.length).toBeLessThan(100);
+        const own = (a.y.entry_descriptions || {})[e];
+        if (own) expect(d).toContain(own);
+      }
+    }
+    for (const f of ls(path.join(co, 'agents')).filter((x) => x.endsWith('-verify.md'))) {
+      const d = YAML.parse(read(co, 'agents', f).split('---')[1]).description;
+      expect(d).toMatch(/ verifier: writes and runs repro tests for review findings$/);
+      expect(d.length).toBeLessThan(100);
+    }
+  });
+  it('codex agent tomls carry the same short descriptions', () => {
+    const t = read(cx, '.codex/agents', 'ml-engineer-review.toml');
+    expect(t).toMatch(/^description = "ML Engineer review entry: /m);
+  });
   it('tools default is read-only when capabilities absent', () => {
     const o = tmpDir();
     const a = { id: 'z', dir: o, doc: { description: 'd', activation: ['consult'], consult_entries: { review: 'modes/review.md' } } };

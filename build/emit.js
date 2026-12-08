@@ -45,6 +45,21 @@ const VERIFY_TOOLS = ['Read', 'Write', 'Edit', 'Glob', 'Grep', 'Bash'];
 const mcpTools = (names) => names.map((n) => `${CLAUDE_TOOL_PREFIX}${n}`);
 const hasVerifier = (a) => !!((a.doc.consult_entries || {}).review || (a.doc.consult_entries || {}).service);
 
+// Short descriptions for the extra subagent entries; the full agent description stays on the base entry only.
+const ENTRY_DEFAULTS = {
+  review: 'reviews work in its domain and returns a verdict',
+  advise: 'advice on options and trade-offs, no build',
+  service: 'answers one review question and returns a verdict',
+  worker: 'executes one task card in a delegated build',
+  code_review: 'reviews a code change and returns a verdict',
+  design_review: 'reviews a design document before approval',
+  final_review: 'final review of a finished project',
+  arbiter: 'compares branch results and picks a winner',
+};
+const displayName = (a) => (a.doc && a.doc.display_name) || a.id;
+const entryDescription = (a, entry) => `${displayName(a)} ${entry} entry: ${((a.doc.entry_descriptions || {})[entry]) || ENTRY_DEFAULTS[entry] || 'consult entry'}`;
+const verifierDescription = (a) => `${displayName(a)} verifier: writes and runs repro tests for review findings`;
+
 // E5.3: one subagent prompt per consult entry (plus a general one).
 function entryPrompt(a, entry, rendered) {
   const summary = readSummary(a) || a.doc.description;
@@ -142,11 +157,11 @@ function emitTarget({ target, core, rendered, agentBodies, report, dev, outDir, 
     const subs = [{ name: id, description, prompt: generalPrompt(a, target, optIn && id === 'syn'), main: id === 'syn', tools: general }];
     for (const entry of Object.keys(a.doc.consult_entries || {}).sort()) {
       const workerTools = entry === 'worker' && target === 'claude' ? [...entryTools, ...mcpTools(WORKER_MCP_TOOLS)] : entryTools;
-      subs.push({ name: `${id}-${entry}`, description: `${description} (consult entry: ${entry})`, prompt: entryPrompt(a, entry, rendered), tools: workerTools });
+      subs.push({ name: `${id}-${entry}`, description: entryDescription(a, entry), prompt: entryPrompt(a, entry, rendered), tools: workerTools });
     }
     if (hasVerifier(a)) {
       const verifyTools = target === 'claude' ? [...VERIFY_TOOLS, ...mcpTools(WORKER_MCP_TOOLS)] : [];
-      subs.push({ name: `${id}-verify`, description: `${description} (verifier: writes and runs repro tests for review findings)`, prompt: verifyPrompt(a, rendered), tools: verifyTools });
+      subs.push({ name: `${id}-verify`, description: verifierDescription(a), prompt: verifyPrompt(a, rendered), tools: verifyTools });
     }
     for (const s of subs) {
       if (target === 'claude') {

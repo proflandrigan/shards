@@ -8,6 +8,11 @@ consult_entries:
   advise: modes/advise.md
   service: modes/service.md
   worker: modes/worker.md
+entry_descriptions:
+  review: 'review an existing ML system or pipeline; returns verdict'
+  advise: 'advise on ML options and trade-offs; no build'
+  service: 'review Jupyter notebooks for a model project; verdict'
+  worker: 'execute one ML task card in a delegated build'
 worker_rules:
   - 'Baseline first: train a simple model and record its metric before trying anything more complex.'
   - 'Feature parity: training and inference feature sets must match exactly in names and types.'

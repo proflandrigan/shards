@@ -7,6 +7,10 @@ consult_entries:
   review: modes/review.md
   advise: modes/advise.md
   worker: modes/worker.md
+entry_descriptions:
+  review: 'review an ad hoc analysis, SQL or report; returns findings'
+  advise: 'discuss ad hoc analysis approach options; no build'
+  worker: 'execute one ad hoc SQL analysis task card in a build'
 worker_rules:
   - 'Save every query to a named file (`<name>.sql` at the `## Placement` target, default `shards/<project_name>/queries/`), not only in the transcript.'
   - 'Reconcile row counts and totals: breakdowns must sum to the aggregate, or the gap must be explained.'

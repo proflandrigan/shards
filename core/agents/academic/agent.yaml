@@ -5,6 +5,8 @@ role: reviewer
 activation: [consult, switch]
 consult_entries:
   service: modes/service.md
+entry_descriptions:
+  service: 'review safety, ethics and efficacy of an approach'
 reviewers: []
 output_dir: "shards/academic_reports/"
 jobs: [review]

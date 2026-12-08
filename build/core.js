@@ -87,6 +87,11 @@ function loadCore(coreDir) {
         errors.push(`${yamlLabel}:1: consult entry '${entry}' file '${rel}' does not exist`);
       }
     }
+    for (const entry of Object.keys(doc.entry_descriptions || {})) {
+      if (!Object.prototype.hasOwnProperty.call(doc.consult_entries || {}, entry)) {
+        errors.push(`${yamlLabel}:1: entry_descriptions has '${entry}' but consult_entries has no '${entry}' entry`);
+      }
+    }
     agents.set(a.dir, { id: a.dir, doc, dir, files, generated });
   }
   const protocols = new Set(walk(path.join(coreDir, 'protocols')));

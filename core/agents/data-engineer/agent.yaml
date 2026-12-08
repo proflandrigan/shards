@@ -7,6 +7,10 @@ consult_entries:
   review: modes/review.md
   advise: modes/advise.md
   worker: modes/worker.md
+entry_descriptions:
+  review: 'review a pipeline, dbt layer or data infra; returns findings'
+  advise: 'discuss pipeline and infrastructure design trade-offs'
+  worker: 'execute one pipeline or staging task card in a build'
 worker_rules:
   - 'Give every model a `.yml` schema file with uniqueness and not-null tests on its primary key.'
   - 'For incremental models, check that a full refresh and an incremental run produce the same row count and key checksum.'

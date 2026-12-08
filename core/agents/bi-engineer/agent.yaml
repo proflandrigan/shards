@@ -7,6 +7,10 @@ consult_entries:
   review: modes/review.md
   advise: modes/advise.md
   worker: modes/worker.md
+entry_descriptions:
+  review: 'review a dashboard or visualization; returns findings'
+  advise: 'discuss dashboard and chart design or tool options'
+  worker: 'execute one dashboard or chart task card in a build'
 worker_rules:
   - 'Spot-check at least one visible data point per chart against its source query result before handing off.'
   - 'Use zero-based or explicitly labelled axes; push back on any chart that would misrepresent the data.'

@@ -7,6 +7,10 @@ consult_entries:
   review: modes/review.md
   service: modes/service.md
   worker: modes/worker.md
+entry_descriptions:
+  review: 'review Python .py files for production readiness'
+  service: 'per-file .py review, or a PM workstream pre-check'
+  worker: 'execute one Python service task card in a build'
 worker_rules:
   - 'Read every owned file in full before editing it.'
   - 'Apply only the card. No drive-by refactors, renames or formatting sweeps; list anything else you notice under `findings` instead.'

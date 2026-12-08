@@ -8,6 +8,11 @@ consult_entries:
   advise: modes/advise.md
   service: modes/service.md
   worker: modes/worker.md
+entry_descriptions:
+  review: 'review a transformation layer or mart; returns findings'
+  advise: 'discuss transformation layer and mart design trade-offs'
+  service: 'explore, review or code-review SQL models for a caller'
+  worker: 'execute one dbt mart or SQL model task card in a build'
 worker_rules:
   - 'State the grain ("one row per what?") for each model before writing its SQL, and test it.'
   - 'Every primary key gets uniqueness and not-null tests; every foreign key gets a not-null test.'

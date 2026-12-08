@@ -7,6 +7,10 @@ consult_entries:
   review: modes/review.md
   advise: modes/advise.md
   worker: modes/worker.md
+entry_descriptions:
+  review: 'review ML methodology, framework or architecture; verdict'
+  advise: 'advise on ML methodology and framework design; no build'
+  worker: 'execute one ML research task card in a delegated build'
 worker_rules:
   - 'State the research question as a falsifiable claim with its metric and scope before building.'
   - 'Run trivial and strong baselines on the same evaluation splits used for the novel method.'
