@@ -8,7 +8,7 @@ consult_entries:
   service: modes/service.md
   worker: modes/worker.md
 entry_descriptions:
-  review: 'review Python .py files for production readiness'
+  review: 'review Python .py code for production; returns verdict'
   service: 'per-file .py review, or a PM workstream pre-check'
   worker: 'execute one Python service task card in a build'
 worker_rules:

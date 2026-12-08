@@ -8,7 +8,7 @@ consult_entries:
   advise: modes/advise.md
   worker: modes/worker.md
 entry_descriptions:
-  review: 'review a dashboard or visualization; returns findings'
+  review: 'review a dashboard or visualization; returns verdict'
   advise: 'discuss dashboard and chart design or tool options'
   worker: 'execute one dashboard or chart task card in a build'
 worker_rules:

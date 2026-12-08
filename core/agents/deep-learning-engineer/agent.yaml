@@ -8,7 +8,7 @@ consult_entries:
   advise: modes/advise.md
   worker: modes/worker.md
 entry_descriptions:
-  review: 'review a deep learning model or training setup; verdict'
+  review: 'review a DL model or training setup; returns verdict'
   advise: 'advise on architecture and training choices; no build'
   worker: 'execute one deep learning task card in a delegated build'
 worker_rules:

@@ -6,7 +6,7 @@ activation: [consult, switch]
 consult_entries:
   service: modes/service.md
 entry_descriptions:
-  service: 'review stats methodology and assumptions; verdict'
+  service: 'review stats methodology and assumptions; returns verdict'
 reviewers: []
 output_dir: "shards/academic_reports/"
 jobs: [review]

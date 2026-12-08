@@ -11,7 +11,7 @@ consult_entries:
 entry_descriptions:
   review: 'review an existing ML system or pipeline; returns verdict'
   advise: 'advise on ML options and trade-offs; no build'
-  service: 'review Jupyter notebooks for a model project; verdict'
+  service: 'review notebooks for a model project; returns verdict'
   worker: 'execute one ML task card in a delegated build'
 worker_rules:
   - 'Baseline first: train a simple model and record its metric before trying anything more complex.'

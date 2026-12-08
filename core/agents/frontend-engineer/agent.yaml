@@ -8,7 +8,7 @@ consult_entries:
   service: modes/service.md
   worker: modes/worker.md
 entry_descriptions:
-  review: 'review front-end code for a11y, UX and design fit'
+  review: 'review front-end code (a11y, UX, design); returns verdict'
   service: 'per-file front-end review, or a PM workstream pre-check'
   worker: 'execute one front-end task card in a delegated build'
 worker_rules:

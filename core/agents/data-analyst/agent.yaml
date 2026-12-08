@@ -8,7 +8,7 @@ consult_entries:
   advise: modes/advise.md
   worker: modes/worker.md
 entry_descriptions:
-  review: 'review an ad hoc analysis, SQL or report; returns findings'
+  review: 'review an ad hoc analysis, SQL or report; returns verdict'
   advise: 'discuss ad hoc analysis approach options; no build'
   worker: 'execute one ad hoc SQL analysis task card in a build'
 worker_rules:
