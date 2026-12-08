@@ -58,8 +58,8 @@ function processFile(core, rel, text, { target, strict }) {
         const t = m[1];
         if (/^(https?:|mailto:|#|\/)/.test(t) || t.includes('{{')) continue;
         const p = t.split('#')[0];
-        const target = path.join(core.coreDir, path.dirname(rel), p);
-        if (p && !fs.existsSync(target) && !isGenerated(core, target)) add(i + 1, `broken link '${t}'`);
+        const abs = path.join(core.coreDir, path.dirname(rel), p);
+        if (p && !fs.existsSync(abs) && !isGenerated(core, abs)) add(i + 1, `broken link '${t}'`);
       }
     }
     if (strict) for (const [re, what] of STRICT_PATTERNS) if (re.test(ln)) add(i + 1, `--strict: legacy ${what}`);

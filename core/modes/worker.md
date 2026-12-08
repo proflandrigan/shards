@@ -26,7 +26,7 @@ You are a worker subagent for the {{AGENT_NAME}}. A lead gave you ONE card: a de
 
 {{protocol validation}}
 
-Acceptance evidence: run the card's acceptance check and report the command and its real output. If this agent's directory has `modes/validation_checklist.md`, read it only for the checks that apply to your card's artifacts; its evidence rows belong to the lead's `## Validation` section, and for you the evidence is the acceptance check output.
+Acceptance evidence: run the card's acceptance check and report the command and its real output. If `validation_checklist.md` sits next to this file (`agents/{{AGENT_ID}}/modes/validation_checklist.md`), read it only for the checks that apply to your card's artifacts; its evidence rows belong to the lead's `## Validation` section, and for you the evidence is the acceptance check output.
 
 ## Return
 
