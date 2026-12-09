@@ -7,6 +7,8 @@ role: reviewer
 activation: [consult, switch]
 consult_entries:
   advise: modes/critique.md
+entry_descriptions:
+  advise: 'critique a plan before sign-off; advisory, no verdict'
 reviewers: []
 output_dir: null
 jobs: [review]

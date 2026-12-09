@@ -8,6 +8,11 @@ consult_entries:
   advise: modes/advise.md
   service: modes/service.md
   worker: modes/worker.md
+entry_descriptions:
+  review: 'review a data model or schema design; returns verdict'
+  advise: 'discuss data modeling and schema design trade-offs'
+  service: 'explore data or check joins, grain and fan-out for a caller'
+  worker: 'execute one data model design task card in a build'
 worker_rules:
   - 'Declare one grain per entity before writing any DDL or dbt model, and state it in the model header.'
   - 'Give every relationship an explicit cardinality; resolve M:M relationships through a bridge entity.'

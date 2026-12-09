@@ -8,6 +8,11 @@ consult_entries:
   advise: modes/advise.md
   service: modes/service.md
   worker: modes/worker.md
+entry_descriptions:
+  review: 'review ML deploy, pipeline or monitoring; returns verdict'
+  advise: 'advise on MLOps design and tooling options; no build'
+  service: 'review config and infra files for a caller; no fixes'
+  worker: 'execute one MLOps task card in a delegated build'
 worker_rules:
   - 'Pin every dependency and base-image version; no floating tags such as latest.'
   - 'Never write secrets into code, config, or IaC; reference them through the platform''s secret store.'

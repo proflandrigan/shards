@@ -83,6 +83,20 @@ describe('compile fixture core', () => {
     const r = compile({ bundleDeps: false, target: 'claude', coreDir: core, outDir: tmpDir() });
     expect(r.errors.join('\n')).toMatch(/agent\.yaml:1: consult entry 'review' file 'modes\/review.md' does not exist/);
   });
+  const alphaYaml = (extra) =>
+    'id: alpha\ndisplay_name: "alpha"\ndescription: "Agent alpha."\nrole: specialist\nactivation: [switch, consult, fanout_worker]\nconsult_entries:\n  review: modes/review.md\n  worker: modes/worker.md\n' +
+    extra +
+    'capabilities: [read, write, delegate]\nreviewers: []\noutput_dir: "alpha/{project}/"\njobs: [record]\n';
+  it('accepts entry_descriptions for declared consult entries', () => {
+    const core = makeCore({ 'agents/alpha/agent.yaml': alphaYaml('entry_descriptions:\n  review: review a change\n') });
+    const r = compile({ bundleDeps: false, target: 'claude', coreDir: core, outDir: tmpDir() });
+    expect(r.errors).toEqual([]);
+  });
+  it('rejects entry_descriptions for an undeclared entry', () => {
+    const core = makeCore({ 'agents/alpha/agent.yaml': alphaYaml('entry_descriptions:\n  advise: x\n') });
+    const r = compile({ bundleDeps: false, target: 'claude', coreDir: core, outDir: tmpDir() });
+    expect(r.errors.join('\n')).toMatch(/entry_descriptions has 'advise' but consult_entries has no 'advise' entry/);
+  });
   it('rejects unknown target', () => {
     expect(compile({ bundleDeps: false, target: 'x', outDir: tmpDir() }).errors[0]).toMatch(/unknown target/);
   });

@@ -7,6 +7,10 @@ consult_entries:
   design_review: modes/design_review.md
   final_review: modes/final_review.md
   arbiter: modes/arbiter.md
+entry_descriptions:
+  design_review: 'review a PM-mode design.md for gaps; returns verdict'
+  final_review: 'final-review project specs; returns verdict'
+  arbiter: 'compare Time-Travel or AR branches; advisory pick'
 reviewers: [data-analyst, data-scientist, data-engineer, data-modeller, analytics-engineer, bi-engineer, ml-engineer, ai-engineer, mlops-engineer, applied-ml-scientist, backend-engineer, frontend-engineer, deep-learning-engineer, researcher, statistician, academic, gambini]
 output_dir: null
 jobs: [record, tasks, knowledge, review, artifacts, presentation]

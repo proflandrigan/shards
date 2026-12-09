@@ -8,6 +8,11 @@ consult_entries:
   advise: modes/advise.md
   service: modes/service.md
   worker: modes/worker.md
+entry_descriptions:
+  review: 'review an existing analysis or model; returns verdict'
+  advise: 'discuss analysis or modeling approach options; no build'
+  service: 'review notebooks for an analysis project; returns verdict'
+  worker: 'execute one notebook or analysis task card in a build'
 worker_rules:
   - 'Fix the train/test split before any feature engineering; fit imputers and scalers on training data only.'
   - 'No leakage: no feature may use data from after the prediction point or derive from the target.'

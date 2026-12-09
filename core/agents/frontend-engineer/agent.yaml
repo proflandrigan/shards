@@ -7,6 +7,10 @@ consult_entries:
   review: modes/review.md
   service: modes/service.md
   worker: modes/worker.md
+entry_descriptions:
+  review: 'review front-end code (a11y, UX, design); returns verdict'
+  service: 'per-file front-end review, or a PM workstream pre-check'
+  worker: 'execute one front-end task card in a delegated build'
 worker_rules:
   - 'Read every owned file in full before editing it; also read the design-system sources the files use (shared components, tokens, theme) so new UI matches them.'
   - 'Apply only the card. No drive-by refactors, renames or formatting sweeps; list anything else you notice under `findings` instead.'
