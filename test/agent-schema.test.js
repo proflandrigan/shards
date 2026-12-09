@@ -66,4 +66,15 @@ describe('agent.yaml schema', () => {
       'frontend-engineer', 'ml-engineer', 'mlops-engineer',
     ]);
   });
+
+  it('limits entry_descriptions to known entry keys and 1-60 character strings', () => {
+    const ok = clone(byId('data-analyst').doc);
+    ok.entry_descriptions = { review: 'x'.repeat(60) };
+    expect(check(ok)).toEqual([]);
+    for (const bad of [{ review: 'x'.repeat(61) }, { review: '' }, { review: 42 }, { bogus: 'x' }]) {
+      const doc = clone(byId('data-analyst').doc);
+      doc.entry_descriptions = bad;
+      expect(check(doc).length).toBeGreaterThan(0);
+    }
+  });
 });
