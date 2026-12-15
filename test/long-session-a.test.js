@@ -289,8 +289,8 @@ describe('3. interrupts, tool-only turns and casual replies', () => {
     expect(prompts().map((p) => p.text)).toEqual(['hmm', 'thanks', 'ok']);
     expect(G.getGate(sess(), id).history).toHaveLength(1);
     expect(st.read('confirm').used || {}).toEqual({});
-    // agent relays a later message, an invented one, or blank: refused, state unchanged
-    const r1 = await call('gate_confirm', { id, decision: 'confirmed', user_reply: 'thanks' });
+    // agent relays a partial message, an invented one, or blank: refused, state unchanged
+    const r1 = await call('gate_confirm', { id, decision: 'confirmed', user_reply: 'thank' });
     expect(r1.isError).toBe(true);
     expect(text(r1)).toContain('shards cannot confirm on your behalf');
     const r2 = await call('gate_confirm', { id, decision: 'confirmed', user_reply: 'yes, proceed' });
@@ -314,14 +314,16 @@ describe('3. interrupts, tool-only turns and casual replies', () => {
     audit();
   });
 
-  it('interrupt: a mid-gate message moves the first-message window; re-request re-marks it, then a fresh reply confirms', async () => {
+  it('interrupt: three messages exhaust the reply window; re-request re-marks it, then a fresh reply confirms', async () => {
     await sw('data-analyst');
     const id = 'data-analyst-phase-1';
     await req(id);
     await say('wait, hold on, what about nulls?'); // interrupt
+    await say('how many?');
+    await say('show me an example');
     await say('ok fine');
     const late = await call('gate_confirm', { id, decision: 'confirmed', user_reply: 'ok fine' });
-    expect(late.isError).toBe(true); // not the first message after the request
+    expect(late.isError).toBe(true); // fourth message after the request
     expect(status(id)).toBe('pending');
     // agent answers the interrupt and re-surfaces the gate: idempotent open, mark moves past the chatter
     expect((await req(id)).result).toBe('already_pending');
@@ -505,13 +507,11 @@ describe('5. frame suspend / resume and nested frames', () => {
     expect((await call('return', {})).isError).toBeFalsy();
     expect(frames().map((f) => f.agent)).toEqual(['syn', 'data-analyst']);
     expect(denied(await pre('Write', W('n')))).toBe(true);
-    // 'child ok' (consumed by the child gate) is the first message after the parent's mark, so a fresh
-    // reply is not first: refused. Re-surfacing the parent gate moves the mark and a fresh reply confirms.
-    await say('parent two is fine');
-    expect((await call('gate_confirm', { id: p2, decision: 'confirmed', user_reply: 'parent two is fine' })).isError).toBe(true);
+    // The child consumed its own reply. A fresh parent reply still fits the window.
+    expect((await call('gate_confirm', { id: p2, decision: 'confirmed', user_reply: 'child ok' })).isError).toBe(true);
     expect(status(p2)).toBe('pending');
-    expect((await req(p2, 'phase', 2)).result).toBe('already_pending');
-    await humanConfirm(p2, 'parent two really is fine');
+    await probeReadOnly();
+    await humanConfirm(p2, 'parent two is fine');
     expect(status(p2)).toBe('confirmed');
     audit();
   });

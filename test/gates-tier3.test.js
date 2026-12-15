@@ -44,6 +44,16 @@ describe('tier 3 chat reply', () => {
     expect(g.status).toBe('changes_requested');
     expect(g.note).toBe('yes but change X');
   });
+  it('does not repeat an old change request after a bare approval', async () => {
+    await open('g1');
+    await say('revise the plan');
+    await confirm('g1', 'revise the plan', 'changes_requested');
+    await open('g1');
+    await say('approved');
+    const r = await confirm('g1', 'approved');
+    expect(r.entry.status).toBe('confirmed');
+    expect(r.entry.note).toBeUndefined();
+  });
   it('accepts whitespace/NFC-different equal text', async () => {
     await open('g1');
     await say('café   ok\n\n go');
@@ -60,17 +70,55 @@ describe('tier 3 chat reply', () => {
     expect(r.ok).toBe(false);
     expect(G.getGate(sess(), 'g1').status).toBe('pending');
   });
-  it('refuses partial message', async () => {
+  it.each([
+    ['approved, but rename X', 'but rename X'],
+    ['Approved — also run smoke tests', 'also run smoke tests'],
+    ['approved. question: why?', 'question: why?'],
+    ['approve F1–F4, skip F5', 'F1–F4, skip F5'],
+  ])('preserves approval and follow-up for %s', async (reply, note) => {
     await open('g1');
-    await say('looks good but wait');
-    expect((await confirm('g1', 'looks good')).ok).toBe(false);
+    await say(reply);
+    await confirm('g1', reply);
+    expect(G.getGate(sess(), 'g1')).toMatchObject({ status: 'confirmed', reply, note });
   });
-  it('refuses a later unrelated message match (not the first after hwm)', async () => {
+  it.each(['approved', 'rename X'])('diagnoses a partial relay without quoting the reply: %s', async (part) => {
     await open('g1');
-    await say('what is the weather');
+    const reply = 'approved, rename X please';
+    await say(reply);
+    const r = await confirm('g1', part);
+    expect(r.reason).toContain('only part');
+    expect(r.refusal).not.toContain('rename X');
+    expect((await confirm('g1', reply)).ok).toBe(true);
+  });
+  it('counts three human messages, skipping notifications and keeping suspension strict', async () => {
+    await open('g1');
+    await say('why?');
+    await say('<task-notification>done</task-notification>');
+    await say('park it');
+    expect((await T3.suspendByReply(sess(), { id: 'g1', user_reply: 'park it' })).ok).toBe(false);
     await say('approved');
-    expect((await confirm('g1', 'approved')).ok).toBe(false);
+    expect((await confirm('g1', 'approved')).entry.proof.prompt_id).toBe(4);
+  });
+  it('uses a distinct matching prompt for repeated approvals', async () => {
+    await open('g1'); await open('g2', frame('f2'));
+    await say('yes'); await say('yes');
+    expect((await confirm('g1', 'yes')).entry.proof.prompt_id).toBe(1);
+    expect((await confirm('g2', 'yes')).entry.proof.prompt_id).toBe(2);
+  });
+  it.each(['not approved', 'approved? no, wait'])('never infers approval from %s', async (reply) => {
+    await open('g1');
+    await say(reply);
     expect(G.getGate(sess(), 'g1').status).toBe('pending');
+    const r = await confirm('g1', reply, 'changes_requested');
+    expect(r.entry.status).toBe('changes_requested');
+    expect(r.warning).toBeUndefined();
+  });
+  it.each([['not approved', 'confirmed'], ['approved', 'changes_requested']])('only advises on a conflicting decision for %s', async (reply, decision) => {
+    await open('g1');
+    await say(reply);
+    const r = await confirm('g1', reply, decision);
+    expect(r.warning).toContain('Re-check');
+    expect(r.entry.status).toBe(decision);
   });
   it('ignores messages before the request', async () => {
     await say('approved');
@@ -138,8 +186,11 @@ describe('tier 3 chat reply', () => {
     const bad = await reg.call('gate_confirm', { id: 'g1', decision: 'confirmed', user_reply: 'yes' }, ctx);
     expect(bad.isError).toBe(true);
     expect(bad.content[1].text.startsWith(T3.FIXED_REFUSAL)).toBe(true);
-    await say('yes');
-    const good = await reg.call('gate_confirm', { id: 'g1', decision: 'confirmed', user_reply: 'yes' }, ctx);
+    const reply = 'yes, run smoke tests';
+    await say(reply);
+    const good = await reg.call('gate_confirm', { id: 'g1', decision: 'confirmed', user_reply: reply }, ctx);
+    expect(good.content[1].text).toContain('Handle the follow-up');
+    expect(good.content[1].text).toContain('run smoke tests');
     expect(good.isError).toBeFalsy();
     expect(G.getGate({ root, sessionKey: 'a', state }, 'g1').status).toBe('confirmed');
   });
@@ -194,7 +245,7 @@ describe('tier 3 with host envelopes in the prompt log (issue #105)', () => {
     await say('what does the amendment change?');
     const r = await confirm('g1', 'approved');
     expect(r.ok).toBe(false);
-    expect(r.reason).toMatch(/first message since gate g1 was requested is not the text you relayed/);
+    expect(r.reason).toMatch(/no matching reply.*gate g1/);
     expect(r.refusal).not.toContain('what does the amendment change');
     await T3.markRequest(sess(), 'g1'); // what gate_request does for an already-pending gate
     await say(NOTE);

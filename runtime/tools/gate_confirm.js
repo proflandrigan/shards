@@ -7,7 +7,7 @@ const tier3 = require('../gates/tier3');
 
 module.exports = defineTool({
   name: 'gate_confirm',
-  description: 'Relay the user\'s chat reply to a pending gate. Pass the user\'s reply VERBATIM and in full (their whole message), plus your reading of it as `confirmed` or `changes_requested`. Accepted only when the reply is the user\'s first message after the gate was requested. Never call this without a real user reply; if refused, stop and wait.',
+  description: `Relay the user's chat decision for a pending gate. ${tier3.REPLY_GUIDE} Never call without a real decision. Correct incomplete relays and retry.`,
   inputSchema: {
     type: 'object', additionalProperties: false, required: ['id', 'decision', 'user_reply'],
     properties: {
@@ -22,9 +22,11 @@ module.exports = defineTool({
     const r = await tier3.confirmByReply(session, args);
     if (!r.ok) throw new Error(r.refusal);
     const e = r.entry;
+    const warning = r.warning ? `\nWarning: ${r.warning}` : '';
+    const reminder = e.note ? '\nHandle the follow-up in the user’s reply and respect any scope limits.' : '';
     if (r.result === 'changes_requested') {
-      return { text: `Gate ${e.id} recorded as changes_requested with the user's note. Address it, then call gate_request again.\n\n${JSON.stringify({ result: r.result, gate_id: e.id, status: e.status, note: e.note }, null, 2)}` };
+      return { text: `Gate ${e.id} recorded as changes_requested with the user's note. Address it, then call gate_request again.${warning}\n\n${JSON.stringify({ result: r.result, gate_id: e.id, status: e.status, note: e.note }, null, 2)}` };
     }
-    return { text: `${gates.formatConfirmedMessage(e)}\n\n${JSON.stringify({ result: r.result, gate_id: e.id, status: e.status, commit: e.commit || null }, null, 2)}` };
+    return { text: `${gates.formatConfirmedMessage(e)}${warning}${reminder}\n\n${JSON.stringify({ result: r.result, gate_id: e.id, status: e.status, note: e.note, commit: e.commit || null }, null, 2)}` };
   },
 });

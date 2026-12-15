@@ -1,6 +1,7 @@
 'use strict';
 // Tier 1 (E11.3): MCP elicitation form. Approve / Request changes + optional note.
 const { operatorConfirmLines } = require('./confirm-command');
+const { REPLY_GUIDE } = require('./tier3');
 const DEFAULT_TIMEOUT_MS = 60000;
 
 function supportsElicitation(ctx) {
@@ -68,7 +69,7 @@ function describeConfirmHow(gateId, sessionKey, { outcome, elicitation = false, 
     `Gate ${gateId} is waiting for human confirmation. To confirm:`,
     '  1. Ask the user in chat for their decision (approve, or what to change), then end your turn.',
     `  2. When they reply, call gate_confirm(id="${gateId}", decision="confirmed"|"changes_requested", user_reply=<their whole message, verbatim>).`,
-    '     Background task notifications are not replies and are skipped; only the user\'s own first message counts.',
+    `     ${REPLY_GUIDE}`,
     'Never confirm without a fresh user reply. Do not offer the terminal command below unless chat confirmation was refused for a reason you cannot fix.',
     'Operator alternative; the user can run:',
     ...operatorConfirmLines(gateId, sessionKey, { root }),

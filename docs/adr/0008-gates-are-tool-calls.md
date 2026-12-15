@@ -12,7 +12,7 @@ Gates are currently `::GATE:: ... ::ENDGATE::` fences in model output, parsed by
 - Every confirmation, and every suspension, must be tied to a real human action in this session. One of these is required:
   - an elicitation response;
   - a host approval prompt that was **actually shown at call time** and cannot be pre-allowed;
-  - the **whole, first, previously unused** user message after the gate was requested.
+  - a **whole, previously unused** human message after the request. Confirmation accepts one of the first three messages (#115). Suspension still requires the first.
 - When the runtime cannot prove a human action, it refuses and says how to confirm.
 - The agent can never approve its own gate.
 

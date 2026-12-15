@@ -38,7 +38,9 @@ Confirmation needs proof that a human acted. There are three tiers, and the runt
 |---|---|---|
 | 1 | `gate_request` elicits an Approve / Request changes form | Opt-in: only when `gates.form` is `true`, and interactive Claude Code only. Otherwise the gate stays pending. |
 | 2 | The agent calls `gate_advance` and you approve the host permission prompt | The PreToolUse hook must have forced an `ask` in a supervised permission mode. Off on Codex. |
-| 3 | The agent calls `gate_confirm` with your reply | Your reply must be the first, whole, unused user message after the gate was requested. |
+| 3 | The agent calls `gate_confirm` with your reply | The agent must relay one of your first three messages after the request in full. Each message can be used once. |
+
+You can include a follow-up in your approval. For example, “Approved — also run the smoke test” confirms the gate and saves the follow-up as a note. If you require a revision before proceeding, the agent records `changes_requested`.
 
 A refused confirmation leaves the gate pending. If you request changes, the agent revises and calls `gate_request` again with the same id.
 
