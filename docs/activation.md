@@ -8,7 +8,7 @@ How a Shards agent becomes active, on which host, with which command. The per-ag
 - **consult**: an isolated native subagent (Claude `agents/<id>.md` or `agents/<id>-<entry>.md`; Codex `.codex/agents/<id>-<entry>.toml`). It answers one question and returns a verdict. A consult entry never nests: it may not itself consult, switch or fan out (decision D2). The general subagent of a reviewer or specialist can act as a review lead that spawns verifiers one level down (ADR 0013, `docs/delegation.md` 3.2).
 - **fanout_worker**: a `<id>-worker` consult entry used by the task manifest and fan-out (see `docs/delegation.md`).
 
-Naming rule: consult subagents exist only if `consult` is in `activation`. The general subagent is `<id>`; each `consult_entries` key gives `<id>-<entry>` (underscores kept, e.g. `syn-final_review`). Only the general subagent carries the agent's full `description`; each `<id>-<entry>` gets a short one, `<display_name> <entry> entry: <text>`, where `<text>` is that entry's value in the optional `entry_descriptions` map in `agent.yaml` (at most 60 characters, keys must be `consult_entries` keys) or a generic default per entry kind, and `<id>-verify` gets `<display_name> verifier: ...`. This keeps the roster in every session's system prompt small. Switch skills exist only if `switch` is in `activation`: Claude `/shards:<id>`, Codex `$shards:<id>` with profile `shards-<id>` (`codex -p shards-<id>`, profile file `$CODEX_HOME/shards-<id>.config.toml` from `shards install --codex`).
+Naming rule: consult subagents exist only if `consult` is in `activation`. The general subagent is `<id>`; each `consult_entries` key gives `<id>-<entry>` (underscores kept, e.g. `syn-final_review`). Only the general subagent carries the agent's full `description`; each `<id>-<entry>` gets a short one, `<display_name> <entry> entry: <text>`, where `<text>` is that entry's value in the optional `entry_descriptions` map in `agent.yaml` (at most 60 characters, keys must be `consult_entries` keys) or a generic default per entry kind, Every build also emits one shared verifier subagent `verify` (Claude `shards:verify`, Codex `.codex/agents/verify.toml`); there are no per-agent verifiers. With `--consult-layout merged` the non-worker entries fold into `<id>-consult` (see "Consult layout" below). This keeps the roster in every session's system prompt small. Switch skills exist only if `switch` is in `activation`: Claude `/shards:<id>`, Codex `$shards:<id>` with profile `shards-<id>` (`codex -p shards-<id>`, profile file `$CODEX_HOME/shards-<id>.config.toml` from `shards install --codex`).
 
 ## Commands per agent
 
@@ -33,7 +33,23 @@ Naming rule: consult subagents exist only if `consult` is in `activation`. The g
 | gambini | reviewer | consult, switch | /shards:gambini | $shards:gambini / shards-gambini | gambini, gambini-advise |
 | syn | orchestrator | switch, consult | /shards:syn | $shards:syn / shards-syn | syn, syn-final_review, syn-design_review, syn-arbiter |
 
-Entries abbreviated with a leading `-` are `<id>` plus the suffix (e.g. `analytics-engineer-review`). Every agent with a `review` or `service` entry also gets `<id>-verify` (a verifier with no Task tool, ADR 0013); the table omits it. Regenerate by reading `activation` and `consult_entries` keys from each `agent.yaml`.
+Entries abbreviated with a leading `-` are `<id>` plus the suffix (e.g. `analytics-engineer-review`). One shared `verify` subagent (no Task tool) serves all reviewers; ADR 0013 depth is unchanged. The table omits it and shows the default split layout. Regenerate by reading `activation` and `consult_entries` keys from each `agent.yaml`.
+
+## Consult layout
+
+`shards build --consult-layout split|merged` (or env `SHARDS_CONSULT_LAYOUT` at build time) picks how consult entries become subagents. The default is `split`: one subagent per entry, unchanged.
+
+`merged` folds every non-worker entry of an agent into one `<id>-consult` subagent. `<id>-worker` and the general `<id>` stay. The merged prompt is the persona summary, a router and every entry's mode text under `## Entry: <name>`. The router tells the subagent that the first line of the prompt names its entry, to follow only `## Entry: <name>`, and to start its reply with `Entry: <name>`; an unknown entry gets the reply `Entry: invalid (...)`. The consult macro tells the caller that the reply starts with `Entry: <entry>` and to run the consult once more with the same prompt if it does not.
+
+Each entry's text under `## Entry: <name>` is byte-identical to that build's rendered mode file `content/agents/<id>/<file>`, the file the caller tells the consult to read (`test/consult-layout.test.js`). The mode files' own consult macros render per layout, so in a merged build they name `-consult` subagents; the consult and fanout macros name `<id>-consult` there.
+
+A merged build writes `SHARDS_CONSULT_LAYOUT=merged` into the plugin `.mcp.json` env so `list_agents` reports `<id>-consult` names. Codex installs (`shards install --codex`) do not get the env var, so `list_agents` there reports split names.
+
+For core, split emits 71 subagents (86 before the shared verifier) and merged emits 50. Description text across subagent frontmatter drops from 10.4 KB to about 7.2 KB merged.
+
+Consult log: PreToolUse on an `Agent`/`Task` call spawning `shards:<id>-consult` appends `{ts, session, event:"spawn", subagent, agent, entry, valid, by}` to `.shards/consult-log.jsonl` (`entry` comes from the prompt's `Entry <name>` first line; `valid` is true when it is one of that agent's consult entries). SubagentStop appends `{ts, session, event:"stop", subagent, agent_id}` for `shards:*-consult` and `shards:verify`. The log is passive, never changes a hook decision and is not `events.jsonl` (`hooks/lib/consult-log.js`).
+
+Rollout: `merged` becomes the default only after local `claude -p` smoke runs and one to two weeks of consult-log evidence with no invalid entries (#119).
 
 ## Router
 

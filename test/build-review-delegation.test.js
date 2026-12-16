@@ -94,7 +94,8 @@ describe('{{verify}}', () => {
     expect(r.text).toContain(`\`${CLAUDE_PREFIX}fanout_start\`(agent=<your agent id>, purpose="review"`);
     expect(r.text).toContain('run_id=<run id>');
     expect(r.text).toContain('slices=[{id, paths, acceptance}, ...]');
-    expect(r.text).toContain('`<your agent id>-verify` subagent');
+    expect(r.text).toContain('one `verify` subagent (the shared Shards verifier) per card');
+    expect(r.text).not.toContain('-verify`');
     expect(r.text).toContain(`\`${CLAUDE_PREFIX}fanout_collect\``);
     expect(r.text).not.toContain('review_snapshot');
     expect(r.text).toContain('Entry verify: read ${CLAUDE_PLUGIN_ROOT}/content/protocols/verifier_contract.md');
@@ -175,15 +176,17 @@ describe('emitted subagents (spec items 2, 3, 10)', () => {
   };
   const head = (o, rel) => fs.readFileSync(path.join(o, rel), 'utf8').split('---')[1];
 
-  it('emits <id>-verify with no Task, the verifier tools and fanout_claim', () => {
+  it('emits one shared verify subagent with no Task, the verifier tools and fanout_claim', () => {
     const o = out();
-    const h = head(o, 'agents/alpha-verify.md');
+    expect(fs.existsSync(path.join(o, 'agents/alpha-verify.md'))).toBe(false);
+    const h = head(o, 'agents/verify.md');
     expect(h).toContain('tools: Read, Write, Edit, Glob, Grep, Bash, mcp__plugin_shards_shards__fanout_claim');
     expect(h).not.toContain('Task');
-    const body = fs.readFileSync(path.join(o, 'agents/alpha-verify.md'), 'utf8');
+    const body = fs.readFileSync(path.join(o, 'agents/verify.md'), 'utf8');
     expect(body).toContain('# Verifier contract');
     expect(body).toContain('# Review execution');
-    expect(body).toContain('Agent alpha.'); // no persona-summary.md in the fixture: the description stands in
+    expect(body).toContain('You are the Shards verifier.');
+    expect(body).not.toContain('Agent alpha.'); // shared: no persona
   });
   it('gives the worker entry fanout_claim, and the general subagent of a builder the fanout tools with Task', () => {
     const o = out();
@@ -198,7 +201,8 @@ describe('emitted subagents (spec items 2, 3, 10)', () => {
     const review = head(o, 'agents/rv-review.md');
     expect(review).not.toContain('mcp__');
     expect(review).not.toContain('Task');
-    expect(fs.existsSync(path.join(o, 'agents/rv-verify.md'))).toBe(true);
+    expect(fs.existsSync(path.join(o, 'agents/rv-verify.md'))).toBe(false);
+    expect(fs.existsSync(path.join(o, 'agents/verify.md'))).toBe(true);
   });
   it('gives a reviewer with a service entry a general subagent with Task (review lead) and no verifier when it has no review/service', () => {
     const o = out({ ...reviewerFiles('adv', { entry: 'advise' }) });
@@ -206,8 +210,8 @@ describe('emitted subagents (spec items 2, 3, 10)', () => {
   });
   it('emits a codex verifier toml without a tools list', () => {
     const o = out({}, 'codex');
-    const t = fs.readFileSync(path.join(o, '.codex/agents/alpha-verify.toml'), 'utf8');
-    expect(t).toContain('name = "alpha-verify"');
+    const t = fs.readFileSync(path.join(o, '.codex/agents/verify.toml'), 'utf8');
+    expect(t).toContain('name = "verify"');
     expect(t).not.toMatch(/^tools/m);
   });
 });
@@ -222,12 +226,15 @@ describe('real core (spec item 7)', () => {
     const t = fs.readFileSync(path.join(out, 'agents/data-scientist-worker.md'), 'utf8');
     expect(t).toMatch(/^tools: .*mcp__plugin_shards_shards__fanout_claim/m);
   });
-  it('researcher-verify exists (researcher has a service entry) and has no Task', () => {
-    const f = path.join(out, 'agents/researcher-verify.md');
+  it('the shared verify subagent exists once, has no Task, lists fanout_claim; no per-agent verifiers', () => {
+    const f = path.join(out, 'agents/verify.md');
     expect(fs.existsSync(f)).toBe(true);
-    const h = fs.readFileSync(f, 'utf8').split('---')[1];
+    const t = fs.readFileSync(f, 'utf8');
+    const h = t.split('---')[1];
     expect(h).not.toMatch(/\bTask\b/);
     expect(h).toContain('mcp__plugin_shards_shards__fanout_claim');
+    expect(t).toContain('# Verifier Contract');
+    expect(fs.readdirSync(path.join(out, 'agents')).filter((f2) => f2.endsWith('-verify.md'))).toEqual([]);
   });
   it('researcher (review lead) keeps Task with the fanout tools', () => {
     const h = fs.readFileSync(path.join(out, 'agents/researcher.md'), 'utf8').split('---')[1];

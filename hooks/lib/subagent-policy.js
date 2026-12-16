@@ -6,7 +6,8 @@
 // to its caller under "Open questions for the caller" (or open_questions in a worker result).
 //
 // Who counts (roleOf): a worker bound to a fan-out, task or review lease (both hosts); a Claude Code consultant,
-// verifier or unclaimed worker (agent_type `shards:<id>-<entry>`, entry one of CONSULT_ENTRIES); or a Claude Code
+// verifier or unclaimed worker (agent_type `shards:<id>-<entry>`, entry one of CONSULT_ENTRIES, including the
+// merged `shards:<id>-consult`, or the shared verifier `shards:verify`); or a Claude Code
 // lead (agent_type `shards:<id>`, the bare agent name that {{lead}}, {{review_lead}} and DIVERGE/AR branches run
 // under). Other subagents keep the host's permission settings.
 //
@@ -31,7 +32,8 @@ const EDIT_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'apply
 const SCRATCH_RE = /(^|\/)\.shards\/(review|branches|worktrees)\//;
 const SHARDS_TOOL_RE = /^mcp__.*shards.*__/i;
 
-const CONSULT_ENTRIES = /-(advise|arbiter|final_review|design_review|code_review|review|service|critique|verify|worker)$/;
+const CONSULT_ENTRIES = /-(advise|arbiter|final_review|design_review|code_review|review|service|critique|verify|worker|consult)$/;
+const SHARED_CONSULTANTS = new Set(['verify']);
 
 // 'worker' | 'consult' | 'lead' | null (not a Shards subagent)
 function roleOf(n, bound) {
@@ -39,7 +41,7 @@ function roleOf(n, bound) {
   if (bound) return 'worker';
   const m = /^shards:(.+)$/i.exec(String(n.agentType || ''));
   if (!m) return null;
-  return CONSULT_ENTRIES.test(m[1]) ? 'consult' : 'lead';
+  return SHARED_CONSULTANTS.has(m[1].toLowerCase()) || CONSULT_ENTRIES.test(m[1]) ? 'consult' : 'lead';
 }
 const shardsSubagent = (n, bound) => roleOf(n, bound) !== null;
 

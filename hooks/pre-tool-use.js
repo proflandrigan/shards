@@ -3,7 +3,7 @@
 // PreToolUse shim (E11.0). For the gate tools only (mcp__*shards*__gate_advance |
 // gate_force_close | gate_confirm | gate_suspend) records permission_mode AT CALL TIME, the tool name and
 // a timestamp into <session>/hooks.json (gateCalls, newest last, capped; lastGateCall).
-// Other tools: no output and no state unless an auto-verify block is active (then may print allow). Never reads the host's session log.
+// Other tools: no output and no state unless an auto-verify block is active (then may print allow); Agent/Task calls that spawn a `shards:*-consult` subagent append one line to .shards/consult-log.jsonl. Never reads the host's session log.
 // Subagent guard (rule 5, lib/enforce.js subagentGuard): calls with agent_id may not open, advance or confirm gates,
 // change the frame stack, or ask the user; checked first, for gate tools too.
 const fs = require('fs');
@@ -59,6 +59,7 @@ function gateStateUnreadable(n, root, env = process.env) {
 async function handler(n, root) {
   const sg = require('./lib/enforce').subagentGuard(n);
   if (sg) return require('./lib/enforce').denyOutput(sg.deny);
+  try { await require('./lib/consult-log').logSpawn(n, root); } catch (e) { common.logError(root, 'pre-tool-use', e); }
   if (!host.isGateTool(n.toolName)) {
     try {
       const e = await require('./lib/enforce').enforce(n, root);

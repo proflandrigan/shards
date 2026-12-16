@@ -169,7 +169,7 @@ async function mutate(session, fn, { bump = true } = {}) {
 
 const typeTail = (t) => String(t || '').toLowerCase().split(':').pop();
 // Which agent_type tails may claim a lease. The lease worker_type is the agent id X. A fan-out or task worker
-// is X or X-worker (the subagent name); a review verifier is X or X-verify. Any other suffix (including the
+// is X or X-worker (the subagent name); a review verifier is X, X-verify (older builds) or the shared `verify`. Any other suffix (including the
 // other purpose's suffix) is refused. An empty agent_type or worker_type matches (Codex built-in roles).
 function typeAccepted(agentType, owner, workerType) {
   if (!agentType || !workerType) return true;
@@ -178,6 +178,7 @@ function typeAccepted(agentType, owner, workerType) {
   if (tail === id) return true;
   if ((owner === 'fanout' || owner === 'task') && tail === `${id}-worker`) return true;
   if (owner === 'review' && tail === `${id}-verify`) return true;
+  if (owner === 'review' && tail === 'verify') return true;
   return false;
 }
 

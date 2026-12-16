@@ -35,7 +35,7 @@ function checkActivation(core) {
 }
 
 // Emitted: target is 'claude' | 'codex'. writtenFiles: iterable of paths relative to the output root.
-function checkEmitted(core, writtenFiles, target) {
+function checkEmitted(core, writtenFiles, target, { consultLayout = 'split' } = {}) {
   const errors = [];
   const files = new Set([...writtenFiles].map((f) => String(f).replace(/\\/g, '/').replace(/^\.\//, '')));
   const need = (p, why) => { if (!files.has(p)) errors.push(`emit(${target}): missing ${p} (${why})`); };
@@ -46,13 +46,19 @@ function checkEmitted(core, writtenFiles, target) {
     if (claude) need(`skills/${id}/SKILL.md`, `switchable agent '${id}'`);
     else if (!hasPrefix(`skills/${id}/`)) errors.push(`emit(codex): missing skills/${id}/ (switchable agent '${id}')`);
   }
-  for (const { id, entries } of consultable(core)) {
-    const base = claude ? 'agents' : '.codex/agents';
-    const ext = claude ? 'md' : 'toml';
+  const base = claude ? 'agents' : '.codex/agents';
+  const ext = claude ? 'md' : 'toml';
+  const consults = consultable(core);
+  for (const { id, entries } of consults) {
     need(`${base}/${id}.${ext}`, `consultable agent '${id}'`);
-    for (const e of entries) need(`${base}/${id}-${e}.${ext}`, `consult entry '${e}' of '${id}'`);
-    if (entries.includes('review') || entries.includes('service')) need(`${base}/${id}-verify.${ext}`, `verifier of reviewer '${id}'`);
+    if (consultLayout === 'merged') {
+      if (entries.includes('worker')) need(`${base}/${id}-worker.${ext}`, `worker entry of '${id}'`);
+      if (entries.some((e) => e !== 'worker')) need(`${base}/${id}-consult.${ext}`, `merged consult of '${id}'`);
+    } else {
+      for (const e of entries) need(`${base}/${id}-${e}.${ext}`, `consult entry '${e}' of '${id}'`);
+    }
   }
+  if (consults.some(({ entries }) => entries.includes('review') || entries.includes('service'))) need(`${base}/verify.${ext}`, 'shared verifier');
   return errors;
 }
 

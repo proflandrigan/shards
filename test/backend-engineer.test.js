@@ -55,7 +55,7 @@ describe('backend-engineer cleanliness and checklist propagation', () => {
       expectSubagentRules(read(claudeOut, rel));
     }
     // The verifier carries the verifier contract, not the code-review rules.
-    expect(read(claudeOut, 'agents/backend-engineer-verify.md')).toContain('# Verifier Contract');
+    expect(read(claudeOut, 'agents/verify.md')).toContain('# Verifier Contract');
 
     const codexFiles = fs
       .readdirSync(path.join(codexOut, '.codex/agents'))

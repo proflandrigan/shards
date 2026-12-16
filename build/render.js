@@ -30,7 +30,11 @@ function toolArgs(m) {
   return null;
 }
 
-function render(m, target) {
+// Subagent name for a consult entry: split -> <agent>-<entry>; merged -> <agent>-consult (worker keeps <agent>-worker).
+const entrySubagent = (agent, entry, consultLayout) => (consultLayout === 'merged' && entry !== 'worker' ? `${agent}-consult` : `${agent}-${entry}`);
+
+// consultLayout: 'split' (one subagent per consult entry) or 'merged' (one <id>-consult per agent).
+function render(m, target, { consultLayout = 'split' } = {}) {
   const T = (t) => `\`${tool(target, t)}\``;
   switch (m.macro) {
     case 'jira_context':
@@ -41,14 +45,15 @@ function render(m, target) {
       const file = contentPath(target, `agents/${m.agent}/${m.file}`);
       const task = m.task ? ` Task: ${m.task}.` : '';
       const tail = 'Give it only the task and the record sections it needs. It answers with a verdict (see the reviewer-verdict protocol), holds no gates and consults no one further. Continue with its result.';
-      if (target === 'claude') return `Consult \`${m.agent}\` (entry \`${m.entry}\`): run the \`${m.agent}-${m.entry}\` subagent by name. Start its prompt with "Entry ${m.entry}: read ${file} first".${task} ${tail}`;
-      if (target === 'codex') return `Consult \`${m.agent}\` (entry \`${m.entry}\`): spawn the \`${m.agent}-${m.entry}\` agent with spawn_agent. Start its message with "Entry ${m.entry}: read ${file} first".${task} ${tail}`;
+      const echo = consultLayout === 'merged' ? ` Its reply starts with "Entry: ${m.entry}"; if it does not, run it once more with the same prompt.` : '';
+      if (target === 'claude') return `Consult \`${m.agent}\` (entry \`${m.entry}\`): run the \`${entrySubagent(m.agent, m.entry, consultLayout)}\` subagent by name. Start its prompt with "Entry ${m.entry}: read ${file} first".${echo}${task} ${tail}`;
+      if (target === 'codex') return `Consult \`${m.agent}\` (entry \`${m.entry}\`): spawn the \`${entrySubagent(m.agent, m.entry, consultLayout)}\` agent with spawn_agent. Start its message with "Entry ${m.entry}: read ${file} first".${echo}${task} ${tail}`;
       return `Consult \`${m.agent}\` (entry \`${m.entry}\`): invoke the \`${m.agent}\` skill in an isolated context if the host supports it; otherwise call ${T('activate')}(agent=${q(m.agent)}, mode="consult") and follow ${file}, then call ${T('return')}.${task} ${tail}`;
     }
     case 'fanout': {
       const file = contentPath(target, `agents/${m.agent}/${m.file}`);
-      const how = target === 'claude' ? `launch one \`${m.agent}-${m.entry}\` subagent per slice in a single message`
-        : target === 'codex' ? `spawn one \`${m.agent}-${m.entry}\` agent per slice in parallel with spawn_agent`
+      const how = target === 'claude' ? `launch one \`${entrySubagent(m.agent, m.entry, consultLayout)}\` subagent per slice in a single message`
+        : target === 'codex' ? `spawn one \`${entrySubagent(m.agent, m.entry, consultLayout)}\` agent per slice in parallel with spawn_agent`
           : `invoke the \`${m.agent}\` skill once per slice in isolated contexts`;
       const pre = `Precondition (ADR 0011): ${T('fanout_start')} is refused while a gate is pending or suspended, so confirm or close the open gate first; if it is refused, resolve that gate (confirm it, or ${T('gate_force_close')} / ${T('gate_resume')} as appropriate), then call it again.`;
       return `Fan out to \`${m.agent}\` workers (slices: ${m.slices}). ${pre} Call ${T('fanout_start')}(agent=${q(m.agent)}, slices=[{id, paths, acceptance}, ...]) with one object per slice (${m.slices}): \`id\` is the slice name, \`paths\` the non-overlapping paths that slice owns, \`acceptance\` its done check. It returns a lease and one contract card per slice. Then ${how}, giving each worker its own contract card. Each worker starts with "Entry ${m.entry}: read ${file} first" plus its card, calls ${T('fanout_claim')}(lease_id, slice_id) first, writes only inside its owned_paths and returns verdict JSON. Workers hold no gates, do not change the plan and do not delegate. When all workers return, call ${T('fanout_collect')}(lease_id, results) with one result per slice, then verify the merged result before continuing.`;
@@ -81,8 +86,8 @@ function render(m, target) {
       const rc = contentPath(target, 'protocols/review_lead_contract.md');
       const vc = contentPath(target, 'protocols/verifier_contract.md');
       const re = contentPath(target, 'protocols/review_execution.md');
-      const how = target === 'claude' ? 'launch one `<your agent id>-verify` subagent per card in a single message'
-        : target === 'codex' ? 'spawn one `<your agent id>-verify` agent per card in parallel with spawn_agent (this nests lead -> verifier, so Codex needs `agents.max_depth = 2`)'
+      const how = target === 'claude' ? 'launch one `verify` subagent (the shared Shards verifier) per card in a single message'
+        : target === 'codex' ? 'spawn one `verify` agent (the shared Shards verifier) per card in parallel with spawn_agent (this nests lead -> verifier, so Codex needs `agents.max_depth = 2`)'
           : 'invoke the `<your agent id>` skill once per card in an isolated context if the host supports it; otherwise verify inline, one finding at a time, and say so in your report';
       return `Verify the findings (review lead steps, contract ${rc}). (1) Check the brief's \`**Code execution:**\` line: when it is \`not approved\`, no verifier runs code and every finding stays PLAUSIBLE. (2) Verify every High finding, and Medium ones if budget allows. The \`run_id\` comes from your brief; the caller owns the source snapshot, so do not take one yourself. (3) Call ${T('fanout_start')}(agent=<your agent id>, purpose="review", run_id=<run id>, slices=[{id, paths, acceptance}, ...]) with one slice per finding: \`id\` is \`<your agent id>-<finding id>\` (unique across the leads sharing this run), \`paths\` is \`.shards/review/<run id>/<slice id>/\`, \`acceptance\` the claim the repro must confirm. At most 4 slices per call, 4 per lead in a run (across calls) and 16 per run; the runtime refuses more. It returns a lease and one card per slice. (4) ${how}, each starting with "Entry verify: read ${vc} and ${re} first" plus its card. (5) When all verifiers return, call ${T('fanout_collect')}(lease_id, results) with one result per slice. Verifiers never spawn further.`;
     }
@@ -163,4 +168,4 @@ function render(m, target) {
   }
 }
 
-module.exports = { render, toolArgs, tool, CLAUDE_TOOL_PREFIX, CODEX_TOOL_PREFIX, contentPath, TARGETS };
+module.exports = { render, entrySubagent, toolArgs, tool, CLAUDE_TOOL_PREFIX, CODEX_TOOL_PREFIX, contentPath, TARGETS };

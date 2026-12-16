@@ -59,9 +59,9 @@ describe('E5.3 native subagents', () => {
     for (const a of consulting) {
       expected.push(a.id);
       for (const e of Object.keys(a.y.consult_entries || {})) expected.push(`${a.id}-${e}`);
-      // spec item 10: a verifier subagent for every consultable agent with a review or service entry
-      if (a.y.consult_entries && (a.y.consult_entries.review || a.y.consult_entries.service)) expected.push(`${a.id}-verify`);
     }
+    // #119: one shared verifier instead of one per reviewer
+    expected.push('verify');
     expect(ls(path.join(co, 'agents')).map((f) => f.replace(/\.md$/, '')).sort()).toEqual([...new Set(expected)].sort());
     expect(ls(path.join(cx, '.codex/agents')).map((f) => f.replace(/\.toml$/, '')).sort()).toEqual([...new Set(expected)].sort());
     expect(new Set(expected).size).toBe(expected.length);
