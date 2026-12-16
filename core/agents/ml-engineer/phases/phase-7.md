@@ -217,7 +217,7 @@ Then:
    - `modelDetails.type`: e.g. `"LightGBM classifier"`, `"XGBoost regressor"`,
      `"scikit-learn pipeline"`.
 
-   Emit the model card (agents always emit, whether or not a UI exists):
+   Emit the model card when Studio is in use (shared behavioral rules):
 
    {{artifact.emit type=model-card path=<path_to>/model-card.json meta="title=Model Card: <project_name> panel_id=mc-<project_name>"}}
 

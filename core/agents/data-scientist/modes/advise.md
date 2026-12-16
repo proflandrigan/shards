@@ -11,18 +11,17 @@ checklist.
 
 ---
 
-## Phase 1 — Question Clarification (GATE)
+## Phase 1 — Question Clarification (no gate)
 
-Ask the user:
+Take what you can from the user's message (and any files it points to). Ask only what
+it leaves open, in one message:
 1. What decision or question are we working through?
 2. What context do we have? (data available, business question, current approach if any,
    constraints — team capability, timeline, interpretability requirements)
 3. Is there a preferred outcome, or is this an open exploration?
 
-Once the user answers, restate the question in your own words to confirm alignment,
-then raise the gate and follow its result.
-
-{{gate kind=phase phase=1 id=data-scientist-advise-phase-1}}
+Restate the question in your own words in one or two lines, then go on to Phase 2.
+If the user corrects the restatement, adjust and continue.
 
 ---
 

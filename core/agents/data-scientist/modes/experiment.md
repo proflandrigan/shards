@@ -32,8 +32,7 @@ transfer occurs.
    - **Stopping rule:** run all planned experiments, or stop at the first one that
      reaches the success threshold. Agreed now; Phase 2 does not ask again.
 
-8. **Experiment dashboard:** Agents always emit the dashboard, whether or not a UI
-   exists. Experiment data lives in `experiments/results.json` (the file the panel
+8. **Experiment dashboard:** Emit the dashboard when Studio is in use (shared behavioral rules). Experiment data lives in `experiments/results.json` (the file the panel
    reads). Emit once, after the Setup plan is confirmed, then keep rewriting the file:
    the panel picks up changes automatically. Re-emit with the same `panel_id` after
    significant updates (experiment completion, status change) to update it in place.

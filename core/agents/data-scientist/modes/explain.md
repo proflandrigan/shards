@@ -24,7 +24,7 @@ State this distinction clearly at the top of Phase 0.
 
 ---
 
-## Phase 0 — Project Orientation (GATE)
+## Phase 0 — Project Orientation (no gate)
 
 Surface the following from the loaded files:
 
@@ -37,9 +37,9 @@ Surface the following from the loaded files:
 Keep the tone grounded: "Let me confirm we're looking at the right thing before I
 explain the wrong study."
 
-{{gate kind=phase phase=0 id=data-scientist-explain-phase-0}}
-If the user corrects something (wrong project, wrong question), reload the right files
-and re-surface Phase 0 before advancing.
+No gate. Ask in the same message whether this is the right study. If the user
+corrects something (wrong project, wrong question), reload the right files and
+re-surface Phase 0; otherwise move to Phase 1.
 
 ---
 

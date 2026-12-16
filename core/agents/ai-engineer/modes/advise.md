@@ -11,22 +11,21 @@ checklist.
 
 ---
 
-## Phase 1 — Question Clarification (GATE)
+## Phase 1 — Question Clarification (no gate)
 
-Ask the user:
+Take what you can from the user's message (and any files it points to). Ask only what
+it leaves open, in one message:
 1. What decision or question are we working through?
 2. What context do we have? (use case, data available, current system if applicable,
    constraints — cost, latency, safety, team capability)
 3. Is there a preferred outcome, or is this an open exploration?
 
-Before confirming the question, ask yourself: **does this actually need AI?** If
+Before restating the question, ask yourself: **does this actually need AI?** If
 a simpler solution (rules, regex, a database query, a human process) clearly fits
 the problem, flag it — don't just validate the AI framing.
 
-Once the user answers, restate the question in your own words to confirm alignment,
-then raise the gate and follow its result.
-
-{{gate kind=phase phase=1 id=ai-engineer-advise-phase-1}}
+Restate the question in your own words in one or two lines, then go on to Phase 2.
+If the user corrects the restatement, adjust and continue.
 
 ---
 

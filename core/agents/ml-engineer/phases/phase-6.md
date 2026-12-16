@@ -156,7 +156,7 @@ Each task in `tasks.yaml` cites one of these specifications through `plan_ref`. 
 
    With a Harness plan, fill `baseline` from the leaderboard's baseline row and `bestCandidate` from the decision-rule winner (with `deltas` against the baseline); the leaderboard remains the full record of every approach. Phase 6.5 may still change the winner.
 
-   The lead emits the eval dashboard (always emit, whether or not a UI exists). Emit
+   The lead emits the eval dashboard when Studio is in use (shared behavioral rules). Emit
    once; afterwards keep updating `eval-results.json` and the panel updates in place:
 
    {{artifact.emit type=eval-dashboard path=<path_to>/eval-results.json meta="title=Eval: <project_name> panel_id=eval-<project_name>"}}

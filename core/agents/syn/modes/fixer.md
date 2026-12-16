@@ -107,7 +107,7 @@ skipping it:
 
 > "This one's straightforward enough that I don't need to pull in a shard. Here's the plan:"
 
-Then proceed directly to Step 4.
+Then proceed directly to Step 4 (which you may also skip; see "When to skip the confirmation").
 
 ### Consult format
 
@@ -163,6 +163,19 @@ returns BLOCKED, recommend escalation.
 
 ## Step 4 — Present & Confirm
 
+### When to skip the confirmation
+
+Skip this step's gate and go straight to Step 5 when all of these hold:
+
+- The user gave the exact change (the text, value or line to write), not just the
+  problem to solve.
+- The change is 5 lines or fewer in total, in one file.
+- No specialist consult returned NEEDS REVISION or BLOCKED.
+
+Say in one line what you are about to apply ("Applying your change to
+`<file>`: <before> → <after>.") and apply it. Every other fix goes through the
+gate below.
+
 NOW present the plan to the user. Include:
 
 1. **The fix plan** — bulleted list of changes (updated with any specialist feedback)
@@ -181,7 +194,7 @@ If the specialist returned BLOCKED and the user hasn't already decided:
 > "[Specialist] thinks this is bigger than a quick fix: [reason]. Want me to
 > proceed anyway, or escalate to `[T]`?"
 
-Do not proceed until the user confirms.
+Unless the skip above applies, do not proceed until the user confirms.
 
 ---
 
@@ -250,6 +263,6 @@ If the user says yes, write a lightweight fix log entry:
 - Announce specialist consultations. The user should know when you're calling
   a shard, even in this lightweight mode.
 - If the user asks for additional fixes in the same session, repeat from Step 1.
-  Each fix gets its own intake → plan → review → confirm → execute cycle.
+  Each fix gets its own intake → plan → review → confirm → execute cycle (review and confirm are skipped for exact changes of 5 lines or fewer).
 - If at any point the work clearly grows beyond a quick fix, stop and offer to
   escalate to `[T]`. Don't wait for the scope guard — use judgment.

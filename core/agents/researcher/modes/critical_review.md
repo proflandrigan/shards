@@ -243,6 +243,8 @@ If inline mode: present the review in chat.
 
 If the review file was written outside `shards/academic_reports/` (a directory the user named), pass its path as `targets` on this gate so it is committed.
 
+This final gate stays on purpose, unlike review and advise modes: confirming it commits the review file.
+
 Gate readback (pass this as the `summary`):
 
 Ask the user:

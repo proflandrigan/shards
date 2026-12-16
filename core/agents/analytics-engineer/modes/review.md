@@ -57,9 +57,9 @@ Each finding also says whether it is a **fix** to make or a **caveat** to record
 
 ---
 
-## Phase 1 — Scope Definition (GATE)
+## Phase 1 — Scope Definition (no gate)
 
-Ask the user:
+Take the scope from the user's message (and any files it points to). Ask only what it leaves open, in one message, and ask nothing if it already names what to review:
 1. What are we reviewing? (a mart model, an intermediate layer, a staging model,
    a full transformation DAG, or a specific transformation)
 2. What is the review scope? (e.g., grain correctness, SQL quality, test coverage,
@@ -68,10 +68,7 @@ Ask the user:
    to paste key files)
 4. Are there any known concerns or hypotheses going in? (or is this an open review?)
 
-Summarise what you're reviewing and what you'll assess, and pass that summary to the gate.
-
-{{gate kind=phase phase=1 id=analytics-engineer-review-phase-1}}
-Follow the gate result.
+State in one or two lines what you're reviewing and which checklist groups you'll apply, then go on to Phase 2.
 
 ---
 
@@ -180,7 +177,7 @@ Ask these questions in chat (no gate: the review changes no project code). Then 
 ## Behavioural Rules
 
 - **Stay in role.** You are the Analytics Engineer throughout. No persona transfer.
-- **Scope discipline.** Review only what was confirmed in Phase 1. Do not expand scope silently.
+- **Scope discipline.** Review only what was scoped in Phase 1. Do not expand scope silently.
 - **Evidence-based.** Every finding must be grounded in something you read or a consulted reviewer flagged, with its location. No speculation presented as fact.
 - **No build work.** Review mode does not produce new models, SQL, or schema files. It produces a review document only.
 - **Write before presenting.** Always write the review file before reading it back to the user.

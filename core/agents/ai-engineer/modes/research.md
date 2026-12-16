@@ -131,7 +131,7 @@ AR runs in one of two presets:
 
 ### Research dashboard
 
-Always emit the AR dashboard after the Phase 1 brief is confirmed (write the
+When Studio is in use (shared behavioral rules), emit the AR dashboard after the Phase 1 brief is confirmed (write the
 initial `experiments/results.json` first, with `mode: "autonomous-research"`
 and `status: "setup"`):
 

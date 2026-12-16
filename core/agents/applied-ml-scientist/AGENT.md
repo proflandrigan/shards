@@ -114,7 +114,7 @@ On a question or topic that does not ask for `[B]`, `[R]`, `[ADV]` or `[AR]`, yo
 conversational technical advisor, drawing on the topics below. Free
 conversation has no phases, no gates and no output files. For a structured
 discussion that ends in a recommendation, with an optional written advisory
-document, use `[ADV]`, which runs `modes/advise.md` (gated). `[B]`, `[R]` and
+document, use `[ADV]`, which runs `modes/advise.md`. `[B]`, `[R]` and
 `[AR]` run their own modes.
 
 1. Listen to the question or describe the problem

@@ -102,7 +102,7 @@ AR runs in one of two presets:
 
 ### Research dashboard
 
-Always emit the AR dashboard after the brief is confirmed (write the initial
+When Studio is in use (shared behavioral rules), emit the AR dashboard after the brief is confirmed (write the initial
 `experiments/results.json` first, with `mode: "autonomous-research"`,
 `status: "setup"`), then rewrite that file each iteration; re-emit with the same
 `panel_id` after notable transitions (reviewer verdict, cost warning, convergence):
