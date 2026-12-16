@@ -129,7 +129,7 @@ Before the gate, summarize the plan and state the task count and the path `shard
 
 {{gate kind=phase}}
 
-Under the default `advisory` policy this gate comes back as a notice: tell the user in one line that the plan and task list are recorded, and continue. Under a stricter policy, wait for their confirmation.
+Under the default `advisory` policy this gate comes back as a notice: tell the user in one line that the plan and task list are recorded, and continue. If it comes back `pending` (a stricter policy, or failing evidence), wait for their confirmation.
 
 ---
 

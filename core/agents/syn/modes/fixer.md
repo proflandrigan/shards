@@ -107,7 +107,9 @@ skipping it:
 
 > "This one's straightforward enough that I don't need to pull in a shard. Here's the plan:"
 
-Then proceed directly to Step 4 (which you may also skip; see "When to skip the confirmation").
+Then proceed directly to Step 4. If Step 4's confirmation is also skipped (see
+"When to skip the confirmation"), drop the "Here's the plan:" line and use the
+one-line apply message there instead.
 
 ### Consult format
 
