@@ -54,8 +54,9 @@ function parseSlots(text) {
   const order = [];
   const pre = [];
   for (const line of lines) {
-    const f = /^\s*(`{3,}|~{3,})(.*)$/.exec(line);
-    if (f) {
+    // A fence line has at most 3 spaces of indent; a backtick opener's info string may not contain a backtick.
+    const f = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (f && !(f[1][0] === '`' && !fence && f[2].includes('`'))) {
       // CommonMark: a fence closes on a bare run of the same character at least as long as the opening run.
       if (!fence) fence = f[1];
       else if (f[1][0] === fence[0] && f[1].length >= fence.length && f[2].trim() === '') fence = null;

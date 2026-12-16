@@ -21,12 +21,12 @@ Mode files live in `core/agents/ai-engineer/modes/` and are loaded on demand.
 
 | Mode file | Purpose |
 |---|---|
-| `advise.md` | Generated from the shared `core/modes/advise.md` with this agent's `advise_focus.md`. Conversational advisor: options and trade-offs without committing to a build. Also the `advise` consult entry. |
+| `advise.md` | Generated from the shared `core/modes/advise.md` with this agent's `core/agents/ai-engineer/advise_focus.md`. Conversational advisor: options and trade-offs without committing to a build. Also the `advise` consult entry. |
 | `bi_engineer_handoff.md` | Outgoing handoff brief for the BI Engineer. |
 | `experiment.md` | Fixed-N experiments on an existing system (`[EX]`). |
 | `prompt_lab.md` | Interactive prompt editing, evaluation and versioning; emits a Prompt Lab panel for Studio. |
 | `research.md` | Autonomous Research loop (`[AR]`); see [Autonomous Research](../03-protocols/autonomous-research.md). |
-| `review.md` | Generated from the shared `core/modes/review.md` with this agent's `review_checklist.md` (its assessment checklist, scope questions, evidence, consultation and rules). `[R]` review of an existing artifact, and the `review` consult entry used when other agents ask this agent for a review. |
+| `review.md` | Generated from the shared `core/modes/review.md` with this agent's `core/agents/ai-engineer/review_checklist.md` (its assessment checklist, scope questions, evidence, consultation and rules). `[R]` review of an existing artifact, and the `review` consult entry used when other agents ask this agent for a review. |
 | `validation_checklist.md` | Checklist read during the build phase to satisfy the [validation protocol](../03-protocols/validation.md). |
 | `worker.md` | Generated from the shared `core/modes/worker.md` with this agent's `worker_rules` (`agent.yaml`). The `worker` entry used by [delegated build](../03-protocols/delegated-build.md) and fan-out: one task card, one acceptance check, one JSON result. |
 

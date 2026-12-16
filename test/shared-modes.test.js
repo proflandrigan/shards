@@ -147,6 +147,11 @@ describe('shared review/advise templates', () => {
     const nested = parseSlots('# A\n\n````md\n```\n# B\n```\n````\n\n# C\nx\n');
     expect(nested.errors).toEqual([]);
     expect(Object.keys(nested.slots)).toEqual(['A', 'C']);
+    // Not fences: 4+ spaces of indent, or a backtick run followed by more backticks (inline code).
+    expect(parseSlots('# A\n    ```\n# B\nz\n')).toEqual({ slots: { A: '    ```', B: 'z' }, errors: [] });
+    expect(Object.keys(parseSlots('# A\n```code``` here\n# B\nz\n').slots)).toEqual(['A', 'B']);
+    // A closer needs no trailing text and the same character: these stay inside the fence.
+    expect(Object.keys(parseSlots('# A\n```\n``` x\n~~~\n# Not\n```\n# B\nz\n').slots)).toEqual(['A', 'B']);
   });
 
   it('rejects an empty required slot', () => {
