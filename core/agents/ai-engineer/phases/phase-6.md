@@ -107,7 +107,7 @@ Each task in `<output_dir>/tasks.yaml` cites one of these specifications through
    (PASS if all pass, FAIL if any fail, PARTIAL if mixed).
    With a Harness plan, write one `prompts[]` entry per approach (`name` = the approach_id, `version` = its prompt version, `model` = its model tier from `experiments.yaml`), and compute the top-level `dimensions` and `cost` for the decision-rule winner. The leaderboard remains the full record of every approach.
 
-   The lead always emits the eval dashboard panel (emit once; the file is updated as
+   The lead emits the eval dashboard panel when Studio is in use (shared behavioral rules) (emit once; the file is updated as
    dimensions complete):
 
    {{artifact.emit type=eval-dashboard path=<path_to>/eval-results.json meta="title=Eval: <project_name> panel_id=eval-<project_name>"}}

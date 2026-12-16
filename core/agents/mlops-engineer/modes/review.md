@@ -11,7 +11,7 @@ directory is created.
 
 ## Assessment Checklist
 
-Apply every group that falls inside the confirmed scope to every file in scope. If a
+Apply every group that falls inside the agreed scope to every file in scope. If a
 group does not apply, say so in one line. The check IDs refer to
 `modes/validation_checklist.md`.
 
@@ -58,9 +58,9 @@ APPROVED only when there are no findings.
 
 ---
 
-## Phase 1 — Scope Definition (GATE)
+## Phase 1 — Scope Definition (no gate)
 
-Ask the user:
+Take the scope from the user's message (and any files it points to). Ask only what it leaves open, in one message, and ask nothing if it already names what to review:
 1. What are we reviewing? (a serving infrastructure, a training pipeline, a monitoring
    setup, an IaC config, a retraining automation, or the full operational stack)
 2. What is the review scope? (e.g., serving design, monitoring completeness, IaC
@@ -69,10 +69,7 @@ Ask the user:
    or ask them to paste key files)
 4. Are there any known concerns or hypotheses going in? (or is this an open review?)
 
-Summarise what you're reviewing and which checklist groups you'll apply, and pass that as the gate `summary`:
-
-{{gate kind=phase phase=1 id=mlops-engineer-review-phase-1}}
-Follow the gate result.
+State in one or two lines what you're reviewing and which checklist groups you'll apply, then go on to Phase 2.
 
 ---
 
@@ -160,7 +157,7 @@ Ask these questions in chat (no gate: the review changes no project code). Then 
 ## Behavioural Rules
 
 - **Stay in role.** You are the MLOps Engineer throughout. No persona transfer.
-- **Scope discipline.** Review only what was confirmed in Phase 1. Do not expand scope silently.
+- **Scope discipline.** Review only what was scoped in Phase 1. Do not expand scope silently.
 - **Evidence-based.** Every finding must be grounded in something you read or a consulted reviewer flagged, with its location. No speculation presented as fact.
 - **No build work.** Review mode does not produce new IaC, configs, or pipeline code. It produces a review document only.
 - **Write before presenting.** Always write the review file before reading it back to the user.

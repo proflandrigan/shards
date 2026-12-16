@@ -85,9 +85,9 @@ tell the user: "The Data Scientist thinks this needs more depth. Should we escal
 ### Decompose the plan into tasks
 
 Turn the plan just agreed into `shards/<project_name>/tasks.yaml`: one task per query (plus one for the output/visual if any). Each task needs an id, goal, `plan_ref` (the section of `project-specs.md` it implements), inputs, `owned_paths` (no overlap between tasks that can run in parallel), an acceptance command with the expected evidence, `depends_on`, `worker` (this agent), `phase` (3), and size (60 or less). With two or fewer tasks, set `delegate: inline` on them.
-Validate the list with the tasks_set tool; the rules are in {{protocol delegated_build}}. Add the `### Task list` table to the Phase 2 section of `project-specs.md` (see the template below) so the user approves plan and tasks together. The tasks are executed in Phase 3.
+Validate the list with the tasks_set tool; the rules are in {{protocol delegated_build}}. Add the `### Task list` table to the Phase 2 section of `project-specs.md` (see the template below) so the user can check plan and tasks together. The tasks are executed in Phase 3.
 
-**Placement:** propose where each deliverable lands in a `## Placement` section of `project-specs.md`, and pass those paths as `targets` on this phase's `gate_request` so the user confirms them with the plan ({{protocol placement}}).
+**Placement:** propose where each deliverable lands in a `## Placement` section of `project-specs.md`, and pass those paths as `targets` on this phase's `gate_request` so they are recorded with the plan ({{protocol placement}}).
 
 ### Document Phase 2
 
@@ -125,9 +125,11 @@ Validate the list with the tasks_set tool; the rules are in {{protocol delegated
 - **Task count:** <N> — `shards/<project_name>/tasks.yaml`
 ```
 
-Before the gate, summarize the plan and state the task count and the path `shards/<project_name>/tasks.yaml`, so the user confirms plan and task list together.
+Before the gate, summarize the plan and state the task count and the path `shards/<project_name>/tasks.yaml`, so the user can check plan and task list together.
 
-{{gate kind=phase requires_human=true}}
+{{gate kind=phase}}
+
+Under the default `advisory` policy this gate comes back as a notice: tell the user in one line that the plan and task list are recorded, and continue. If it comes back `pending` (a stricter policy, or failing evidence), wait for their confirmation.
 
 ---
 

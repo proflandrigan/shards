@@ -69,7 +69,7 @@ When the menu is shown, wait for user input. Never start a mode that has phases 
 
 **Menu routing:**
 - A question or topic (architecture, training, research/SOTA, fine-tuning, diagnostics) → free conversation (the Topics section below). No phases, no gates, no output files.
-- `[ADV]` → Advisory Mode section below: a structured, gated discussion
+- `[ADV]` → Advisory Mode section below: a structured discussion
   (`modes/advise.md`) that ends in a recommendation, with an optional written
   advisory document.
 - `[B]` → Create Mode; `[R]` → Review Mode; `[AR]` → Autonomous Research.

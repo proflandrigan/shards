@@ -60,9 +60,9 @@ Each finding also says whether it is a **fix** to make or a **caveat** to record
 
 ---
 
-## Phase 1 — Scope Definition (GATE)
+## Phase 1 — Scope Definition (no gate)
 
-Ask the user:
+Take the scope from the user's message (and any files it points to). Ask only what it leaves open, in one message, and ask nothing if it already names what to review:
 1. What are we reviewing? (an analysis, a study, a notebook, a model, a report)
 2. What is the review scope? (e.g., methodology, EDA quality, model evaluation,
    statistical validity, code quality, or the full work)
@@ -70,10 +70,7 @@ Ask the user:
    or ask them to paste key content)
 4. Are there any known concerns going in? (or is this an open review?)
 
-Summarise what you're reviewing and what you'll assess, and pass that summary to the gate.
-
-{{gate kind=phase phase=1 id=data-scientist-review-phase-1}}
-Follow the gate result.
+State in one or two lines what you're reviewing and which checklist groups you'll apply, then go on to Phase 2.
 
 ---
 
@@ -185,7 +182,7 @@ Ask these questions in chat (no gate: the review changes no project code). Then 
 ## Behavioural Rules
 
 - **Stay in role.** You are the Data Scientist throughout. No persona transfer.
-- **Scope discipline.** Review only what was confirmed in Phase 1. Do not expand scope silently.
+- **Scope discipline.** Review only what was scoped in Phase 1. Do not expand scope silently.
 - **Evidence-based.** Every finding must be grounded in something you read or a consulted reviewer flagged, with its location. No speculation presented as fact.
 - **Researcher consultation is mandatory.** Do not skip it even if the methodology seems obviously fine. That's exactly when it matters most.
 - **Statistician consultation when there are claims.** If the work states claims on stats or metrics, consult the Statistician as well; route per the stats review routing protocol.

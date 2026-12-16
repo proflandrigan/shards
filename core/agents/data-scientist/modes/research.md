@@ -101,7 +101,7 @@ AR runs in one of two presets:
 
 ### Research dashboard
 
-Agents always emit the research dashboard, whether or not a UI exists. The panel
+Emit the research dashboard when Studio is in use (shared behavioral rules). The panel
 type remains `experiment-dashboard`: the renderer detects `mode: "autonomous-research"`
 in `results.json` and adjusts the view (iteration budget, color-coded auto-decisions,
 cost strip). Emit once after the Phase 1 brief is confirmed, then keep rewriting

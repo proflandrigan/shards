@@ -84,9 +84,10 @@ In practice, answer the gate in chat; the agent relays your reply with `gate_con
 
 Some modes do not use the full phase gate chain:
 
-- **Syn Fixer mode** (`[F]`): a single confirm gate before the fix is applied, not the phase chain.
+- **Syn Fixer mode** (`[F]`): a single confirm gate before the fix is applied, not the phase chain. It is skipped when you gave the exact change and it is 5 lines or fewer.
 - **Explore mode** (Data Modeller `[X]`): pure exploration produces no files and no gates.
-- **Review and Advise modes** (`[R]`, `[ADV]`): the Phase 1 scope gate stays, but the closing phase raises no gate. The agent asks its closing questions in chat and waits for your reply; an advisory document is written only if you say yes.
+- **Review, Advise and Explain modes** (`[R]`, `[ADV]`, `[E]`): no gates. The agent takes the scope from your message and asks in chat only what it leaves open, then asks its closing questions in chat and waits for your reply; an advisory document is written only if you say yes.
+- **Critical Review** (Academic and Researcher `[CR]`): keeps its final gate, because confirming it commits the review file in file mode.
 
 ## Legacy
 

@@ -8,16 +8,15 @@ Syn is the orchestrator of the Shards suite. It triages incoming requests, decid
 
 Give Syn a Jira issue key or browse URL to start with a specific target. For an open-ended switch, use the activation menu.
 
-- `[T]` **Triage**: tell Syn what you need and it works out who handles it.
-- `[F]` **Fix**: a quick fix or minor update to something that exists. Syn applies the fix directly, suspending the "facilitate don't generate" rule.
+The menu shows five entries:
+
 - `[P]` **Project**: a multi-specialist project. Syn plans, coordinates and reviews the whole thing.
 - `[E]` **Epic Captain**: coordinate the existing issues under a Jira epic.
-- `[S]` **Status**: check on a current project.
 - `[B]` **Brainstorm**: bring a problem (or nothing) and let the shards ideate.
-- `[D]` **Diff**: compare two projects side by side.
 - `[G]` **GitHub PR**: triage PR review comments (batch or interactive), approve in chat, and the owning specialists apply the fixes.
 - `[PR]` **Panel Review**: convene a panel of specialists to review a directory, coalesce findings, and plan sequenced fixes.
-- `[FF]` **Free Form**: general assistant mode. Chat or work directly, spawning shards or any installed agents or skills as subagents.
+
+Otherwise just tell Syn what you need: it does the work directly (a quick fix, a question, hands-on work) or routes it to the right specialist. The letters `[T]` Triage, `[F]` Fix, `[S]` Status, `[D]` Diff and `[FF]` Free Form are not shown but still work when typed.
 
 `[PR]` reviews a local directory. To walk through GitHub PR review comments, use `[G]`.
 

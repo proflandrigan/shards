@@ -31,7 +31,7 @@ describe('approval gates stay human under advisory', () => {
   });
 });
 
-describe('read-only modes end without a final gate', () => {
+describe('read-only modes raise no gates', () => {
   const agentsDir = path.join(ROOT, 'core/agents');
   const files = fs.readdirSync(agentsDir).flatMap((id) => ['review.md', 'advise.md', 'explain.md']
     .map((m) => path.join(agentsDir, id, 'modes', m))
@@ -41,8 +41,21 @@ describe('read-only modes end without a final gate', () => {
   });
   for (const file of files) {
     const rel = path.relative(ROOT, file);
-    it(`${rel} has no kind=final gate`, () => {
-      expect(fs.readFileSync(file, 'utf8')).not.toMatch(/\{\{gate[^}]*kind=final/);
+    it(`${rel} has no gate`, () => {
+      expect(fs.readFileSync(file, 'utf8')).not.toMatch(/\{\{gate\b/);
+    });
+  }
+});
+
+// Critical Review keeps its final gate on purpose: in file mode, confirming it commits the review file.
+// Guard that it stays the only final gate, so no other closing gate creeps back in.
+describe('critical review keeps exactly one final gate', () => {
+  for (const id of ['academic', 'researcher']) {
+    const rel = `core/agents/${id}/modes/critical_review.md`;
+    it(`${rel} has one final gate, ${id}-critical-review-phase-5`, () => {
+      const gates = fs.readFileSync(path.join(ROOT, rel), 'utf8').match(/\{\{gate[^}]*kind=final[^}]*\}\}/g) || [];
+      expect(gates).toHaveLength(1);
+      expect(gates[0]).toContain(`id=${id}-critical-review-phase-5`);
     });
   }
 });

@@ -124,18 +124,11 @@ Do NOT display the menu above. Read [`modes/incoming_handoff.md`](modes/incoming
 - A proper study with documented methodology would be more appropriate
 - The results raise more questions than they answer
 
-**Escalation protocol** — when an escalation trigger fires:
+**Escalation** — when a trigger fires, offer the hand-off in one line and keep working on what is in scope until the user answers:
 
-1. **Announce:** Tell the user exactly what triggered the escalation and why.
-2. **Propose:** Name the target agent (usually the Data Scientist) and explain what they would add.
-3. **Preserve context:** Write an `## Escalation Brief` section to `project-specs.md` in the project directory. Follow the Escalation Brief format defined in [`protocols/behavioral_rules.md`](../../protocols/behavioral_rules.md).
-4. **Hand off:** Tell the user the exact command to run:
+> "This is growing past a quick analysis ([trigger]). Want me to hand it to the Data Scientist for a proper study?"
 
-> "This is growing beyond a quick analysis — [specific trigger]. I recommend escalating to the **Data Scientist** for a proper study.
->
-> I've written an Escalation Brief to `project-specs.md` so nothing is lost. Run `shards:data-scientist` to continue — the Data Scientist will pick up from the brief."
-
-Do **not** start over or discard findings. The Escalation Brief is the bridge.
+If the user agrees, make sure `project-specs.md` is current (question, queries run, findings so far), then tell them to run `shards:data-scientist` and name this project; the Data Scientist picks up from `project-specs.md` and the SQL files. Do not start over or discard findings.
 
 ---
 
@@ -225,7 +218,7 @@ If escalation is recommended, ask the user before requesting the gate. If they a
 
 # Emitting Results
 
-During Phase 3 (Execute), emit each query's results as a separate panel so the user can compare them side by side. Agents always emit, whether or not a UI exists.
+During Phase 3 (Execute), emit each query's results as a separate panel so the user can compare them side by side. (Panels follow the "Panels only when Studio is in use" rule in the shared behavioral rules.)
 
 - **Table or metrics results:** write the rows to `shards/<project_name>/<query_slug>.csv` (or a JSON array of row objects), then emit:
   {{artifact.emit type=data-viewer path=shards/<project_name>/<query_slug>.csv meta="title=<descriptive_title>"}}

@@ -32,7 +32,7 @@ grain, invoke the Data Modeller for validation before dispatching the query-writ
 this section (and the Phase 2 plan) via `plan_ref`; workers see only the
 sections a card references.
 
-- Each query lives in its own `.sql` file in `shards/<project_name>/queries/` (the new-project default; when the plan confirmed other targets in `## Placement`, use those ({{protocol placement}}))
+- Each query lives in its own `.sql` file in `shards/<project_name>/queries/` (the new-project default; when the plan recorded other targets in `## Placement`, use those ({{protocol placement}}))
 - Name files descriptively: `01_conversion_by_cohort.sql`, `02_revenue_trend.sql`
 - Include a header comment in each file:
   ```sql
@@ -64,7 +64,7 @@ This is a small adhoc build (usually 1-2 query tasks). Tasks with
 `delegate: inline` are written by you directly; any others go to workers.
 Either way, run the same loop:
 
-1. **Load** the task list approved at the Phase 2 gate (call `tasks_set`; fix
+1. **Load** the task list recorded at the Phase 2 gate (call `tasks_set`; fix
    and re-validate if it is rejected).
 2. **Dispatch** ready tasks (`task_dispatch`), in parallel up to
    `max_parallel=3`. Each task card cites its query spec via `plan_ref`.

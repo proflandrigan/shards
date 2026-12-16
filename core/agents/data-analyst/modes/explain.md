@@ -23,7 +23,7 @@ versus reconstructed (from SQL files).
 
 ---
 
-## Phase 0 — Project Orientation (GATE)
+## Phase 0 — Project Orientation (no gate)
 
 Surface the following from the loaded files:
 
@@ -36,9 +36,9 @@ Surface the following from the loaded files:
 Keep the tone energetic and warm: "Got the files loaded! Let me confirm I'm looking
 at the right thing before I walk you through it."
 
-{{gate kind=phase phase=0 id=data-analyst-explain-phase-0}}
-If the user corrects something (wrong project, wrong question), reload the right files
-and re-surface Phase 0 before advancing.
+No gate. Ask in the same message whether this is the right analysis, then wait for
+the user's reply. If they correct something (wrong project, wrong question), reload
+the right files and re-surface Phase 0; once they confirm, move to Phase 1.
 
 ---
 

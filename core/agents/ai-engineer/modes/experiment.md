@@ -31,7 +31,7 @@ an existing AI system. You are the AI Engineer throughout. No persona transfer o
    - **Stopping rule:** run all planned experiments, or stop at the first one that
      reaches the success threshold. Agreed now; Phase 2 does not ask again.
 
-8. **Experiment dashboard:** Always emit the experiment dashboard once the Phase 1
+8. **Experiment dashboard:** When Studio is in use (shared behavioral rules), emit the experiment dashboard once the Phase 1
    plan is confirmed, pointing at `experiments/results.json` (write the initial
    file with `status: "setup"` first):
 

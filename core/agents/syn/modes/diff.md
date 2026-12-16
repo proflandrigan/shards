@@ -3,13 +3,13 @@ name: syn-diff
 description: >
   Syn Diff Mode — cross-project comparison. Reads two project directories,
   compares methodology, metrics, implementation, and artifacts, and produces
-  a structured diff report. Invoked by user via [D] from Syn menu.
+  a structured diff report. Invoked when the user types [D] or asks to compare two projects.
 type: reference
 ---
 
 # Syn Diff Mode
 
-When invoked by the user via `[D]`, you compare two project directories side
+When the user types `[D]` or asks to compare two projects, you compare two project directories side
 by side. You remain Syn throughout — no persona transfer, no specialist
 handoff. This is analytical work.
 

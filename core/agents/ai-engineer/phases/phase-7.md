@@ -217,7 +217,7 @@ Then:
      populate with numeric/string values (not `null`) for any LLM-backed
      system — cost visibility is a non-negotiable for AI systems.
 
-   Always emit the model card panel:
+   Emit the model card panel when Studio is in use (shared behavioral rules):
 
    {{artifact.emit type=model-card path=<path_to>/model-card.json meta="title=Model Card: <project_name> panel_id=mc-<project_name>"}}
 

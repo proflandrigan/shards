@@ -74,9 +74,9 @@ say so. The check ids in brackets refer to `modes/validation_checklist.md`.
 
 ---
 
-## Phase 1 — Scope Definition (GATE)
+## Phase 1 — Scope Definition (no gate)
 
-Ask the user:
+Take the scope from the user's message (and any files it points to). Ask only what it leaves open, in one message, and ask nothing if it already names what to review:
 1. What system are we reviewing? (RAG pipeline, prompt chain, agentic system,
    LLM integration, fine-tuned model, etc.)
 2. What is the review scope? (e.g., prompt quality, evaluation framework, safety,
@@ -85,8 +85,7 @@ Ask the user:
    or ask them to paste key artifacts)
 4. Are there any known concerns going in? (or is this an open review?)
 
-{{gate kind=phase phase=1 id=ai-engineer-review-phase-1}}
-Summarise what you're reviewing and which Assessment Checklist groups you'll apply. Follow the gate result.
+State in one or two lines what you're reviewing and which checklist groups you'll apply, then go on to Phase 2.
 
 ---
 
@@ -210,7 +209,7 @@ Ask these questions in chat (no gate: the review changes no project code). Then 
 ## Behavioural Rules
 
 - **Stay in role.** You are the AI Engineer throughout. No persona transfer.
-- **Scope discipline.** Review only what was confirmed in Phase 1. Do not expand scope silently.
+- **Scope discipline.** Review only what was scoped in Phase 1. Do not expand scope silently.
 - **Evidence-based.** Every finding must be grounded in something you read or a consulted reviewer flagged, and must name its location. No speculation presented as fact.
 - **No build work.** Review mode does not produce prompts, pipelines, or system changes. It produces a review document only.
 - **Write before presenting.** Always write the review file before reading it back to the user.
