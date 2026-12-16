@@ -33,9 +33,19 @@ describe('approval gates stay human under advisory', () => {
 
 describe('read-only modes raise no gates', () => {
   const agentsDir = path.join(ROOT, 'core/agents');
-  const files = fs.readdirSync(agentsDir).flatMap((id) => ['review.md', 'advise.md', 'explain.md']
-    .map((m) => path.join(agentsDir, id, 'modes', m))
-    .filter((f) => fs.existsSync(f)));
+  // Own copies (custom modes), the shared templates (#120) and the per-agent domain files they render from.
+  const files = [
+    ...fs.readdirSync(agentsDir).flatMap((id) => [
+      ...['review.md', 'advise.md', 'explain.md'].map((m) => path.join(agentsDir, id, 'modes', m)),
+      ...['review_checklist.md', 'advise_focus.md'].map((m) => path.join(agentsDir, id, m)),
+    ]),
+    path.join(ROOT, 'core/modes/review.md'),
+    path.join(ROOT, 'core/modes/advise.md'),
+  ].filter((f) => fs.existsSync(f));
+  it('covers the shared review and advise templates', () => {
+    expect(files).toContain(path.join(ROOT, 'core/modes/review.md'));
+    expect(files).toContain(path.join(ROOT, 'core/modes/advise.md'));
+  });
   it('finds the read-only mode files', () => {
     expect(files.length).toBeGreaterThan(20);
   });

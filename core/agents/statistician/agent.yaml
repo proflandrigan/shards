@@ -11,6 +11,7 @@ consult_entries:
 entry_descriptions:
   service: 'check stats claims follow from evidence; returns verdict'
   advise: 'answer a statistical question; returns verdict'
+advise_mode: custom  # topic playbook and lane discipline; not the shared specialist template
 reviewers: []
 output_dir: null
 jobs: [review]

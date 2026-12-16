@@ -34,6 +34,74 @@ function renderSharedWorker(template, id, doc) {
     .split('{{WORKER_RULES}}').join(rules);
 }
 
+// Shared review/advise entries (core/modes/review.md, core/modes/advise.md): rendered per agent from a domain file at the
+// agent root whose `# Slot Name` sections fill the template's {{SLOT:KEY}} / {{#SLOT:KEY}}default{{/SLOT:KEY}} slots.
+const SHARED_MODES = {
+  review: { template: 'modes/review.md', domain: 'review_checklist.md', flag: 'review_mode' },
+  advise: { template: 'modes/advise.md', domain: 'advise_focus.md', flag: 'advise_mode' },
+};
+
+function slotKey(name) {
+  return name.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+}
+
+function parseSlots(text) {
+  const slots = {};
+  const errors = [];
+  const lines = String(text).split(/\r?\n/);
+  let inFence = false;
+  let cur = null; // { key, lines }
+  const order = [];
+  const pre = [];
+  for (const line of lines) {
+    if (line.trim().startsWith('```')) inFence = !inFence;
+    const m = !inFence && /^# (.*)$/.exec(line);
+    if (m) {
+      const key = slotKey(m[1]);
+      if (Object.prototype.hasOwnProperty.call(slots, key) || (cur && cur.key === key)) {
+        errors.push(`duplicate slot '${key}' (heading '# ${m[1]}')`);
+      }
+      if (cur) { slots[cur.key] = cur.lines; }
+      cur = { key, lines: [] };
+      order.push(key);
+      continue;
+    }
+    if (cur) cur.lines.push(line); else pre.push(line);
+  }
+  if (cur) slots[cur.key] = cur.lines;
+  if (pre.some((l) => l.trim() !== '')) errors.push('text before the first slot heading; every section must start with a "# Slot Name" line');
+  for (const key of Object.keys(slots)) {
+    const ls = slots[key].slice();
+    while (ls.length && ls[0].trim() === '') ls.shift();
+    while (ls.length && ls[ls.length - 1].trim() === '') ls.pop();
+    slots[key] = ls.join('\n');
+  }
+  return { slots, errors };
+}
+
+function renderSharedMode(template, slots, id, doc) {
+  const errors = [];
+  const referenced = new Set();
+  const optRe = /\{\{#SLOT:([A-Z0-9_]+)\}\}([\s\S]*?)\{\{\/SLOT:\1\}\}/g;
+  const reqRe = /\{\{SLOT:([A-Z0-9_]+)\}\}/g;
+  let m;
+  while ((m = optRe.exec(template)) !== null) referenced.add(m[1]);
+  while ((m = reqRe.exec(template)) !== null) referenced.add(m[1]);
+  const has = (k) => Object.prototype.hasOwnProperty.call(slots, k);
+  let text = template.replace(optRe, (all, key, dflt) => (has(key) ? slots[key] : dflt));
+  text = text.replace(reqRe, (all, key) => {
+    if (!has(key)) { errors.push(`missing required slot '${key}' (add a "# ${key}" section)`); return ''; }
+    return slots[key];
+  });
+  text = text.split('{{AGENT_ID}}').join(id).split('{{AGENT_NAME}}').join(doc.display_name || id);
+  text = text.replace(/\n\n\n+/g, '\n\n');
+  if (/\{\{(#|\/)?SLOT:/.test(text)) errors.push('malformed template: unresolved {{SLOT:...}} marker remains');
+  for (const key of Object.keys(slots)) {
+    if (!referenced.has(key)) errors.push(`unknown slot '${key}'; valid slots: ${[...referenced].sort().join(', ')}`);
+  }
+  return { text, errors };
+}
+
 // Source text of an agent file: the generated text when it has one, else the file on disk.
 function agentSource(agent, rel) {
   if (agent.generated && Object.prototype.hasOwnProperty.call(agent.generated, rel)) return agent.generated[rel];
@@ -61,11 +129,18 @@ function loadCore(coreDir) {
   }
   const sharedWorkerPath = path.join(coreDir, SHARED_WORKER);
   const sharedWorker = fs.existsSync(sharedWorkerPath) ? fs.readFileSync(sharedWorkerPath, 'utf8') : null;
+  const sharedTemplates = {};
+  for (const [mode, m] of Object.entries(SHARED_MODES)) {
+    const p = path.join(coreDir, m.template);
+    sharedTemplates[mode] = { path: p, text: fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null };
+  }
+  const domainFiles = Object.values(SHARED_MODES).map((m) => m.domain);
   for (const a of good) {
     const dir = path.join(agentsDir, a.dir);
     const doc = a.doc || {};
     const yamlLabel = label(path.join(dir, 'agent.yaml'));
-    const files = walk(dir).filter((f) => f !== 'agent.yaml');
+    // Domain files (review_checklist.md, advise_focus.md) are build inputs only; they are never emitted.
+    const files = walk(dir).filter((f) => f !== 'agent.yaml' && !domainFiles.includes(f));
     // Source text for files that have no copy on disk: the worker entry renders from the shared template.
     const generated = {};
     const workerRel = (doc.consult_entries || {}).worker;
@@ -82,8 +157,37 @@ function loadCore(coreDir) {
       }
     }
     if (hasRules && !workerRel) errors.push(`${yamlLabel}:1: worker_rules is set but consult_entries has no worker entry`);
+    const sharedFailed = new Set(); // entries whose shared render already reported an error
+    for (const [mode, m] of Object.entries(SHARED_MODES)) {
+      const rel = (doc.consult_entries || {})[mode];
+      const custom = doc[m.flag] === 'custom';
+      const domainPath = path.join(dir, m.domain);
+      const hasDomain = fs.existsSync(domainPath);
+      const tpl = sharedTemplates[mode];
+      if (custom && !rel) errors.push(`${yamlLabel}:1: ${m.flag} is set but consult_entries has no ${mode} entry`);
+      if (custom && hasDomain) errors.push(`${label(domainPath)}:1: agent '${a.dir}' sets ${m.flag}: custom, so ${m.domain} is unused; delete it or drop ${m.flag}`);
+      if (!tpl.text || !rel || custom || rel !== m.template) continue;
+      if (files.includes(rel)) {
+        sharedFailed.add(rel);
+        errors.push(`${label(path.join(dir, rel))}:1: agent '${a.dir}' has its own ${rel}; ${mode} entries render from the shared ${label(tpl.path)} and ${m.domain}, so move its domain content into ${m.domain} and delete this file, or set ${m.flag}: custom in agent.yaml`);
+      } else if (!hasDomain) {
+        sharedFailed.add(rel);
+        errors.push(`${yamlLabel}:1: consult entry '${mode}' renders from the shared ${label(tpl.path)} and needs ${m.domain} in the agent directory (or set ${m.flag}: custom)`);
+      } else {
+        const parsed = parseSlots(fs.readFileSync(domainPath, 'utf8'));
+        const rendered = parsed.errors.length ? { text: '', errors: [] } : renderSharedMode(tpl.text, parsed.slots, a.dir, doc);
+        const errs = [...parsed.errors, ...rendered.errors];
+        for (const e of errs) errors.push(`${label(domainPath)}:1: ${e}`);
+        if (errs.length) sharedFailed.add(rel);
+        else {
+          generated[rel] = rendered.text;
+          files.push(rel);
+          files.sort((x, y) => (x < y ? -1 : 1));
+        }
+      }
+    }
     for (const [entry, rel] of Object.entries(doc.consult_entries || {})) {
-      if (!generated[rel] && !files.includes(rel) && !fs.existsSync(path.join(dir, rel))) {
+      if (!sharedFailed.has(rel) && !generated[rel] && !files.includes(rel) && !fs.existsSync(path.join(dir, rel))) {
         errors.push(`${yamlLabel}:1: consult entry '${entry}' file '${rel}' does not exist`);
       }
     }
@@ -99,4 +203,4 @@ function loadCore(coreDir) {
   return { coreDir, agents, protocols, templates, errors };
 }
 
-module.exports = { loadCore, walk, label, agentSource, renderSharedWorker, SHARED_WORKER };
+module.exports = { loadCore, walk, label, agentSource, renderSharedWorker, SHARED_WORKER, parseSlots, renderSharedMode, SHARED_MODES };

@@ -19,10 +19,10 @@ Mode files live in `core/agents/analytics-engineer/modes/` and are loaded on dem
 
 | Mode file | Purpose |
 |---|---|
-| `advise.md` | Conversational advisor: options and trade-offs without committing to a build. Also the `advise` consult entry. |
+| `advise.md` | Generated from the shared `core/modes/advise.md` with this agent's `advise_focus.md`. Conversational advisor: options and trade-offs without committing to a build. Also the `advise` consult entry. |
 | `bi_engineer_handoff.md` | Outgoing handoff brief for the BI Engineer. |
 | `data_analyst_handoff.md` | Outgoing handoff brief for the Data Analyst. |
-| `review.md` | `[R]` review of an existing artifact, and the `review` consult entry used when other agents ask this agent for a review. |
+| `review.md` | Generated from the shared `core/modes/review.md` with this agent's `review_checklist.md` (its assessment checklist, scope questions, evidence, consultation and rules). `[R]` review of an existing artifact, and the `review` consult entry used when other agents ask this agent for a review. |
 | `service.md` | The `service` consult entry: a stripped-down, single-question mode other agents call; returns a verdict and nothing else. |
 | `update.md` | Iterate on an existing artifact. |
 | `validation_checklist.md` | Checklist read during the build phase to satisfy the [validation protocol](../03-protocols/validation.md). |

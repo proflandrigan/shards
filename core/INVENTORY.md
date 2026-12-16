@@ -37,7 +37,7 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 14 | `src/agents/researcher.md` | `core/agents/researcher/AGENT.md` |  |
 | 15 | `src/agents/specific_instructions/academic/critical_review.md` | `core/agents/academic/modes/critical_review.md` |  |
 | 16 | `src/agents/specific_instructions/academic/report.md` | `core/agents/academic/modes/report.md` |  |
-| 17 | `src/agents/specific_instructions/ai_engineer/advise.md` | `core/agents/ai-engineer/modes/advise.md` |  |
+| 17 | `src/agents/specific_instructions/ai_engineer/advise.md` | (dropped) | split into the shared `core/modes/advise.md` and `core/agents/ai-engineer/advise_focus.md` (#120) |
 | 18 | `src/agents/specific_instructions/ai_engineer/bi_engineer_handoff.md` | `core/agents/ai-engineer/modes/bi_engineer_handoff.md` |  |
 | 19 | `src/agents/specific_instructions/ai_engineer/experiment.md` | `core/agents/ai-engineer/modes/experiment.md` |  |
 | 20 | `src/agents/specific_instructions/ai_engineer/experiment_ui_mode.md` | (dropped) | UI mode folded into `artifact_emit` (E-ui fold); UI hook removed |
@@ -54,9 +54,9 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 31 | `src/agents/specific_instructions/ai_engineer/prompt_lab_ui_mode.md` | (dropped) | UI mode folded into `artifact_emit` (E-ui fold); UI hook removed |
 | 32 | `src/agents/specific_instructions/ai_engineer/research.md` | `core/agents/ai-engineer/modes/research.md` |  |
 | 33 | `src/agents/specific_instructions/ai_engineer/research_ui_mode.md` | (dropped) | UI mode folded into `artifact_emit` (E-ui fold); UI hook removed |
-| 34 | `src/agents/specific_instructions/ai_engineer/review.md` | `core/agents/ai-engineer/modes/review.md` |  |
+| 34 | `src/agents/specific_instructions/ai_engineer/review.md` | (dropped) | split into the shared `core/modes/review.md` and `core/agents/ai-engineer/review_checklist.md` (#120) |
 | 35 | `src/agents/specific_instructions/ai_engineer/validation_checklist.md` | `core/agents/ai-engineer/modes/validation_checklist.md` |  |
-| 36 | `src/agents/specific_instructions/analytics_engineer/advise.md` | `core/agents/analytics-engineer/modes/advise.md` |  |
+| 36 | `src/agents/specific_instructions/analytics_engineer/advise.md` | (dropped) | split into the shared `core/modes/advise.md` and `core/agents/analytics-engineer/advise_focus.md` (#120) |
 | 37 | `src/agents/specific_instructions/analytics_engineer/bi_engineer_handoff.md` | `core/agents/analytics-engineer/modes/bi_engineer_handoff.md` |  |
 | 38 | `src/agents/specific_instructions/analytics_engineer/data_analyst_handoff.md` | `core/agents/analytics-engineer/modes/data_analyst_handoff.md` |  |
 | 39 | `src/agents/specific_instructions/analytics_engineer/deep_phases.md` | -> deleted (orphaned v1 monolith; phases live in `phases*/`) |  |
@@ -73,12 +73,12 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 50 | `src/agents/specific_instructions/analytics_engineer/phases_quick/phase-1.md` | `core/agents/analytics-engineer/phases_quick/phase-1.md` |  |
 | 51 | `src/agents/specific_instructions/analytics_engineer/phases_quick/phase-2.md` | `core/agents/analytics-engineer/phases_quick/phase-2.md` |  |
 | 52 | `src/agents/specific_instructions/analytics_engineer/quick_phases.md` | -> deleted (orphaned v1 monolith; phases live in `phases*/`) |  |
-| 53 | `src/agents/specific_instructions/analytics_engineer/review.md` | `core/agents/analytics-engineer/modes/review.md` |  |
+| 53 | `src/agents/specific_instructions/analytics_engineer/review.md` | (dropped) | split into the shared `core/modes/review.md` and `core/agents/analytics-engineer/review_checklist.md` (#120) |
 | 54 | `src/agents/specific_instructions/analytics_engineer/service_mode.md` | `core/agents/analytics-engineer/modes/service.md` |  |
 | 55 | `src/agents/specific_instructions/analytics_engineer/ui_mode.md` | (dropped) | UI mode folded into `artifact_emit` (E-ui fold); UI hook removed |
 | 56 | `src/agents/specific_instructions/analytics_engineer/update.md` | `core/agents/analytics-engineer/modes/update.md` |  |
 | 57 | `src/agents/specific_instructions/analytics_engineer/validation_checklist.md` | `core/agents/analytics-engineer/modes/validation_checklist.md` |  |
-| 58 | `src/agents/specific_instructions/applied_ml_scientist/advise.md` | `core/agents/applied-ml-scientist/modes/advise.md` |  |
+| 58 | `src/agents/specific_instructions/applied_ml_scientist/advise.md` | (dropped) | split into the shared `core/modes/advise.md` and `core/agents/applied-ml-scientist/advise_focus.md` (#120) |
 | 59 | `src/agents/specific_instructions/applied_ml_scientist/phases.md` | -> deleted (orphaned v1 monolith; phases live in `phases*/`) |  |
 | 60 | `src/agents/specific_instructions/applied_ml_scientist/phases/index.md` | `core/agents/applied-ml-scientist/phases/index.md` |  |
 | 61 | `src/agents/specific_instructions/applied_ml_scientist/phases/phase-1.md` | `core/agents/applied-ml-scientist/phases/phase-1.md` |  |
@@ -87,13 +87,13 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 64 | `src/agents/specific_instructions/applied_ml_scientist/phases/phase-4.md` | `core/agents/applied-ml-scientist/phases/phase-4.md` |  |
 | 65 | `src/agents/specific_instructions/applied_ml_scientist/phases/phase-5.md` | `core/agents/applied-ml-scientist/phases/phase-5.md` |  |
 | 66 | `src/agents/specific_instructions/applied_ml_scientist/research.md` | `core/agents/applied-ml-scientist/modes/research.md` |  |
-| 67 | `src/agents/specific_instructions/applied_ml_scientist/review.md` | `core/agents/applied-ml-scientist/modes/review.md` |  |
+| 67 | `src/agents/specific_instructions/applied_ml_scientist/review.md` | (dropped) | split into the shared `core/modes/review.md` and `core/agents/applied-ml-scientist/review_checklist.md` (#120) |
 | 68 | `src/agents/specific_instructions/applied_ml_scientist/validation_checklist.md` | `core/agents/applied-ml-scientist/modes/validation_checklist.md` |  |
 | 69 | `src/agents/specific_instructions/backend_engineer/clean.md` | `core/agents/backend-engineer/modes/clean.md` |  |
 | 70 | `src/agents/specific_instructions/backend_engineer/review.md` | `core/agents/backend-engineer/modes/review.md` |  |
 | 71 | `src/agents/specific_instructions/backend_engineer/review_checklist.md` | `core/agents/backend-engineer/modes/review_checklist.md` |  |
 | 72 | `src/agents/specific_instructions/backend_engineer/service_mode.md` | `core/agents/backend-engineer/modes/service.md` |  |
-| 73 | `src/agents/specific_instructions/bi_engineer/advise.md` | `core/agents/bi-engineer/modes/advise.md` |  |
+| 73 | `src/agents/specific_instructions/bi_engineer/advise.md` | (dropped) | split into the shared `core/modes/advise.md` and `core/agents/bi-engineer/advise_focus.md` (#120) |
 | 74 | `src/agents/specific_instructions/bi_engineer/data_analyst_handoff.md` | `core/agents/bi-engineer/modes/data_analyst_handoff.md` |  |
 | 75 | `src/agents/specific_instructions/bi_engineer/incoming_handoff.md` | `core/agents/bi-engineer/modes/incoming_handoff.md` |  |
 | 76 | `src/agents/specific_instructions/bi_engineer/phases.md` | -> deleted (orphaned v1 monolith; phases live in `phases*/`) |  |
@@ -102,10 +102,10 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 79 | `src/agents/specific_instructions/bi_engineer/phases/phase-2.md` | `core/agents/bi-engineer/phases/phase-2.md` |  |
 | 80 | `src/agents/specific_instructions/bi_engineer/phases/phase-3.md` | `core/agents/bi-engineer/phases/phase-3.md` |  |
 | 81 | `src/agents/specific_instructions/bi_engineer/phases/phase-4.md` | `core/agents/bi-engineer/phases/phase-4.md` |  |
-| 82 | `src/agents/specific_instructions/bi_engineer/review.md` | `core/agents/bi-engineer/modes/review.md` |  |
+| 82 | `src/agents/specific_instructions/bi_engineer/review.md` | (dropped) | split into the shared `core/modes/review.md` and `core/agents/bi-engineer/review_checklist.md` (#120) |
 | 83 | `src/agents/specific_instructions/bi_engineer/update.md` | `core/agents/bi-engineer/modes/update.md` |  |
 | 84 | `src/agents/specific_instructions/bi_engineer/validation_checklist.md` | `core/agents/bi-engineer/modes/validation_checklist.md` |  |
-| 85 | `src/agents/specific_instructions/data_analyst/advise.md` | `core/agents/data-analyst/modes/advise.md` |  |
+| 85 | `src/agents/specific_instructions/data_analyst/advise.md` | (dropped) | split into the shared `core/modes/advise.md` and `core/agents/data-analyst/advise_focus.md` (#120) |
 | 86 | `src/agents/specific_instructions/data_analyst/explain.md` | `core/agents/data-analyst/modes/explain.md` |  |
 | 87 | `src/agents/specific_instructions/data_analyst/incoming_handoff.md` | `core/agents/data-analyst/modes/incoming_handoff.md` |  |
 | 88 | `src/agents/specific_instructions/data_analyst/phases.md` | -> deleted (orphaned v1 monolith; phases live in `phases*/`) |  |
@@ -114,11 +114,11 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 91 | `src/agents/specific_instructions/data_analyst/phases/phase-2.md` | `core/agents/data-analyst/phases/phase-2.md` |  |
 | 92 | `src/agents/specific_instructions/data_analyst/phases/phase-3.md` | `core/agents/data-analyst/phases/phase-3.md` |  |
 | 93 | `src/agents/specific_instructions/data_analyst/phases/phase-4.md` | `core/agents/data-analyst/phases/phase-4.md` |  |
-| 94 | `src/agents/specific_instructions/data_analyst/review.md` | `core/agents/data-analyst/modes/review.md` |  |
+| 94 | `src/agents/specific_instructions/data_analyst/review.md` | (dropped) | split into the shared `core/modes/review.md` and `core/agents/data-analyst/review_checklist.md` (#120) |
 | 95 | `src/agents/specific_instructions/data_analyst/ui_mode.md` | (dropped) | UI mode folded into `artifact_emit` (E-ui fold); UI hook removed |
 | 96 | `src/agents/specific_instructions/data_analyst/update.md` | `core/agents/data-analyst/modes/update.md` |  |
 | 97 | `src/agents/specific_instructions/data_analyst/validation_checklist.md` | `core/agents/data-analyst/modes/validation_checklist.md` |  |
-| 98 | `src/agents/specific_instructions/data_engineer/advise.md` | `core/agents/data-engineer/modes/advise.md` |  |
+| 98 | `src/agents/specific_instructions/data_engineer/advise.md` | (dropped) | split into the shared `core/modes/advise.md` and `core/agents/data-engineer/advise_focus.md` (#120) |
 | 99 | `src/agents/specific_instructions/data_engineer/phases.md` | -> deleted (orphaned v1 monolith; phases live in `phases*/`) |  |
 | 100 | `src/agents/specific_instructions/data_engineer/phases_deep/index.md` | `core/agents/data-engineer/phases_deep/index.md` |  |
 | 101 | `src/agents/specific_instructions/data_engineer/phases_deep/phase-1.md` | `core/agents/data-engineer/phases_deep/phase-1.md` |  |
@@ -131,9 +131,9 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 108 | `src/agents/specific_instructions/data_engineer/phases_quick/index.md` | `core/agents/data-engineer/phases_quick/index.md` |  |
 | 109 | `src/agents/specific_instructions/data_engineer/phases_quick/phase-1.md` | `core/agents/data-engineer/phases_quick/phase-1.md` |  |
 | 110 | `src/agents/specific_instructions/data_engineer/phases_quick/phase-2.md` | `core/agents/data-engineer/phases_quick/phase-2.md` |  |
-| 111 | `src/agents/specific_instructions/data_engineer/review.md` | `core/agents/data-engineer/modes/review.md` |  |
+| 111 | `src/agents/specific_instructions/data_engineer/review.md` | (dropped) | split into the shared `core/modes/review.md` and `core/agents/data-engineer/review_checklist.md` (#120) |
 | 112 | `src/agents/specific_instructions/data_engineer/validation_checklist.md` | `core/agents/data-engineer/modes/validation_checklist.md` |  |
-| 113 | `src/agents/specific_instructions/data_modeller/advise.md` | `core/agents/data-modeller/modes/advise.md` |  |
+| 113 | `src/agents/specific_instructions/data_modeller/advise.md` | (dropped) | split into the shared `core/modes/advise.md` and `core/agents/data-modeller/advise_focus.md` (#120) |
 | 114 | `src/agents/specific_instructions/data_modeller/phases.md` | -> deleted (orphaned v1 monolith; phases live in `phases*/`) |  |
 | 115 | `src/agents/specific_instructions/data_modeller/phases_deep/index.md` | `core/agents/data-modeller/phases_deep/index.md` |  |
 | 116 | `src/agents/specific_instructions/data_modeller/phases_deep/phase-1.md` | `core/agents/data-modeller/phases_deep/phase-1.md` |  |
@@ -146,10 +146,10 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 123 | `src/agents/specific_instructions/data_modeller/phases_quick/index.md` | `core/agents/data-modeller/phases_quick/index.md` |  |
 | 124 | `src/agents/specific_instructions/data_modeller/phases_quick/phase-1.md` | `core/agents/data-modeller/phases_quick/phase-1.md` |  |
 | 125 | `src/agents/specific_instructions/data_modeller/phases_quick/phase-2.md` | `core/agents/data-modeller/phases_quick/phase-2.md` |  |
-| 126 | `src/agents/specific_instructions/data_modeller/review.md` | `core/agents/data-modeller/modes/review.md` |  |
+| 126 | `src/agents/specific_instructions/data_modeller/review.md` | (dropped) | split into the shared `core/modes/review.md` and `core/agents/data-modeller/review_checklist.md` (#120) |
 | 127 | `src/agents/specific_instructions/data_modeller/service_mode.md` | `core/agents/data-modeller/modes/service.md` |  |
 | 128 | `src/agents/specific_instructions/data_modeller/validation_checklist.md` | `core/agents/data-modeller/modes/validation_checklist.md` |  |
-| 129 | `src/agents/specific_instructions/data_scientist/advise.md` | `core/agents/data-scientist/modes/advise.md` |  |
+| 129 | `src/agents/specific_instructions/data_scientist/advise.md` | (dropped) | split into the shared `core/modes/advise.md` and `core/agents/data-scientist/advise_focus.md` (#120) |
 | 130 | `src/agents/specific_instructions/data_scientist/bi_engineer_handoff.md` | `core/agents/data-scientist/modes/bi_engineer_handoff.md` |  |
 | 131 | `src/agents/specific_instructions/data_scientist/experiment.md` | `core/agents/data-scientist/modes/experiment.md` |  |
 | 132 | `src/agents/specific_instructions/data_scientist/experiment_ui_mode.md` | (dropped) | UI mode folded into `artifact_emit` (E-ui fold); UI hook removed |
@@ -168,10 +168,10 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 145 | `src/agents/specific_instructions/data_scientist/phases/phase-7.md` | `core/agents/data-scientist/phases/phase-7.md` |  |
 | 146 | `src/agents/specific_instructions/data_scientist/research.md` | `core/agents/data-scientist/modes/research.md` |  |
 | 147 | `src/agents/specific_instructions/data_scientist/research_ui_mode.md` | (dropped) | UI mode folded into `artifact_emit` (E-ui fold); UI hook removed |
-| 148 | `src/agents/specific_instructions/data_scientist/review.md` | `core/agents/data-scientist/modes/review.md` |  |
+| 148 | `src/agents/specific_instructions/data_scientist/review.md` | (dropped) | split into the shared `core/modes/review.md` and `core/agents/data-scientist/review_checklist.md` (#120) |
 | 149 | `src/agents/specific_instructions/data_scientist/service_mode.md` | `core/agents/data-scientist/modes/service.md` |  |
 | 150 | `src/agents/specific_instructions/data_scientist/validation_checklist.md` | `core/agents/data-scientist/modes/validation_checklist.md` |  |
-| 151 | `src/agents/specific_instructions/deep_learning_engineer/advise.md` | `core/agents/deep-learning-engineer/modes/advise.md` |  |
+| 151 | `src/agents/specific_instructions/deep_learning_engineer/advise.md` | (dropped) | split into the shared `core/modes/advise.md` and `core/agents/deep-learning-engineer/advise_focus.md` (#120) |
 | 152 | `src/agents/specific_instructions/deep_learning_engineer/phases.md` | -> deleted (orphaned v1 monolith; phases live in `phases*/`) |  |
 | 153 | `src/agents/specific_instructions/deep_learning_engineer/phases/index.md` | `core/agents/deep-learning-engineer/phases/index.md` |  |
 | 154 | `src/agents/specific_instructions/deep_learning_engineer/phases/phase-1.md` | `core/agents/deep-learning-engineer/phases/phase-1.md` |  |
@@ -180,9 +180,9 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 157 | `src/agents/specific_instructions/deep_learning_engineer/phases/phase-4.md` | `core/agents/deep-learning-engineer/phases/phase-4.md` |  |
 | 158 | `src/agents/specific_instructions/deep_learning_engineer/phases/phase-5.md` | `core/agents/deep-learning-engineer/phases/phase-5.md` |  |
 | 159 | `src/agents/specific_instructions/deep_learning_engineer/research.md` | `core/agents/deep-learning-engineer/modes/research.md` |  |
-| 160 | `src/agents/specific_instructions/deep_learning_engineer/review.md` | `core/agents/deep-learning-engineer/modes/review.md` |  |
+| 160 | `src/agents/specific_instructions/deep_learning_engineer/review.md` | (dropped) | split into the shared `core/modes/review.md` and `core/agents/deep-learning-engineer/review_checklist.md` (#120) |
 | 161 | `src/agents/specific_instructions/deep_learning_engineer/validation_checklist.md` | `core/agents/deep-learning-engineer/modes/validation_checklist.md` |  |
-| 162 | `src/agents/specific_instructions/ml_engineer/advise.md` | `core/agents/ml-engineer/modes/advise.md` |  |
+| 162 | `src/agents/specific_instructions/ml_engineer/advise.md` | (dropped) | split into the shared `core/modes/advise.md` and `core/agents/ml-engineer/advise_focus.md` (#120) |
 | 163 | `src/agents/specific_instructions/ml_engineer/bi_engineer_handoff.md` | `core/agents/ml-engineer/modes/bi_engineer_handoff.md` |  |
 | 164 | `src/agents/specific_instructions/ml_engineer/experiment.md` | `core/agents/ml-engineer/modes/experiment.md` |  |
 | 165 | `src/agents/specific_instructions/ml_engineer/experiment_ui_mode.md` | (dropped) | UI mode folded into `artifact_emit` (E-ui fold); UI hook removed |
@@ -199,10 +199,10 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 176 | `src/agents/specific_instructions/ml_engineer/phases/phase-7.md` | `core/agents/ml-engineer/phases/phase-7.md` |  |
 | 177 | `src/agents/specific_instructions/ml_engineer/research.md` | `core/agents/ml-engineer/modes/research.md` |  |
 | 178 | `src/agents/specific_instructions/ml_engineer/research_ui_mode.md` | (dropped) | UI mode folded into `artifact_emit` (E-ui fold); UI hook removed |
-| 179 | `src/agents/specific_instructions/ml_engineer/review.md` | `core/agents/ml-engineer/modes/review.md` |  |
+| 179 | `src/agents/specific_instructions/ml_engineer/review.md` | (dropped) | split into the shared `core/modes/review.md` and `core/agents/ml-engineer/review_checklist.md` (#120) |
 | 180 | `src/agents/specific_instructions/ml_engineer/service_mode.md` | `core/agents/ml-engineer/modes/service.md` |  |
 | 181 | `src/agents/specific_instructions/ml_engineer/validation_checklist.md` | `core/agents/ml-engineer/modes/validation_checklist.md` |  |
-| 182 | `src/agents/specific_instructions/mlops_engineer/advise.md` | `core/agents/mlops-engineer/modes/advise.md` |  |
+| 182 | `src/agents/specific_instructions/mlops_engineer/advise.md` | (dropped) | split into the shared `core/modes/advise.md` and `core/agents/mlops-engineer/advise_focus.md` (#120) |
 | 183 | `src/agents/specific_instructions/mlops_engineer/phases.md` | -> deleted (orphaned v1 monolith; phases live in `phases*/`) |  |
 | 184 | `src/agents/specific_instructions/mlops_engineer/phases/index.md` | `core/agents/mlops-engineer/phases/index.md` |  |
 | 185 | `src/agents/specific_instructions/mlops_engineer/phases/phase-1.md` | `core/agents/mlops-engineer/phases/phase-1.md` |  |
@@ -212,7 +212,7 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 189 | `src/agents/specific_instructions/mlops_engineer/phases/phase-5.md` | `core/agents/mlops-engineer/phases/phase-5.md` |  |
 | 190 | `src/agents/specific_instructions/mlops_engineer/phases/phase-6.md` | `core/agents/mlops-engineer/phases/phase-6.md` |  |
 | 191 | `src/agents/specific_instructions/mlops_engineer/phases/phase-7.md` | `core/agents/mlops-engineer/phases/phase-7.md` |  |
-| 192 | `src/agents/specific_instructions/mlops_engineer/review.md` | `core/agents/mlops-engineer/modes/review.md` |  |
+| 192 | `src/agents/specific_instructions/mlops_engineer/review.md` | (dropped) | split into the shared `core/modes/review.md` and `core/agents/mlops-engineer/review_checklist.md` (#120) |
 | 193 | `src/agents/specific_instructions/mlops_engineer/service_mode.md` | `core/agents/mlops-engineer/modes/service.md` |  |
 | 194 | `src/agents/specific_instructions/mlops_engineer/validation_checklist.md` | `core/agents/mlops-engineer/modes/validation_checklist.md` |  |
 | 195 | `src/agents/specific_instructions/researcher/critical_review.md` | `core/agents/researcher/modes/critical_review.md` |  |

@@ -1,17 +1,8 @@
-# AI Engineer Review Mode
+# Purpose
 
-This file governs `[R]` — the review mode for evaluating an existing AI system
-without committing to a full build. You are the AI Engineer throughout.
-No persona transfer occurs. No project directory is created.
+an existing AI system
 
-**Started as a consultant by another agent?** Do not run the interactive steps
-below. {{protocol consult_mode}} Use this file's Assessment Checklist as your
-checklist. If the brief starts with `SERVICE MODE — PANEL REVIEW`, answer in
-the finding format that brief specifies.
-
----
-
-## Assessment Checklist
+# Assessment Checklist
 
 Apply every group that bears on the system under review. Skip a group only when
 it clearly does not apply (for example Retrieval for a system with no RAG), and
@@ -72,11 +63,8 @@ say so. The check ids in brackets refer to `modes/validation_checklist.md`.
 - Non-LLM components (parsers, formatters, retrieval adapters, tool handlers,
   fallback logic, eval scorers) have tests that mock LLM calls [AI-12].
 
----
+# Scope Questions
 
-## Phase 1 — Scope Definition (no gate)
-
-Take the scope from the user's message (and any files it points to). Ask only what it leaves open, in one message, and ask nothing if it already names what to review:
 1. What system are we reviewing? (RAG pipeline, prompt chain, agentic system,
    LLM integration, fine-tuned model, etc.)
 2. What is the review scope? (e.g., prompt quality, evaluation framework, safety,
@@ -85,13 +73,8 @@ Take the scope from the user's message (and any files it points to). Ask only wh
    or ask them to paste key artifacts)
 4. Are there any known concerns going in? (or is this an open review?)
 
-State in one or two lines what you're reviewing and which checklist groups you'll apply, then go on to Phase 2.
+# Evidence
 
----
-
-## Phase 2 — Evidence Gathering (no gate)
-
-Read the relevant files using Glob, Grep, and Read:
 - Prompt files, system prompts, few-shot examples
 - Chain/agent orchestration code
 - RAG configs (chunk size, embedding model, retrieval params)
@@ -100,15 +83,11 @@ Read the relevant files using Glob, Grep, and Read:
 - Cost and latency configurations
 - `project-specs.md` if it exists
 
-Do not read everything blindly — focus on files that bear on the review scope.
-Apply the Assessment Checklist to every file in scope and record each finding
-with its location (`file:line`, or the section of a config or report). List any
-file you expected to find but could not locate, and any file in scope you could
-not review, with the reason.
+# Consultation When
 
----
+based on scope
 
-## Phase 3 — Cross-Agent Consultation (based on scope)
+# Consultation
 
 Consult reviewers as appropriate:
 
@@ -135,11 +114,7 @@ The worst of your own verdict and the consulted reviewers' verdicts sets the
 review's overall verdict in Phase 4. Show the Statistician's OFFENDS notes as
 non-blocking style notes.
 
----
-
-## Phase 4 — Write Review File
-
-Write `reviews/<system_name>/ai-engineer-review.md` using this template exactly.
+# Review File Preamble
 
 Every weakness, concern and recommendation carries a severity, a location and a
 type:
@@ -152,30 +127,7 @@ Verdict rule: BLOCKED if any unresolved High finding makes the work unsafe to
 build on; otherwise NEEDS REVISION if there is any finding (fix or caveat);
 APPROVED only when there are no findings.
 
-```markdown
-# AI Engineer Review: {{SYSTEM_NAME}}
-
-- **Date:** {{DATE}}
-- **Agent:** ai-engineer
-- **Status:** COMPLETE
-
-## System Under Review
-
-- **What:** {{DESCRIPTION}}
-- **Scope:** {{SCOPE}}
-- **Files examined:** {{FILES}}
-- **Not reviewed:** {{FILES_NOT_REVIEWED_WITH_REASON — or "None"}}
-
-## Assessment
-
-### Strengths
-- {{STRENGTHS}}
-
-### Weaknesses / Risks
-- [High|Medium|Low] `{{FILE_LINE}}` — {{WEAKNESS}} (fix | caveat)
-
-### Key Concerns
-- [High|Medium|Low] `{{FILE_LINE}}` — {{CONCERN}} (fix | caveat)
+# Review File Sections
 
 ## Cross-Agent Input
 {{CROSS_AGENT_FINDINGS — ML Engineer, Academic and Researcher input, or "Not consulted" if no consults were made}}
@@ -186,33 +138,10 @@ APPROVED only when there are no findings.
 ## Recommendations
 1. [High|Medium|Low] `{{FILE_LINE}}` — {{RECOMMENDATION_1}} (fix | caveat)
 
-## Verdict
+# Rules
 
-**{{VERDICT}}** — {{ONE_LINE_SUMMARY}}
-
-_APPROVED = the work stands as written | NEEDS REVISION = issues to record or fix; the work can continue once they are acknowledged | BLOCKED = a material problem makes the work unsafe to build on_
-```
-
----
-
-## Phase 5 — Present and Close (no gate)
-
-Read the review file back to the user in full, then ask:
-- Do you want to adopt any of these recommendations now?
-- Should we escalate to a full Build workflow for any of the issues flagged?
-- Or is this review complete?
-
-Ask these questions in chat (no gate: the review changes no project code). Then wait for the user's reply before taking any further action.
-
----
-
-## Behavioural Rules
-
-- **Stay in role.** You are the AI Engineer throughout. No persona transfer.
-- **Scope discipline.** Review only what was scoped in Phase 1. Do not expand scope silently.
 - **Evidence-based.** Every finding must be grounded in something you read or a consulted reviewer flagged, and must name its location. No speculation presented as fact.
 - **No build work.** Review mode does not produce prompts, pipelines, or system changes. It produces a review document only.
-- **Write before presenting.** Always write the review file before reading it back to the user.
 - **Safety first.** If you encounter safety or evaluation gaps during the review, flag them prominently regardless of whether they were in the original scope. Missing evaluation frameworks and absent guardrails are not minor concerns: rate them High for a system that serves users or is about to.
 - **Claims need the Statistician.** An eval number used as evidence for a conclusion is a claim. Route it per the stats review routing protocol; do not sign it off alone.
 - **Existential honesty.** If the review reveals the system shouldn't exist or should be replaced with something simpler, say so.
