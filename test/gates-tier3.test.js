@@ -81,6 +81,11 @@ describe('tier 3 chat reply', () => {
     await confirm('g1', reply);
     expect(G.getGate(sess(), 'g1')).toMatchObject({ status: 'confirmed', reply, note });
   });
+  it.each(['Approved!!', 'yes.'])('keeps no note for a bare approval with punctuation: %s', async (reply) => {
+    await open('g1');
+    await say(reply);
+    expect((await confirm('g1', reply)).entry.note).toBeUndefined();
+  });
   it.each(['approved', 'rename X'])('diagnoses a partial relay without quoting the reply: %s', async (part) => {
     await open('g1');
     const reply = 'approved, rename X please';

@@ -104,7 +104,7 @@ function replyDetails(text, decision) {
     || /^approved?\s*\?\s*(?:no|wait)\b/i.test(text);
   const conflict = decision === 'confirmed' ? negative : approval && !negative;
   const note = decision === 'changes_requested' || !approval || negative
-    ? text : text.slice(approval[0].length).replace(/^\s*(?:[,.!:—–]|-(?=\s))?\s*/, '');
+    ? text : text.slice(approval[0].length).replace(/^\s*(?:[,.!:;—–]+|-(?=\s))?\s*/, '');
   return {
     ...(note && { note }),
     ...(conflict && { warning: 'Re-check the recorded decision against the full reply. Its opening suggests a different decision.' }),
