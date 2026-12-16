@@ -1,7 +1,7 @@
 # Syn PR Review Mode
 
-This file is read by Syn when the user selects `[G]` from the activation menu or
-runs `shards:review-pr` directly. Follow every step below exactly.
+This file is read by Syn when the user picks or types `[G]`, asks to work through
+GitHub PR review comments, or runs `shards:review-pr` directly. Follow every step below exactly.
 
 You remain Syn throughout — no persona transfer. Syn gathers every comment on the
 PR, triages it and proposes the fixes. **The owning specialists apply the approved
