@@ -165,7 +165,7 @@ Takes no arguments. Calls the target's `jira_context` tool for the Jira binding 
 
 ## 4. Runtime tools and bindings
 
-Runtime tools referenced: `jira_context`, `activate`, `return`, `load_phase`, `gate_request`, `gate_advance`, `gate_confirm` (the last two are never emitted into agent text: the user side confirms), `auto_verify_start`, `auto_verify_end`, `artifact_emit`, `copy_report` (E6.8, used by bindings after an external write), `fanout_start` (E5.9), `tasks_set`, `task_dispatch`, `task_report`, `task_status`, `task_verify` (E12, via `delegate`), `fanout_claim` (every `<agent>-worker` and `<agent>-verify` subagent, claude), `review_snapshot` (review runs: `start`/`check` a content hash of the reviewed paths). Binding jobs (from `shards.config.yaml`): `record`, `tasks`, `knowledge`, `review`, `artifacts`, `presentation`; macros render the job name, not a concrete tool.
+Runtime tools referenced: `jira_context`, `activate`, `return`, `load_phase`, `gate_request`, `gate_advance`, `gate_confirm` (the last two are never emitted into agent text: the user side confirms), `auto_verify_start`, `auto_verify_end`, `artifact_emit`, `copy_report` (E6.8, used by bindings after an external write), `fanout_start` (E5.9), `tasks_set`, `task_dispatch`, `task_report`, `task_status`, `task_verify` (E12, via `delegate`), `fanout_claim` (every `<agent>-worker` and the shared `verify` subagent, claude), `review_snapshot` (review runs: `start`/`check` a content hash of the reviewed paths). Binding jobs (from `shards.config.yaml`): `record`, `tasks`, `knowledge`, `review`, `artifacts`, `presentation`; macros render the job name, not a concrete tool.
 
 ## 5. Rendering table
 

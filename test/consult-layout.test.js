@@ -135,3 +135,43 @@ describe('consultLayout build option', () => {
     }, 120000);
   });
 });
+
+describe('consultLayout: codex, release env and env var (#119 review)', () => {
+  const coreDir = path.join(ROOT, 'core');
+  const withEnv = (val, fn) => {
+    const prev = process.env.SHARDS_CONSULT_LAYOUT;
+    if (val === undefined) delete process.env.SHARDS_CONSULT_LAYOUT; else process.env.SHARDS_CONSULT_LAYOUT = val;
+    try { return fn(); } finally { if (prev === undefined) delete process.env.SHARDS_CONSULT_LAYOUT; else process.env.SHARDS_CONSULT_LAYOUT = prev; }
+  };
+  afterAll(() => { for (const d of tmps) fs.rmSync(d, { recursive: true, force: true }); });
+
+  it('a merged codex build emits <id>-consult.toml and one verify.toml, no split entries', () => {
+    const dir = tmp('codex-merged');
+    const r = withEnv(undefined, () => compile({ target: 'codex', coreDir, outDir: dir, dev: true, bundleDeps: false, consultLayout: 'merged' }));
+    expect(r.errors).toEqual([]);
+    const files = fs.readdirSync(path.join(dir, '.codex/agents'));
+    expect(files).toContain('verify.toml');
+    expect(files).toContain('ml-engineer-consult.toml');
+    expect(files).toContain('ml-engineer-worker.toml');
+    expect(files.filter((f) => /-(advise|review|service|verify)\.toml$/.test(f))).toEqual([]);
+  }, 120000);
+
+  it('releaseMcp carries SHARDS_CONSULT_LAYOUT only for merged', () => {
+    const { releaseMcp } = require('../build/package.js');
+    expect(releaseMcp({ consultLayout: 'merged' }).mcpServers.shards.env.SHARDS_CONSULT_LAYOUT).toBe('merged');
+    expect(releaseMcp({ consultLayout: 'split' }).mcpServers.shards.env.SHARDS_CONSULT_LAYOUT).toBeUndefined();
+    expect(releaseMcp().mcpServers.shards.env.SHARDS_CONSULT_LAYOUT).toBeUndefined();
+  });
+
+  it('the build env var picks the layout, and an explicit option wins over it', () => {
+    const envDir = tmp('env-merged');
+    const r1 = withEnv('merged', () => compile({ target: 'claude', coreDir, outDir: envDir, dev: true, bundleDeps: false }));
+    expect(r1.errors).toEqual([]);
+    expect(fs.existsSync(path.join(envDir, 'agents/ml-engineer-consult.md'))).toBe(true);
+    const optDir = tmp('env-override');
+    const r2 = withEnv('merged', () => compile({ target: 'claude', coreDir, outDir: optDir, dev: true, bundleDeps: false, consultLayout: 'split' }));
+    expect(r2.errors).toEqual([]);
+    expect(fs.existsSync(path.join(optDir, 'agents/ml-engineer-consult.md'))).toBe(false);
+    expect(fs.existsSync(path.join(optDir, 'agents/ml-engineer-review.md'))).toBe(true);
+  }, 120000);
+});

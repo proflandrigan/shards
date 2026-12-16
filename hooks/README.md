@@ -7,7 +7,7 @@ session-log file (enforced by `test/hooks-no-transcript.test.js`).
 |---|---|---|
 | `user-prompt-submit.js` | UserPromptSubmit | `.shards/state/sessions/<key>/prompts.jsonl`, `hooks.json` (`promptSeq`) |
 | `pre-tool-use.js` | PreToolUse (all tools; gate tools recorded, others only auto-verify) | `.shards/state/sessions/<key>/hooks.json` (`gateCalls`, `lastGateCall`), `.shards/consult-log.jsonl` (spawn lines for `shards:*-consult`) |
-| `subagent-stop.js` | SubagentStop | `.shards/state/sessions/<key>/leases.json` (releases the exiting worker's lease binding; no output), `.shards/consult-log.jsonl` (stop lines for consult and verify subagents) |
+| `subagent-stop.js` | SubagentStop | `.shards/state/sessions/<key>/leases.json` (releases the exiting worker's lease binding; no output), `.shards/consult-log.jsonl` (stop lines for consult and verify subagents; Claude Code only) |
 | `session-start.js` | SessionStart `startup\|resume\|compact\|clear` | `.shards/state/handshake/<pid>.json`; stdout re-ground on `compact`/`resume` |
 
 `lib/host.js` normalises Claude Code vs Codex payloads (`docs/compat.md`); `lib/common.js` has stdin, error log, ppid chain.

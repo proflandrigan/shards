@@ -95,6 +95,7 @@ describe('{{verify}}', () => {
     expect(r.text).toContain('run_id=<run id>');
     expect(r.text).toContain('slices=[{id, paths, acceptance}, ...]');
     expect(r.text).toContain('one `verify` subagent (the shared Shards verifier) per card');
+    expect(r.text).toContain('add to each card the domain (your lens), the hypothesis');
     expect(r.text).not.toContain('-verify`');
     expect(r.text).toContain(`\`${CLAUDE_PREFIX}fanout_collect\``);
     expect(r.text).not.toContain('review_snapshot');

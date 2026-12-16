@@ -223,6 +223,7 @@ Hook shims live in `hooks/` (see `hooks/README.md`). They write hook-owned state
 <root>/.shards/state/sessions/<key>/hooks.json      {promptSeq, host, gateCalls: [...<=20], lastGateCall}
 <root>/.shards/state/handshake/<hook-pid>.json      SessionStart handshake (pruned after 24h)
 <root>/.shards/state/hook-errors.log                JSON lines {ts, hook, error}
+<root>/.shards/consult-log.jsonl                    consult spawn/stop evidence (Claude Code only; docs/activation.md)
 ```
 
 `<key>` = `toSessionKey(session_id)` (`hooks/lib/host.js`).

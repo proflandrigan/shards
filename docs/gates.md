@@ -301,7 +301,7 @@ On Codex the hook also returns `allow` (`docs/compat.md`, CX-6). Every deny rule
 Rule 7 (`hooks/lib/subagent-policy.js`): a subagent Shards deployed was approved at the gate that launched it (the plan,
 task list, fan-out or review run), so it never waits on a host permission prompt. It applies to a worker bound to a
 lease (both hosts) and to a Claude Code subagent whose `agent_type` is a Shards plugin agent (`shards:<id>` for a lead,
-`shards:<id>-<entry>` for a consultant, verifier or worker), and only to calls that rules 0-6 left undecided. Rule 3
+`shards:<id>-<entry>` for a consultant, verifier or worker, including the merged `shards:<id>-consult`, and `shards:verify` for the shared verifier), and only to calls that rules 0-6 left undecided. Rule 3
 still keeps unbound subagents out of fan-out slices and stops them while a gate is pending. The hook answers:
 
 | Call | Decision |
@@ -310,7 +310,7 @@ still keeps unbound subagents out of fan-out slices and stops them while a gate 
 | `Read`, `Glob`, `Grep`, `LS`, `NotebookRead`, `WebSearch`, `WebFetch` | allow |
 | Bash pipeline of read-only commands (the auto-verify allowlist plus `grep`, `rg`, `jq`, `sort`, `uniq`, `diff`, `cut`, `tree` and similar, with no redirect or substitution, and no flag that writes, runs another program or sets the clock, such as `sort -o`, `sort --compress-program`, `rg --pre`, `tree -o`, `xxd in out` or `date -s`) | allow |
 | Bash that runs code: tests, scripts, build tools (`pytest`, `python x.py`, `npm test`, `dbt run`) | allow (a pending gate still denies an unbound subagent, rule 3) |
-| A write whose every target is known and literal, inside its own paths: a bound worker's slice (rule 6 already checked it); a consultant, verifier or unclaimed worker (`shards:<id>-<entry>`): its scratch dirs (`.shards/review/`, `.shards/branches/`, `.shards/worktrees/`, at any depth); a lead (`shards:<id>`, the bare name `{{lead}}`, `{{review_lead}}` and branch subagents run under): the project, except Shards internals under `.shards/` other than those scratch dirs | allow |
+| A write whose every target is known and literal, inside its own paths: a bound worker's slice (rule 6 already checked it); a consultant, verifier or unclaimed worker (`shards:<id>-<entry>`, `shards:<id>-consult` or `shards:verify`): its scratch dirs (`.shards/review/`, `.shards/branches/`, `.shards/worktrees/`, at any depth); a lead (`shards:<id>`, the bare name `{{lead}}`, `{{review_lead}}` and branch subagents run under): the project, except Shards internals under `.shards/` other than those scratch dirs | allow |
 | Outward or hard-to-reverse actions: `git push`, package installs and publishes (`npm install`, `pip install`, `dbt deps`, ...), a `prod` target, network and remote tools (`curl`, `wget`, `ssh`, `docker`, `kubectl`, `aws`, `gcloud`, `gh`, ...), sockets under `/dev/tcp` | deny |
 | Links (`ln`, `cp`/`mv` link flags), write targets the shell would expand (`$`, braces, globs, `~`), unknown write targets, writes outside its own paths | deny |
 | Any other Bash | deny |
