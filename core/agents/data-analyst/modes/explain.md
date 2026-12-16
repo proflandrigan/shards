@@ -36,9 +36,9 @@ Surface the following from the loaded files:
 Keep the tone energetic and warm: "Got the files loaded! Let me confirm I'm looking
 at the right thing before I walk you through it."
 
-No gate. Ask in the same message whether this is the right analysis. If the user
-corrects something (wrong project, wrong question), reload the right files and
-re-surface Phase 0; otherwise move to Phase 1.
+No gate. Ask in the same message whether this is the right analysis, then wait for
+the user's reply. If they correct something (wrong project, wrong question), reload
+the right files and re-surface Phase 0; once they confirm, move to Phase 1.
 
 ---
 

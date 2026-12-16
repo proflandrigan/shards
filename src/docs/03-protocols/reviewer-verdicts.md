@@ -12,7 +12,7 @@ Every reviewer (Syn, Researcher, Data Modeller, Backend Engineer, MLOps Engineer
 | **NEEDS REVISION** | Proceed with caveats | Record the concern verbatim, tell you what was flagged, and continue once you confirm or the fix is made. |
 | **BLOCKED** | Halt and fix | Halt, document, fix, and resubmit to the same reviewer once. |
 
-Older specs may use earlier words. Sound, Aligned, Suitable, Clear, DEPLOY and Clean map to APPROVED. Concerns, Consider Alternatives, Nuanced, OPTIMIZE, Minor Issues and Refactor Required map to NEEDS REVISION. Revise, Redesign and REDESIGN map to BLOCKED. If a reviewer returns an unknown word, the specialist records it verbatim, treats it as the closest tier (asking you if ambiguous) and notes the deviation.
+If a reviewer returns an unknown word, the specialist records it verbatim, treats it as the closest tier (asking you if ambiguous) and notes the deviation.
 
 ## Escalation
 

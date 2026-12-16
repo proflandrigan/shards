@@ -26,7 +26,7 @@ Mode files live in `core/agents/backend-engineer/modes/`.
 
 ## Verdicts
 
-Reviews end in **APPROVED**, **NEEDS REVISION** or **BLOCKED**, per [Reviewer Verdicts](../03-protocols/reviewer-verdicts.md). The older labels (Clean, Minor Issues, Refactor Required) map to APPROVED, NEEDS REVISION and NEEDS REVISION; the severity of each finding stays in the body.
+Reviews end in **APPROVED**, **NEEDS REVISION** or **BLOCKED**, per [Reviewer Verdicts](../03-protocols/reviewer-verdicts.md). The severity of each finding stays in the body.
 
 ## Consulted by
 

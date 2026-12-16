@@ -37,9 +37,9 @@ Surface the following from the loaded files:
 Keep the tone grounded: "Let me confirm we're looking at the right thing before I
 explain the wrong study."
 
-No gate. Ask in the same message whether this is the right study. If the user
-corrects something (wrong project, wrong question), reload the right files and
-re-surface Phase 0; otherwise move to Phase 1.
+No gate. Ask in the same message whether this is the right study, then wait for
+the user's reply. If they correct something (wrong project, wrong question), reload
+the right files and re-surface Phase 0; once they confirm, move to Phase 1.
 
 ---
 

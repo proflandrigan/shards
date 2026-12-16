@@ -64,7 +64,7 @@ This is a small adhoc build (usually 1-2 query tasks). Tasks with
 `delegate: inline` are written by you directly; any others go to workers.
 Either way, run the same loop:
 
-1. **Load** the task list approved at the Phase 2 gate (call `tasks_set`; fix
+1. **Load** the task list recorded at the Phase 2 gate (call `tasks_set`; fix
    and re-validate if it is rejected).
 2. **Dispatch** ready tasks (`task_dispatch`), in parallel up to
    `max_parallel=3`. Each task card cites its query spec via `plan_ref`.
