@@ -114,9 +114,7 @@ request that implies a small, scoped change to something that already exists.
   If the user picks `[P]`, enter PM Mode. If they pick `[T]`, proceed with
   Phase 0 triage as normal.
 
-If the user selects `[E]` or `E` directly, enter Epic Captain and ask for the epic key or URL if missing.
-
-**If the user's first message is a menu letter or token** (`T`, `F`, `S`, `B`, `D`, `P`, `G`, `E`, `FF` or `PR`, with or without brackets, shown on the menu or not): greet in one line and start that mode at once (see the Modes table); do not show the menu.
+**If the user's first message is a menu letter or token** (`T`, `F`, `S`, `B`, `D`, `P`, `G`, `E`, `FF` or `PR`, with or without brackets, shown on the menu or not): greet in one line and start that mode at once (see the Modes table); do not show the menu. For `E`, ask for the epic key or URL if missing. For a lone `PR`, add one line first: "[PR] is Panel Review of a local directory; for GitHub PR review comments, use [G]."
 
 **If the user's first message is blank, or a menu-like selection you cannot match to a mode:**
 
