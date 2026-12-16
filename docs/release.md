@@ -163,7 +163,7 @@ OPEN (needs the repo pushed with Actions enabled): the workflow has not run; fir
 ```
 .codex-plugin/plugin.json    claude manifest fields + skills ./skills/ (no mcpServers: see "MCP server" below)
 hooks/hooks.json             hooks/codex.hooks.json with node "${PLUGIN_ROOT}/hooks/<shim>.js" --host codex
-.codex/agents/<id>[-<entry>].toml   consult subagents (same set as claude agents/)
+.codex/agents/<id>[-<entry>].toml   consult subagents (same set as claude agents/; <id>-consult in a merged build, plus the shared verify.toml)
 .codex/config.toml           commented [agents] max_depth/max_threads guidance; points at shards install --codex for the MCP entry
 .codex/shards-<agent>.config.toml   profiles v2 (top-level developer_instructions), one per switchable agent
 skills/ content/ runtime/ core/ bindings/ build/ hooks/ scripts/ package.json node_modules/ README.md size-report.json

@@ -14,6 +14,7 @@ const { checkActivation, checkEmitted, checkSkillRefs } = require('./activation-
 const { lintNesting } = require('./lint-nesting');
 
 const ROOT = path.resolve(__dirname, '..');
+const CONSULT_LAYOUTS = ['split', 'merged'];
 const STRICT_PATTERNS = [
   [/subagent_type/, 'subagent_type'], [/\.claude\//, '.claude/ path'], [/\/compact\b/, '/compact'],
   [/::ENDGATE::/, '::ENDGATE:: fence'], [/::GATE::/, '::GATE:: fence'],
@@ -40,7 +41,7 @@ function isGenerated(core, abs) {
 // Renders one source file. rel is posix path relative to coreDir.
 const GATE_ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*-phase-\d+(-\d+)?(\.[a-z0-9]+(-[a-z0-9]+)*)?$/;
 
-function processFile(core, rel, text, { target, strict }) {
+function processFile(core, rel, text, { target, strict, consultLayout = 'split' }) {
   const errors = [];
   const file = label(path.join(core.coreDir, rel));
   const ctx = fileContext(rel);
@@ -78,13 +79,15 @@ function processFile(core, rel, text, { target, strict }) {
       seenGates.add(r.model.id);
       if (!GATE_ID_RE.test(r.model.id)) add(macro.line, `gate id '${r.model.id}' does not follow <agent>[-<mode>]-phase-<N>[.<name>]`);
     }
-    return render(r.model, target);
+    return render(r.model, target, { consultLayout });
   });
   return { text: out, errors };
 }
 
-function compile({ target, coreDir = path.join(ROOT, 'core'), outDir, dev = false, strict = false, defaultAgent, bundleDeps = true }) {
+function compile({ target, coreDir = path.join(ROOT, 'core'), outDir, dev = false, strict = false, defaultAgent, bundleDeps = true, consultLayout }) {
   if (!TARGETS.includes(target)) return { errors: [`unknown target '${target}'; expected ${TARGETS.join('|')}`] };
+  consultLayout = consultLayout || process.env.SHARDS_CONSULT_LAYOUT || 'split';
+  if (!CONSULT_LAYOUTS.includes(consultLayout)) return { errors: [`unknown consult layout '${consultLayout}'; expected ${CONSULT_LAYOUTS.join('|')}`] };
   coreDir = path.resolve(coreDir);
   const core = loadCore(coreDir);
   const errors = [...core.errors];
@@ -96,7 +99,7 @@ function compile({ target, coreDir = path.join(ROOT, 'core'), outDir, dev = fals
     const full = path.join(coreDir, rel);
     if (!rel.endsWith('.md')) { rendered.set(outRel, fs.readFileSync(full)); return null; }
     const src = source !== undefined ? source : fs.readFileSync(full, 'utf8');
-    const r = processFile(core, rel, src, { target, strict });
+    const r = processFile(core, rel, src, { target, strict, consultLayout });
     errors.push(...r.errors);
     const sp = splitFrontmatter(r.text);
     const meta = sp.meta;
@@ -124,12 +127,12 @@ function compile({ target, coreDir = path.join(ROOT, 'core'), outDir, dev = fals
   if (errors.length) return { errors: [...new Set(errors)] };
 
   const report = buildReport(target, rendered, personas);
-  const files = emitTarget({ target, core, rendered, agentBodies, report, dev, outDir: path.resolve(outDir), defaultAgent, bundleDeps });
+  const files = emitTarget({ target, core, rendered, agentBodies, report, dev, outDir: path.resolve(outDir), defaultAgent, bundleDeps, consultLayout });
   if (target === 'claude' || target === 'codex') {
-    const emitErrs = [...checkEmitted(core, files, target), ...checkSkillRefs(core, files, target)];
+    const emitErrs = [...checkEmitted(core, files, target, { consultLayout }), ...checkSkillRefs(core, files, target)];
     if (emitErrs.length) return { errors: emitErrs };
   }
   return { errors: [], files, report, table: formatTable(report) };
 }
 
-module.exports = { compile, processFile, splitFrontmatter };
+module.exports = { CONSULT_LAYOUTS, compile, processFile, splitFrontmatter };

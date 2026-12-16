@@ -58,7 +58,6 @@ const ENTRY_DEFAULTS = {
 };
 const displayName = (a) => (a.doc && a.doc.display_name) || a.id;
 const entryDescription = (a, entry) => `${displayName(a)} ${entry} entry: ${((a.doc.entry_descriptions || {})[entry]) || ENTRY_DEFAULTS[entry] || 'consult entry'}`;
-const verifierDescription = (a) => `${displayName(a)} verifier: writes and runs repro tests for review findings`;
 
 // E5.3: one subagent prompt per consult entry (plus a general one).
 function entryPrompt(a, entry, rendered) {
@@ -74,9 +73,24 @@ function entryPrompt(a, entry, rendered) {
   return `${parts.join('\n\n---\n\n')}\n`;
 }
 
-// Verifier prompt (spec item 10): persona summary + verifier contract + review execution rules. No Task tool.
-function verifyPrompt(a, rendered) {
-  const parts = [readSummary(a) || a.doc.description];
+// #119 merged layout: one consult subagent per agent. Every non-worker entry's mode text sits in the system
+// prompt under its own heading, byte-identical to that entry's split prompt body, behind a router.
+const consultEntriesOf = (a) => Object.keys(a.doc.consult_entries || {}).filter((e) => e !== 'worker').sort();
+function consultPrompt(a, entries, rendered) {
+  const summary = readSummary(a) || a.doc.description;
+  const list = entries.join(', ');
+  const router = `Consult router. The first line of your prompt names your entry: \`Entry <name>: ...\`. Valid entries: ${list}. Follow only the section headed \`## Entry: <name>\` for that entry and ignore the other sections. Start your reply with the line \`Entry: <name>\`. If the first line names no entry, or one not in the list, reply only with \`Entry: invalid (valid entries: ${list})\` and stop.`;
+  const sections = entries.map((e) => {
+    const body = rendered.get(`content/agents/${a.id}/${a.doc.consult_entries[e]}`);
+    return `## Entry: ${e}\n\n${body ? String(body).trim() : ''}`;
+  });
+  return `${[summary, router, ...sections].join('\n\n---\n\n')}\n`;
+}
+const consultDescription = (a, entries) => `${displayName(a)} consult: ${entries.join(', ')}; one question, one answer`;
+
+// Shared verifier prompt: fixed header + verifier contract + review execution rules. No Task tool.
+function verifyPrompt(rendered) {
+  const parts = ['You are the Shards verifier. You write and run a repro test for one review finding card and return a status for it. The card gives the domain and the claim to confirm.'];
   for (const f of ['protocols/verifier_contract.md', 'protocols/review_execution.md']) {
     const body = rendered.get(`content/${f}`);
     if (body) parts.push(String(body).trim());
@@ -137,12 +151,21 @@ function cleanOutDir(dir) {
   for (const e of ents) if (e !== '.git') fs.rmSync(path.join(dir, e), { recursive: true, force: true });
 }
 
-function emitTarget({ target, core, rendered, agentBodies, report, dev, outDir, defaultAgent, bundleDeps = true }) {
+function emitTarget({ target, core, rendered, agentBodies, report, dev, outDir, defaultAgent, bundleDeps = true, consultLayout = 'split' }) {
   const optIn = defaultAgent === true || (defaultAgent === undefined && process.env.SHARDS_BUILD_DEFAULT_AGENT === '1');
   const out = new Map();
   for (const [rel, data] of rendered) out.set(rel, data);
   out.set('size-report.json', jsonText(report));
   const profiles = [];
+  const writeSub = (s) => {
+    if (target === 'claude') {
+      const head = { name: s.name, description: s.description };
+      if (!(s.main && optIn) && s.tools.length) head.tools = s.tools.join(', ');
+      out.set(`agents/${s.name}.md`, `${fm(head)}\n${s.prompt}`);
+    } else {
+      out.set(`.codex/agents/${s.name}.toml`, `name = ${tomlStr(s.name)}\ndescription = ${tomlStr(s.description)}\ndeveloper_instructions = ${tomlMulti(s.prompt)}\n`);
+    }
+  };
 
   for (const [id, a] of [...core.agents].sort((x, y) => (x[0] < y[0] ? -1 : 1))) {
     const description = a.doc.description;
@@ -155,23 +178,21 @@ function emitTarget({ target, core, rendered, agentBodies, report, dev, outDir, 
     const entryTools = tools.filter((t) => t !== 'Task'); // consult entries and workers never delegate; only the general subagent (the lead) keeps Task
     const general = target === 'claude' && tools.includes('Task') ? [...tools, ...mcpTools(GENERAL_MCP_TOOLS)] : tools;
     const subs = [{ name: id, description, prompt: generalPrompt(a, target, optIn && id === 'syn'), main: id === 'syn', tools: general }];
+    const merged = consultLayout === 'merged';
     for (const entry of Object.keys(a.doc.consult_entries || {}).sort()) {
+      if (merged && entry !== 'worker') continue;
       const workerTools = entry === 'worker' && target === 'claude' ? [...entryTools, ...mcpTools(WORKER_MCP_TOOLS)] : entryTools;
       subs.push({ name: `${id}-${entry}`, description: entryDescription(a, entry), prompt: entryPrompt(a, entry, rendered), tools: workerTools });
     }
-    if (hasVerifier(a)) {
-      const verifyTools = target === 'claude' ? [...VERIFY_TOOLS, ...mcpTools(WORKER_MCP_TOOLS)] : [];
-      subs.push({ name: `${id}-verify`, description: verifierDescription(a), prompt: verifyPrompt(a, rendered), tools: verifyTools });
+    if (merged) {
+      const ces = consultEntriesOf(a);
+      if (ces.length) subs.push({ name: `${id}-consult`, description: consultDescription(a, ces), prompt: consultPrompt(a, ces, rendered), tools: entryTools });
     }
-    for (const s of subs) {
-      if (target === 'claude') {
-        const head = { name: s.name, description: s.description };
-        if (!(s.main && optIn) && s.tools.length) head.tools = s.tools.join(', ');
-        out.set(`agents/${s.name}.md`, `${fm(head)}\n${s.prompt}`);
-      } else {
-        out.set(`.codex/agents/${s.name}.toml`, `name = ${tomlStr(s.name)}\ndescription = ${tomlStr(s.description)}\ndeveloper_instructions = ${tomlMulti(s.prompt)}\n`);
-      }
-    }
+    for (const s of subs) writeSub(s);
+  }
+  if ((target === 'claude' || target === 'codex') && [...core.agents.values()].some((a) => consultable(a) && hasVerifier(a))) {
+    const verifyTools = target === 'claude' ? [...VERIFY_TOOLS, ...mcpTools(WORKER_MCP_TOOLS)] : [];
+    writeSub({ name: 'verify', description: 'Shards verifier: writes and runs a repro test for one review finding card', prompt: verifyPrompt(rendered), tools: verifyTools });
   }
   if (target === 'claude' && optIn) out.set('settings.json', jsonText({ agent: 'shards:syn' })); // UNVERIFIED (compat CC-3)
 
@@ -185,7 +206,9 @@ function emitTarget({ target, core, rendered, agentBodies, report, dev, outDir, 
     if (target === 'claude') {
       out.set('.claude-plugin/plugin.json', jsonText({ name: 'shards', version: pkg.version, description: pkg.description }));
       // Project root comes from the host env (verified: plugin MCP env expands ${CLAUDE_PROJECT_DIR}); runtime reads SHARDS_PROJECT_ROOT.
-      out.set('.mcp.json', jsonText({ mcpServers: { shards: { command: 'node', args: [runtime], env: { SHARDS_PROJECT_ROOT: '${CLAUDE_PROJECT_DIR}' } } } }));
+      const mcpEnv = { SHARDS_PROJECT_ROOT: '${CLAUDE_PROJECT_DIR}' };
+      if (consultLayout === 'merged') mcpEnv.SHARDS_CONSULT_LAYOUT = 'merged';
+      out.set('.mcp.json', jsonText({ mcpServers: { shards: { command: 'node', args: [runtime], env: mcpEnv } } }));
       // Dev: hook commands point at the repo's own hooks dir so edits apply without a rebuild.
       const hooks = fs.readFileSync(path.join(REPO, 'hooks', 'claude-code.hooks.json'), 'utf8').split('${CLAUDE_PLUGIN_ROOT}/hooks/').join(`${hooksDir}/`);
       out.set('hooks/hooks.json', hooks);
@@ -217,7 +240,7 @@ function emitTarget({ target, core, rendered, agentBodies, report, dev, outDir, 
   const release = !dev && (target === 'claude' || target === 'codex');
   if (release && target === 'claude') {
     out.set('.claude-plugin/plugin.json', jsonText(relpkg.pluginManifest()));
-    out.set('.mcp.json', jsonText(relpkg.releaseMcp()));
+    out.set('.mcp.json', jsonText(relpkg.releaseMcp({ consultLayout })));
     out.set('README.md', relpkg.releaseReadme());
     out.set('hooks/hooks.json', fs.readFileSync(path.join(REPO, 'hooks', 'claude-code.hooks.json'), 'utf8'));
   }
@@ -235,4 +258,4 @@ function emitTarget({ target, core, rendered, agentBodies, report, dev, outDir, 
   return written;
 }
 
-module.exports = { emitTarget, isShardsBuild, DEV_MARKER, REPO };
+module.exports = { emitTarget, consultPrompt, consultEntriesOf, isShardsBuild, DEV_MARKER, REPO };

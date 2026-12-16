@@ -54,15 +54,24 @@ describe('agent_type claim matching (item 6)', () => {
   it('fanout and task refuse other agents and the verify suffix', async () => {
     expect(await claim('fanout', 'ml-engineer', 'data-analyst-worker')).toBe(false);
     expect(await claim('fanout', 'ml-engineer', 'ml-engineer-verify')).toBe(false);
+    expect(await claim('fanout', 'ml-engineer', 'verify')).toBe(false);
     expect(await claim('task', 'ml-engineer', 'shards:data-analyst')).toBe(false);
     expect(await claim('task', 'ml-engineer', 'ml-engineer-worker')).toBe(true);
   });
-  it('review: accepts X, X-verify, shards:X-verify; refuses X-worker and other agents', async () => {
+  it('review: accepts X, X-verify, shards:X-verify and the shared verify; refuses X-worker and other agents', async () => {
     expect(await claim('review', 'researcher', 'researcher')).toBe(true);
     expect(await claim('review', 'researcher', 'researcher-verify')).toBe(true);
     expect(await claim('review', 'researcher', 'shards:researcher-verify')).toBe(true);
+    expect(await claim('review', 'researcher', 'shards:verify')).toBe(true);
+    expect(await claim('review', 'researcher', 'verify')).toBe(true);
     expect(await claim('review', 'researcher', 'researcher-worker')).toBe(false);
     expect(await claim('review', 'researcher', 'data-scientist-verify')).toBe(false);
+  });
+  it('review: the shared verify may claim any reviewer\'s slice, but only one agent holds a slice', async () => {
+    const other = await L.openLease(sess, { owner: 'review', worker_type: 'statistician', slices: [{ id: 's1', paths: ['p/b'] }] });
+    const bind = (agentId) => L.bindWorker(sess, { agentId, agentType: 'shards:verify', leaseId: other.id, sliceId: 's1' }).then(() => true, () => false);
+    expect(await bind('v-researcher')).toBe(true);
+    expect(await bind('v-statistician')).toBe(false);
   });
   it('empty agent_type matches (Codex built-in roles); matching is case-insensitive', () => {
     expect(L.typeAccepted(undefined, 'fanout', 'x')).toBe(true);
@@ -145,7 +154,7 @@ describe('review leases and enforcement', () => {
   });
   it('a bound verifier is confined to its slice', async () => {
     const l = await openReview();
-    expect(await hook(CLAIM, { lease_id: l.id, slice_id: 's1' }, { agent_id: 'v1', agent_type: 'shards:researcher-verify' })).toMatchObject({ permissionDecision: 'allow' });
+    expect(await hook(CLAIM, { lease_id: l.id, slice_id: 's1' }, { agent_id: 'v1', agent_type: 'shards:verify' })).toMatchObject({ permissionDecision: 'allow' });
     expect((await hook('Write', { file_path: path.join(tmp, `.shards/review/${RUN}/s1/repro.py`) }, { agent_id: 'v1' })).permissionDecision).toBe('allow');
     const d = await hook('Write', { file_path: path.join(tmp, `.shards/review/${RUN}/s2/repro.py`) }, { agent_id: 'v1' });
     expect(denied(d)).toBe(true);

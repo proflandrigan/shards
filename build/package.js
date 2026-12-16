@@ -29,8 +29,10 @@ function pluginManifest() {
 }
 
 // E7.4: release MCP entry; the plugin is self-contained so the server lives under ${CLAUDE_PLUGIN_ROOT}.
-function releaseMcp() {
-  return { mcpServers: { shards: { command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/runtime/server.js'], env: { SHARDS_PROJECT_ROOT: '${CLAUDE_PROJECT_DIR}' } } } };
+function releaseMcp({ consultLayout } = {}) {
+  const env = { SHARDS_PROJECT_ROOT: '${CLAUDE_PROJECT_DIR}' };
+  if (consultLayout === 'merged') env.SHARDS_CONSULT_LAYOUT = 'merged';
+  return { mcpServers: { shards: { command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/runtime/server.js'], env } } };
 }
 
 // E8.1: Codex release manifest (live-checked on Codex 0.169.0, docs/compat.md CX-7). No mcpServers entry: a plugin

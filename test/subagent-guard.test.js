@@ -290,6 +290,13 @@ describe('rule 7: approved Shards subagents get allow or deny, never a host prom
     }
   });
 
+  it('the shared verifier and merged consult subagents get the consultant write scope', async () => {
+    for (const S of [{ agent_id: 'v1', agent_type: 'shards:verify' }, { agent_id: 'm1', agent_type: 'shards:ml-engineer-consult' }]) {
+      expect(allowed(await call('Write', { file_path: path.join(tmp, '.shards/review/r1/s1/repro.py'), content: 'x' }, S))).toBe(true);
+      expect(denied(await call('Write', { file_path: path.join(tmp, 'models/x.py'), content: 'x' }, S))).toBe(true);
+    }
+  });
+
   it('a lead subagent (bare agent name) writes its deliverables in the project, never Shards internals', async () => {
     const LEAD = { agent_id: 'l1', agent_type: 'shards:data-scientist' };
     expect(allowed(await call('Write', { file_path: path.join(tmp, 'shards/churn/project-specs.md'), content: 'x' }, LEAD))).toBe(true);

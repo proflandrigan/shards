@@ -21,7 +21,7 @@ const COMMANDS = {
 function usage() {
   const lines = ['Usage: shards <command> [options]', '', 'Commands:'];
   for (const [n, c] of Object.entries(COMMANDS)) lines.push(`  ${n.padEnd(14)} ${c.summary}`);
-  lines.push('', 'build options: --target <claude|codex|skills> [--dev] [--out dir] [--strict] [--default-agent] [--core dir] [--no-bundle-deps] [--marketplace]');
+  lines.push('', 'build options: --target <claude|codex|skills> [--dev] [--out dir] [--strict] [--default-agent] [--core dir] [--no-bundle-deps] [--marketplace] [--consult-layout split|merged]');
   lines.push('  release (non-dev) claude builds are a self-contained plugin; --no-bundle-deps skips node_modules; --marketplace writes the plugin at <out>/plugins/shards plus <out>/.claude-plugin/marketplace.json (claude, default out adapters/marketplace) or <out>/.agents/plugins/marketplace.json (codex, default out adapters/codex-marketplace; then: codex plugin marketplace add <out>; codex plugin add shards@shards-local)');
   lines.push('uninstall-dev options: [--target claude|codex|all] [--out dir]  (with --out only that dir is removed, and only if it has the .shards-dev marker)');
   lines.push('gates: gates <status|history|checkpoints|violations|force-close|confirm> [options]');
@@ -55,6 +55,7 @@ function parseBuildArgs(argv) {
     else if (a === '--no-bundle-deps') o.bundleDeps = false;
     else if (a === '--marketplace') o.marketplace = true;
     else if (a === '--default-agent') o.defaultAgent = true;
+    else if (a === '--consult-layout') o.consultLayout = val();
     else throw new Error(`unknown option '${a}'`);
   }
   if (!o.target) throw new Error('--target <claude|codex|skills> is required');
@@ -114,7 +115,7 @@ function runBuild(argv) {
   const { compile } = require('../build/compile');
   const mktRoot = o.marketplace ? path.resolve(o.out || path.join(process.cwd(), 'adapters', o.target === 'codex' ? 'codex-marketplace' : 'marketplace')) : null;
   const outDir = mktRoot ? path.join(mktRoot, 'plugins', 'shards') : (o.out || defaultOutDir(o.target));
-  const r = compile({ target: o.target, coreDir: o.core, outDir, dev: o.dev, strict: o.strict, defaultAgent: o.defaultAgent, bundleDeps: o.bundleDeps });
+  const r = compile({ target: o.target, coreDir: o.core, outDir, dev: o.dev, strict: o.strict, defaultAgent: o.defaultAgent, bundleDeps: o.bundleDeps, consultLayout: o.consultLayout });
   if (r.errors.length) {
     for (const e of r.errors) console.error(e);
     console.error(`build failed: ${r.errors.length} error(s)`);

@@ -88,9 +88,8 @@ describe('E7.3 release consult subagents', () => {
     const want = [];
     for (const a of agents.filter((x) => x.y.activation.includes('consult'))) {
       want.push(a.id, ...Object.keys(a.y.consult_entries || {}).map((e) => `${a.id}-${e}`));
-      const ce = a.y.consult_entries || {};
-      if (ce.review || ce.service) want.push(`${a.id}-verify`);
     }
+    want.push('verify'); // #119: one shared verifier
     expect(want.length).toBeGreaterThan(0);
     expect(ls(path.join(D.rel, 'agents')).map((f) => f.replace(/\.md$/, '')).sort()).toEqual([...new Set(want)].sort());
     for (const n of want) {

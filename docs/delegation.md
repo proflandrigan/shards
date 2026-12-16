@@ -165,11 +165,12 @@ Depth, on Claude Code (the host allows three levels):
 ```
 main thread (Syn, or the active specialist)              depth 0
   -> <id>               review lead (general subagent)   depth 1  has Task
-       -> <id>-verify   verifier                         depth 2  no Task
-       -> <other>-service  cross-lens consult            depth 2  no Task
+       -> verify        shared verifier                  depth 2  no Task
+       -> <other>-service (or <other>-consult in a merged build)
+                        cross-lens consult               depth 2  no Task
 ```
 
-A lead is launched by `{{review_lead}}` (`build/MACROS.md` 3.16). It calls `fanout_start(purpose="review")` (at most 4 slices per call and 4 per lead in a run), launches one `<id>-verify` per card, then calls `fanout_collect`. Verifiers and consult entries never spawn.
+A lead is launched by `{{review_lead}}` (`build/MACROS.md` 3.16). It calls `fanout_start(purpose="review")` (at most 4 slices per call and 4 per lead in a run), launches one shared `verify` subagent per card, then calls `fanout_collect`. Verifiers and consult entries never spawn.
 
 Rules for `fanout_start(purpose="review")` (`runtime/review/index.js`, `runtime/fanout/index.js`):
 
@@ -177,7 +178,7 @@ Rules for `fanout_start(purpose="review")` (`runtime/review/index.js`, `runtime/
 - Every slice path must sit inside `.shards/review/<run_id>/`. At most 4 slices per call, 4 per agent (the lead) per `run_id`, and 16 per `run_id` per session. Every review lease with that run id counts, open or closed, and the cap check runs under the state lock.
 - Unlike fix fan-outs, a review slice is also checked against the slices of every other live review lease: a path that overlaps one (equal, or a directory prefix either way) is refused, so two verifiers never share a scratch dir. The check runs in the same guard as the cap.
 - Review leases never restrict other callers. `findSliceOwning` and `isPathAllowed` skip them, so the lead can still write outside the scratch dirs. A bound verifier is confined to its slice like a worker.
-- Binding uses `fanout_claim` as for workers. The `agent_type` matching rule (`typeAccepted` in `runtime/leases/index.js`): the lease `worker_type` is the agent id `X`; the accepted `agent_type` tail (last `:` segment, lower-cased) is `X`, or `X-worker` for fan-out and task leases, or `X-verify` for review leases. Any other tail is refused. An empty value on either side matches (Codex built-in roles).
+- Binding uses `fanout_claim` as for workers. The `agent_type` matching rule (`typeAccepted` in `runtime/leases/index.js`): the lease `worker_type` is the agent id `X`; the accepted `agent_type` tail (last `:` segment, lower-cased) is `X`, or `X-worker` for fan-out and task leases, or, for review leases, the shared verifier tail `verify` (or `X-verify` from older builds). Any other tail is refused. Because `verify` names no agent, a shared verifier can claim a slice of any review lease whose `lease_id` and `slice_id` it is given; what holds it in is one agent per slice and writes only inside that slice's paths. An empty value on either side matches (Codex built-in roles).
 
 `fanout_collect` for a review lease: `results` is one `{slice_id, status, summary?, findings?}` per slice, with `status` one of:
 
@@ -200,8 +201,9 @@ Subagent MCP tools. A Claude subagent with a `tools:` list gets no `mcp__` tools
 | `<id>` (general: lead for a specialist or reviewer) | yes, except Syn | `fanout_start`, `fanout_collect`, `tasks_set`, `task_dispatch`, `task_report`, `task_status`, `task_verify`, `load_phase`, `ar_iterate`, `ar_status`, `ar_defer`, `ar_end` |
 | `syn` (general) | no | none |
 | `<id>-worker` | no | `fanout_claim` |
-| `<id>-verify` | no | `fanout_claim` |
+| `verify` (shared) | no | `fanout_claim` |
 | `<id>-review`, `-advise`, `-service`, `-final_review`, `-design_review`, `-arbiter` | no | none |
+| `<id>-consult` (merged layout) | no | none |
 
 `review_snapshot` is not in the lead's list (section 9). `core/protocols/review_panel.md` has the main-thread caller run `start` before dispatch and `check` after the leads return, so this is consistent today. Add it to the list if a lead must call it.
 
@@ -346,7 +348,7 @@ Both keys are docs-only and UNVERIFIED (`docs/compat.md` CX-4): one source says 
 
 | Use | Recommendation | Why |
 |-----|----------------|-----|
-| Review lead and its verifiers (section 3.2) | `agents.max_depth = 2` | the lead is a subagent (depth 1) and its `<id>-verify` helpers are depth 2. With depth 1 the lead cannot spawn verifiers: it leaves findings PLAUSIBLE or verifies inline, and says so. |
+| Review lead and its verifiers (section 3.2) | `agents.max_depth = 2` | the lead is a subagent (depth 1) and its `verify` helpers are depth 2. With depth 1 the lead cannot spawn verifiers: it leaves findings PLAUSIBLE or verifies inline, and says so. |
 | Consult (specialist asks Syn or a reviewer) | `agents.max_depth = 2` | main thread (0) spawns the specialist's consult at depth 1 only if the specialist runs in the main thread; a specialist that runs as a subagent and consults needs depth 2. With depth 1 the consult is blocked: flatten it (ask the reviewer from the main thread). |
 | Fan-out (`fanout_start`, `{{fanout}}`, `{{delegate}}`) | `agents.max_threads = 4` (or the plan's `max_parallel` if lower) | workers are leaf subagents; width, not depth, is the limit. Excess slices queue or run sequentially. |
 
