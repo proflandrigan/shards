@@ -67,6 +67,12 @@ describe('agent_type claim matching (item 6)', () => {
     expect(await claim('review', 'researcher', 'researcher-worker')).toBe(false);
     expect(await claim('review', 'researcher', 'data-scientist-verify')).toBe(false);
   });
+  it('review: the shared verify may claim any reviewer\'s slice, but only one agent holds a slice', async () => {
+    const other = await L.openLease(sess, { owner: 'review', worker_type: 'statistician', slices: [{ id: 's1', paths: ['p/b'] }] });
+    const bind = (agentId) => L.bindWorker(sess, { agentId, agentType: 'shards:verify', leaseId: other.id, sliceId: 's1' }).then(() => true, () => false);
+    expect(await bind('v-researcher')).toBe(true);
+    expect(await bind('v-statistician')).toBe(false);
+  });
   it('empty agent_type matches (Codex built-in roles); matching is case-insensitive', () => {
     expect(L.typeAccepted(undefined, 'fanout', 'x')).toBe(true);
     expect(L.typeAccepted('default', 'review', '')).toBe(true);

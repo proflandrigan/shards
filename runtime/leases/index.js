@@ -171,6 +171,9 @@ const typeTail = (t) => String(t || '').toLowerCase().split(':').pop();
 // Which agent_type tails may claim a lease. The lease worker_type is the agent id X. A fan-out or task worker
 // is X or X-worker (the subagent name); a review verifier is X, X-verify (older builds) or the shared `verify`. Any other suffix (including the
 // other purpose's suffix) is refused. An empty agent_type or worker_type matches (Codex built-in roles).
+// The shared `verify` carries no agent id, so its tail cannot tell one reviewer's lease from another's: any `verify`
+// may claim any review slice it names by lease_id and slice_id. Containment comes from the rest of bindWorker (one
+// agent per slice, writes only inside that slice's paths), not from the type match.
 function typeAccepted(agentType, owner, workerType) {
   if (!agentType || !workerType) return true;
   const tail = typeTail(agentType);

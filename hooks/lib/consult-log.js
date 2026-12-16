@@ -13,7 +13,8 @@ function spawnType(n) {
   return CONSULT_RE.test(type) ? type : null;
 }
 
-function spawnRecord(n, agents) {
+// decision: the PreToolUse hook's own answer for this call ('deny' | 'ask' | 'allow'), or null when it left it to the host.
+function spawnRecord(n, agents, decision = null) {
   const subagent = spawnType(n);
   if (!subagent) return null;
   const agent = subagent.match(CONSULT_RE)[1];
@@ -22,7 +23,7 @@ function spawnRecord(n, agents) {
   const a = agents && typeof agents.get === 'function' ? agents.get(agent) : null;
   const valid = !!(a && !a.error && entry && a.consult_entries
     && Object.prototype.hasOwnProperty.call(a.consult_entries, entry));
-  return { event: 'spawn', subagent, agent, entry, valid, by: n.agentId || 'main' };
+  return { event: 'spawn', subagent, agent, entry, valid, decision, by: n.agentId || 'main', tool_use_id: n.toolUseId || null };
 }
 
 function stopRecord(n) {
@@ -37,10 +38,10 @@ async function append(n, root, rec) {
   await lockedAppend(logFile(root), JSON.stringify({ ts: new Date().toISOString(), session: n.sessionId || null, ...rec }));
 }
 
-async function logSpawn(n, root) {
+async function logSpawn(n, root, decision = null) {
   if (!spawnType(n)) return;
   const { coreDir, loadAgents } = require('../../runtime/agents');
-  const rec = spawnRecord(n, loadAgents(coreDir()));
+  const rec = spawnRecord(n, loadAgents(coreDir()), decision);
   if (rec) await append(n, root, rec);
 }
 
