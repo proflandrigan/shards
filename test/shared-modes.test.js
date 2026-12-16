@@ -142,6 +142,44 @@ describe('shared review/advise templates', () => {
     expect(slots.ASSESSMENT_CHECKLIST).toBe('### Sub\nx');
   });
 
+  it('parseSlots honours tilde and longer code fences', () => {
+    expect(Object.keys(parseSlots('# A\n\n~~~\n# B\n~~~\n').slots)).toEqual(['A']);
+    const nested = parseSlots('# A\n\n````md\n```\n# B\n```\n````\n\n# C\nx\n');
+    expect(nested.errors).toEqual([]);
+    expect(Object.keys(nested.slots)).toEqual(['A', 'C']);
+  });
+
+  it('rejects an empty required slot', () => {
+    const { r } = build({
+      'modes/review.md': TPL,
+      'agents/alpha/modes/review.md': null,
+      'agents/alpha/review_checklist.md': '# Assessment Checklist\n\n',
+    });
+    expect(r.errors.join('\n')).toMatch(/required slot 'ASSESSMENT_CHECKLIST' is empty/);
+  });
+
+  it('advise entries render from advise_focus.md and need it', () => {
+    const yaml = ALPHA_CUSTOM.replace('review_mode: custom\n', '').replace('  worker:', '  advise: modes/advise.md\n  worker:');
+    const ADV_TPL = '# {{AGENT_NAME}} Advisory Mode\n\nFor {{SLOT:PURPOSE}}.\n';
+    const ok = build({
+      'modes/advise.md': ADV_TPL,
+      'agents/alpha/agent.yaml': yaml,
+      'agents/alpha/advise_focus.md': '# Purpose\n\nmodel choices\n',
+    });
+    expect(ok.r.errors).toEqual([]);
+    expect(read(ok.out, 'content/agents/alpha/modes/advise.md')).toContain('For model choices.');
+    const missing = build({ 'modes/advise.md': ADV_TPL, 'agents/alpha/agent.yaml': yaml });
+    expect(missing.r.errors.join('\n')).toMatch(/needs advise_focus\.md/);
+  });
+
+  it('rejects a domain file that no template entry uses', () => {
+    const { r } = build({
+      'modes/advise.md': '# Advise\n\n{{SLOT:PURPOSE}}\n',
+      'agents/alpha/advise_focus.md': '# Purpose\n\nx\n',
+    });
+    expect(r.errors.join('\n')).toMatch(/advise_focus\.md but no advise consult entry, so the file is unused/);
+  });
+
   it('parseSlots reports an unclosed code fence', () => {
     const { errors } = parseSlots('# Purpose\n\n```\nopen fence\n\n# Assessment Checklist\n\n- x\n');
     expect(errors.join('\n')).toMatch(/unclosed code fence/);

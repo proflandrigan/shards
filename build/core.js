@@ -49,13 +49,18 @@ function parseSlots(text) {
   const slots = {};
   const errors = [];
   const lines = String(text).split(/\r?\n/);
-  let inFence = false;
+  let fence = null; // the open fence's marker run (``` or ~~~, possibly longer), or null
   let cur = null; // { key, lines }
   const order = [];
   const pre = [];
   for (const line of lines) {
-    if (line.trim().startsWith('```')) inFence = !inFence;
-    const m = !inFence && /^# (.*)$/.exec(line);
+    const f = /^\s*(`{3,}|~{3,})(.*)$/.exec(line);
+    if (f) {
+      // CommonMark: a fence closes on a bare run of the same character at least as long as the opening run.
+      if (!fence) fence = f[1];
+      else if (f[1][0] === fence[0] && f[1].length >= fence.length && f[2].trim() === '') fence = null;
+    }
+    const m = !fence && /^# (.*)$/.exec(line);
     if (m) {
       const key = slotKey(m[1]);
       if (Object.prototype.hasOwnProperty.call(slots, key) || (cur && cur.key === key)) {
@@ -69,7 +74,7 @@ function parseSlots(text) {
     if (cur) cur.lines.push(line); else pre.push(line);
   }
   if (cur) slots[cur.key] = cur.lines;
-  if (inFence) errors.push('unclosed code fence; headings after it would be swallowed into the previous slot');
+  if (fence) errors.push('unclosed code fence; headings after it would be swallowed into the previous slot');
   if (pre.some((l) => l.trim() !== '')) errors.push('text before the first slot heading; every section must start with a "# Slot Name" line');
   for (const key of Object.keys(slots)) {
     const ls = slots[key].slice();
@@ -92,6 +97,7 @@ function renderSharedMode(template, slots, id, doc) {
   let text = template.replace(optRe, (all, key, dflt) => (has(key) ? slots[key] : dflt));
   text = text.replace(reqRe, (all, key) => {
     if (!has(key)) { errors.push(`missing required slot '${key}' (add a "# ${key}" section)`); return ''; }
+    if (slots[key].trim() === '') errors.push(`required slot '${key}' is empty`);
     return slots[key];
   });
   text = text.split('{{AGENT_ID}}').join(id).split('{{AGENT_NAME}}').join(doc.display_name || id);
@@ -167,6 +173,9 @@ function loadCore(coreDir) {
       const tpl = sharedTemplates[mode];
       if (custom && !rel) errors.push(`${yamlLabel}:1: ${m.flag} is set but consult_entries has no ${mode} entry`);
       if (custom && hasDomain) errors.push(`${label(domainPath)}:1: agent '${a.dir}' sets ${m.flag}: custom, so ${m.domain} is unused; delete it or drop ${m.flag}`);
+      if (tpl.text && !custom && hasDomain && rel !== m.template) {
+        errors.push(`${label(domainPath)}:1: agent '${a.dir}' has ${m.domain} but ${rel ? `its ${mode} entry is ${rel}, not ${m.template}` : `no ${mode} consult entry`}, so the file is unused; delete it or point the entry at ${m.template}`);
+      }
       if (!tpl.text || !rel || custom || rel !== m.template) continue;
       if (files.includes(rel)) {
         sharedFailed.add(rel);
