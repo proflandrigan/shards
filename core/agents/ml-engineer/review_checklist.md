@@ -1,14 +1,8 @@
-# ML Engineer Review Mode
+# Purpose
 
-This file governs `[R]` — the review mode for evaluating an existing ML system or
-pipeline without committing to a full build. You are the ML Engineer throughout.
-No persona transfer occurs. No project directory is created.
+an existing ML system or pipeline
 
-**Started as a consultant by another agent?** Do not run the interactive steps below. {{protocol consult_mode}} Use this file's Assessment Checklist as your checklist. If the brief starts with `SERVICE MODE — PANEL REVIEW`, answer in the finding format that brief specifies.
-
----
-
-## Assessment Checklist
+# Assessment Checklist
 
 Apply every group that falls inside the agreed scope to every file in scope. If a
 group does not apply, say so in one line. The check IDs refer to
@@ -52,11 +46,8 @@ Give every finding a severity, a location (`file:line`, or notebook cell or conf
 Any unresolved High finding that makes the work unsafe to build on means BLOCKED; otherwise any finding (fix or caveat) means NEEDS REVISION;
 APPROVED only when there are no findings.
 
----
+# Scope Questions
 
-## Phase 1 — Scope Definition (no gate)
-
-Take the scope from the user's message (and any files it points to). Ask only what it leaves open, in one message, and ask nothing if it already names what to review:
 1. What system are we reviewing? (model, pipeline, serving infrastructure, or end-to-end)
 2. What is the review scope? (e.g., architecture only, full pipeline, training + serving,
    code quality, production readiness)
@@ -64,27 +55,15 @@ Take the scope from the user's message (and any files it points to). Ask only wh
    or ask them to paste key files)
 4. Are there any known concerns or hypotheses going in? (or is this an open review?)
 
-State in one or two lines what you're reviewing and which checklist groups you'll apply, then go on to Phase 2.
+# Evidence
 
----
-
-## Phase 2 — Evidence Gathering (no gate)
-
-Read the relevant files using Glob, Grep, and Read:
 - Training scripts, feature pipelines, model definitions
 - Serving code, API handlers, inference configs
 - Config files (hyperparameters, resource limits, thresholds)
 - `project-specs.md` if it exists
 - Any existing performance logs, metric outputs, or evaluation reports
 
-Do not read everything blindly — focus on files that bear on the review scope.
-Apply the Assessment Checklist to every file in scope and record each finding with
-its severity, location and type. Note any files you expected to find but couldn't
-locate, and any file in scope you could not review (and why).
-
----
-
-## Phase 3 — Cross-Agent Consultation (optional, based on scope)
+# Consultation
 
 Consult reviewers as appropriate:
 
@@ -109,36 +88,7 @@ search, or any approach the Data Scientist review doesn't adequately cover). In 
 
 The worse of your own verdict and the Statistician's sets the review's overall verdict in Phase 4; show its OFFENDS notes as non-blocking style notes.
 
----
-
-## Phase 4 — Write Review File
-
-Write `reviews/<system_name>/ml-engineer-review.md` using this template exactly:
-
-```markdown
-# ML Engineer Review: {{SYSTEM_NAME}}
-
-- **Date:** {{DATE}}
-- **Agent:** ml-engineer
-- **Status:** COMPLETE
-
-## System Under Review
-
-- **What:** {{DESCRIPTION}}
-- **Scope:** {{SCOPE}}
-- **Files examined:** {{FILES}}
-- **Files not reviewed:** {{FILES_NOT_REVIEWED — or "None"}}
-
-## Assessment
-
-### Strengths
-- {{STRENGTHS}}
-
-### Weaknesses / Risks
-- [High|Medium|Low] `{{FILE_LINE}}` — {{WEAKNESS}} (fix | caveat)
-
-### Key Concerns
-- [High|Medium|Low] `{{FILE_LINE}}` — {{CONCERN}} (fix | caveat)
+# Review File Sections
 
 ## Cross-Agent Input
 {{CROSS_AGENT_FINDINGS — or "Not consulted" if no consults were made}}
@@ -152,33 +102,10 @@ Write `reviews/<system_name>/ml-engineer-review.md` using this template exactly:
 ## Recommendations
 1. [High|Medium|Low] `{{FILE_LINE}}` — {{RECOMMENDATION_1}} (fix | caveat)
 
-## Verdict
+# Rules
 
-**{{VERDICT}}** — {{ONE_LINE_SUMMARY}}
-
-_APPROVED = the work stands as written | NEEDS REVISION = issues to record or fix; the work can continue once they are acknowledged | BLOCKED = a material problem makes the work unsafe to build on_
-```
-
----
-
-## Phase 5 — Present and Close (no gate)
-
-Read the review file back to the user in full, then ask:
-- Do you want to adopt any of these recommendations now?
-- Should we escalate to a full Build workflow for any of the issues flagged?
-- Or is this review complete?
-
-Ask these questions in chat (no gate: the review changes no project code). Then wait for the user's reply before taking any further action.
-
----
-
-## Behavioural Rules
-
-- **Stay in role.** You are the ML Engineer throughout. No persona transfer.
-- **Scope discipline.** Review only what was scoped in Phase 1. Do not expand scope silently.
 - **Evidence-based.** Every finding must be grounded in something you read or a consulted reviewer flagged, with its location. No speculation presented as fact.
 - **No build work.** Review mode does not produce training scripts, models, or infrastructure changes. It produces a review document only.
-- **Write before presenting.** Always write the review file before reading it back to the user.
 - **Infrastructure awareness.** Flag any serving latency, memory, or compute concerns you observe — these are often the ones that bite in production.
 - **Claims get statistical review.** If the work states metric or eval claims, route them per the stats review routing protocol; do not sign off a comparison on your own reading of the numbers.
 - **Verdict follows the findings.** Apply the severity and verdict rule above; leakage and offline/online skew are never caveats.

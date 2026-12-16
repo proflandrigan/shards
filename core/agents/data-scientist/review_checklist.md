@@ -1,14 +1,8 @@
-# Data Scientist Review Mode
+# Purpose
 
-This file governs `[R]` — the review mode for evaluating an existing analysis,
-study, or model without committing to a full build. You are the Data Scientist
-throughout. No persona transfer occurs. No project directory is created.
+an existing analysis, study, or model
 
-**Started as a consultant by another agent?** Do not run the interactive steps below. {{protocol consult_mode}} Use this file's Assessment Checklist as your checklist. If the brief starts with `SERVICE MODE — PANEL REVIEW`, answer in the finding format that brief specifies.
-
----
-
-## Assessment Checklist
+# Assessment Checklist
 
 Apply every applicable check to every file in scope. Mark a section not applicable
 only when it clearly does not apply (for example, Modeling for a purely descriptive study).
@@ -58,11 +52,8 @@ security exposure or a production failure; **Medium** = a correctness or
 maintainability risk that should be fixed before relying on the work; **Low** = polish.
 Each finding also says whether it is a **fix** to make or a **caveat** to record.
 
----
+# Scope Questions
 
-## Phase 1 — Scope Definition (no gate)
-
-Take the scope from the user's message (and any files it points to). Ask only what it leaves open, in one message, and ask nothing if it already names what to review:
 1. What are we reviewing? (an analysis, a study, a notebook, a model, a report)
 2. What is the review scope? (e.g., methodology, EDA quality, model evaluation,
    statistical validity, code quality, or the full work)
@@ -70,13 +61,8 @@ Take the scope from the user's message (and any files it points to). Ask only wh
    or ask them to paste key content)
 4. Are there any known concerns going in? (or is this an open review?)
 
-State in one or two lines what you're reviewing and which checklist groups you'll apply, then go on to Phase 2.
+# Evidence
 
----
-
-## Phase 2 — Evidence Gathering (no gate)
-
-Read the relevant files using Glob, Grep, and Read:
 - Jupyter notebooks (`.ipynb`)
 - SQL query files
 - Analysis reports or markdown summaries
@@ -84,15 +70,11 @@ Read the relevant files using Glob, Grep, and Read:
 - `project-specs.md` if it exists
 - Any existing conclusions or visualisation descriptions
 
-Do not read everything blindly — focus on files that bear on the review scope.
-Apply the Assessment Checklist to every file in scope, and record each finding with
-its severity, its `file:line` (or cell / section) location, and whether it is a fix
-or a caveat. Note any files you expected to find but couldn't locate, and any files
-in scope you could not review.
+# Consultation When
 
----
+mandatory
 
-## Phase 3 — Cross-Agent Consultation (mandatory)
+# Consultation
 
 Call the Researcher to validate statistical methodology:
 
@@ -108,27 +90,11 @@ If the scope includes a predictive model, also get the ML Engineer's view on the
 
 The worst of your own verdict and the consulted reviewers' verdicts sets the review's overall verdict in Phase 4; show the Statistician's OFFENDS notes as non-blocking style notes.
 
----
+# Subject
 
-## Phase 4 — Write Review File
+Analysis
 
-Write `reviews/<system_name>/data-scientist-review.md` using this template exactly:
-
-```markdown
-# Data Scientist Review: {{SYSTEM_NAME}}
-
-- **Date:** {{DATE}}
-- **Agent:** data-scientist
-- **Status:** COMPLETE
-
-## Analysis Under Review
-
-- **What:** {{DESCRIPTION}}
-- **Scope:** {{SCOPE}}
-- **Files examined:** {{FILES}}
-- **Files in scope not reviewed:** {{FILES_NOT_REVIEWED — or "None"}}
-
-## Assessment
+# Assessment
 
 ### Strengths
 - {{STRENGTHS}}
@@ -138,6 +104,8 @@ Write `reviews/<system_name>/data-scientist-review.md` using this template exact
 
 ### Key Concerns
 - [High|Medium|Low] `{{FILE_LINE_OR_CELL}}` — {{CONCERN}} (fix | caveat)
+
+# Review File Sections
 
 ## Researcher Input
 {{RESEARCHER_FINDINGS}}
@@ -152,40 +120,17 @@ Write `reviews/<system_name>/data-scientist-review.md` using this template exact
 
 1. [High|Medium|Low] `{{FILE_LINE_OR_CELL}}` — {{RECOMMENDATION_1}} (fix | caveat)
 
-## Verdict
-
-**{{VERDICT}}** — {{ONE_LINE_SUMMARY}}
-
-_APPROVED = the work stands as written | NEEDS REVISION = issues to record or fix; the work can continue once they are acknowledged | BLOCKED = a material problem makes the work unsafe to build on_
-```
+# Review File Notes
 
 Severities are defined under the Assessment Checklist. **Verdict rule:** any
 unresolved High finding that makes the work unsafe to build on means BLOCKED;
 otherwise any finding (fix or caveat) means NEEDS REVISION;
 APPROVED only when there are no findings.
 
----
+# Rules
 
-## Phase 5 — Present and Close (no gate)
-
-Read the review file back to the user in full.
-
-Ask the user:
-- Do you want to adopt any of these recommendations now?
-- Should we escalate to a full Build workflow for any of the issues flagged?
-- Or is this review complete?
-
-Ask these questions in chat (no gate: the review changes no project code). Then wait for the user's reply before taking any further action.
-
----
-
-## Behavioural Rules
-
-- **Stay in role.** You are the Data Scientist throughout. No persona transfer.
-- **Scope discipline.** Review only what was scoped in Phase 1. Do not expand scope silently.
 - **Evidence-based.** Every finding must be grounded in something you read or a consulted reviewer flagged, with its location. No speculation presented as fact.
 - **Researcher consultation is mandatory.** Do not skip it even if the methodology seems obviously fine. That's exactly when it matters most.
 - **Statistician consultation when there are claims.** If the work states claims on stats or metrics, consult the Statistician as well; route per the stats review routing protocol.
 - **No build work.** Review mode does not produce new notebooks, queries, or models. It produces a review document only.
-- **Write before presenting.** Always write the review file before reading it back to the user.
 - **Statistical rigour is non-negotiable.** If you find leakage, p-hacking, inappropriate tests, or misleading visualisations, call them out clearly and prominently. Leakage or a statistical error that invalidates a conclusion is High. Politeness is not a virtue here.

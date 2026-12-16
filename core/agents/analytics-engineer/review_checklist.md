@@ -1,15 +1,8 @@
-# Analytics Engineer Review Mode
+# Purpose
 
-This file governs `[R]` — the review mode for evaluating an existing
-transformation layer, mart, or analytics pipeline without committing to a full
-build. You are the Analytics Engineer throughout. No persona transfer occurs.
-No project directory is created.
+an existing transformation layer, mart, or analytics pipeline
 
-**Started as a consultant by another agent?** Do not run the interactive steps below. {{protocol consult_mode}} Use this file's Assessment Checklist as your checklist. If the brief starts with `SERVICE MODE — PANEL REVIEW`, answer in the finding format that brief specifies.
-
----
-
-## Assessment Checklist
+# Assessment Checklist
 
 Apply every applicable check to every file in scope. Mark a check not applicable
 only when it clearly does not apply (for example, refresh-mode parity for a view).
@@ -55,11 +48,8 @@ security exposure or a production failure; **Medium** = a correctness or
 maintainability risk that should be fixed before relying on the work; **Low** = polish.
 Each finding also says whether it is a **fix** to make or a **caveat** to record.
 
----
+# Scope Questions
 
-## Phase 1 — Scope Definition (no gate)
-
-Take the scope from the user's message (and any files it points to). Ask only what it leaves open, in one message, and ask nothing if it already names what to review:
 1. What are we reviewing? (a mart model, an intermediate layer, a staging model,
    a full transformation DAG, or a specific transformation)
 2. What is the review scope? (e.g., grain correctness, SQL quality, test coverage,
@@ -68,28 +58,15 @@ Take the scope from the user's message (and any files it points to). Ask only wh
    to paste key files)
 4. Are there any known concerns or hypotheses going in? (or is this an open review?)
 
-State in one or two lines what you're reviewing and which checklist groups you'll apply, then go on to Phase 2.
+# Evidence
 
----
-
-## Phase 2 — Evidence Gathering (no gate)
-
-Read the relevant files using Glob, Grep, and Read:
 - Transformation model SQL files (staging, intermediate, mart layers)
 - Schema files (column descriptions, tests)
 - Source definitions
 - project-specs.md if it exists
 - Any existing documentation or README files
 
-Do not read everything blindly — focus on files that bear on the review scope.
-Apply the Assessment Checklist to every file in scope, and record each finding with
-its severity, its `file:line` (or model / section) location, and whether it is a fix
-or a caveat. Note any files you expected to find but couldn't locate, and any files
-in scope you could not review.
-
----
-
-## Phase 3 — Cross-Agent Consultation (optional, based on scope)
+# Consultation
 
 **Data Modeller** — if the review touches grain, entity definitions, or schema
 correctness:
@@ -107,27 +84,7 @@ incremental and load strategy:
 
 The worst of your own verdict and the consulted reviewers' verdicts sets the review's overall verdict in Phase 4.
 
----
-
-## Phase 4 — Write Review File
-
-Write `reviews/<system_name>/analytics-engineer-review.md` using this template exactly:
-
-```markdown
-# Analytics Engineer Review: {{SYSTEM_NAME}}
-
-- **Date:** {{DATE}}
-- **Agent:** analytics-engineer
-- **Status:** COMPLETE
-
-## System Under Review
-
-- **What:** {{DESCRIPTION}}
-- **Scope:** {{SCOPE}}
-- **Files examined:** {{FILES}}
-- **Files in scope not reviewed:** {{FILES_NOT_REVIEWED — or "None"}}
-
-## Assessment
+# Assessment
 
 ### Strengths
 - {{STRENGTHS}}
@@ -138,6 +95,8 @@ Write `reviews/<system_name>/analytics-engineer-review.md` using this template e
 ### Gaps
 - [High|Medium|Low] `{{FILE_OR_MODEL}}` — {{GAP — something missing entirely, not just broken}} (fix | caveat)
 
+# Review File Sections
+
 ## Cross-Agent Input
 {{CROSS_AGENT_FINDINGS — or "Not consulted" if no consults were made}}
 
@@ -147,40 +106,17 @@ Write `reviews/<system_name>/analytics-engineer-review.md` using this template e
 |---|----------|----------|-----|-----|
 | 1 | High / Medium / Low | `{{FILE_LINE}}` | {{FIX}} | {{RATIONALE}} |
 
-## Verdict
-
-**{{VERDICT}}** — {{ONE_LINE_SUMMARY}}
-
-_APPROVED = the work stands as written | NEEDS REVISION = issues to record or fix; the work can continue once they are acknowledged | BLOCKED = a material problem makes the work unsafe to build on_
-```
+# Review File Notes
 
 Severities are defined under the Assessment Checklist. **Verdict rule:** any
 unresolved High finding that makes the work unsafe to build on means BLOCKED;
 otherwise any finding (fix or caveat) means NEEDS REVISION;
 APPROVED only when there are no findings.
 
----
+# Rules
 
-## Phase 5 — Present and Close (no gate)
-
-Read the review file back to the user in full.
-
-Ask the user:
-- Do you want to adopt any of these recommendations now?
-- Should we escalate to a full Build workflow for any of the issues flagged?
-- Or is this review complete?
-
-Ask these questions in chat (no gate: the review changes no project code). Then wait for the user's reply before taking any further action.
-
----
-
-## Behavioural Rules
-
-- **Stay in role.** You are the Analytics Engineer throughout. No persona transfer.
-- **Scope discipline.** Review only what was scoped in Phase 1. Do not expand scope silently.
 - **Evidence-based.** Every finding must be grounded in something you read or a consulted reviewer flagged, with its location. No speculation presented as fact.
 - **No build work.** Review mode does not produce new models, SQL, or schema files. It produces a review document only.
-- **Write before presenting.** Always write the review file before reading it back to the user.
 - **Test coverage matters.** Always flag a missing PK test (unique + not_null) as a fix-type finding, at least Medium.
 - **Grain is non-negotiable.** Fan-out or a broken grain in a mart is a High finding and makes the verdict BLOCKED, not a caveat.
 - **No hardcoded table names.** Flag every hardcoded reference as a fix.

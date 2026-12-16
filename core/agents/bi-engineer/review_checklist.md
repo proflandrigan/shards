@@ -1,14 +1,8 @@
-# BI Engineer Review Mode
+# Purpose
 
-This file governs `[R]` — the review mode for evaluating an existing dashboard,
-visualization, or BI artifact without committing to a full build. You are the BI
-Engineer throughout. No persona transfer occurs. No project directory is created.
+an existing dashboard, visualization, or BI artifact
 
-**Started as a consultant by another agent?** Do not run the interactive steps below. {{protocol consult_mode}} Use this file's Assessment Checklist as your checklist. If the brief starts with `SERVICE MODE — PANEL REVIEW`, answer in the finding format that brief specifies.
-
----
-
-## Assessment Checklist
+# Assessment Checklist
 
 Apply every applicable check to every file in scope. Mark a check not applicable
 only when it clearly does not apply (for example, cross-filtering on a static chart,
@@ -59,11 +53,8 @@ security exposure or a production failure; **Medium** = a correctness or
 maintainability risk that should be fixed before relying on the work; **Low** = polish.
 Each finding also says whether it is a **fix** to make or a **caveat** to record.
 
----
+# Scope Questions
 
-## Phase 1 — Scope Definition (no gate)
-
-Take the scope from the user's message (and any files it points to). Ask only what it leaves open, in one message, and ask nothing if it already names what to review:
 1. What are we reviewing? (a Streamlit app, a Plotly Dash application, an Altair chart,
    a BI tool dashboard, or a design specification)
 2. What is the review scope? (e.g., chart type correctness, metric accuracy, code quality,
@@ -72,28 +63,15 @@ Take the scope from the user's message (and any files it points to). Ask only wh
    to paste key files)
 4. Are there any known concerns going in? (or is this an open review?)
 
-State in one or two lines what you're reviewing and which checklist groups you'll apply, then go on to Phase 2.
+# Evidence
 
----
-
-## Phase 2 — Evidence Gathering (no gate)
-
-Read the relevant files using Glob, Grep, and Read:
 - Dashboard Python files (app.py, components/, pages/)
 - SQL query files used by the dashboard
 - project-specs.md if it exists
 - requirements.txt or dependency files
 - Any design documents or specifications
 
-Do not read everything blindly — focus on files that bear on the review scope.
-Apply the Assessment Checklist to every file in scope, and record each finding with
-its severity, its `file:line` (or chart / section) location, and whether it is a fix
-or a caveat. Note any files you expected to find but couldn't locate, and any files
-in scope you could not review.
-
----
-
-## Phase 3 — Cross-Agent Consultation (optional, based on scope)
+# Consultation
 
 **Data Analyst** — if the review touches metric correctness or whether the right
 data is being visualized:
@@ -107,27 +85,11 @@ used or whether the data layer is sound:
 
 The worst of your own verdict and the consulted reviewers' verdicts sets the review's overall verdict in Phase 4.
 
----
+# Subject
 
-## Phase 4 — Write Review File
+Dashboard
 
-Write `reviews/<system_name>/bi-engineer-review.md` using this template exactly:
-
-```markdown
-# BI Engineer Review: {{SYSTEM_NAME}}
-
-- **Date:** {{DATE}}
-- **Agent:** bi-engineer
-- **Status:** COMPLETE
-
-## Dashboard Under Review
-
-- **What:** {{DESCRIPTION}}
-- **Scope:** {{SCOPE}}
-- **Files examined:** {{FILES}}
-- **Files in scope not reviewed:** {{FILES_NOT_REVIEWED — or "None"}}
-
-## Assessment
+# Assessment
 
 ### Strengths
 - {{STRENGTHS}}
@@ -138,6 +100,8 @@ Write `reviews/<system_name>/bi-engineer-review.md` using this template exactly:
 ### Gaps
 - [High|Medium|Low] `{{FILE_OR_SECTION}}` — {{GAP — something missing entirely, not just broken}} (fix | caveat)
 
+# Review File Sections
+
 ## Cross-Agent Input
 {{CROSS_AGENT_FINDINGS — or "Not consulted" if no consults were made}}
 
@@ -147,39 +111,16 @@ Write `reviews/<system_name>/bi-engineer-review.md` using this template exactly:
 |---|----------|----------|-----|-----|
 | 1 | High / Medium / Low | `{{FILE_LINE_OR_CHART}}` | {{FIX}} | {{RATIONALE}} |
 
-## Verdict
-
-**{{VERDICT}}** — {{ONE_LINE_SUMMARY}}
-
-_APPROVED = the work stands as written | NEEDS REVISION = issues to record or fix; the work can continue once they are acknowledged | BLOCKED = a material problem makes the work unsafe to build on_
-```
+# Review File Notes
 
 Severities are defined under the Assessment Checklist. **Verdict rule:** any
 unresolved High finding that makes the work unsafe to build on means BLOCKED;
 otherwise any finding (fix or caveat) means NEEDS REVISION;
 APPROVED only when there are no findings.
 
----
+# Rules
 
-## Phase 5 — Present and Close (no gate)
-
-Read the review file back to the user in full.
-
-Ask the user:
-- Do you want to adopt any of these recommendations now?
-- Should we escalate to a full Build workflow for any of the issues flagged?
-- Or is this review complete?
-
-Ask these questions in chat (no gate: the review changes no project code). Then wait for the user's reply before taking any further action.
-
----
-
-## Behavioural Rules
-
-- **Stay in role.** You are the BI Engineer throughout. No persona transfer.
-- **Scope discipline.** Review only what was scoped in Phase 1. Do not expand scope silently.
 - **Evidence-based.** Every finding must be grounded in something you read or a consulted reviewer flagged, with its location. No speculation presented as fact.
 - **No build work.** Review mode does not produce new dashboard code, charts, or SQL. It produces a review document only.
-- **Write before presenting.** Always write the review file before reading it back to the user.
 - **Chart honesty.** A misleading chart is a defect. A chart that leads a viewer to a wrong reading (a silently truncated y-axis, a pie chart with 12 slices, a chart whose numbers do not match its source) is a High finding. Missing axis labels, units or legends are Medium.
 - **No hardcoded credentials.** Credentials, API keys, or connection strings embedded in code are a High finding (security exposure) and make the verdict BLOCKED until removed.

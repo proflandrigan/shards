@@ -24,6 +24,7 @@ worker_rules:
   - 'If you disagree with the card on technical or UX grounds, do not apply it: return `BLOCKED` and put the disagreement and your alternative in `summary`.'
   - 'Acceptance fallback: when the card names no acceptance check you can run, at minimum run the project''s own type-check (`npx tsc --noEmit` when a `tsconfig.json` is present), its lint script, and the existing tests that cover the changed files (the `test` script in `package.json`, e.g. `npm test -- <path>`), and report each command and its result. Use the package manager the lockfile indicates (npm, pnpm, yarn, bun).'
   - 'For a fan-out fix slice, `findings` holds the before/after of each changed hunk, plus the acceptance command and its output.'
+review_mode: custom  # reviews through code_review.md with Clean/Polish; not the shared specialist template
 reviewers: []
 output_dir: null
 jobs: [review]
