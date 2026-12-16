@@ -69,6 +69,7 @@ function parseSlots(text) {
     if (cur) cur.lines.push(line); else pre.push(line);
   }
   if (cur) slots[cur.key] = cur.lines;
+  if (inFence) errors.push('unclosed code fence; headings after it would be swallowed into the previous slot');
   if (pre.some((l) => l.trim() !== '')) errors.push('text before the first slot heading; every section must start with a "# Slot Name" line');
   for (const key of Object.keys(slots)) {
     const ls = slots[key].slice();

@@ -141,4 +141,9 @@ describe('shared review/advise templates', () => {
     expect(slots.REVIEW_FILE_SECTIONS).toBe('body');
     expect(slots.ASSESSMENT_CHECKLIST).toBe('### Sub\nx');
   });
+
+  it('parseSlots reports an unclosed code fence', () => {
+    const { errors } = parseSlots('# Purpose\n\n```\nopen fence\n\n# Assessment Checklist\n\n- x\n');
+    expect(errors.join('\n')).toMatch(/unclosed code fence/);
+  });
 });
