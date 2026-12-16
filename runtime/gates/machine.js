@@ -169,6 +169,7 @@ async function confirmGate(session, id, opts = {}, deps = {}) {
     transition(g, decision);
     g.decided_at = ts; g.decision = decision; g.proof = proof;
     if (note !== undefined) g.note = note;
+    else if (reply !== undefined) delete g.note; // A bare chat approval supersedes a prior change request.
     if (reply !== undefined) g.reply = reply;
     if (decision === 'confirmed') {
       g.commit = ADVANCING_KINDS.includes(g.kind) ? { outcome: 'in_progress' } : { outcome: 'skipped', reason: 'non_advancing_kind' };

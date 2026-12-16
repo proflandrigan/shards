@@ -8,7 +8,9 @@ const { StateStore } = require('../state/store');
 const { normalizeText } = require('../../hooks/lib/common');
 const { isSyntheticPrompt } = require('../../hooks/lib/host');
 
-const FIXED_REFUSAL = 'Reply to the gate in chat with your approval as its own message, or approve in the form/prompt; shards cannot confirm on your behalf.';
+const FIXED_REFUSAL = 'Reply to the gate in chat (approve with optional notes, or say what to change), or use the form/prompt. shards cannot confirm on your behalf.';
+const REPLY_LIMIT = 3;
+const REPLY_GUIDE = `Relay the whole message verbatim, including any notes. Use an unused reply from the first ${REPLY_LIMIT} human messages after the request. Background task notifications are not replies and are skipped. Clear approval with a note, question or follow-up means confirmed. Confirm first, then handle the follow-up and respect any scope limits. Use changes_requested for rejection or revisions required before proceeding. If intent is unclear, ask for clarification.`;
 const SHORT_REFUSAL = 'Gate still waiting for the user. Stop and wait.';
 
 function storeOf(session) {
@@ -50,13 +52,14 @@ const REASONS = {
   no_mark: (id) => `gate ${id} has no open reply window; call gate_request for it first`,
   empty: () => 'user_reply is empty',
   no_reply: () => 'the user has not replied since the gate was requested',
-  mismatch: (id) => `the user's first message since gate ${id} was requested is not the text you relayed. Relay that message verbatim and in full. If it was not an answer to the gate, call gate_request again for ${id} (this re-opens the reply window) and wait for the user's answer`,
+  partial: () => "you relayed only part of the user's message. Relay the whole message verbatim",
+  mismatch: (id, limit) => `no matching reply among the ${limit === 1 ? 'first human message' : `first ${limit} human messages`} after gate ${id} was requested. Relay the whole reply verbatim. If outside that window, call gate_request again and wait for a fresh answer`,
   used: () => 'that message was already used for another gate',
 };
 
-// Shared proof check for confirm and suspend: the user's first, whole, unused human message after the
+// Shared proof check for confirm and suspend: a whole, unused human message within the window after the
 // request mark must equal the relayed reply. Runs inside the confirm.json update; returns the cur object.
-function checkReply(cur, state, sess, id, user_reply, out) {
+function checkReply(cur, state, sess, id, user_reply, out, limit) {
   const machine = require('./machine');
   cur.marks = cur.marks || {}; cur.used = cur.used || {};
   const refuse = (reason) => {
@@ -72,10 +75,18 @@ function checkReply(cur, state, sess, id, user_reply, out) {
   if (!mark || !Number.isInteger(mark.prompt_hwm)) return refuse(REASONS.no_mark(id));
   const reply = typeof user_reply === 'string' ? normalizeText(user_reply) : '';
   if (!reply) return refuse(REASONS.empty());
-  const cand = readPrompts(state).filter((r) => r.prompt_id > mark.prompt_hwm && isHuman(r)).sort((a, b) => a.prompt_id - b.prompt_id)[0];
-  if (!cand) return refuse(REASONS.no_reply());
-  if (cand.text !== reply) return refuse(REASONS.mismatch(id));
-  if (cur.used[String(cand.prompt_id)]) return refuse(REASONS.used());
+  const candidates = readPrompts(state)
+    .filter((r) => r.prompt_id > mark.prompt_hwm && isHuman(r))
+    .sort((a, b) => a.prompt_id - b.prompt_id)
+    .slice(0, limit);
+  if (!candidates.length) return refuse(REASONS.no_reply());
+  const matches = candidates.filter((r) => r.text === reply);
+  const cand = matches.find((r) => !cur.used[r.prompt_id]);
+  if (!cand) {
+    if (matches.length) return refuse(REASONS.used());
+    if (candidates.some((r) => !cur.used[r.prompt_id] && r.text.includes(reply))) return refuse(REASONS.partial());
+    return refuse(REASONS.mismatch(id, limit));
+  }
   const ts = new Date().toISOString();
   cur.used[String(cand.prompt_id)] = { gate: id, ts };
   out.accepted = { prompt_id: cand.prompt_id, sha256: cand.sha256, ts, text: cand.text };
@@ -86,23 +97,38 @@ async function release(state, accepted) {
   await state.update('confirm', (cur) => { if (cur.used) delete cur.used[String(accepted.prompt_id)]; return cur; });
 }
 
+// Interpret the opening only for notes and advice. The caller supplies the decision.
+function replyDetails(text, decision) {
+  const approval = /^(?:approved?|yes|lgtm|go ahead|ship it)\b/i.exec(text);
+  const negative = /^(?:not approved|no|don['’]t|do not|reject(?:ed)?)\b/i.test(text)
+    || /^approved?\s*\?\s*(?:no|wait)\b/i.test(text);
+  const conflict = decision === 'confirmed' ? negative : approval && !negative;
+  const note = decision === 'changes_requested' || !approval || negative
+    ? text : text.slice(approval[0].length).replace(/^\s*(?:[,.!:;—–]+|-(?=\s))?\s*/, '');
+  return {
+    ...(note && { note }),
+    ...(conflict && { warning: 'Re-check the recorded decision against the full reply. Its opening suggests a different decision.' }),
+  };
+}
+
 async function confirmByReply(session, { id, decision, user_reply } = {}, deps = {}) {
   const machine = require('./machine');
   if (decision !== 'confirmed' && decision !== 'changes_requested') throw new Error(`Invalid decision ${JSON.stringify(decision)}`);
   const state = storeOf(session);
   const sess = { ...session, state };
   const out = {};
-  await state.update('confirm', (cur) => checkReply(cur, state, sess, id, user_reply, out));
+  await state.update('confirm', (cur) => checkReply(cur, state, sess, id, user_reply, out, REPLY_LIMIT));
   if (out.refusal) return out.refusal;
   const { accepted } = out;
   try {
+    const { note, warning } = replyDetails(accepted.text, decision);
     const r = await machine.confirmGate(sess, id, {
       decision,
       proof: { tier: 'chat-reply', level: 3, ts: accepted.ts, prompt_id: accepted.prompt_id, sha256: accepted.sha256 },
       reply: accepted.text,
-      ...(decision === 'changes_requested' ? { note: accepted.text } : {}),
+      note,
     }, deps);
-    return { ok: true, result: r.result, entry: r.entry, ...(r.commit ? { commit: r.commit } : {}) };
+    return { ok: true, result: r.result, entry: r.entry, ...(warning && { warning }), ...(r.commit ? { commit: r.commit } : {}) };
   } catch (e) {
     // Confirmation did not happen: release the reservation so the reply is not burned.
     await release(state, accepted);
@@ -117,7 +143,7 @@ async function suspendByReply(session, { id, user_reply } = {}) {
   const state = storeOf(session);
   const sess = { ...session, state };
   const out = {};
-  await state.update('confirm', (cur) => checkReply(cur, state, sess, id, user_reply, out));
+  await state.update('confirm', (cur) => checkReply(cur, state, sess, id, user_reply, out, 1));
   if (out.refusal) return out.refusal;
   const { accepted } = out;
   try {
@@ -129,4 +155,4 @@ async function suspendByReply(session, { id, user_reply } = {}) {
   }
 }
 
-module.exports = { markRequest, confirmByReply, suspendByReply, isHuman, FIXED_REFUSAL, SHORT_REFUSAL };
+module.exports = { markRequest, confirmByReply, suspendByReply, isHuman, REPLY_GUIDE, FIXED_REFUSAL, SHORT_REFUSAL };
