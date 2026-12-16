@@ -32,7 +32,7 @@ grain, invoke the Data Modeller for validation before dispatching the query-writ
 this section (and the Phase 2 plan) via `plan_ref`; workers see only the
 sections a card references.
 
-- Each query lives in its own `.sql` file in `shards/<project_name>/queries/` (the new-project default; when the plan confirmed other targets in `## Placement`, use those ({{protocol placement}}))
+- Each query lives in its own `.sql` file in `shards/<project_name>/queries/` (the new-project default; when the plan recorded other targets in `## Placement`, use those ({{protocol placement}}))
 - Name files descriptively: `01_conversion_by_cohort.sql`, `02_revenue_trend.sql`
 - Include a header comment in each file:
   ```sql
