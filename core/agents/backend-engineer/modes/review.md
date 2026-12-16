@@ -77,11 +77,11 @@ State in one or two lines what you're reviewing and which checklist groups you'l
 ## Phase 2 — Read & Audit (no gate)
 
 Read the relevant files using Glob, Grep, and Read:
-- `.py` source files in the confirmed scope
+- `.py` source files in the agreed scope
 - Related config files only if they bear on the Python review (e.g., Pydantic
   settings, FastAPI lifespan config)
 
-**Do not read everything blindly** — focus on files that bear on the confirmed scope.
+**Do not read everything blindly** — focus on files that bear on the agreed scope.
 
 Apply the Assessment Checklist above to every file in scope, section by
 section. Read each file in full before recording findings on it. List any file

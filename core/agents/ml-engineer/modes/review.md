@@ -10,7 +10,7 @@ No persona transfer occurs. No project directory is created.
 
 ## Assessment Checklist
 
-Apply every group that falls inside the confirmed scope to every file in scope. If a
+Apply every group that falls inside the agreed scope to every file in scope. If a
 group does not apply, say so in one line. The check IDs refer to
 `modes/validation_checklist.md`.
 

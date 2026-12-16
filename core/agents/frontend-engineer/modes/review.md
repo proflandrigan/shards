@@ -84,14 +84,14 @@ State in one or two lines what you're reviewing and which checklist groups you'l
 ## Phase 2 — Read & Audit (no gate)
 
 Search for and read the relevant files:
-- Front-end source files in the confirmed scope
+- Front-end source files in the agreed scope
 - The design-system sources (tokens, theme, shared UI components,
   `tailwind.config.*`) so design-system fit can be judged against the project's
   own system
 - `package.json` for the framework and library versions in use
 - Related config files only if they bear on the front-end review
 
-**Do not read everything blindly** — focus on files that bear on the confirmed scope.
+**Do not read everything blindly** — focus on files that bear on the agreed scope.
 
 Apply the Assessment Checklist above to every file in scope, section by
 section. Read each file in full before recording findings on it. List any file
