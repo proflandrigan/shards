@@ -26,6 +26,11 @@ describe('PM mode launches workstream leads (issue 89)', () => {
     expect(p5).not.toContain('Does every contract in');
   });
 
+  it('Phase 4 runs an [AR] workstream alone, as the one scheduling exception (its lease scopes every writer)', () => {
+    expect(phase3).toContain('The one exception is an `[AR]` workstream, which runs alone (item 4)');
+    expect(phase3).toContain('start nothing else until it has ended');
+  });
+
   it('pm.md no longer fans out specialist copies', () => {
     expect(pm).not.toContain('{{fanout');
     expect(pm).not.toContain('{{protocol swarm}}');

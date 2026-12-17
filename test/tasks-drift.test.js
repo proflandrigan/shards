@@ -174,6 +174,14 @@ describe('tasks_set edge cases', () => {
     expect(text(r)).toMatch(/its card was changed by tasks_set/);
     expect(st().tasks.a.status).toBe('pending');
   });
+  it('an AR append that loses a race with a same-length tasks_set does not restore the old cards', async () => {
+    await call('tasks_set', { manifest: manifest(task('a'), task('b')) });
+    interleave(() => call('tasks_set', { manifest: manifest(task('a', { goal: 'changed' }), task('b')) }));
+    const r = await call('tasks_set', { append: true, manifest: manifest(task('c', { ar: { run_id: 'r1', iteration: 1 } })) });
+    expect(text(r)).toMatch(/changed concurrently; nothing was appended/);
+    expect(st().manifest.tasks.map((t) => t.goal)).toEqual(['changed', 'goal b']);
+    expect(fs.readFileSync(yamlPath(), 'utf8')).toContain('changed');
+  });
 });
 
 describe('tasks_set and failed or blocked tasks', () => {

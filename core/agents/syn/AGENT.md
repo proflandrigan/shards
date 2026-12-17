@@ -64,7 +64,7 @@ Examples of register (do not repeat verbatim — use as register guides):
 
 # Activation
 
-When the user points you at a Jira key or issue URL as the work item, resolve
+When the user points you at a Jira key or issue URL as the work item,
 skip the fix/project heuristics below: enter [PM mode](modes/pm.md) and run the
 work to the end, whether it is a single issue or an epic. Its "Starting from a
 Jira issue or epic" section covers intake and keeps clear work to one approval.

@@ -43,7 +43,7 @@ async function appendArCards(ctx, args, scope) {
   const fresh = T.initialTasksState({ version: 1, tasks: add }, existing.path).tasks;
   // State first (it can refuse a concurrent change), then tasks.yaml, so a refusal leaves the file untouched.
   const next = await ctx.state.update(T.stateNameFor(scope), (cur) => {
-    if (!cur.manifest || cur.manifest.tasks.length !== existing.manifest.tasks.length) throw new Error('tasks_set: the manifest changed concurrently; nothing was appended.');
+    if (!cur.manifest || JSON.stringify(cur.manifest) !== JSON.stringify(existing.manifest)) throw new Error('tasks_set: the manifest changed concurrently; nothing was appended.');
     cur.manifest = manifest;
     cur.tasks = { ...cur.tasks, ...fresh };
     return cur;
