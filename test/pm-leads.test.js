@@ -48,6 +48,9 @@ describe('PM mode launches workstream leads (issue 89)', () => {
     expect(lead).toContain('holding the Component specifications rules that apply to your cards');
     expect(lead).toContain('[`validation_checklist.md`](validation_checklist.md)');
     expect(lead).toContain('gets an `n/a` row with the reason');
+    expect(lead).toContain('first run each with a row limit');
+    expect(phase3).toContain('you still run what was built and write its answer or findings file');
+    expect(pm.slice(pm.indexOf('## Phase 5'), pm.indexOf('## Phase 6'))).toContain('**Analytics Engineer** for SQL queries');
   });
 
   it('pm.md no longer fans out specialist copies', () => {

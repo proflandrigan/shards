@@ -53,11 +53,16 @@ Run the full build or test command once for the whole workstream, then the valid
 `## Validation`.
 
 Deliver results, not only files. Your build phase or the rules above may say not to execute because a later phase does it: for a lead, this step is that
-later phase. Run what the cards wrote (the queries; each notebook top to bottom in a fresh kernel), before the contract checks, compare the output with what the cards and
-rules expect, and write the answer or findings the brief asks for where it asks for them (default `report.md` in your workstream dir). A failure goes back as a fix card.
+later phase. Before the contract checks, run what the cards wrote and compare the output with what the cards and rules expect:
+
+- Queries: no reviewer has seen them, so first run each with a row limit and check its joins for fan-out and its grain. Run it in full only when that is clean.
+- Notebooks: each notebook top to bottom in a fresh kernel, from the shell (for example `jupyter nbconvert --to notebook --execute`).
+
+Write the answer or findings the brief asks for where it asks for them (default `report.md` in your workstream dir). A failure goes back as a fix card.
 
 Then go through [`validation_checklist.md`](validation_checklist.md) for the artifacts you built, including checks it assigns to a later phase. Do not deploy
-anything. A check you could not run (no data access, no running deployment, a cost the brief does not cover) gets an `n/a` row with the reason and a line
+anything. Where the checklist says to consult a reviewer, hold a gate or ask the user, name the point in your report instead, or return `BLOCKED` if the
+result cannot stand without it. A check you could not run (no data access, no notebook runner, no running deployment, a cost the brief does not cover) gets an `n/a` row with the reason and a line
 under Issues encountered. Never leave it out.
 
 Return the structured report from Syn's brief, including each contract check's command and output, so Syn does not have to guess what was verified.
