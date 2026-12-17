@@ -16,6 +16,8 @@ worker_rules:
   - 'Use zero-based or explicitly labelled axes; push back on any chart that would misrepresent the data.'
   - 'Test each filter at min, max and middle values, and test combined filters for double-counting.'
   - 'Build only from the data model and metric definitions the task card names; do not invent tables or fields.'
+lead_entry: modes/lead.md
+lead_build_phase: phases/phase-3.md
 reviewers: [data-modeller, data-analyst, analytics-engineer, gambini, syn]
 output_dir: "shards/{project}/"
 jobs: [record, tasks, knowledge, review, artifacts]

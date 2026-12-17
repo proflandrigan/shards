@@ -66,14 +66,12 @@ describe('tasks_set', () => {
     const r = await call('tasks_set', { manifest: manifest(task('a')) }, cfg({ tasks: { binding: 'git', options: { path: '../evil.md' } } }));
     expect(r.isError).toBe(true);
   });
-  it('calls assertMayReplace when a manifest exists', async () => {
-    const T = require('../runtime/tasks');
+  it('refuses to replace a task that still has a worker running', async () => {
     await call('tasks_set', { manifest: manifest(task('a')) });
-    T.setHooks({ assertMayReplace() { throw new Error('plan locked'); } });
-    try {
-      const r = await call('tasks_set', { manifest: manifest(task('a')) });
-      expect(text(r)).toContain('plan locked');
-    } finally { T.setHooks({ assertMayReplace() {} }); }
+    await call('task_dispatch', { ids: ['a'] });
+    const r = await call('tasks_set', { manifest: manifest(task('a', { goal: 'changed' })) });
+    expect(r.isError).toBe(true);
+    expect(text(r)).toMatch(/still has a worker running/);
   });
 });
 
@@ -163,5 +161,53 @@ describe('dispatch / report / status', () => {
     await state.update('tasks', (c) => { c.tasks.a.paused_reason = 'deviation'; return c; });
     expect(JSON.parse(text(await call('task_status', {}))).ready).toEqual(['c']);
     expect(text(await call('task_dispatch', { ids: ['a'] }))).toMatch(/paused/);
+  });
+});
+
+describe('task_dispatch tiers', () => {
+  const tcfg = (tiers) => () => ({ config: { tiers } });
+  const setup = async (...t) => { await call('tasks_set', { manifest: manifest(...t) }); };
+  it('adds no tier or model without a mapping', async () => {
+    await setup(task('a'));
+    const [c] = cards(await call('task_dispatch', { ids: ['a'] }));
+    expect(c).not.toHaveProperty('model');
+    expect(c).not.toHaveProperty('tier');
+  });
+  it('puts the standard model on the card and adds the hint line', async () => {
+    await setup(task('a'));
+    const r = await call('task_dispatch', { ids: ['a'] }, tcfg({ standard: 'model-std' }));
+    const [c] = cards(r);
+    expect(c).toMatchObject({ tier: 'standard', model: 'model-std' });
+    expect(text(r)).toContain('Cards with a "model"');
+  });
+  it('omits the model when the task tier is not mapped', async () => {
+    await setup(task('a', { tier: 'small' }));
+    const r = await call('task_dispatch', { ids: ['a'] }, tcfg({ standard: 'model-std' }));
+    const [c] = cards(r);
+    expect(c).not.toHaveProperty('model');
+    expect(text(r)).not.toContain('Cards with a "model"');
+  });
+  it('uses the model mapped to the tier on the card', async () => {
+    await setup(task('a', { tier: 'large' }));
+    const [c] = cards(await call('task_dispatch', { ids: ['a'] }, tcfg({ standard: 'model-std', large: 'model-lg' })));
+    expect(c).toMatchObject({ tier: 'large', model: 'model-lg' });
+  });
+  it('omits the model on a retry but keeps the tier', async () => {
+    await setup(task('a'));
+    await call('task_dispatch', { ids: ['a'] }, tcfg({ standard: 'model-std' }));
+    await call('task_report', { id: 'a', result: result({ status: 'failed' }) });
+    const [c] = cards(await call('task_dispatch', { ids: ['a'] }, tcfg({ standard: 'model-std' })));
+    expect(c).not.toHaveProperty('model');
+    expect(c.tier).toBe('standard');
+  });
+  it('omits the model for an inline task', async () => {
+    await setup(task('a', { delegate: 'inline' }));
+    const [c] = cards(await call('task_dispatch', { ids: ['a'] }, tcfg({ standard: 'model-std' })));
+    expect(c).not.toHaveProperty('model');
+  });
+  it('still dispatches when getConfig throws', async () => {
+    await setup(task('a'));
+    const r = await call('task_dispatch', { ids: ['a'] }, () => { throw new Error('bad config'); });
+    expect(r.isError).toBeFalsy();
   });
 });

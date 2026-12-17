@@ -37,7 +37,7 @@ Controls how much human confirmation a gate needs. Default: `advisory`.
 
 | Value | Meaning |
 |-------|---------|
-| `advisory` | Default. `phase`, `handoff`, `checkpoint` and `confirm` gates are recorded as checkpoint notices (proof tier `advisory-notice`) and the agent continues with a one-line note. `execute` and `final` gates, plan approval gates, gates requested with `requires_human: true`, and plan amendments (`<agent>-amend-<n>`), and gates whose evidence is `fail` or `anomaly` wait for a human. Failing evidence stays in force until a human confirms: re-requesting the gate without evidence, or with a later pass, does not clear it. No budget applies. |
+| `advisory` | Default. `phase`, `handoff`, `checkpoint` and `confirm` gates are recorded as checkpoint notices (proof tier `advisory-notice`) and the agent continues with a one-line note. `execute` and `final` gates, plan approval gates, gates requested with `requires_human: true`, and gates whose evidence is `fail` or `anomaly` wait for a human. Failing evidence stays in force until a human confirms: re-requesting the gate without evidence, or with a later pass, does not clear it. No budget applies. |
 | `strict` | A human confirms every gate, including checkpoint and confirm gates. |
 | `phase` | `phase`, `final`, `execute` and `handoff` gates need a human. `checkpoint` and `confirm` gates are recorded automatically. Set this explicitly to keep the human-confirms-every-phase behaviour. |
 | `plan` | You approve the plan and budget once; everything after that is recorded and shown as a notice. |
@@ -111,9 +111,10 @@ Optional map from a tier hint (`small`, `standard`, `large`) to a model string:
 
 ```yaml
 tiers:
-  small: <model string you choose>
-  large: <model string you choose>
+  standard: <model string you choose>
 ```
+
+Build workers started from task cards use it: a card's `tier` (default `standard`, so mapping only `standard` is enough) selects the model string, which `task_dispatch` puts on the card as `model`. Retries run on the session's model, because the cheaper one just failed. Leads, reviewers and Syn always use the session's model. On Claude Code the value is passed as the Agent tool's `model` parameter, so use an alias that tool accepts.
 
 `tiers` is the **only** place a model name may appear, and only when you write it yourself. Shards never picks or suggests a model name. A model-looking literal anywhere else in the config (for example `model: claude-...` under a job) is rejected with `model name "..." is not allowed here`. If no tiers are set, the session's model is used.
 

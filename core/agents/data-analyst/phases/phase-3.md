@@ -77,8 +77,8 @@ Either way, run the same loop:
 5. **On failure** re-dispatch with the failure output as feedback, at most 2
    retries; then stop and ask the user with a summary.
 6. **Deviations** (a query cannot meet the plan, grain or filters change):
-   pause dependent tasks and follow {{protocol plan_drift}}; amend the plan only
-   via a confirmed gate.
+   log them, decide, and follow {{protocol plan_drift}}. No gate; log any plan
+   change in `## Plan changes`.
 7. **Dispatch** tasks unblocked by done tasks until all are done.
 8. You write no query code yourself except for `delegate: inline` tasks.
 
@@ -146,9 +146,10 @@ verdict and key findings to the user.
 **If AE returns NEEDS REVISION or BLOCKED:**
 1. Address SQL bugs, wrong-layer source choices, or fan-out risks: rewrite the
    affected queries. The query tasks are already done and cannot be
-   re-dispatched, so add fix tasks through {{protocol plan_drift}} (amendment
-   gate with the findings, then `tasks_set` with `amendment_gate`), dispatch
-   them and verify each with an evidence row. Do this BEFORE running anything.
+   re-dispatched, so add fix tasks through {{protocol plan_drift}} (no gate:
+   `tasks_set` with the full manifest, existing tasks unchanged plus the fix
+   tasks, each with a new `phase` value of its own and `depends_on` the finished
+   task it fixes), dispatch them and verify each with an evidence row. Do this BEFORE running anything.
 2. Data-quality findings on the sources (not query bugs) become caveats in the
    Phase 3 result interpretation — surface them alongside the results when you
    present them.

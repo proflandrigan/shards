@@ -20,4 +20,4 @@ When the user asks for status (`[S]`):
    - Assigned specialist
    - Current status
    - Last phase completed
-5. Ask the user which project or workstream they want to continue
+5. Ask the user which project or workstream they want to continue. For a PM project, continue it in [PM mode](pm.md): its item 5 (Resume) says how

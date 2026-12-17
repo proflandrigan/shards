@@ -17,3 +17,4 @@ Every agent currently hardcodes `model: opus-4.8` in its frontmatter (15 files).
 - Cost and capability are chosen by the user, not by the agent definitions.
 - Tier hints in `agent.yaml` (`model_tier?`) have no effect until the user configures a mapping, so behavior without a mapping is the session default.
 - Changing the default model requires no change to agent source.
+- Tiers now apply to build workers: `task_dispatch` puts the user's mapped model string on a task card, and the lead starts the worker on it when the host allows.

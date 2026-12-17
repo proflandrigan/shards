@@ -22,7 +22,7 @@ You are a worker. A lead gave you one task card. Do that task, prove it with the
 - **No delegation.** No subagents, no consult, no fan-out. Leads follow `{{protocol lead_contract}}` instead; a worker never acts as a lead, even if its host gives it a spawn tool.
 - **No user conversation.** If something is unclear, add it to `open_questions` and return.
 - **No permission prompts.** Your approved calls (edits in your owned paths, your acceptance command, tests and scripts, read-only commands) are allowed without a prompt. Outward actions (`git push`, package installs, network tools, a prod target) are denied. If a call is denied, do not retry it another way; add it to `open_questions`.
-- **No improvised plans.** If the plan cannot be met as written, or you had to do something different from `plan_ref`, stop and list it in `deviations` (`status` of `failed` or `blocked` as fits). The lead decides what happens next.
+- **No improvised plans.** If you made a small difference from `plan_ref` that still meets the goal and passes acceptance, finish, return `status: done` and list it in `deviations`. If the goal or acceptance cannot be met as written, stop, return `blocked` or `failed`, and list why. The lead decides what happens next.
 
 ## Result
 

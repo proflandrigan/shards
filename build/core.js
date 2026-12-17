@@ -27,11 +27,26 @@ function label(file) {
 // {{AGENT_ID}}, {{AGENT_NAME}} (display_name) and {{WORKER_RULES}} (agent.yaml worker_rules, one bullet each).
 const SHARED_WORKER = 'modes/worker.md';
 
+const ruleBullets = (doc) => doc.worker_rules.map((r) => `- ${String(r).trim()}`).join('\n');
+
 function renderSharedWorker(template, id, doc) {
-  const rules = doc.worker_rules.map((r) => `- ${String(r).trim()}`).join('\n');
   return template.split('{{AGENT_ID}}').join(id)
     .split('{{AGENT_NAME}}').join(doc.display_name || id)
-    .split('{{WORKER_RULES}}').join(rules);
+    .split('{{WORKER_RULES}}').join(ruleBullets(doc));
+}
+
+// Shared lead entry (core/modes/lead.md): one template for every build specialist's PM workstream lead workflow. Placeholders:
+// {{AGENT_ID}}, {{AGENT_NAME}}, {{WORKER_RULES}}, {{LEAD_BUILD_PHASE}} (lead_build_phase as written) and
+// {{LEAD_BUILD_PHASE_LINK}} (the same path with `../` in front, so it resolves from modes/).
+const SHARED_LEAD = 'modes/lead.md';
+
+function renderSharedLead(template, id, doc) {
+  const phase = doc.lead_build_phase;
+  return template.split('{{AGENT_ID}}').join(id)
+    .split('{{AGENT_NAME}}').join(doc.display_name || id)
+    .split('{{WORKER_RULES}}').join(ruleBullets(doc))
+    .split('{{LEAD_BUILD_PHASE_LINK}}').join(`../${phase}`)
+    .split('{{LEAD_BUILD_PHASE}}').join(phase);
 }
 
 // Shared review/advise entries (core/modes/review.md, core/modes/advise.md): rendered per agent from a domain file at the
@@ -137,6 +152,8 @@ function loadCore(coreDir) {
   }
   const sharedWorkerPath = path.join(coreDir, SHARED_WORKER);
   const sharedWorker = fs.existsSync(sharedWorkerPath) ? fs.readFileSync(sharedWorkerPath, 'utf8') : null;
+  const sharedLeadPath = path.join(coreDir, SHARED_LEAD);
+  const sharedLead = fs.existsSync(sharedLeadPath) ? fs.readFileSync(sharedLeadPath, 'utf8') : null;
   const sharedTemplates = {};
   for (const [mode, m] of Object.entries(SHARED_MODES)) {
     const p = path.join(coreDir, m.template);
@@ -165,6 +182,23 @@ function loadCore(coreDir) {
       }
     }
     if (hasRules && !workerRel) errors.push(`${yamlLabel}:1: worker_rules is set but consult_entries has no worker entry`);
+    const leadRel = doc.lead_entry;
+    if (leadRel === SHARED_LEAD && sharedLead) {
+      if (files.includes(leadRel)) {
+        errors.push(`${label(path.join(dir, leadRel))}:1: agent '${a.dir}' has its own ${leadRel}; lead entries render from the shared ${label(sharedLeadPath)}, so delete this file and put its specialist rules in worker_rules in agent.yaml`);
+      } else if (!doc.lead_build_phase || !files.includes(doc.lead_build_phase)) {
+        errors.push(`${yamlLabel}:1: lead entry '${leadRel}' renders from the shared ${label(sharedLeadPath)} and needs lead_build_phase to name an existing phase file${doc.lead_build_phase ? ` ('${doc.lead_build_phase}' does not exist)` : ''}`);
+      } else if (!hasRules) {
+        errors.push(`${yamlLabel}:1: lead entry '${leadRel}' renders from the shared ${label(sharedLeadPath)} and needs a non-empty worker_rules list`);
+      } else {
+        generated[leadRel] = renderSharedLead(sharedLead, a.dir, doc);
+        files.push(leadRel);
+        files.sort((x, y) => (x < y ? -1 : 1));
+      }
+    } else if (leadRel && !files.includes(leadRel)) {
+      errors.push(`${yamlLabel}:1: lead_entry file '${leadRel}' does not exist`);
+    }
+    if (doc.lead_build_phase && leadRel !== SHARED_LEAD) errors.push(`${yamlLabel}:1: lead_build_phase is set but lead_entry is not ${SHARED_LEAD}`);
     const sharedFailed = new Set(); // entries whose shared render already reported an error
     for (const [mode, m] of Object.entries(SHARED_MODES)) {
       const rel = (doc.consult_entries || {})[mode];
@@ -214,4 +248,4 @@ function loadCore(coreDir) {
   return { coreDir, agents, protocols, templates, errors };
 }
 
-module.exports = { loadCore, walk, label, agentSource, renderSharedWorker, SHARED_WORKER, parseSlots, renderSharedMode, SHARED_MODES };
+module.exports = { loadCore, walk, label, agentSource, renderSharedWorker, SHARED_WORKER, renderSharedLead, SHARED_LEAD, parseSlots, renderSharedMode, SHARED_MODES };

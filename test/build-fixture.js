@@ -17,10 +17,11 @@ function yaml(id, extra = '') {
 function makeCore(files = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shards-core-'));
   const base = {
-    'agents/alpha/agent.yaml': yaml('alpha', 'consult_entries:\n  review: modes/review.md\n  worker: modes/worker.md\ncapabilities: [read, write, delegate]\n'),
+    'agents/alpha/agent.yaml': yaml('alpha', 'consult_entries:\n  review: modes/review.md\n  worker: modes/worker.md\nlead_entry: modes/build.md\ncapabilities: [read, write, delegate]\n'),
     'agents/alpha/AGENT.md': '---\nname: alpha\ndescription: x\nmodel: opus-4.8\n---\n\n# Alpha\nPersona {{PROJECT_NAME}}.\n',
     'agents/alpha/modes/review.md': '# Review\n',
     'agents/alpha/modes/worker.md': '# Worker\n',
+    'agents/alpha/modes/build.md': '# Build\n',
     'agents/alpha/phases/index.md': '# Phases\n',
     'agents/alpha/phases/phase-1.md': '# Phase 1\n',
     'agents/alpha/phases/phase-6-5.md': '# Phase 6.5\n',

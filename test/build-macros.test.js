@@ -196,6 +196,11 @@ describe('{{lead}}', () => {
     expect(errs('{{lead}}')[0]).toMatch(/missing required argument 'agent'/);
     expect(errs('{{lead alpha}}')).toEqual([]);
   });
+  it('errors for an agent without lead_entry and names the lead entry file', () => {
+    const noLead = { files: { 'agents/alpha/agent.yaml': 'id: alpha\ndisplay_name: "alpha"\ndescription: "Agent alpha."\nrole: specialist\nactivation: [switch, consult, fanout_worker]\nconsult_entries:\n  review: modes/review.md\n  worker: modes/worker.md\ncapabilities: [read, write, delegate]\nreviewers: []\noutput_dir: "alpha/{project}/"\njobs: [record]\n' } };
+    expect(errs('{{lead alpha}}', noLead).join('\n')).toMatch(/has no lead_entry/);
+    expect(run('{{lead alpha}}').text).toContain('content/agents/alpha/modes/build.md');
+  });
   for (const [target, tool, extra] of [['claude', 'mcp__plugin_shards_shards__task_verify', 'single message'], ['codex', 'mcp__shards__task_verify', 'agents.max_depth = 2'], ['skills', 'task_verify', 'Fallback: <sequential|inline>']]) {
     it(`renders on ${target}`, () => {
       const r = run('{{lead alpha task="Build the churn model"}}', target);

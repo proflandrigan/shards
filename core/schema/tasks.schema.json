@@ -35,6 +35,7 @@
         "size": { "type": "integer", "minimum": 1, "maximum": 60 },
         "phase": { "anyOf": [{ "type": "string" }, { "type": "integer" }] },
         "delegate": { "enum": ["inline", "worker"], "default": "worker" },
+        "tier": { "enum": ["small", "standard", "large"], "default": "standard", "description": "Which of the user's configured `tiers` the worker should run on. No effect when that tier is not mapped." },
         "ar": {
           "type": "object",
           "description": "Marks an autonomous-research iteration card (issue #91, H4). task_verify then takes the AR outcome (ar_iteration or metric_outcome): GREEN or kept YELLOW is done (kept), RED or unkept YELLOW is done (reverted), never failed.",

@@ -84,7 +84,7 @@ Apply {{protocol reviewer_verdict}} independently for each reviewer. Address all
 
 ### Reviewer verdicts (lead-side step, no gate)
 
-After both reviewers return and you have applied the Reviewer Verdict Protocol to each, record the outcome in `## Validation`: the Data Modeller verdict (Proceed | Proceed with caveats | Halt) and one-line summary; the Researcher verdict and one-line summary; the resolution for each (e.g., "Both Proceed; no fixes needed" or "DM raised grain concern -> switched to teacher-week grain"). Resolve every Halt-tier verdict (and update the Phase 3 plan and the task list through a confirmed amendment if the fix changes either) before dispatching any task. This applies regardless of verdict tier: do not dispatch build tasks until the reviewer evidence is recorded.
+After both reviewers return and you have applied the Reviewer Verdict Protocol to each, record the outcome in `## Validation`: the Data Modeller verdict (Proceed | Proceed with caveats | Halt) and one-line summary; the Researcher verdict and one-line summary; the resolution for each (e.g., "Both Proceed; no fixes needed" or "DM raised grain concern -> switched to teacher-week grain"). Resolve every Halt-tier verdict (and update the Phase 3 plan and the task list and log the change if the fix changes either) before dispatching any task. This applies regardless of verdict tier: do not dispatch build tasks until the reviewer evidence is recorded.
 
 ### Build scope
 
@@ -143,7 +143,7 @@ Each task in `shards/<project_name>/tasks.yaml` cites one of these specification
 3. **Receive** each worker's result via `task_report`.
 4. **Verify before it counts.** Re-run (or independently check) the task's acceptance command, compare the artifact with its `plan_ref` specification and the Phase 3 plan, then write an evidence row to the `## Validation` Evidence table (Check = task id + component, Expected, Observed, Pass/Fail). Never mark a task done on the worker's word alone. Do not execute SQL or notebook cells to gather evidence.
 5. **On failure**, re-dispatch the task with the failure output as feedback, at most 2 retries; then stop and ask the user with a summary.
-6. **Deviations.** If a worker reports a deviation or the plan cannot be met, pause dependent tasks and follow {{protocol plan_drift}}; amend the plan or task list only through a confirmed gate.
+6. **Deviations.** If a worker reports a deviation or the plan cannot be met, log it, decide, and follow {{protocol plan_drift}}. No gate; log any plan change in the `## Plan changes` table.
 7. **Continue** dispatching tasks unblocked by tasks you have verified as done.
 8. You write no SQL or notebook cells yourself unless a task is marked `delegate: inline`.
 

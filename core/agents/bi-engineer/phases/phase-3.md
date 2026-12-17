@@ -91,7 +91,7 @@ app starts headless without error; `requirements.txt` installs.
 Run the lead loop from the delegated build protocol above. BI specifics:
 queries come before the Python that reads them (use `depends_on`), and a chart
 that cannot be built as planned or a panel the data does not support is a
-deviation ({{protocol plan_drift}}).
+deviation: log it and follow {{protocol plan_drift}}, with no gate.
 
 **Final integration check (lead, after all tasks are done):** start the
 assembled app end to end, confirm every panel loads with its default filters,
@@ -106,7 +106,7 @@ worth adding?"
 The design document is `shards/<project_name>/dashboard-design.md`. Spec
 mode is small: the panel template below is the component specification, and
 panel tasks go to workers like any other task. Mark a panel task
-`delegate: inline` only for a trivial one, at most 2 per phase. Use the
+`delegate: inline` only for a trivial one, in a phase of at most 2 tasks. Use the
 same loop, macro and evidence rows as Build Mode, using the same
 `shards/<project_name>/tasks.yaml`.
 

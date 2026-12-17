@@ -16,6 +16,50 @@ describe('PM mode launches workstream leads (issue 89)', () => {
     expect(phase3).toContain('**Delegation**');
   });
 
+  it('Phase 4 runs small workstreams without a lead, once-only contract checks', () => {
+    expect(phase3).toContain('no lead');
+    expect(phase3).not.toContain('Execute all phases');
+    expect(phase3).toContain('scope=<workstream dir>');
+    expect(phase3).toContain('nobody runs it again');
+    const p5 = pm.slice(pm.indexOf('## Phase 5'), pm.indexOf('## Phase 6'));
+    expect(p5).toContain('Do not re-run contract checks that passed at handoff');
+    expect(p5).not.toContain('Does every contract in');
+  });
+
+  it('Phase 4 runs an [AR] workstream alone, as the one scheduling exception (its lease scopes every writer)', () => {
+    expect(phase3).toContain('The one exception is an `[AR]` workstream, which runs alone (item 4)');
+    expect(phase3).toContain('start nothing else until it has ended');
+  });
+
+  it('a contract change reaches the copies in project-specs.md, and a small revision goes through tasks_set', () => {
+    expect(read('core/protocols/plan_drift.md')).toContain('updates the copied `### Design` and `### Contracts` rows');
+    expect(phase3).not.toContain('re-dispatch the failed card');
+  });
+
+  it('a lead taking over a small workstream keeps its cards, and externally blocked work does not stop the review', () => {
+    expect(phase3).toContain('`tasks_set` drops any card the new manifest leaves out');
+    expect(pm).toContain('If the only workstreams left are blocked on something outside this session');
+  });
+
+  it('a lead executes what was written, gives workers the component specs and records checks it could not run', () => {
+    const lead = read('core/modes/lead.md');
+    expect(lead).toContain('Deliver results, not only files.');
+    expect(lead).toContain('each notebook top to bottom in a fresh kernel');
+    expect(lead).toContain('holding the Component specifications rules that apply to your cards');
+    expect(lead).toContain('[`validation_checklist.md`](validation_checklist.md)');
+    expect(lead).toContain('gets an `n/a` row with the reason');
+    expect(lead).toContain('first run each with a row limit');
+    expect(phase3).toContain('you still run what was built and write its answer or findings file');
+    expect(pm.slice(pm.indexOf('## Phase 5'), pm.indexOf('## Phase 6'))).toContain('**Analytics Engineer** for SQL queries');
+  });
+
+  it('a resumed lead keeps verified cards, and Analytics Engineer SQL still gets an independent review', () => {
+    expect(read('core/protocols/lead_contract.md')).toContain('register only the cards that remain');
+    expect(pm).toContain('say in its brief that it is resuming');
+    expect(pm).toContain('start at item 5 (Resume)');
+    expect(pm.slice(pm.indexOf('## Phase 5'), pm.indexOf('## Phase 6'))).toContain('for joins and grain in the SQL an Analytics Engineer workstream built');
+  });
+
   it('pm.md no longer fans out specialist copies', () => {
     expect(pm).not.toContain('{{fanout');
     expect(pm).not.toContain('{{protocol swarm}}');

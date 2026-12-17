@@ -85,8 +85,9 @@ function resolveMacro(macro, core, ctx) {
         if (!act.includes('consult')) err(`agent '${a.id}' does not support consult activation (required to run as a workstream lead)`);
         if (!act.includes('fanout_worker')) err(`agent '${a.id}' does not support fanout_worker activation (a lead needs its own workers)`);
         if (!(a.doc.consult_entries || {}).worker) err(`agent '${a.id}' has no worker consult entry; a lead needs one to dispatch workers (its consult_entries: ${Object.keys(a.doc.consult_entries || {}).join(', ') || '(none)'})`);
+        if (!a.doc.lead_entry) err(`agent '${a.id}' has no lead_entry in agent.yaml; a workstream lead needs one (modes/lead.md for the shared workflow)`);
       }
-      Object.assign(model, { agent: vals.agent, task: vals.task });
+      Object.assign(model, { agent: vals.agent, task: vals.task, file: a && a.doc.lead_entry });
       break;
     }
     case 'review_lead': {

@@ -6,15 +6,16 @@ Developer notes for lead/worker delegation: the task manifest (`tasks.yaml`), th
 
 A lead (the specialist agent running the phase) splits a phase's build work into tasks. Each non-inline task is handed to a worker subagent that owns a set of paths, runs one acceptance command, and returns one JSON result. Workers never hold gates, never change the plan, and never delegate (`core/protocols/worker_contract.md`). Verified review uses the same lease store with its own leads and verifiers, which may delegate one level down (section 3.2).
 
-The lead owns the plan. A worker's `deviations` do not change anything by themselves; the lead follows `core/protocols/plan_drift.md`.
+The lead owns the plan. A worker's `deviations` need no approval and open no gate. The runtime logs them and the lead decides what to do, following `core/protocols/plan_drift.md`.
 
 | File | Role |
 |------|------|
 | `core/schema/tasks.schema.json` | Manifest schema (`<output_dir>/tasks.yaml`). |
 | `core/schema/task-result.schema.json` | Worker result schema. |
 | `core/protocols/worker_contract.md` | Worker rules and result format. |
+| `core/modes/lead.md` | Shared PM workstream lead entry template, rendered per build specialist from `lead_entry`, `lead_build_phase` and `worker_rules` in `agent.yaml` (`build/core.js`); emitted at `content/agents/<id>/modes/lead.md`. `{{lead}}` points the lead at it after the lead contract. |
 | `core/modes/worker.md` | Shared worker entry template, rendered per agent with its `worker_rules` from `agent.yaml` (`build/core.js`); emitted at `content/agents/<id>/modes/worker.md`, the path `task_dispatch` cards point at. |
-| `core/protocols/plan_drift.md` | Lead-side amendment procedure. |
+| `core/protocols/plan_drift.md` | Lead-side procedure for deviations and plan changes. |
 | `runtime/tasks/index.js` | Manifest validation, per-session task state, `TASKS.md` mirror. |
 | `runtime/tools/tasks_set.js` | Tool `tasks_set`. |
 | `runtime/tools/task_dispatch.js` | Tool `task_dispatch`. |
@@ -45,6 +46,7 @@ Top level: `version: 1` and `tasks` (one or more). No other keys are allowed. Ea
 | `size` | yes | Integer 1 to 60 (minutes). |
 | `phase` | no | String or integer. Groups tasks for the inline rule. |
 | `delegate` | no | `inline` or `worker`. Default `worker`. |
+| `tier` | no | `small`, `standard` or `large`. Default `standard`. Selects the user's `tiers` model for the worker; no effect when that tier is not mapped. |
 | `ar` | no | `{run_id, branch?, iteration?, hypothesis?}`: marks an autonomous-research iteration card (issue #91 H4; see [`research.md`](research.md#fan-out-branch-runs-and-worktrees-h4)). Enables the AR outcome on `task_verify` and `tasks_set` `append`. |
 
 ```yaml
@@ -79,19 +81,19 @@ tasks:
 
 | Tool | Input | Behaviour |
 |------|-------|-----------|
-| `tasks_set` | exactly one of `manifest` (object) or `path` (existing YAML file); optional `output_dir`, `amendment_gate`, `scope`, `append` | Validates and stores the manifest. Writes `<output_dir>/tasks.yaml` when given `manifest`. `output_dir` defaults to the active specialist frame's output directory. All tasks start `pending`. Mirrors `TASKS.md` (to `<scope>/TASKS.md` when `scope` is given; with `scope` and `manifest`, `output_dir` defaults to `scope`). |
-| `task_dispatch` | `ids` (unique, min 1), `scope?` | Atomic. Every id must be `pending` or `failed`, not paused, with all `depends_on` in `reported` or `done`. Otherwise nothing is dispatched. Opens one lease per non-inline task. Returns one card per id (`entry_file` points the worker at `agents/<worker>/modes/worker.md`). Inline cards hold no lease. |
-| `task_report` | `id`, `result` (task-result object), `scope?` | Task must be `dispatched`. Result is validated against the schema. Closes the task's lease. `done` is stored as `reported`; `failed` and `blocked` are stored as given. Runs the deviation hook (section 6). |
-| `task_status` | `scope?` | Returns each task's status, worker, `depends_on`, `lease_id`, `attempts`, `paused_reason`, the `ready` list and status counts. |
+| `tasks_set` | exactly one of `manifest` (object) or `path` (existing YAML file); optional `output_dir`, `scope`, `append` | Validates and stores the manifest. Writes `<output_dir>/tasks.yaml` when given `manifest`. `output_dir` defaults to the active specialist frame's output directory. New tasks start `pending`. Calling it again with a revised manifest keeps the state of unchanged tasks (section 7). Mirrors `TASKS.md` (to `<scope>/TASKS.md` when `scope` is given; with `scope` and `manifest`, `output_dir` defaults to `scope`). |
+| `task_dispatch` | `ids` (unique, min 1), `scope?` | Atomic. Every id must be `pending` or `failed`, not paused, with all `depends_on` `done`. Otherwise nothing is dispatched. Opens one lease per non-inline task. Returns one card per id (`entry_file` points the worker at `agents/<worker>/modes/worker.md`). Inline cards hold no lease. When the card's tier is mapped under `tiers` in `shards.config.yaml`, a first-attempt card also carries `tier` and `model`; a retry card carries `tier` only. |
+| `task_report` | `id`, `result` (task-result object), `scope?` | Task must be `dispatched`. Result is validated against the schema. Closes the task's lease. `done` is stored as `reported`; `failed` and `blocked` are stored as given. Logs any deviations (section 6). |
+| `task_status` | `scope?` | Returns each task's status, worker, `depends_on`, `lease_id`, `attempts`, `paused_reason`, the `ready` list, status counts and any logged deviations. |
 | `task_verify` | `id`, `pass`, `expected`, `observed`, `notes?`, `check?`, `scope?`; AR cards: `ar_iteration?`, `metric_outcome?` (`green\|yellow\|red`), `kept?` | The lead's independent check (E12.5). Only a `reported` task can be verified. Section 4 gives the state rules. Appends an evidence row to `## Validation` in `<output_dir>/project-specs.md`. |
 
-`scope` is optional on all five tools: a project-root-relative directory (no absolute path, no `..`; normalized, so `./shards/a/` equals `shards/a`). Omit it and everything behaves as a single session-wide manifest. State model: without `scope` the manifest, task statuses, drift state and consumed amendments live in the state entry `tasks`; with `scope` each scope has its own entry named `tasks-scope-<16 letters>`. The letters are the first 16 hex digits of the SHA-1 of the normalized scope with `0-9a-f` mapped to `a-p` (state names allow only `a-z` and `-`). Drift and amendment rules (section 7) apply per scope. Task ids may repeat across scopes. The TASKS.md mirror goes to `TASKS.md` unscoped (or the configured path) and to `<scope>/TASKS.md` when scoped; `task_verify` evidence goes to `project-specs.md` beside the scoped manifest. Leases opened by `task_dispatch` carry `meta.scope`. Amendment gates (`<agent>-amend-<n>`) are session-wide, so a pending amendment gate blocks `tasks_set` replacement in every scope until it is resolved.
+`scope` is optional on all five tools: a project-root-relative directory (no absolute path, no `..`; normalized, so `./shards/a/` equals `shards/a`). Omit it and everything behaves as a single session-wide manifest. State model: without `scope` the manifest, task statuses and logged deviations live in the state entry `tasks`; with `scope` each scope has its own entry named `tasks-scope-<16 letters>`. The letters are the first 16 hex digits of the SHA-1 of the normalized scope with `0-9a-f` mapped to `a-p` (state names allow only `a-z` and `-`). Plan change rules (section 7) apply per scope. Task ids may repeat across scopes. The TASKS.md mirror goes to `TASKS.md` unscoped (or the configured path) and to `<scope>/TASKS.md` when scoped; `task_verify` evidence goes to `project-specs.md` beside the scoped manifest. Leases opened by `task_dispatch` carry `meta.scope`.
 
 ### 3.0 Workstream leads under PM mode
 
-When Syn's PM mode launches several workstream leads (specialist subagents) in parallel inside one session, each lead runs its own build loop over its own `<workstream dir>/tasks.yaml`. Each lead passes `scope=<workstream dir>` on every `tasks_set`, `task_dispatch`, `task_report`, `task_status` and `task_verify` call (the lead contract supplies the value). Parallel leads then keep separate manifests, task states and TASKS.md files and never replace or block each other's manifest. A lead outside PM mode omits `scope`.
+A small PM workstream has no lead: Syn runs its cards with that workstream's `scope`. Medium and large ones each get a lead. When Syn's PM mode launches several workstream leads (specialist subagents) in parallel inside one session, each lead runs its own build loop over its own `<workstream dir>/tasks.yaml`. Each lead passes `scope=<workstream dir>` on every `tasks_set`, `task_dispatch`, `task_report`, `task_status` and `task_verify` call (the lead contract supplies the value). Parallel leads then keep separate manifests, task states and TASKS.md files and never replace or block each other's manifest. A lead outside PM mode omits `scope`.
 
-On the content side, PM mode launches each workstream with `{{lead <agent>}}` (not `{{fanout}}`), and the launched specialist follows `core/protocols/lead_contract.md`: no gates, no user conversation, no scope change, every build phase through the delegated build loop with its own `<specialist>-worker` workers, and `scope` on every task call. Depth is fixed at Syn, then lead (depth 1), then workers (depth 2). A lead falls back to sequential or inline work only when workers genuinely cannot be spawned, and records a `Fallback:` row in its `## Validation` table and its report.
+On the content side, PM mode launches each medium or large workstream with `{{lead <agent>}}` (not `{{fanout}}`), and the launched specialist follows `core/protocols/lead_contract.md`: no gates, no user conversation, no change to the design or a contract without Syn, the build through the delegated build loop with its own `<specialist>-worker` workers, and `scope` on every task call. Depth is fixed at Syn, then lead (depth 1), then workers (depth 2). A lead falls back to sequential or inline work only when workers genuinely cannot be spawned, and records a `Fallback:` row in its `## Validation` table and its report.
 
 `tasks_set` refusal rules (all problems are listed in one error, nothing is stored):
 
@@ -148,9 +150,9 @@ PreToolUse write rules (`hooks/lib/enforce.js`). They apply to non-gate tools. W
 
 1. Bound caller (`agent_id` bound to a slice of an active lease). Writes must resolve inside one of that slice's paths. Other writes are denied, and the reason lists the allowed paths. A write whose target cannot be determined is denied. Bound callers (fan-out workers and review verifiers) are exempt from the pending-gate check in rule 3 (policy: ADR 0011). Their exec calls (tests, scripts) are not checked against the slice, so rule 1 limits only write tools and detected shell writes.
 2. `fanout_claim` binds (above). This runs even when a gate is pending.
-3. Unbound caller (no `agent_id` bound to a lease: the lead or an unleased subagent). (a) If the top frame has a pending gate, every write or exec call is denied. Exception: a pending plan amendment gate (`<agent>-amend-<n>`) denies only the lead; subagents keep working (issue #105). The plan stays protected because the drifted task's dependents are paused and `tasks_set` refuses a replacement until the amendment is confirmed. (b) Otherwise a write whose target is inside, or contains, an active fan-out slice path is denied (`do not edit it from the lead`). Review slices do not count here, so the lead may write inside `.shards/review/`.
+3. Unbound caller (no `agent_id` bound to a lease: the lead or an unleased subagent). (a) If the top frame has a pending gate, every write or exec call is denied. (b) Otherwise a write whose target is inside, or contains, an active fan-out slice path is denied (`do not edit it from the lead`). Review slices do not count here, so the lead may write inside `.shards/review/`.
 
-Any caller, ahead of rules 1 and 3: while a gate is pending or suspended, a Bash call that runs the operator confirm or force-close (`runtime/gates/confirm-cli.js <id>`, `shards gates confirm|force-close`) is denied. Those commands are the user's; without this an exempt subagent could confirm a pending amendment gate itself.
+Any caller, ahead of rules 1 and 3: while a gate is pending or suspended, a Bash call that runs the operator confirm or force-close (`runtime/gates/confirm-cli.js <id>`, `shards gates confirm|force-close`) is denied. Those commands are the user's; without this an agent could confirm a pending gate itself.
 
 `SHARDS_GATE_ENFORCE=0` turns off every deny in rules 1 and 3, the operator-command deny and the claim refusal. Binding still records when it succeeds.
 
@@ -217,7 +219,7 @@ Subagent MCP tools. A Claude subagent with a `tools:` list gets no `mcp__` tools
 | `done` | Satisfies dependencies. Set only by `task_verify` with `pass=true`. |
 | `failed` | Worker returned `failed`, or `task_verify` failed the check (observed output kept as `feedback`). Can be re-dispatched. |
 | `blocked` | Worker returned `blocked`, or `task_verify` failed the check after 2 retries (`escalated`). Cannot be dispatched by `task_dispatch` as written; the lead stops and asks the user. |
-| `paused` | Set when a dependency deviated (section 6). Not dispatchable. Set by runtime only when the hook is wired (see section 9). |
+| `paused` | Not dispatchable. The runtime no longer pauses tasks on a deviation (section 7); an unchanged paused task goes back to `pending` on `tasks_set`. |
 
 `reported` means the lead must still verify. The lead re-runs the acceptance command itself and never accepts a result on the worker's word, then calls `task_verify` (E12.5). Verification semantics:
 
@@ -227,7 +229,7 @@ Subagent MCP tools. A Claude subagent with a `tools:` list gets no `mcp__` tools
 - Every call, pass or fail, appends one row to the Evidence table in `## Validation` of `<output_dir>/project-specs.md`.
 - **AR iteration cards** (`ar` set; issue #91, bug 22): the lead first calls `ar_iterate` (the runtime re-runs the pinned eval), then `task_verify` with `ar_iteration: N` (the outcome is read from the run; a contradicting `metric_outcome` or `kept` is refused) or with `metric_outcome` (plus `kept` for a YELLOW). The task becomes `done` with `ar_outcome: {metric_outcome, result: kept|reverted, iteration?, commit?}`: GREEN or kept YELLOW is `kept`, RED or unkept YELLOW is `reverted`. It never becomes `failed`, uses no retry and never escalates; AR's own stop conditions bound the loop. An AR card must be verified with these arguments (plain `pass` is refused), `ar_iteration` must match the card's own `ar.iteration` when it has one, and one iteration of a run/branch can back only one card. The evidence row notes `AR <OUTCOME>: <result>` and TASKS.md shows it. These arguments are refused on a card without `ar`.
 
-`tasks_set` with `append: true` (AR iteration cards only) adds the cards in `manifest.tasks` to the registered manifest of that scope, keeping every existing task state, without an amendment gate: an AR lead learns each hypothesis only after the previous iteration. Every appended task must carry `ar`; the merged manifest is validated as a whole (so a card owning the same worktree paths as the previous one must depend on it); an open drift refuses it.
+`tasks_set` with `append: true` (AR iteration cards only) adds the cards in `manifest.tasks` to the registered manifest of that scope, keeping every existing task state, with no gate: an AR lead learns each hypothesis only after the previous iteration. Every appended task must carry `ar`; the merged manifest is validated as a whole (so a card owning the same worktree paths as the previous one must depend on it).
 
 `TASKS.md` mirror: written by `mirrorTasksMd` through the `tasks` job in `shards.config.yaml` (default `{binding: git, options: {path: TASKS.md}}`). It is a checklist generated from `tasks.yaml` (a header says so). Done tasks are `[x]`; others are `[ ]` with their status in parentheses. Any other binding skips the mirror and returns a note.
 
@@ -323,22 +325,29 @@ Schema (`core/schema/task-result.schema.json`): all five fields are required; th
 
 ## 7. Plan drift
 
-The rule (`core/protocols/plan_drift.md`): the plan (`project-specs.md`) and the manifest change only after a confirmed amendment gate. Deviations alone change nothing.
+The rule (`core/protocols/plan_drift.md`): a deviation needs no approval and opens no gate. The runtime logs it, and the lead decides.
 
-Procedure as documented:
+1. `task_report` with non-empty `deviations` appends `{task, status, deviations, at}` to the `deviations` list in the task state. Nothing is paused and no gate opens. `task_status` lists the logged deviations.
+2. The lead accepts the result (and verifies the task as usual), re-dispatches the task, or changes the plan.
+3. To change the plan, the lead updates `project-specs.md` and calls `tasks_set` with the full revised manifest. For every finished task that goes back to `pending`, `tasks_set` appends an `n/a` evidence row, so the old passing row is no longer the latest one when a new session reads the record. The lead adds a row to the `## Plan changes` table in `project-specs.md` (date, what changed, why, tasks affected) and mentions the change in its next report or gate summary.
+4. The user is asked only when a task has run out of retries, a success criterion or the stated goal cannot be met, or the change would spend money, touch production or alter something outside the project. Changing a card to get around the retry limit is not allowed.
 
-1. Dependents of a deviating task are auto-paused (transitively).
-2. The lead drafts the amendment and raises `gate_request` with `kind=phase`, `id=<agent>-amend-<n>`, `phase=<current>`. Amendment gates show no form: the user approves in chat and the lead relays the reply with `gate_confirm`. Background task notifications in between are skipped. Other leads keep running.
-3. After the user confirms, the lead updates `project-specs.md` and calls `tasks_set` with the revised manifest and `amendment_gate=<gate id>`.
-4. `tasks_set` refuses a replacement while an amendment gate is pending, or after a deviation without a confirmed amendment gate. The lead then resumes or redispatches the paused tasks.
+Under PM mode a lead changes its own tasks freely. A change that touches `design.md` or a contract is stopped and reported; Syn decides and logs it in `project-plan.md`.
 
-Current implementation: `runtime/tasks/drift.js` is installed as the default hooks. `task_report` with non-empty `deviations` pauses pending/dispatched transitive dependents and records `drift.open`; it opens no gate. `tasks_set` accepts `amendment_gate` and refuses replacement while an `-amend-<n>` gate is pending, or, after drift or once any task has left `pending`, unless the named gate is confirmed and not yet consumed.
+How `tasks_set` merges a revised manifest (`mergeTasksState` in `runtime/tasks/index.js`):
+
+- Cards are compared after normalizing: `size` and `tier` are ignored, and `depends_on`, `inputs` and `owned_paths` are compared as sorted lists. A missing `delegate` counts as `worker`.
+- A new task, or a task whose card changed, starts `pending`. A task missing from the new manifest is dropped.
+- An unchanged `done` or `reported` task keeps its state only if every dependency is also unchanged and kept as `done`, all the way down. Otherwise it goes back to `pending`. So a changed task also resets the finished tasks that depend on it. To redo a finished task, change its card (say in `goal` what must change).
+- An unchanged `failed` task stays `failed`, unless a dependency changed or was reset, in which case it goes back to `pending` with its attempts cleared. An unchanged `blocked` task goes back to `pending`, unless it was escalated (out of retries), in which case it stays blocked. An unchanged `paused` task goes back to `pending`. Other unchanged tasks keep their state.
+- Refusal: a task with a live worker (`dispatched`, or `paused` with a lease) that the new manifest changes, drops, or whose dependencies it changes makes `tasks_set` fail and change nothing. Wait for the worker and call `task_report` first (if the worker is gone, report it as `blocked`), then call `tasks_set` again. An unchanged live task with unchanged dependencies stays `dispatched`.
+- The logged `deviations` carry over. Replacing an escalated task is reported in the result, because the user (or, for a lead, Syn) should have decided how to proceed first.
 
 ## 8. `{{delegate}}` macro
 
 Syntax: `{{delegate [tasks=<path>] [max_parallel=<n>] [mode=parallel|sequential|inline]}}`. All arguments are optional. `tasks` is a non-empty path hint (default `<output_dir>/tasks.yaml`). `max_parallel` is a positive integer cap on concurrent workers. `mode` selects the rendering: `parallel` (one worker per ready card, up to the cap), `sequential` (one ready card in flight at a time), `inline` (no worker handoff; the agent does each card itself under the same owned-path rule). Default per host: `parallel` for `claude` and `codex`, `sequential` for `skills` (no parallel guarantee on that host). Any other `mode` value is a build error. Example: `{{delegate tasks=shards/foo/tasks.yaml max_parallel=3 mode=sequential}}`.
 
-The macro validates arguments only (`build/resolve.js`). It renders the build loop (`build/render.js`): `tasks_set`, then `task_dispatch` for ready tasks (up to the cap, or one at a time in `sequential`/`inline`), hand each card to a worker, `task_report` each result, verify each acceptance check with `task_verify`, dispatch what is unblocked. A task is done only through `task_verify`. Deviations stop dependent tasks and follow plan_drift. The phase gate is raised only when every task is done. Host fallbacks (parallel, then sequential, then inline) are stated in the rendered text; see `docs/compat.md` (Delegate host fallbacks, E12.8).
+The macro validates arguments only (`build/resolve.js`). It renders the build loop (`build/render.js`): `tasks_set`, then `task_dispatch` for ready tasks (up to the cap, or one at a time in `sequential`/`inline`), hand each card to a worker, `task_report` each result, verify each acceptance check with `task_verify`, dispatch what is unblocked. A task is done only through `task_verify`. Deviations are logged and need no approval; the lead decides and changes the plan if needed, as plan_drift says. The phase gate is raised only when every task is done. Host fallbacks (parallel, then sequential, then inline) are stated in the rendered text; see `docs/compat.md` (Delegate host fallbacks, E12.8).
 
 Tool names are prefixed per target (see `build/MACROS.md` section 5).
 
@@ -368,9 +377,19 @@ The Codex build emits these as commented lines in `.codex/config.toml` (`# [agen
 | Delegated-build golden harness (E12.9) | Built: `test/golden/delegated-build/` (`run.sh`, `score.js`, `dry-run.js`, `fixture/`); only the dry-run (synthetic state through the real tools) was run, no live `claude -p` sample. |
 | 3/3 runs per host | OPEN. The live-run budget is not spent. |
 | Codex and other hosts | OPEN (external). `TODO(owner: proflandrigan)`. |
-| Auto-pause on deviation and amendment refusal in `tasks_set` | Done (E12.6): `runtime/tasks/drift.js`, covered by `test/tasks-drift.test.js`. |
+| Deviation logging and plan changes in `tasks_set` | Done (E12.6): `runtime/tasks/drift.js` and `mergeTasksState` in `runtime/tasks/index.js`, covered by `test/tasks-drift.test.js`. |
 | Phase rewrites for delegated build | Done (E12.3/E12.4): build phases are lead loops over `<output_dir>/tasks.yaml` (`core/protocols/delegated_build.md`); planning phases decompose the plan into tasks. `core/protocols/incremental_testing.md` is folded in as the task evidence guide (checkpoint gates removed). Guarded by `test/delegated-build.test.js` and the `write_whole_build` coupling metric. |
 | `review_snapshot` is not in the review lead's MCP tool list | OPEN. `build/emit.js` `GENERAL_MCP_TOOLS` omits it, and a subagent with a `tools:` list gets no Shards tools unless listed. Consistent with `review_panel.md` today (the main thread runs `start` and `check`). Add it to the list if a lead must call it. |
 | Review verifiers are not sandboxed | Guardrails only: the snapshot and the scratch dirs (section 3.2). Test processes are not confined by the hook. |
 | Subagent generation for workers | The `worker` entry is validated but no subagent is generated. `TODO(E5.3)`. |
 | Lease heartbeats and stale sweeps for fan-out | Done (section 3.1): `touchWorker` on bound-worker PreToolUse calls, inline expiry in the hook, and the server sweep (`SHARDS_LEASE_SWEEP_MS`). `heartbeat()` has no caller. Task leases get no heartbeat but are still expired by the sweep. |
+
+## Measuring a run
+
+To compare workflows (PM mode before and after a change, or against a bare agent with a tiered delegate), run the same small project in each, then point `node scripts/session-timing.js <session.jsonl> ...` (or `npm run timing -- ...`) at the main transcripts. It reads the transcripts and the `subagents/` directory beside each one, offline, and prints numbers only.
+
+One run is anecdotal: compare at least three runs of each workflow.
+
+- `working_minutes` is wall time minus time spent waiting on the human while no subagent was running (the idle time of a subagent that is resumed later is not work): the gap before each reply, and the time questions, plan approvals and gate prompts stayed open. It is the figure to compare; `waiting_on_user_minutes` reflects how quickly you answered. Host permission prompts on other tools leave no mark in the transcript, so that time counts as working.
+- `tasks.redispatched` counts extra dispatches of the same task. A high value means workers fail verification and rework dominates.
+- `subagents.by_model` shows which model tiers did the work; `tasks.gates` shows how often the run stopped to ask. `tasks.amendment_gates` is for transcripts from before amendment gates were removed; it is 0 in newer ones.

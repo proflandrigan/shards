@@ -28,7 +28,7 @@ module.exports = defineTool({
     let status = MAP[args.result.status];
     const escalate = status === 'failed' && (s0.attempts || 0) >= T.MAX_ATTEMPTS;
     if (escalate) status = 'blocked';
-    const next = await ctx.state.update(T.stateNameFor(scope), (cur) => {
+    await ctx.state.update(T.stateNameFor(scope), (cur) => {
       // Re-check under the state lock: a concurrent task_report may have recorded this task since s0 was read.
       const s = cur.tasks[args.id];
       if (!s || (s.status !== 'dispatched' && !(s.status === 'paused' && s.lease_id)) || s.lease_id !== s0.lease_id || (s.attempts || 0) !== (s0.attempts || 0)) {
@@ -39,8 +39,9 @@ module.exports = defineTool({
     });
     if (s0.lease_id) { try { await require('../leases').closeLease(session, s0.lease_id); } catch (_) { /* already closed/expired */ } }
     const hookOut = await T.onDeviations(session, args.id, args.result, scope);
-    const mirror = T.mirrorTasksMd(ctx, { ...next, manifest: st0.manifest, path: st0.path }, scope);
-    const st = { ...next, manifest: st0.manifest };
+    // Read again: another task call may have finished while the lease closed and the deviations were logged.
+    const st = T.readTasksState(ctx.state, scope);
+    const mirror = T.mirrorTasksMd(ctx, st, scope);
     const lines = [
       `Task ${args.id} recorded as ${status}.`,
       status === 'reported' ? 'Verify the acceptance check independently, then call task_verify({id, pass, expected, observed}); the task is not done until you do.' : null,

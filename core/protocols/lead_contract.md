@@ -17,7 +17,8 @@ Nesting is fixed at Syn, then you (depth 1), then your workers (depth 2). Worker
 - **No gates.** Never call `gate_request`. Where a phase would gate, record the decision (and the reason) in your workstream `project-specs.md` and continue.
 - **No user conversation.** Syn talks to the user. Put open questions and failures you cannot resolve in your report.
 - **No permission prompts.** Your approved calls are allowed without a prompt; outward actions (`git push`, package installs, network tools, a prod target) and writes to Shards internals under `.shards/` are denied. If a call is denied, do not retry it another way; report it to Syn.
-- **No scope change.** Syn fixed the workstream brief. If the work cannot be done as briefed, or the plan would have to change, return it as a deviation or `BLOCKED` in your report and stop that part. `{{protocol plan_drift}}` amendment gates are not available to you; Syn decides. Where a phase says "stop and ask the user", return `BLOCKED` to Syn instead.
+- **Your own tasks are yours to change.** You may change your own task list as `{{protocol plan_drift}}` describes. If the change conflicts with `design.md` or a contract, stop only that part and return it in your report; Syn decides. If Syn sends you a design or contract change while you run, re-read your `project-specs.md`, change the cards it affects (finished ones too, so they run again) and run the changed contract's check before you report. If the work cannot be done as briefed, return `BLOCKED`. Where a phase says "stop and ask the user", return `BLOCKED` to Syn instead.
+- **Resuming.** If your brief says you are resuming, keep the verified work. A card whose latest row in `## Validation` passes and whose files are still there is done. If `task_status` still shows your manifest, go on from it. If not, register only the cards that remain, without the finished ones in their `depends_on`. With none left, go straight to your final checks and report.
 - **Record decisions** in your workstream `project-specs.md`, in the usual sections.
 - **Scope on every task call.** Pass `scope=<workstream dir>` (the directory that holds your `project-specs.md`) on every `tasks_set`, `task_dispatch`, `task_report`, `task_status` and `task_verify` call. Your task list is `<workstream dir>/tasks.yaml`.
 
@@ -36,7 +37,7 @@ If you lead an AR branch (`autonomous_research.md` Section H.3), or your workstr
 
 ## Consults
 
-If a phase calls for a reviewer consult, run it when your host allows a consult from a subagent. If it does not, skip it and name the skipped consult in your report. Never invent a verdict.
+Except in an autonomous-research branch (`autonomous_research.md`, where the loop itself calls for reviewers), leads run no reviewer consults. Syn runs one integration review over all workstreams. Name any doubt that needs a specialist's eye in your report. Never invent a verdict.
 
 ## Fallback
 

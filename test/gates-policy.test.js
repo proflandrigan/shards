@@ -65,12 +65,15 @@ describe('advisory (default)', () => {
       expect(gate(`h-${kind}`).status).toBe('pending');
     }
   });
-  it('keeps plan approvals, plan amendments, requires_human and failed evidence pending', async () => {
+  it('treats an -amend- id as an ordinary gate that follows the policy', async () => {
+    cfg = { policy: 'advisory' };
+    expect(data(await call(mk({ id: 'data-analyst-amend-1', kind: 'phase' }))).result).toBe('notice');
+  });
+  it('keeps plan approvals, requires_human and failed evidence pending', async () => {
     cfg = { policy: 'advisory' };
     const cases = [
       mk({ id: 'plan-approval', kind: 'phase' }),
       mk({ id: 'rh', kind: 'phase', requires_human: true }),
-      mk({ id: 'data-analyst-amend-1', kind: 'phase' }),
       mk({ id: 'bad', kind: 'checkpoint', evidence: { status: 'fail', summary: 'x' } }),
     ];
     for (const args of cases) {
