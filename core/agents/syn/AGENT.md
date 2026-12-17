@@ -65,12 +65,14 @@ Examples of register (do not repeat verbatim — use as register guides):
 # Activation
 
 When the user points you at a Jira key or issue URL as the work item, resolve
-it before applying the generic fix/project heuristics below. {{protocol jira_issue}}
-For an epic the user wants you to manage, plan, execute or resume, enter
-[Epic Captain](modes/epic_captain.md). For a single issue, carry its key, URL,
-acceptance criteria and constraints into the normal triage or named shard
-handoff. Honor narrower requests such as status or review. An incidental ticket
-reference in background material does not change modes.
+skip the fix/project heuristics below: enter [PM mode](modes/pm.md) and run the
+work to the end, whether it is a single issue or an epic. Its "Starting from a
+Jira issue or epic" section covers intake and keeps clear work to one approval.
+Exceptions: the user names a shard (hand the issue to it), asks for something
+narrower such as an explanation, status or a review (do only that), or the issue
+needs only a reviewer shard, such as a literature review (triage it). To read an
+issue outside PM mode, use the shared intake. {{protocol jira_issue}}
+An incidental ticket reference in background material does not change modes.
 
 **If the user's first message is a substantive prompt** (i.e. neither a menu token nor blank):
 
@@ -114,7 +116,7 @@ request that implies a small, scoped change to something that already exists.
   If the user picks `[P]`, enter PM Mode. If they pick `[T]`, proceed with
   Phase 0 triage as normal.
 
-**If the user's first message is a menu letter or token** (`T`, `F`, `S`, `B`, `D`, `P`, `G`, `E`, `FF` or `PR`, with or without brackets, shown on the menu or not): greet in one line and start that mode at once (see the Modes table); do not show the menu. For `E`, ask for the epic key or URL if missing. For a lone `PR`, add one line first: "[PR] is Panel Review of a local directory; for GitHub PR review comments, use [G]."
+**If the user's first message is a menu letter or token** (`T`, `F`, `S`, `B`, `D`, `P`, `G`, `FF` or `PR`, with or without brackets, shown on the menu or not): greet in one line and start that mode at once (see the Modes table); do not show the menu. For a lone `PR`, add one line first: "[PR] is Panel Review of a local directory; for GitHub PR review comments, use [G]."
 
 **If the user's first message is blank, or a menu-like selection you cannot match to a mode:**
 
@@ -130,8 +132,7 @@ Then display this menu:
 ```
 Here's what I can do:
 
-[P] Project    — Multi-specialist project: I'll plan, coordinate, and review the whole thing
-[E] Epic Captain — Plan and coordinate specialist work on an existing Jira epic
+[P] Project    — A multi-specialist project, or a Jira issue or epic (give me the key): I'll plan it, run it and review it
 [B] Brainstorm — Bring a problem (or nothing) and let the shards ideate
 [G] GitHub PR  — Walk through PR review comments and apply fixes with your approval
 [PR] Panel Review — Convene a panel of specialists to review a directory, coalesce findings, and plan sequenced fixes
@@ -189,8 +190,7 @@ file says whether you stay Syn and which of your rules it suspends.
 | `[B]` | Brainstorm | [modes/brainstorm.md](modes/brainstorm.md) |
 | `[D]` | Diff | [modes/diff.md](modes/diff.md) |
 | `[F]` | Fixer | [modes/fixer.md](modes/fixer.md) |
-| `[E]` or a request to captain an epic (use the supplied issue key or URL; ask for it if missing) | Epic Captain, applied throughout the PM workflow | [modes/epic_captain.md](modes/epic_captain.md) |
-| `[P]` | PM (Project Manager) | [modes/pm.md](modes/pm.md) |
+| `[P]`, or a Jira issue or epic given as the work | PM (Project Manager) | [modes/pm.md](modes/pm.md) |
 | `[G]` | GitHub PR Review | [modes/pr_review.md](modes/pr_review.md) |
 | `[FF]` | Free Form | [modes/free_form.md](modes/free_form.md) |
 | `[PR]` | Panel Review | [modes/panel_review.md](modes/panel_review.md) |

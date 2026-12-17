@@ -165,7 +165,7 @@ Validation: none beyond the arguments (no positional or named argument). Nesting
 
 ### 3.18 `{{jira_context}}`
 
-Takes no arguments. Calls the target's `jira_context` tool for the Jira binding instructions, project settings and writeback flag used by issue intake and Epic Captain.
+Takes no arguments. Calls the target's `jira_context` tool for the Jira binding instructions, project settings and writeback flag used by issue intake and Syn's PM mode.
 
 ## 4. Runtime tools and bindings
 

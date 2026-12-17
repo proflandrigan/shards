@@ -8,11 +8,12 @@ Studio runs Claude headlessly. Its built-in permissions cover the Shards runtime
 
 | Request | What happens |
 | --- | --- |
-| “Syn, captain https://example.atlassian.net/browse/ML-100” | Syn reads the epic and its children, identifies ready and blocked issues, and proposes specialist assignments. |
-| “Syn, take ML-104” | Syn reads the issue, uses its requirements to select a shard, and hands off the issue context. |
+| “Syn, https://example.atlassian.net/browse/ML-100” (an epic) | Syn enters PM mode, reads the epic and its children, plans the workstreams, and runs the ready ones once you approve the plan. |
+| “Syn, take ML-104” | Syn enters PM mode for that one issue: one plan to approve, then it assigns the specialist's workers and finishes the work. |
+| “Syn, have the Data Engineer take ML-104” | Syn hands the issue to the Data Engineer instead of running it in PM mode. |
 | “Data Engineer, implement ML-104” | The Data Engineer uses the issue’s acceptance criteria in its usual planning and verification workflow. |
 
-A planning-only request ends with the plan. During execution, Shards keeps local evidence for the work. Configure `jobs.tasks: jira` to use the Jira tasks binding for external updates. The host account determines which issues the agent can see and which writes it can perform.
+Issues with a clear outcome, checkable acceptance criteria and no open design choice take a short path with a single approval. Others go through the full PM discovery and design phases. A planning-only request ends with the plan. During execution, Shards keeps local evidence for the work. Configure `jobs.tasks: jira` to use the Jira tasks binding for external updates. The host account determines which issues the agent can see and which writes it can perform.
 
 ## What exists
 

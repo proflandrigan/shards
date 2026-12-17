@@ -6,12 +6,11 @@ Syn is the orchestrator of the Shards suite. It triages incoming requests, decid
 
 ## Activation menu
 
-Give Syn a Jira issue key or browse URL to start with a specific target. For an open-ended switch, use the activation menu.
+Give Syn a Jira issue key or browse URL and it plans and runs the work in PM mode. For an open-ended switch, use the activation menu.
 
-The menu shows five entries:
+The menu shows four entries:
 
-- `[P]` **Project**: a multi-specialist project. Syn plans, coordinates and reviews the whole thing.
-- `[E]` **Epic Captain**: coordinate the existing issues under a Jira epic.
+- `[P]` **Project**: a multi-specialist project, or a Jira issue or epic. Syn plans, coordinates and reviews the whole thing.
 - `[B]` **Brainstorm**: bring a problem (or nothing) and let the shards ideate.
 - `[G]` **GitHub PR**: triage PR review comments (batch or interactive), approve in chat, and the owning specialists apply the fixes.
 - `[PR]` **Panel Review**: convene a panel of specialists to review a directory, coalesce findings, and plan sequenced fixes.
@@ -28,8 +27,7 @@ Syn's mode files live in `core/agents/syn/modes/`. Three of them are also consul
 |---|---|---|
 | Brainstorm | `brainstorm.md` | `[B]` Multi-agent ideation with parallel specialist fan-out. Writes `shards/brainstorm/brainstorm_<project>.md`. Also reached through the `brainstorm` skill. |
 | Fixer | `fixer.md` | `[F]` Direct fix mode. Syn implements minor fixes without a specialist handoff. |
-| PM | `pm.md` | `[P]` Project Manager. Runs intent discovery against a coverage list (Phase 0), agrees a design with you section by section and has it checked by a clean-context design review before you approve `design.md` (Phase 1), then decomposes it into workstreams with a contract per handoff in `project-plan.md` (Phase 2). Phase 2 consults [Gambini](gambini.md) on the whole plan before sign-off, so workstream leads skip it. Each workstream runs under its specialist, building from its design sections and contracts. |
-| Epic Captain | `epic_captain.md` | Uses the PM workflow to map Jira children to shard leads, check blockers and verify results against each issue. [Working from Jira](../08-bindings/integrations-status.md) |
+| PM | `pm.md` | `[P]` Project Manager. Runs intent discovery against a coverage list (Phase 0), agrees a design with you section by section and has it checked by a clean-context design review before you approve `design.md` (Phase 1), then decomposes it into workstreams with a contract per handoff in `project-plan.md` (Phase 2). Phase 2 consults [Gambini](gambini.md) on the whole plan before sign-off, so workstream leads skip it. Each workstream runs under its specialist, building from its design sections and contracts. A Jira issue or epic starts here by default; clear ones need a single approval. [Working from Jira](../08-bindings/integrations-status.md) |
 | Free Form | `free_form.md` | `[FF]` General assistant mode: no phases or gates, direct work plus spawning shards or any installed agents or skills as subagents. |
 | Panel Review | `panel_review.md` | `[PR]` Multi-specialist review of any directory: one review lead per specialist, whose High findings are checked by verifier subagents (CONFIRMED, PLAUSIBLE or REFUTED; code runs only if you approve it). Findings are coalesced into a prioritized report and a sequencing plan, and approved fixes are applied by the owning specialists as fan-out workers. |
 | PR Review | `pr_review.md` | `[G]` Gathers every review thread, review summary and conversation comment on a GitHub PR and triages them in batch mode (one fix plan that shows each item's comment, code and diff) or interactive mode (item by item). You approve by replying in chat; there are no gates. The owning specialists apply the approved fixes as fan-out workers (no further approvals), Syn verifies them, and the changes stay uncommitted. Also reached through the `review-pr` skill. |
