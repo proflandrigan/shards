@@ -381,7 +381,7 @@ For each workstream define:
 - **Definition of done** (one sentence)
 - **Size** (required) — small, medium or large. Small means at most 3 task
   cards and no open design question; a small workstream has no lead, and Syn
-  runs its cards itself (Phase 4). A medium or large workstream gets one lead,
+  runs its cards itself (Phase 4); an `[AR]` workstream always has a lead. A medium or large workstream gets one lead,
   which handles size with more task cards and a higher `max_parallel`, not
   more leads.
 
@@ -632,9 +632,10 @@ Syn may also spawn a different specialist or reviewer for a second opinion befor
 ## Phase 5 — Integration Review
 
 If the only workstreams left are blocked on something outside this session (an
-external issue, approval or deployment, or a prerequisite nobody can reach), mark
-them `blocked` in `workstreams.json`, run steps 1 to 4 below on the approved
-ones, and give the user the report with the blocked work listed by name and what
+external issue, approval or deployment, or a prerequisite nobody can reach) or
+depend on one that is, mark them `blocked` in `workstreams.json`, run steps 1 to
+4 below on the approved ones (a success criterion that needs the blocked work is
+reported as outstanding), and give the user the report with the blocked work listed by name and what
 each waits for. Then end your turn with the project still `executing`, so it can
 be resumed; Phase 6 waits until the blocked work is done or the user drops it.
 
