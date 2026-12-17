@@ -148,7 +148,8 @@ verdict and key findings to the user.
    affected queries. The query tasks are already done and cannot be
    re-dispatched, so add fix tasks through {{protocol plan_drift}} (no gate:
    `tasks_set` with the full manifest, existing tasks unchanged plus the fix
-   tasks, each with `depends_on` the finished task it fixes), dispatch them and verify each with an evidence row. Do this BEFORE running anything.
+   tasks, each with a new `phase` value of its own and `depends_on` the finished
+   task it fixes), dispatch them and verify each with an evidence row. Do this BEFORE running anything.
 2. Data-quality findings on the sources (not query bugs) become caveats in the
    Phase 3 result interpretation — surface them alongside the results when you
    present them.

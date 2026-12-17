@@ -185,6 +185,16 @@ describe('tasks_set edge cases', () => {
 });
 
 describe('tasks_set and failed or blocked tasks', () => {
+  it('a fix task for a phase with inline cards is accepted in a phase of its own, and the finished cards stay done', async () => {
+    const inline = [task('a', { delegate: 'inline', phase: 2 }), task('b', { delegate: 'inline', phase: 2 })];
+    const fix = (phase) => task('fix-a', { owned_paths: ['out/a/'], depends_on: ['a'], phase });
+    await call('tasks_set', { manifest: manifest(...inline) });
+    await finish('a', 'b');
+    expect(text(await call('tasks_set', { manifest: manifest(...inline, fix(2)) }))).toMatch(/only allowed when its phase has <= 2 tasks/);
+    expect((await call('tasks_set', { manifest: manifest(...inline, fix('2-fix')) })).isError).toBeFalsy();
+    expect(st().tasks.a.status).toBe('done');
+    expect((await call('task_dispatch', { ids: ['fix-a'] })).isError).toBeFalsy();
+  });
   it('resume: a card whose worker is gone is reported blocked, then the same manifest makes it ready again', async () => {
     const m = manifest(task('a'));
     await call('tasks_set', { manifest: m });

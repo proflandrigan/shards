@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 const USAGE = 'Usage: node scripts/session-timing.js <session.jsonl> [<session2.jsonl> ...] [--json]';
-const NOT_HUMAN_PREFIXES = ['<task-notification', '<system-reminder', '<command-', '<local-command'];
+const NOT_HUMAN_PREFIXES = ['<task-notification', '<system-reminder', '<command-', '<local-command', '<bash-stdout', '<bash-stderr'];
 // Tools whose call-to-result time is the human answering, not work: questions, plan approval and the gate prompts/forms.
 const WAIT_TOOLS = new Set(['AskUserQuestion', 'ExitPlanMode', 'gate_request', 'gate_advance']);
 
@@ -42,7 +42,7 @@ function blocks(obj) {
 }
 
 function isHumanTurn(obj) {
-  if (obj.type !== 'user' || obj.isMeta) return false;
+  if (obj.type !== 'user' || obj.isMeta || obj.isCompactSummary) return false;
   const c = obj.message && obj.message.content;
   let text = null;
   if (typeof c === 'string') text = c;

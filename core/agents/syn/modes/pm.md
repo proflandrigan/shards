@@ -539,7 +539,7 @@ section, leaving out its issue steps when there is no Jira work. A card still
 
 **1. Scheduling.** Start every workstream whose `depends_on` are all approved, in parallel. When a workstream is approved, start whatever it unblocks right away; never hold a ready workstream for others in its group. The one exception is an `[AR]` workstream, which runs alone (item 4).
 
-**2. Small workstreams, no lead.** Syn writes `<workstream dir>/tasks.yaml` itself (worker = the workstream's specialist) and runs the delegated build loop with `scope=<workstream dir>` on every task call: `tasks_set`, `task_dispatch`, hand each card to the specialist's workers, `task_report`, re-run the acceptance command, `task_verify`. Plan, build and check the workstream as Steps 1 to 4 of the specialist's lead entry say (`agents/<specialist>/modes/lead.md`, or `agents/backend-engineer/modes/build.md` and `agents/frontend-engineer/modes/build.md` for those two, in the same Shards content directory as this file, not in the user's project): its component specifications, placement and specialist rules apply with you in the lead's place, and you write no report. Give every card to a worker (no `delegate: inline`), and where those files say to return `BLOCKED` to Syn, ask the user yourself. No plan or phase gate, whatever the build protocol says about one. If it turns out to need more than 3 cards, launch a lead instead. {{protocol delegated_build}}
+**2. Small workstreams, no lead.** Syn writes `<workstream dir>/tasks.yaml` itself (worker = the workstream's specialist) and runs the delegated build loop with `scope=<workstream dir>` on every task call: `tasks_set`, `task_dispatch`, hand each card to the specialist's workers, `task_report`, re-run the acceptance command, `task_verify`. Plan, build and check the workstream as Steps 1 to 4 of the specialist's lead entry say (`agents/<specialist>/modes/lead.md`, or `agents/backend-engineer/modes/build.md` and `agents/frontend-engineer/modes/build.md` for those two, in the same Shards content directory as this file, not in the user's project): its component specifications, placement and specialist rules apply with you in the lead's place, and you write no report. Give every card to a worker (no `delegate: inline`), and where those files say to return `BLOCKED` to Syn, ask the user yourself. No plan or phase gate, whatever the build protocol says about one. If the planned work turns out to need more than 3 cards, launch a lead instead (fix cards from a revision do not count). When cards are already registered in that scope, first let running ones finish and report them, and tell the lead in its brief to keep the existing cards unchanged in its manifest and add to them: `tasks_set` drops any card the new manifest leaves out. {{protocol delegated_build}}
 
 **3. Medium and large workstreams: one lead each.** The lead is the specialist, launched as an isolated subagent that dispatches its own same-specialist workers (Syn, then the lead, then workers; never deeper). Launch every ready lead in one parallel launch.
 
@@ -586,7 +586,7 @@ WHEN COMPLETE, return a structured report:
 
 A large workstream does not get a Syn-level fan-out of specialist copies: its lead splits its own task list into more cards (disjoint `owned_paths`) and raises `max_parallel`. If it is really two separate deliverables, split it in Phase 2 instead.
 
-**4. Autonomous-research workstreams.** A workstream lead that runs `[AR]` writes no code either: each iteration is a task card for its workers and the runtime's `ar_iterate` is its verification (`autonomous_research.md` Section H.3, lead contract). It runs one loop as a branch run in its own git worktree and cannot fan out further (depth cap). Its AR lease scopes every writer in the session while it runs, so run it alone: finish the other ready work first, launch it when nothing else is running, and start nothing else until it has ended.
+**4. Autonomous-research workstreams.** A workstream lead that runs `[AR]` writes no code either: each iteration is a task card for its workers and the runtime's `ar_iterate` is its verification (`autonomous_research.md` Section H.3, lead contract). It always has a lead, whatever its size. It runs one loop as a branch run in its own git worktree and cannot fan out further (depth cap). Its AR lease scopes every writer in the session while it runs, so run it alone: finish the other ready work first, launch it when nothing else is running, and start nothing else until it has ended.
 
 **5. Review when a workstream returns.** Trust the recorded evidence; do not repeat it:
 
@@ -630,6 +630,13 @@ Syn may also spawn a different specialist or reviewer for a second opinion befor
 ---
 
 ## Phase 5 — Integration Review
+
+If the only workstreams left are blocked on something outside this session (an
+external issue, approval or deployment, or a prerequisite nobody can reach), mark
+them `blocked` in `workstreams.json`, run steps 1 to 4 below on the approved
+ones, and give the user the report with the blocked work listed by name and what
+each waits for. Then end your turn with the project still `executing`, so it can
+be resumed; Phase 6 waits until the blocked work is done or the user drops it.
 
 After all workstreams are approved, set the `project-plan.md` Status to
 `Integration Review` and the `workstreams.json` `status` to `integration_review`:

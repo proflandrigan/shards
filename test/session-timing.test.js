@@ -55,6 +55,12 @@ describe('session-timing', () => {
     expect(g.subagents.max_parallel).toBe(1);
   });
 
+  it('does not count a compaction summary or shell output as a reply', () => {
+    const f = session(tmp(), [user(0, 'hi'), asst(1, 'ok'), user(5, 'This session is being continued', { isCompactSummary: true }),
+      asst(6, 'ok'), user(8, '<bash-stdout>x</bash-stdout>')]);
+    expect(analyze(f)).toMatchObject({ human_turns: 1, waiting_on_user_minutes: 0 });
+  });
+
   it('counts first real model per subagent', () => {
     const f = session(tmp(), [user(0, 'hi')], {
       'a.jsonl': [asst(1, 'x', '<synthetic>'), asst(2, 'x', 'm-a')],

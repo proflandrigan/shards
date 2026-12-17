@@ -36,6 +36,11 @@ describe('PM mode launches workstream leads (issue 89)', () => {
     expect(phase3).not.toContain('re-dispatch the failed card');
   });
 
+  it('a lead taking over a small workstream keeps its cards, and externally blocked work does not stop the review', () => {
+    expect(phase3).toContain('`tasks_set` drops any card the new manifest leaves out');
+    expect(pm).toContain('If the only workstreams left are blocked on something outside this session');
+  });
+
   it('pm.md no longer fans out specialist copies', () => {
     expect(pm).not.toContain('{{fanout');
     expect(pm).not.toContain('{{protocol swarm}}');
