@@ -7,8 +7,9 @@ specialists run autonomously, the user talks only to you. No persona transfer.
 
 ## Starting from a Jira issue or epic
 
-Skip this section when the work does not come from Jira (Phase 4 borrows its
-item 5 for resuming). Otherwise it supplies
+Skip this section when the work does not come from Jira, with one exception: to
+continue an existing PM project of any kind, start at item 5 (Resume) and leave
+out its issue steps when there is no Jira work. Otherwise it supplies
 the Jira inputs to the phases below. Default to finishing the work: plan it,
 get one approval where the short path applies, then run to the end. Honor a
 narrower request: a plan-only request ends with the plan and dispatches nothing.
@@ -103,8 +104,8 @@ if its manifest is registered, continue from the verified results without callin
 or release ones whose worker is gone (Phase 4). Task state belongs to one host
 session: reopening that session keeps it, a new session starts without it. If it
 is gone, reconcile the recorded evidence and ownership before planning what
-remains. Keep verified results: a card with a passing row in `## Validation`
-whose files are still there is done, so call `tasks_set` with only the other
+remains. Keep verified results: a card whose latest row in `## Validation`
+passes and whose files are still there is done, so call `tasks_set` with only the other
 cards, and take the finished ones out of their `depends_on`. When a lead runs
 the workstream, the lead does this: say in its brief that it is resuming and
 name the finished cards. If every card is finished, skip `tasks_set` and go to
@@ -630,6 +631,7 @@ FEEDBACK:
 <specific issues found and what needs to change>
 
 Your previous artifacts are at <path>. Fix only the feedback; do not redo approved work.
+<If the lead's task state is gone: "You are resuming. Finished cards: <ids>.">
 You remain the workstream lead: fixes go through new or failed task cards
 dispatched to your workers and verified with task_verify, with the same scope.
 Return the same structured report format.

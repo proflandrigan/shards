@@ -80,15 +80,16 @@ function span(lines) {
 function activeIntervals(lines) {
   const turns = lines.filter(({ obj }) => obj.type === 'user' || obj.type === 'assistant').sort((a, b) => a.ms - b.ms);
   if (!turns.length) return [span(lines)];
-  const out = [[turns[0].ms, turns[0].ms]]; const open = new Set();
+  const out = []; const open = new Set();
   for (const { ms, obj } of turns) {
     const bs = blocks(obj);
     const newMessage = obj.type === 'user' && !bs.some((b) => b.type === 'tool_result');
-    if (newMessage && !open.size) out.push([ms, ms]);
+    if (!out.length || (newMessage && !open.size)) out.push([ms, ms]);
     else out[out.length - 1][1] = ms;
     for (const b of bs) { if (b.type === 'tool_use' && b.id) open.add(b.id); else if (b.type === 'tool_result') open.delete(b.tool_use_id); }
   }
-  return out.filter(([a, b], i) => b > a || (i === 0 && out.length === 1));
+  const busy = out.filter(([a, b]) => b > a);
+  return busy.length ? busy : [out[0]];
 }
 
 // Time between a WAIT_TOOLS call in the main transcript and its result.
