@@ -8,7 +8,7 @@ Before the plan gate, the lead turns the agreed plan into `<output_dir>/tasks.ya
 
 - One task is one tested component.
 - Tasks that can run in parallel must have disjoint `owned_paths`. Tasks that share a path are ordered with `depends_on`.
-- No acceptance command, no task. At most 2 tasks per phase may be `inline` (the lead does them itself).
+- No acceptance command, no task. A task may be `inline` (the lead does it itself) only in a phase of at most 2 tasks.
 - `tasks_set` validates the list and refuses overlaps, cycles, unknown workers and missing acceptance.
 - You approve plan and tasks together at the plan gate.
 

@@ -100,6 +100,16 @@ module.exports = defineTool({
     const next = await ctx.state.update(T.stateNameFor(scope), (cur) => {
       const prev = { manifest: cur.manifest || null, path: cur.path || null, tasks: cur.tasks || {}, deviations: cur.deviations || [] };
       merged = T.mergeTasksState(prev, manifest, manifestPath);
+      // A finished card that runs again still has a passing evidence row. Add a newer row, because a later session
+      // (which starts without this state) takes a card whose latest row passes as done.
+      for (const id of merged.reset) {
+        if (prev.tasks[id].status !== 'done') continue;
+        const t = prev.manifest.tasks.find((x) => x.id === id);
+        T.appendEvidence(ctx, prev, {
+          check: `${id}: ${t.goal}`, expected: 'verified again', observed: 'not run yet', pass: null,
+          notes: 'The card or a dependency changed, so the earlier result no longer counts.',
+        });
+      }
       return merged.state;
     });
     if (toWrite) {

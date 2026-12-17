@@ -47,6 +47,16 @@ describe('plan drift', () => {
     expect((await call('task_dispatch', { ids: ['b'] })).isError).toBeFalsy();
     expect(text(await call('task_status', {}))).toContain('schema differs');
   });
+  it('does not ask to verify a failed or blocked task', async () => {
+    await call('tasks_set', { manifest: manifest(task('a'), task('b'), task('c')) });
+    await call('task_dispatch', { ids: ['a', 'b', 'c'] });
+    for (const [id, status] of [['a', 'failed'], ['b', 'blocked']]) {
+      const r = text(await call('task_report', { id, result: result({ status, deviations: ['d'] }) }));
+      expect(r).toMatch(/The task is not done/);
+      expect(r).not.toMatch(/Verify the task/);
+    }
+    expect(text(await call('task_report', { id: 'c', result: result({ deviations: ['d'] }) }))).toMatch(/Verify the task as usual/);
+  });
   it('no deviations means no log', async () => {
     await call('tasks_set', { manifest: manifest(task('a'), task('b', { depends_on: ['a'] })) });
     await report('a');
@@ -73,6 +83,11 @@ describe('tasks_set keeps verified work', () => {
     await finish('a', 'b', 'c', 'd');
     const r = await call('tasks_set', { manifest: manifest(task('a'), task('b', { depends_on: ['a'], goal: 'new goal' }), task('c', { depends_on: ['b'] }), task('d')) });
     expect(text(r)).toMatch(/Back to pending[^.]*: b, c/);
+    // A new session reads the latest evidence row per card: the reset cards must no longer show a pass.
+    const rows = fs.readFileSync(path.join(root, 'shards/p/project-specs.md'), 'utf8').split('\n');
+    const latest = (id) => rows.filter((l) => l.startsWith(`| ${id}: `)).pop();
+    for (const id of ['b', 'c']) expect(latest(id)).toMatch(/\| n\/a \| The card or a dependency changed/);
+    for (const id of ['a', 'd']) expect(latest(id)).toContain('\u2713');
     expect(st().tasks.a.status).toBe('done');
     expect(st().tasks.d.status).toBe('done');
     expect(st().tasks.b.status).toBe('pending');

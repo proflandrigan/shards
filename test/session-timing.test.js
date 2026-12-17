@@ -71,6 +71,20 @@ describe('session-timing', () => {
     expect(analyze(f)).toMatchObject({ human_turns: 1, waiting_on_user_minutes: 0 });
   });
 
+  it('starts the wait at the last activity, not at a notice written while the session was idle', () => {
+    const sys = (min, subtype) => ({ timestamp: ts(min), type: 'system', subtype });
+    const idle = session(tmp(), [user(0, 'hi'), asst(1, 'ok'), sys(2, 'turn_duration'), user(3, '<task-notification>done</task-notification>'),
+      sys(1000, 'informational'), { timestamp: ts(1000), type: 'attachment' }, user(1001, 'again')]);
+    expect(analyze(idle)).toMatchObject({ human_turns: 2, waiting_on_user_minutes: 999, working_minutes: 2 });
+    const woken = session(tmp(), [user(0, 'hi'), asst(1, 'ok'), user(3, '<task-notification>done</task-notification>'), asst(9, 'ok'), user(10, 'again')]);
+    expect(analyze(woken)).toMatchObject({ waiting_on_user_minutes: 1, working_minutes: 9 });
+  });
+
+  it('does not count an interrupt as a reply', () => {
+    const f = session(tmp(), [user(0, 'hi'), asst(1, 'ok'), user(6, [{ type: 'text', text: '[Request interrupted by user]' }]), user(8, 'again')]);
+    expect(analyze(f)).toMatchObject({ human_turns: 2, waiting_on_user_minutes: 2, working_minutes: 6 });
+  });
+
   it('counts first real model per subagent', () => {
     const f = session(tmp(), [user(0, 'hi')], {
       'a.jsonl': [asst(1, 'x', '<synthetic>'), asst(2, 'x', 'm-a')],
@@ -105,7 +119,7 @@ describe('session-timing', () => {
     const r = analyze(f);
     expect(r.human_turns).toBe(2);
     expect(r.wall_minutes).toBe(5);
-    expect(r.waiting_on_user_minutes).toBe(5 - 4); // previous line at minute 4
+    expect(r.waiting_on_user_minutes).toBe(5 - 1); // last activity: the tool result at minute 1
   });
 
   it('counts questions and gate prompts as waiting, minus subagent time, without double counting', () => {

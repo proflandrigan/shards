@@ -329,7 +329,7 @@ The rule (`core/protocols/plan_drift.md`): a deviation needs no approval and ope
 
 1. `task_report` with non-empty `deviations` appends `{task, status, deviations, at}` to the `deviations` list in the task state. Nothing is paused and no gate opens. `task_status` lists the logged deviations.
 2. The lead accepts the result (and verifies the task as usual), re-dispatches the task, or changes the plan.
-3. To change the plan, the lead updates `project-specs.md` and calls `tasks_set` with the full revised manifest. It adds a row to the `## Plan changes` table in `project-specs.md` (date, what changed, why, tasks affected) and mentions the change in its next report or gate summary.
+3. To change the plan, the lead updates `project-specs.md` and calls `tasks_set` with the full revised manifest. For every finished task that goes back to `pending`, `tasks_set` appends an `n/a` evidence row, so the old passing row is no longer the latest one when a new session reads the record. The lead adds a row to the `## Plan changes` table in `project-specs.md` (date, what changed, why, tasks affected) and mentions the change in its next report or gate summary.
 4. The user is asked only when a task has run out of retries, a success criterion or the stated goal cannot be met, or the change would spend money, touch production or alter something outside the project. Changing a card to get around the retry limit is not allowed.
 
 Under PM mode a lead changes its own tasks freely. A change that touches `design.md` or a contract is stopped and reported; Syn decides and logs it in `project-plan.md`.

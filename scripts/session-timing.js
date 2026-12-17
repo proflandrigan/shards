@@ -6,7 +6,8 @@ const fs = require('fs');
 const path = require('path');
 
 const USAGE = 'Usage: node scripts/session-timing.js <session.jsonl> [<session2.jsonl> ...] [--json]';
-const NOT_HUMAN_PREFIXES = ['<task-notification', '<system-reminder', '<command-', '<local-command', '<bash-stdout', '<bash-stderr'];
+const INTERRUPT = '[Request interrupted by user';
+const NOT_HUMAN_PREFIXES = ['<task-notification', '<system-reminder', '<command-', '<local-command', '<bash-stdout', '<bash-stderr', INTERRUPT];
 // Tools whose call-to-result time is the human answering, not work: questions, plan approval and the gate prompts/forms.
 const WAIT_TOOLS = new Set(['AskUserQuestion', 'ExitPlanMode', 'gate_request', 'gate_advance']);
 
@@ -56,6 +57,17 @@ function isHumanTurn(obj) {
   if (text === null) return false;
   const lead = text.trimStart();
   return !NOT_HUMAN_PREFIXES.some((p) => lead.startsWith(p));
+}
+
+// Lines that show the main session was still at work. Notices, attachments and task notifications are written while it sits
+// idle, so the wait for a reply starts at the last line that passes this test, not at the line just before the reply.
+function isActivity(obj) {
+  if (obj.type === 'assistant' || obj.isCompactSummary) return true;
+  if (obj.type === 'system') return obj.subtype === 'turn_duration';
+  if (obj.type !== 'user') return false;
+  const c = obj.message && obj.message.content;
+  return isHumanTurn(obj) || blocks(obj).some((b) => b.type === 'tool_result' || String(b.text || '').startsWith(INTERRUPT))
+    || (typeof c === 'string' && c.startsWith(INTERRUPT));
 }
 
 function mergeIntervals(iv) {
@@ -149,7 +161,7 @@ function analyze(file) {
       humanTurns += 1;
       if (humanTurns > 1 && prev !== null && ms > prev) waits.push([prev, ms]);
     }
-    prev = ms;
+    if (isActivity(obj)) prev = ms;
   }
   let waiting = 0;
   for (const [a, b] of mergeIntervals(waits)) waiting += (b - a) - overlap(a, b, merged);

@@ -38,7 +38,7 @@ Before the plan gate, turn the plan just agreed into the task list.
 - Every task has an acceptance command and the evidence it should produce. No acceptance, no task.
 - Give a mechanical card `tier: small` and one with tricky logic, money, security or statistics `tier: large`; leave the rest at the default `standard`. This only matters when the user has mapped tiers.
 - Keep `size` at 60 or less. Split larger components.
-- At most 2 tasks in a phase may use `delegate: inline` (the lead does them itself).
+- A task may use `delegate: inline` (the lead does it itself) only when its `phase` value has at most 2 tasks in total, inline or not. Give inline tasks a `phase` of their own.
 - Validate with the `tasks_set` tool. It refuses overlaps, cycles, unknown workers and missing acceptance. Fix every listed problem.
 - Add a `### Task list` table (id, goal, owned paths, acceptance, depends_on) to the phase's section of `project-specs.md`. {{record.write section="Task list"}} The user approves plan and tasks together at the plan gate; the gate summary names the task count and the `tasks.yaml` path.
 - For the Jira tasks binding, keep implementation steps in the scoped local task list and record their existing Jira issue reference when available. The coordinating agent handles authorized Jira comments through the binding. For other bindings, once the plan gate is confirmed, mirror each task to the bound task tracker (for the default git binding this keeps `TASKS.md` in step with `tasks.yaml`). For each task: {{tasks.create title="<task goal>" owns="<owned_paths>" accept="<acceptance command>"}}
@@ -52,7 +52,7 @@ Before the plan gate, turn the plan just agreed into the task list.
 5. On a failed `task_verify`, re-dispatch with the failure output as feedback (the card carries it). Allow at most 2 retries; then the task is blocked and escalated: stop and ask the user, with a summary of what failed.
 6. Deviations or a plan that cannot be met: log them, decide, and follow `{{protocol plan_drift}}`. No gate and no approval; the user is asked only in the cases that protocol lists.
 7. Dispatch the tasks that the verified tasks have unblocked. Repeat from step 2.
-8. The lead is the orchestrator. It writes no build code itself, except for tasks marked `delegate: inline` (at most 2 per phase). Everything else goes to its own workers.
+8. The lead is the orchestrator. It writes no build code itself, except for tasks marked `delegate: inline`. Everything else goes to its own workers.
 
 When all tasks are verified, run the final integration checks (for example Restart and Run All, or the full project build). Only then request the phase gate, with the evidence table as its evidence. See `{{protocol validation}}`.
 

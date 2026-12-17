@@ -327,10 +327,11 @@ function mirrorTasksMd(ctx, st, scope) {
   return { mirrored: true, path: r.split(path.sep).join('/') };
 }
 
+// pass: true, false, or null for an n/a row.
 // Append a row to the last `## Validation` section's `### Evidence` table of <output_dir>/project-specs.md.
 function appendEvidence(ctx, st, { check, expected, observed, pass, notes }) {
   const cell = (v) => String(v === undefined || v === null ? '' : v).replace(/\|/g, '\\|').replace(/\s*\r?\n\s*/g, ' ').trim();
-  const row = `| ${cell(check)} | ${cell(expected)} | ${cell(observed)} | ${pass ? '\u2713' : '\u2717'} | ${cell(notes)} |`;
+  const row = `| ${cell(check)} | ${cell(expected)} | ${cell(observed)} | ${pass === null ? 'n/a' : (pass ? '\u2713' : '\u2717')} | ${cell(notes)} |`;
   const header = '| Check | Expected | Observed | Pass/Fail | Notes |\n|---|---|---|---|---|';
   const rootAbs = path.resolve(ctx.root);
   const dir = path.dirname(path.resolve(rootAbs, st.path || 'tasks.yaml'));
