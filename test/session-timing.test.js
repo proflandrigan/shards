@@ -7,7 +7,7 @@ import { execFileSync, spawnSync } from 'child_process';
 const require = createRequire(import.meta.url);
 const { analyze } = require('../scripts/session-timing');
 
-const SCRIPT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'scripts', 'session-timing.js');
+const SCRIPT = require.resolve('../scripts/session-timing');
 const T0 = Date.parse('2026-01-01T00:00:00Z');
 const ts = (min) => new Date(T0 + min * 60000).toISOString();
 const user = (min, content, extra) => ({ timestamp: ts(min), type: 'user', message: { role: 'user', content }, ...extra });
