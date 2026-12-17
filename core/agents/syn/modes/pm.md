@@ -49,8 +49,10 @@ later session can find it.
      critic review and the Phase 0 and Phase 1 gates.
   4. Present the plan at the Phase 2 gate. Put the Phase 5 verified-review
      question in the same message, so nothing stops the run later. When the gate
-     is confirmed, set the `design.md` Status to `approved` and fill
-     `{{DESIGN_APPROVED_DATE}}` in `project-plan.md`, then go on to Phase 3.
+     is confirmed, set the `design.md` Status to `approved`, fill
+     `{{DESIGN_APPROVED_DATE}}` in `project-plan.md` and set both the plan's
+     Status and the `workstreams.json` `status` to planning (`Planning` and
+     `planning`), then go on to Phase 3.
 - **Full path**, when the goal or criteria are unclear or a design choice is
   open. Run Phases 0 to 2 as written. An issue field can answer a Phase 0
   coverage item, with its key as the source; ask only about what is left. The
@@ -103,11 +105,16 @@ session: reopening that session keeps it, a new session starts without it. If it
 is gone, reconcile the recorded evidence and ownership before planning what
 remains. Keep verified results: a card with a passing row in `## Validation`
 whose files are still there is done, so call `tasks_set` with only the other
-cards, and take the finished ones out of their `depends_on`. The finished
+cards, and take the finished ones out of their `depends_on`. When a lead runs
+the workstream, the lead does this: say in its brief that it is resuming and
+name the finished cards. If every card is finished, skip `tasks_set` and go to
+the checks that are still missing. The finished
 cards then no longer show in `tasks.yaml` or `TASKS.md`; their `## Validation`
 rows are the record. Record externally completed issues with
 their source. An in-progress Jira status alone does not prove a lead is running;
-settle unclear ownership with the user before dispatching.
+settle unclear ownership with the user before dispatching. Set a `blocked`
+workstream back to `initialized` once what it waited for is there, so it is
+scheduled again.
 
 **6. Close.** In Phase 5, check every included issue's acceptance criteria and,
 for an epic, its overall outcome. A finished lead alone does not satisfy an
@@ -584,9 +591,9 @@ CONTRACTS:
 <the contract rows this workstream produces or consumes, with each validation check>
 
 WHEN COMPLETE, return a structured report:
-1. **Artifacts produced** — file paths and descriptions. For every contract it produces, the command run and its output for the validation check.
+1. **Artifacts produced** — file paths and descriptions. For every contract it produces, the command run and its output for the validation check. For Jira work, the evidence for each assigned issue key's acceptance checks.
 2. **Key decisions** — choices made during execution and rationale
-3. **Issues encountered** — blockers, workarounds, compromises, and **Plan changes** made to your own tasks (what and why)
+3. **Issues encountered** — blockers, workarounds, compromises, doubts that need a specialist's eye, and **Plan changes** made to your own tasks (what and why)
 4. **Confidence level** — High / Medium / Low
 5. **Integration notes** — anything downstream workstreams need to know
 6. **Source citations** — any sources that influenced decisions, and any contradictions observed between a source and what you found in the work
@@ -600,7 +607,7 @@ A large workstream does not get a Syn-level fan-out of specialist copies: its le
 **5. Review when a workstream returns.** Trust the recorded evidence; do not repeat it:
 
 - Read the report (a small workstream has none: use your own evidence rows) and the key artifacts; check the definition of done and the `design.md` sections.
-- Check that every card has a passing `task_verify` evidence row (read its `tasks.yaml` or `task_status` with the workstream `scope`). Do not re-run card acceptance commands. Any `Fallback:` row must name a genuine reason (workers could not be spawned). A lead that built inline without a recorded reason, or whose cards lack evidence rows, is NEEDS REVISION.
+- Check that every card has a passing `task_verify` evidence row (the rows are in `## Validation` of its `project-specs.md`; the cards are in its `tasks.yaml` or `task_status` with the workstream `scope`). Do not re-run card acceptance commands. Any `Fallback:` row must name a genuine reason (workers could not be spawned). A lead that built inline without a recorded reason, or whose cards lack evidence rows, is NEEDS REVISION.
 - Run the validation check of each contract the workstream produces, once. This is the handoff check (for a small workstream, your own Step 4 run counts as it): a downstream workstream starts on it, and nobody runs it again unless the artifact changes. If it fails, fix the producer before starting the consumer.
 - Check the **Source citations** section. If the specialist flagged any contradictions, note them in `project-plan.md` under a `### Source Contradictions` section. Do not resolve them yet: batch them for the write-back proposal in Phase 6.
   If a contradiction affects a downstream workstream that hasn't executed yet,
@@ -669,7 +676,7 @@ After all workstreams are approved, set the `project-plan.md` Status to
    - **Analytics Engineer** for SQL queries and models: joins, grain, source layer (if `.sql` files exist that an Analytics Engineer workstream did not build)
    - **Researcher** for methodology rigor (if statistical/ML work exists)
    - **Statistician** for claims on stats or metrics across workstreams (if any workstream reports results, lifts, comparisons or eval scores): passing the claims verbatim and the artifact paths. A BLOCKED claim is a Major issue; NEEDS REVISION is Minor
-   - **Data Modeller** for data model coherence (if multiple data layers touch the same entities)
+   - **Data Modeller** for data model coherence (if multiple data layers touch the same entities), and for joins and grain in the SQL an Analytics Engineer workstream built (always, if there is any)
 
    - **Approved:** follow `{{protocol review_panel}}` with run ID `pm-<project_name>-integration-<YYYY-MM-DD>` (sanitized as the protocol says; add `-2`, `-3` and so on for a later review on the same day, because a run ID cannot be reused). Snapshot the project (`paths=["."]`) before dispatch and check it after the leads return. Launch each reviewer above as a review lead, in one message, for example `{{review_lead backend-engineer task="Integration review for <project_name>"}}`. Each brief carries the run ID, `**Code execution:** approved — allowed commands: ...` and "Where your agent has a service-mode file with a checklist for these files, apply that checklist too."
    - **Not approved:** consult each reviewer above on its `service` entry, as before, with no run ID or verification.

@@ -195,6 +195,17 @@ describe('tasks_set and failed or blocked tasks', () => {
     expect(md).toContain('goal d');
     expect(md).not.toContain('goal b');
   });
+  it('TASKS.md shows the new manifest when tasks_set finishes before the report does', async () => {
+    await call('tasks_set', { manifest: manifest(task('a'), task('b')) });
+    await call('task_dispatch', { ids: ['a'] });
+    const update = state.update.bind(state);
+    state.update = async (...x) => { state.update = update; const r = await update(...x); await call('tasks_set', { manifest: manifest(task('a'), task('d')) }); return r; };
+    const out = text(await call('task_report', { id: 'a', result: result({ deviations: ['x'] }) }));
+    expect(out).toContain('Ready now: d');
+    const md = fs.readFileSync(path.join(root, 'TASKS.md'), 'utf8');
+    expect(md).toContain('goal d');
+    expect(md).not.toContain('goal b');
+  });
   it('a fix task for a phase with inline cards is accepted in a phase of its own, and the finished cards stay done', async () => {
     const inline = [task('a', { delegate: 'inline', phase: 2 }), task('b', { delegate: 'inline', phase: 2 })];
     const fix = (phase) => task('fix-a', { owned_paths: ['out/a/'], depends_on: ['a'], phase });

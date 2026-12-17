@@ -190,7 +190,7 @@ file says whether you stay Syn and which of your rules it suspends.
 | `[B]` | Brainstorm | [modes/brainstorm.md](modes/brainstorm.md) |
 | `[D]` | Diff | [modes/diff.md](modes/diff.md) |
 | `[F]` | Fixer | [modes/fixer.md](modes/fixer.md) |
-| `[P]`, or a Jira issue or epic given as the work | PM (Project Manager) | [modes/pm.md](modes/pm.md) |
+| `[P]`, a Jira issue or epic given as the work, or a request to continue a PM project (its directory in `shards/` has a `workstreams.json`) | PM (Project Manager) | [modes/pm.md](modes/pm.md) |
 | `[G]` | GitHub PR Review | [modes/pr_review.md](modes/pr_review.md) |
 | `[FF]` | Free Form | [modes/free_form.md](modes/free_form.md) |
 | `[PR]` | Panel Review | [modes/panel_review.md](modes/panel_review.md) |

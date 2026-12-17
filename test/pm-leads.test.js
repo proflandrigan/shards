@@ -53,6 +53,12 @@ describe('PM mode launches workstream leads (issue 89)', () => {
     expect(pm.slice(pm.indexOf('## Phase 5'), pm.indexOf('## Phase 6'))).toContain('**Analytics Engineer** for SQL queries');
   });
 
+  it('a resumed lead keeps verified cards, and Analytics Engineer SQL still gets an independent review', () => {
+    expect(read('core/protocols/lead_contract.md')).toContain('register only the cards that remain');
+    expect(pm).toContain('say in its brief that it is resuming');
+    expect(pm.slice(pm.indexOf('## Phase 5'), pm.indexOf('## Phase 6'))).toContain('for joins and grain in the SQL an Analytics Engineer workstream built');
+  });
+
   it('pm.md no longer fans out specialist copies', () => {
     expect(pm).not.toContain('{{fanout');
     expect(pm).not.toContain('{{protocol swarm}}');

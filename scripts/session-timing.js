@@ -75,6 +75,22 @@ function span(lines) {
   return [lo, hi];
 }
 
+// The stretches a subagent was running. A finished subagent can be resumed much later by a new message, so a gap that ends in
+// one is idle time, unless a tool call was still open. Attachments are skipped: the host writes them while resuming.
+function activeIntervals(lines) {
+  const turns = lines.filter(({ obj }) => obj.type === 'user' || obj.type === 'assistant').sort((a, b) => a.ms - b.ms);
+  if (!turns.length) return [span(lines)];
+  const out = [[turns[0].ms, turns[0].ms]]; const open = new Set();
+  for (const { ms, obj } of turns) {
+    const bs = blocks(obj);
+    const newMessage = obj.type === 'user' && !bs.some((b) => b.type === 'tool_result');
+    if (newMessage && !open.size) out.push([ms, ms]);
+    else out[out.length - 1][1] = ms;
+    for (const b of bs) { if (b.type === 'tool_use' && b.id) open.add(b.id); else if (b.type === 'tool_result') open.delete(b.tool_use_id); }
+  }
+  return out.filter(([a, b], i) => b > a || (i === 0 && out.length === 1));
+}
+
 // Time between a WAIT_TOOLS call in the main transcript and its result.
 function promptWaits(lines) {
   const open = new Map(); const out = [];
@@ -123,7 +139,7 @@ function analyze(file) {
   const [first, last] = span(all);
   const wall = all.length ? last - first : 0;
 
-  const intervals = subs.map(span);
+  const intervals = subs.flatMap(activeIntervals);
   const merged = mergeIntervals(intervals);
 
   const waits = promptWaits(main); let humanTurns = 0; let prev = null;

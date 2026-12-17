@@ -390,6 +390,6 @@ To compare workflows (PM mode before and after a change, or against a bare agent
 
 One run is anecdotal: compare at least three runs of each workflow.
 
-- `working_minutes` is wall time minus time spent waiting on the human while no subagent was running: the gap before each reply, and the time questions, plan approvals and gate prompts stayed open. It is the figure to compare; `waiting_on_user_minutes` reflects how quickly you answered. Host permission prompts on other tools leave no mark in the transcript, so that time counts as working.
+- `working_minutes` is wall time minus time spent waiting on the human while no subagent was running (the idle time of a subagent that is resumed later is not work): the gap before each reply, and the time questions, plan approvals and gate prompts stayed open. It is the figure to compare; `waiting_on_user_minutes` reflects how quickly you answered. Host permission prompts on other tools leave no mark in the transcript, so that time counts as working.
 - `tasks.redispatched` counts extra dispatches of the same task. A high value means workers fail verification and rework dominates.
-- `subagents.by_model` shows which model tiers did the work; `gates` shows how often the run stopped to ask. `amendment_gates` is for transcripts from before amendment gates were removed; it is 0 in newer ones.
+- `subagents.by_model` shows which model tiers did the work; `tasks.gates` shows how often the run stopped to ask. `tasks.amendment_gates` is for transcripts from before amendment gates were removed; it is 0 in newer ones.

@@ -55,6 +55,16 @@ describe('session-timing', () => {
     expect(g.subagents.max_parallel).toBe(1);
   });
 
+  it('does not count the idle time of a resumed subagent as work', () => {
+    const f = session(tmp(), [user(0, 'hi'), asst(1, 'ok'), user(61, 'again'), asst(70, 'ok')], {
+      'a.jsonl': [user(1, 'task'), asst(3, 'done'), { timestamp: ts(4), type: 'attachment' }, { timestamp: ts(62), type: 'attachment' },
+        user(62, 'resume', { isMeta: true }), asst(63, [use('t', 'Bash', {})]), user(66, 'sent while the tool runs'), user(67, [result('t')]), asst(68, 'done')],
+    });
+    const r = analyze(f);
+    expect(r.waiting_on_user_minutes).toBe(58); // gap 1..61 minus the first run 1..3
+    expect(r.subagents).toMatchObject({ count: 1, total_minutes: 8, max_parallel: 1 });
+  });
+
   it('does not count a compaction summary or shell output as a reply', () => {
     const f = session(tmp(), [user(0, 'hi'), asst(1, 'ok'), user(5, 'This session is being continued', { isCompactSummary: true }),
       asst(6, 'ok'), user(8, '<bash-stdout>x</bash-stdout>')]);
