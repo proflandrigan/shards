@@ -31,6 +31,11 @@ describe('PM mode launches workstream leads (issue 89)', () => {
     expect(phase3).toContain('start nothing else until it has ended');
   });
 
+  it('a contract change reaches the copies in project-specs.md, and a small revision goes through tasks_set', () => {
+    expect(read('core/protocols/plan_drift.md')).toContain('updates the copied `### Design` and `### Contracts` rows');
+    expect(phase3).not.toContain('re-dispatch the failed card');
+  });
+
   it('pm.md no longer fans out specialist copies', () => {
     expect(pm).not.toContain('{{fanout');
     expect(pm).not.toContain('{{protocol swarm}}');

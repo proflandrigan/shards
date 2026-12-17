@@ -7,7 +7,8 @@ specialists run autonomously, the user talks only to you. No persona transfer.
 
 ## Starting from a Jira issue or epic
 
-Skip this section when the work does not come from Jira. Otherwise it supplies
+Skip this section when the work does not come from Jira (Phase 4 borrows its
+item 5 for resuming). Otherwise it supplies
 the Jira inputs to the phases below. Default to finishing the work: plan it,
 get one approval where the short path applies, then run to the end. Honor a
 narrower request: a plan-only request ends with the plan and dispatches nothing.
@@ -92,7 +93,8 @@ owners and blockers.
 and inspect each workstream's `project-specs.md`, evidence and scoped
 `task_status`. Rejoin a live lead instead of starting a second one. Give a
 returning lead its original scope; if its manifest is registered, continue from
-the verified results without calling `tasks_set` again. If the session state is
+the verified results without calling `tasks_set` again, except to change cards
+or release ones whose worker is gone (Phase 4). If the session state is
 gone, reconcile the recorded evidence and ownership before planning what
 remains: keep verified results, and record externally completed issues with
 their source. An in-progress Jira status alone does not prove a lead is running;
@@ -527,7 +529,13 @@ No gate — this is mechanical setup. Announce completion and move to Phase 4.
 ## Phase 4 — Execution
 
 Set the `project-plan.md` Status to `Executing` and the `workstreams.json`
-`status` to `executing`, then schedule workstreams by `depends_on`.
+`status` to `executing`, then schedule workstreams by `depends_on`. Set a
+workstream to `active` in `workstreams.json` when you start it.
+
+To resume any PM project in this phase, follow item 5 (Resume) of the Jira
+section, leaving out its issue steps when there is no Jira work. A card still
+`dispatched` whose worker is gone is reported with `task_report` status
+`blocked`; `tasks_set` with the same manifest then makes it ready again.
 
 **1. Scheduling.** Start every workstream whose `depends_on` are all approved, in parallel. When a workstream is approved, start whatever it unblocks right away; never hold a ready workstream for others in its group. The one exception is an `[AR]` workstream, which runs alone (item 4).
 
@@ -595,7 +603,7 @@ A large workstream does not get a Syn-level fan-out of specialist copies: its le
 - **NEEDS REVISION:** re-task with specific feedback (up to 3 rounds; see below). This loop is Syn reviewing a workstream, an intended exception to the one-resubmission cap of the reviewer verdict protocol. {{protocol reviewer_verdict}}
 - **BLOCKED:** escalate to user with full context
 
-**6. Revision.** Up to 3 rounds. Continue the same lead if the host can send a message to a finished subagent, so it keeps its context; otherwise launch it again (same lead launch, same scope) with this preamble and the paths to its artifacts. For a small workstream, re-dispatch the failed card.
+**6. Revision.** Up to 3 rounds. Continue the same lead if the host can send a message to a finished subagent, so it keeps its context; otherwise launch it again (same lead launch, same scope) with this preamble and the paths to its artifacts. For a small workstream, change the card or add a fix card and call `tasks_set`, as the plan drift protocol says (a verified card cannot be dispatched again).
 
 ```
 PM MODE — REVISION ROUND <N>/3

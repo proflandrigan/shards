@@ -185,6 +185,23 @@ describe('tasks_set edge cases', () => {
 });
 
 describe('tasks_set and failed or blocked tasks', () => {
+  it('resume: a card whose worker is gone is reported blocked, then the same manifest makes it ready again', async () => {
+    const m = manifest(task('a'));
+    await call('tasks_set', { manifest: m });
+    await call('task_dispatch', { ids: ['a'] });
+    await call('task_report', { id: 'a', result: result({ status: 'blocked' }) });
+    await call('tasks_set', { manifest: m });
+    expect(st().tasks.a.status).toBe('pending');
+    expect((await call('task_dispatch', { ids: ['a'] })).isError).toBeFalsy();
+  });
+  it('an escalated card starts with fresh attempts once its goal carries the decision', async () => {
+    await call('tasks_set', { manifest: manifest(task('a')) });
+    for (let i = 0; i < 3; i += 1) await report('a', { status: 'failed' });
+    expect(st().tasks.a).toMatchObject({ status: 'blocked', escalated: true });
+    await call('tasks_set', { manifest: manifest(task('a', { goal: 'goal a, using the fallback source' })) });
+    expect(st().tasks.a).toMatchObject({ status: 'pending', attempts: 0 });
+    expect((await call('task_dispatch', { ids: ['a'] })).isError).toBeFalsy();
+  });
   it('a failed task keeps its attempts over a re-register', async () => {
     const m = manifest(task('a'));
     await call('tasks_set', { manifest: m });

@@ -21,7 +21,7 @@ For the lead. Workers never change the plan; they report deviations. A deviation
 3. **Log it.** Add one row to the `## Plan changes` table in `project-specs.md` (create the table if it is missing): date, what changed, why, tasks affected.
 4. **Say so.** Mention each plan change in your next report or gate summary, so the user sees it.
 
-Changing a card to get around the retry limit is not allowed.
+Changing a card to get around the retry limit is not allowed. Once the user has decided how to go on with a task that ran out of retries, put that decision in the card's `goal` and call `tasks_set`; the changed card starts with fresh attempts.
 
 ## When to ask the user
 
@@ -35,4 +35,4 @@ Otherwise do not ask and do not wait.
 
 ## Under PM mode
 
-A lead changes its own tasks freely, with the same logging. If a change touches `design.md` or a contract, the lead stops only that part and reports it to Syn. Syn decides, updates `design.md` and `project-plan.md`, logs the change there, tells the affected leads and lists it in the next status update. The user is asked only in the three cases above.
+A lead changes its own tasks freely, with the same logging. If a change touches `design.md` or a contract, the lead stops only that part and reports it to Syn. Syn decides, updates `design.md` and `project-plan.md`, logs the change there and lists it in the next status update. Syn also updates the copied `### Design` and `### Contracts` rows in the `project-specs.md` of every workstream that produces or consumes the changed part, then re-tasks those already built or stopped (PM mode Phase 4 item 6) with the change as the feedback. Such a re-task is not a revision round. The producer goes first, its contract check runs again, and finished cards built on the old contract are changed so they run again. The user is asked only in the three cases above.
