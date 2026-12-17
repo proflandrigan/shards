@@ -38,7 +38,8 @@ it, resume that project (item 5) instead of starting another.
      directory and its three files as Phase 0 Step 4 describes. Write
      `design.md` with §1, §3, §4, §8 and §9 from the issues, citing keys, and §6
      from what you found; mark the other sections `N/A — covered by <key>` and
-     the design review verdict `N/A — Jira short path`. Then fill in
+     the design review verdict and the plan's Plan Review section
+     `N/A — Jira short path`. Then fill in
      `project-plan.md` and `workstreams.json` as Phase 2 describes. A single
      issue is usually one workstream.
   3. Skip the approaches, the specialist pre-checks, the design review, the
@@ -46,7 +47,7 @@ it, resume that project (item 5) instead of starting another.
   4. Present the plan at the Phase 2 gate. Put the Phase 5 verified-review
      question in the same message, so nothing stops the run later. When the gate
      is confirmed, set the `design.md` Status to `approved` and fill
-     `{{DESIGN_APPROVED_DATE}}` in `project-plan.md`.
+     `{{DESIGN_APPROVED_DATE}}` in `project-plan.md`, then go on to Phase 3.
 - **Full path**, when the goal or criteria are unclear or a design choice is
   open. Run Phases 0 to 2 as written. An issue field can answer a Phase 0
   coverage item, with its key as the source; ask only about what is left. The
@@ -530,7 +531,7 @@ Set the `project-plan.md` Status to `Executing` and the `workstreams.json`
 
 **1. Scheduling.** Start every workstream whose `depends_on` are all approved, in parallel. When a workstream is approved, start whatever it unblocks right away; never hold a ready workstream for others in its group.
 
-**2. Small workstreams, no lead.** Syn writes `<workstream dir>/tasks.yaml` itself (worker = the workstream's specialist) and runs the delegated build loop with `scope=<workstream dir>` on every task call: `tasks_set`, `task_dispatch`, hand each card to the specialist's workers, `task_report`, re-run the acceptance command, `task_verify`. Plan and verify the cards as Steps 1 to 3 of the specialist's lead entry say (`agents/<specialist>/modes/lead.md`, or `agents/backend-engineer/modes/build.md` and `agents/frontend-engineer/modes/build.md` for those two): its component specifications, placement and specialist rules apply with you in the lead's place. No gate. If it turns out to need more than 3 cards, launch a lead instead. {{protocol delegated_build}}
+**2. Small workstreams, no lead.** Syn writes `<workstream dir>/tasks.yaml` itself (worker = the workstream's specialist) and runs the delegated build loop with `scope=<workstream dir>` on every task call: `tasks_set`, `task_dispatch`, hand each card to the specialist's workers, `task_report`, re-run the acceptance command, `task_verify`. Plan, build and check the workstream as Steps 1 to 4 of the specialist's lead entry say (`agents/<specialist>/modes/lead.md`, or `agents/backend-engineer/modes/build.md` and `agents/frontend-engineer/modes/build.md` for those two): its component specifications, placement and specialist rules apply with you in the lead's place, and you write no report. No plan or phase gate, whatever the build protocol says about one. If it turns out to need more than 3 cards, launch a lead instead. {{protocol delegated_build}}
 
 **3. Medium and large workstreams: one lead each.** The lead is the specialist, launched as an isolated subagent that dispatches its own same-specialist workers (Syn, then the lead, then workers; never deeper). Launch every ready lead in one parallel launch.
 

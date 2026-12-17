@@ -93,7 +93,7 @@ tasks:
 
 A small PM workstream has no lead: Syn runs its cards with that workstream's `scope`. Medium and large ones each get a lead. When Syn's PM mode launches several workstream leads (specialist subagents) in parallel inside one session, each lead runs its own build loop over its own `<workstream dir>/tasks.yaml`. Each lead passes `scope=<workstream dir>` on every `tasks_set`, `task_dispatch`, `task_report`, `task_status` and `task_verify` call (the lead contract supplies the value). Parallel leads then keep separate manifests, task states and TASKS.md files and never replace or block each other's manifest. A lead outside PM mode omits `scope`.
 
-On the content side, PM mode launches each workstream with `{{lead <agent>}}` (not `{{fanout}}`), and the launched specialist follows `core/protocols/lead_contract.md`: no gates, no user conversation, no scope change, every build phase through the delegated build loop with its own `<specialist>-worker` workers, and `scope` on every task call. Depth is fixed at Syn, then lead (depth 1), then workers (depth 2). A lead falls back to sequential or inline work only when workers genuinely cannot be spawned, and records a `Fallback:` row in its `## Validation` table and its report.
+On the content side, PM mode launches each workstream with `{{lead <agent>}}` (not `{{fanout}}`), and the launched specialist follows `core/protocols/lead_contract.md`: no gates, no user conversation, no change to the design or a contract without Syn, every build phase through the delegated build loop with its own `<specialist>-worker` workers, and `scope` on every task call. Depth is fixed at Syn, then lead (depth 1), then workers (depth 2). A lead falls back to sequential or inline work only when workers genuinely cannot be spawned, and records a `Fallback:` row in its `## Validation` table and its report.
 
 `tasks_set` refusal rules (all problems are listed in one error, nothing is stored):
 
@@ -392,4 +392,4 @@ One run is anecdotal: compare at least three runs of each workflow.
 
 - `working_minutes` is wall time minus time spent waiting on the human while no subagent was running: the gap before each reply, and the time questions, plan approvals and gate prompts stayed open. It is the figure to compare; `waiting_on_user_minutes` reflects how quickly you answered. Host permission prompts on other tools leave no mark in the transcript, so that time counts as working.
 - `tasks.redispatched` counts extra dispatches of the same task. A high value means workers fail verification and rework dominates.
-- `subagents.by_model` shows which model tiers did the work; `amendment_gates` and `gates` show how often the run stopped to ask.
+- `subagents.by_model` shows which model tiers did the work; `gates` shows how often the run stopped to ask. `amendment_gates` is for transcripts from before amendment gates were removed; it is 0 in newer ones.
