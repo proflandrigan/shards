@@ -39,8 +39,8 @@ module.exports = defineTool({
     });
     if (s0.lease_id) { try { await require('../leases').closeLease(session, s0.lease_id); } catch (_) { /* already closed/expired */ } }
     const hookOut = await T.onDeviations(session, args.id, args.result, scope);
-    const mirror = T.mirrorTasksMd(ctx, { ...next, manifest: st0.manifest, path: st0.path }, scope);
-    const st = { ...next, manifest: st0.manifest };
+    const mirror = T.mirrorTasksMd(ctx, next, scope);
+    const st = next;
     const lines = [
       `Task ${args.id} recorded as ${status}.`,
       status === 'reported' ? 'Verify the acceptance check independently, then call task_verify({id, pass, expected, observed}); the task is not done until you do.' : null,

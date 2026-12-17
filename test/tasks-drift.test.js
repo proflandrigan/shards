@@ -185,6 +185,16 @@ describe('tasks_set edge cases', () => {
 });
 
 describe('tasks_set and failed or blocked tasks', () => {
+  it('TASKS.md shows the new manifest when a report races with tasks_set', async () => {
+    await call('tasks_set', { manifest: manifest(task('a'), task('b')) });
+    await call('task_dispatch', { ids: ['a'] });
+    const update = state.update.bind(state);
+    state.update = async (...x) => { state.update = update; await call('tasks_set', { manifest: manifest(task('a'), task('d')) }); return update(...x); };
+    expect((await call('task_report', { id: 'a', result: result() })).isError).toBeFalsy();
+    const md = fs.readFileSync(path.join(root, 'TASKS.md'), 'utf8');
+    expect(md).toContain('goal d');
+    expect(md).not.toContain('goal b');
+  });
   it('a fix task for a phase with inline cards is accepted in a phase of its own, and the finished cards stay done', async () => {
     const inline = [task('a', { delegate: 'inline', phase: 2 }), task('b', { delegate: 'inline', phase: 2 })];
     const fix = (phase) => task('fix-a', { owned_paths: ['out/a/'], depends_on: ['a'], phase });

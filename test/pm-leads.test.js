@@ -41,6 +41,15 @@ describe('PM mode launches workstream leads (issue 89)', () => {
     expect(pm).toContain('If the only workstreams left are blocked on something outside this session');
   });
 
+  it('a lead executes what was written, gives workers the component specs and records checks it could not run', () => {
+    const lead = read('core/modes/lead.md');
+    expect(lead).toContain('Deliver results, not only files.');
+    expect(lead).toContain('each notebook top to bottom in a fresh kernel');
+    expect(lead).toContain('holding the Component specifications rules that apply to your cards');
+    expect(lead).toContain('[`validation_checklist.md`](validation_checklist.md)');
+    expect(lead).toContain('gets an `n/a` row with the reason');
+  });
+
   it('pm.md no longer fans out specialist copies', () => {
     expect(pm).not.toContain('{{fanout');
     expect(pm).not.toContain('{{protocol swarm}}');

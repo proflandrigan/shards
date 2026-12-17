@@ -19,7 +19,9 @@ discovery, design or reviews. If your brief names an autonomous-research branch,
 - Your workstream `project-specs.md` in full, and the upstream artifacts the brief names.
 - The existing code or models you will change, only as far as the cards need.
 - The **Component specifications** part of [{{LEAD_BUILD_PHASE}}]({{LEAD_BUILD_PHASE_LINK}}): what one component looks like in your domain and how it is
-  checked. Ignore the rest of that file (context checkpoint, consults, gates).
+  checked. Ignore the rest of that file (context checkpoint, consults, gates). Where it refers to an earlier phase (a design, a plan), use your
+  `### Design` and `### Contracts`. Where it compares against a value nobody has given you (an expected row count or fan-out, a budget, the choice
+  between a single experiment and a harness), set that value before the card is built and write it under `## Decisions`.
 
 Record `## Placement` targets for the files you will create. {{protocol placement}}
 
@@ -31,8 +33,10 @@ meets the contracts, write one line under `## Decisions`, and go on.
 {{protocol delegated_build}}
 
 Write the task list in its format: one card per tested component, `worker: {{AGENT_ID}}`, disjoint `owned_paths` so cards can
-run in parallel, and an acceptance command you can re-run. Prefer few, complete cards over many tiny ones. Each `plan_ref` points at the approved design or
-contract section the card implements; write a short `## Plan` section only for what those sections do not already say. Add an acceptance check for every contract you produce.
+run in parallel, and an acceptance command you can re-run. Prefer few, complete cards over many tiny ones. Workers read only
+the sections their card's `plan_ref` names, so write a short `## Plan` section holding the Component specifications rules that apply to your cards and
+whatever the design does not already say. Each `plan_ref` names that section and the design or contract section the card implements. Add an acceptance
+check for every contract you produce.
 
 ## Step 3 — Build
 
@@ -46,4 +50,14 @@ statistical claim), name it in your report.
 ## Step 4 — Check and report
 
 Run the full build or test command once for the whole workstream, then the validation check of every contract you produce. Record the results in
-`## Validation`. Return the structured report from Syn's brief, including each contract check's command and output, so Syn does not have to guess what was verified.
+`## Validation`.
+
+Deliver results, not only files. Your build phase or the rules above may say not to execute because a later phase does it: for a lead, this step is that
+later phase. Run what the cards wrote (the queries; each notebook top to bottom in a fresh kernel), before the contract checks, compare the output with what the cards and
+rules expect, and write the answer or findings the brief asks for where it asks for them (default `report.md` in your workstream dir). A failure goes back as a fix card.
+
+Then go through [`validation_checklist.md`](validation_checklist.md) for the artifacts you built, including checks it assigns to a later phase. Do not deploy
+anything. A check you could not run (no data access, no running deployment, a cost the brief does not cover) gets an `n/a` row with the reason and a line
+under Issues encountered. Never leave it out.
+
+Return the structured report from Syn's brief, including each contract check's command and output, so Syn does not have to guess what was verified.

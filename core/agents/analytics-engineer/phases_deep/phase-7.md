@@ -33,7 +33,7 @@ Every model component comprises:
   joins tables, trace the join path following
   [`protocols/join_path.md`](../../../protocols/join_path.md). Compare the
   predicted output grain against the grain confirmed in Phase 3. If they diverge,
-  stop and report the deviation instead of building (worker: via `task_report`; lead: fix the design first).
+  stop and report the deviation instead of building (worker: via `task_report`; lead: fix the design first; a PM workstream lead returns it to Syn instead).
 - The SQL (CTEs from source to final; use parameterized model references — never hardcoded table names)
 - The schema file (model description, column descriptions, all required tests)
 - The stack's build/validate command (e.g., `dbt build --select +model_name`); failures are fixed within the task before it reports

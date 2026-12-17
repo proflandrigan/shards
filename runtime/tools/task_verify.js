@@ -91,8 +91,8 @@ module.exports = defineTool({
       cur.tasks[args.id] = { ...cur.tasks[args.id], ...patch };
       return cur;
     });
-    const mirror = T.mirrorTasksMd(ctx, { ...next, manifest: st0.manifest, path: st0.path }, scope);
-    const st = { ...next, manifest: st0.manifest };
+    const mirror = T.mirrorTasksMd(ctx, next, scope);
+    const st = next;
     const lines = [
       ar
         ? `Task ${args.id} verified: ${arNote}, now done (result: ${ar.result}). Evidence row appended to ${file}.${ar.result === 'reverted' ? ' A reverted iteration is a normal AR outcome, not a failure: no retry; append the next iteration card.' : ''}`

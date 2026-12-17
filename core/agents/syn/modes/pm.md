@@ -25,7 +25,9 @@ current state of external blockers. Surface missing scope, inaccessible
 blockers and dependency cycles by key, and keep planning independent work.
 
 Look for the issue's canonical URL in existing project plans first. If one has
-it, resume that project (item 5) instead of starting another.
+it, resume that project (item 5) instead of starting another. When you create a
+new `project-plan.md`, write the URL under `## Jira issues` right away, so a
+later session can find it.
 
 **2. Choose the path.** Tell the user which one, in one line.
 
@@ -91,12 +93,17 @@ owners and blockers.
 
 **5. Resume.** Open the existing plan and `workstreams.json`, refresh the issues,
 and inspect each workstream's `project-specs.md`, evidence and scoped
-`task_status`. Rejoin a live lead instead of starting a second one. Give a
-returning lead its original scope; if its manifest is registered, continue from
-the verified results without calling `tasks_set` again, except to change cards
-or release ones whose worker is gone (Phase 4). If the session state is
-gone, reconcile the recorded evidence and ownership before planning what
-remains: keep verified results, and record externally completed issues with
+`task_status`. Pick up where the recorded statuses and files stop: an unfinished
+Phase 0, 1 or 2 continues there, and an approved plan whose workstream
+directories are missing (a plan-only request) starts with Phase 3. Rejoin a live
+lead instead of starting a second one. Give a returning lead its original scope;
+if its manifest is registered, continue from the verified results without calling `tasks_set` again, except to change cards
+or release ones whose worker is gone (Phase 4). Task state belongs to one host
+session: reopening that session keeps it, a new session starts without it. If it
+is gone, reconcile the recorded evidence and ownership before planning what
+remains. Keep verified results: a card with a passing row in `## Validation`
+whose files are still there is done, so call `tasks_set` with only the other
+cards, and take the finished ones out of their `depends_on`. Record externally completed issues with
 their source. An in-progress Jira status alone does not prove a lead is running;
 settle unclear ownership with the user before dispatching.
 
@@ -601,7 +608,7 @@ A large workstream does not get a Syn-level fan-out of specialist copies: its le
 - Deviations and plan changes follow the "Under PM mode" section of the plan drift protocol. {{protocol plan_drift}}
 - **APPROVED:** mark the workstream complete in `workstreams.json`, append to the execution log in `project-plan.md`, start what it unblocks.
 - **NEEDS REVISION:** re-task with specific feedback (up to 3 rounds; see below). This loop is Syn reviewing a workstream, an intended exception to the one-resubmission cap of the reviewer verdict protocol. {{protocol reviewer_verdict}}
-- **BLOCKED:** escalate to user with full context
+- **BLOCKED:** escalate to user with full context. Once the user has decided, record it and continue the lead as in item 6 with that decision as the feedback; it does not count as a revision round.
 
 **6. Revision.** Up to 3 rounds. Continue the same lead if the host can send a message to a finished subagent, so it keeps its context; otherwise launch it again (same lead launch, same scope) with this preamble and the paths to its artifacts. For a small workstream, change the card or add a fix card and call `tasks_set`, as the plan drift protocol says (a verified card cannot be dispatched again).
 
@@ -637,7 +644,10 @@ depend on one that is, mark them `blocked` in `workstreams.json`, run steps 1 to
 4 below on the approved ones (a success criterion that needs the blocked work is
 reported as outstanding), and give the user the report with the blocked work listed by name and what
 each waits for. Then end your turn with the project still `executing`, so it can
-be resumed; Phase 6 waits until the blocked work is done or the user drops it.
+be resumed. After a resume, review the newly finished workstreams and their seams
+with the rest, not everything again. Phase 6 waits until the blocked work is
+done or the user drops it: log dropped work in `## Plan changes`, remove it from
+`workstreams.json`, and treat the remaining workstreams as all of them.
 
 After all workstreams are approved, set the `project-plan.md` Status to
 `Integration Review` and the `workstreams.json` `status` to `integration_review`:
@@ -656,7 +666,7 @@ After all workstreams are approved, set the `project-plan.md` Status to
    - **Statistician** for claims on stats or metrics across workstreams (if any workstream reports results, lifts, comparisons or eval scores): passing the claims verbatim and the artifact paths. A BLOCKED claim is a Major issue; NEEDS REVISION is Minor
    - **Data Modeller** for data model coherence (if multiple data layers touch the same entities)
 
-   - **Approved:** follow `{{protocol review_panel}}` with run ID `pm-<project_name>-integration-<YYYY-MM-DD>` (sanitized as the protocol says). Snapshot the project (`paths=["."]`) before dispatch and check it after the leads return. Launch each reviewer above as a review lead, in one message, for example `{{review_lead backend-engineer task="Integration review for <project_name>"}}`. Each brief carries the run ID, `**Code execution:** approved — allowed commands: ...` and "Where your agent has a service-mode file with a checklist for these files, apply that checklist too."
+   - **Approved:** follow `{{protocol review_panel}}` with run ID `pm-<project_name>-integration-<YYYY-MM-DD>` (sanitized as the protocol says; add `-2`, `-3` and so on for a later review on the same day, because a run ID cannot be reused). Snapshot the project (`paths=["."]`) before dispatch and check it after the leads return. Launch each reviewer above as a review lead, in one message, for example `{{review_lead backend-engineer task="Integration review for <project_name>"}}`. Each brief carries the run ID, `**Code execution:** approved — allowed commands: ...` and "Where your agent has a service-mode file with a checklist for these files, apply that checklist too."
    - **Not approved:** consult each reviewer above on its `service` entry, as before, with no run ID or verification.
 4. If issues found:
    - Minor: spawn fix agents or re-task the owning specialist (revision cap applies)

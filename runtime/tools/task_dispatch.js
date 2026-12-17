@@ -83,7 +83,7 @@ module.exports = defineTool({
       for (const lid of opened) { try { await leases.closeLease(session, lid); } catch (_) { /* best effort */ } }
       throw e;
     }
-    const mirror = T.mirrorTasksMd(ctx, { ...next, manifest: st0.manifest, path: st0.path }, scope);
+    const mirror = T.mirrorTasksMd(ctx, next, scope);
     const cards = args.ids.map((id) => {
       const t = byId.get(id);
       const inline = t.delegate === 'inline';
