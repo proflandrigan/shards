@@ -16,6 +16,16 @@ describe('PM mode launches workstream leads (issue 89)', () => {
     expect(phase3).toContain('**Delegation**');
   });
 
+  it('Phase 4 runs small workstreams without a lead, once-only contract checks', () => {
+    expect(phase3).toContain('no lead');
+    expect(phase3).not.toContain('Execute all phases');
+    expect(phase3).toContain('scope=<workstream dir>');
+    expect(phase3).toContain('nobody runs it again');
+    const p5 = pm.slice(pm.indexOf('## Phase 5'), pm.indexOf('## Phase 6'));
+    expect(p5).toContain('Do not re-run contract checks that passed at handoff');
+    expect(p5).not.toContain('Does every contract in');
+  });
+
   it('pm.md no longer fans out specialist copies', () => {
     expect(pm).not.toContain('{{fanout');
     expect(pm).not.toContain('{{protocol swarm}}');

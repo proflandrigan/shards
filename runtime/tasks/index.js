@@ -182,7 +182,7 @@ function validateResult(result) {
 
 function readTasksState(store, scope) {
   const s = store.read(stateNameFor(scope)) || {};
-  return { manifest: s.manifest || null, path: s.path || null, tasks: s.tasks || {}, drift: s.drift || null, consumed_amendments: s.consumed_amendments || [] };
+  return { manifest: s.manifest || null, path: s.path || null, tasks: s.tasks || {}, deviations: s.deviations || [] };
 }
 
 function initialTasksState(manifest, manifestPath) {
@@ -208,15 +208,98 @@ function countsOf(st) {
   return c;
 }
 
-// Replaceable hook (a later worker adds plan-amendment refusal). Throw to refuse.
-const drift = require('./drift');
-const hooks = {
-  assertMayReplace: drift.assertMayReplace,
-  onDeviations: drift.onDeviations,
-};
-function assertMayReplace(...a) { return hooks.assertMayReplace(...a); }
-function onDeviations(...a) { return hooks.onDeviations(...a); }
-function setHooks(h) { Object.assign(hooks, h); }
+function onDeviations(...a) { return require('./drift').onDeviations(...a); }
+
+function stableStringify(v) {
+  if (Array.isArray(v)) return `[${v.map(stableStringify).join(',')}]`;
+  if (v && typeof v === 'object') return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stableStringify(v[k])}`).join(',')}}`;
+  return JSON.stringify(v === undefined ? null : v);
+}
+
+// Normalised card for comparison: size and tier are estimates, not part of the plan.
+function normCard(t) {
+  const { size, tier, ...rest } = t;
+  return stableStringify({
+    ...rest,
+    depends_on: [...(t.depends_on || [])].sort(),
+    delegate: t.delegate || 'worker',
+    inputs: [...(t.inputs || [])].sort(),
+    owned_paths: [...(t.owned_paths || [])].sort(),
+  });
+}
+
+function isLive(s) { return !!s && (s.status === 'dispatched' || (s.status === 'paused' && !!s.lease_id)); }
+
+// Merge a revised manifest into the previous task state: tasks whose card (and finished dependencies) did not change keep
+// their state; changed tasks and the finished tasks downstream of them go back to pending. Pure, no I/O.
+function mergeTasksState(prev, manifest, manifestPath) {
+  const state = initialTasksState(manifest, manifestPath);
+  const kept = []; const reset = []; const replacedEscalated = [];
+  if (!prev || !prev.manifest) return { state, kept, reset, replacedEscalated };
+  const prevCards = new Map(prev.manifest.tasks.map((t) => [t.id, normCard(t)]));
+  const newById = new Map(manifest.tasks.map((t) => [t.id, t]));
+  const prevTasks = prev.tasks || {};
+  const unchangedMemo = new Map();
+  const unchanged = (id) => {
+    if (!unchangedMemo.has(id)) unchangedMemo.set(id, !!(prevTasks[id] && prevCards.has(id) && newById.has(id) && prevCards.get(id) === normCard(newById.get(id))));
+    return unchangedMemo.get(id);
+  };
+  const holdMemo = new Map();
+  const depsHold = (id) => {
+    if (!holdMemo.has(id)) {
+      holdMemo.set(id, (newById.get(id).depends_on || []).every((d) => newById.has(d) && unchanged(d) && prevTasks[d].status === 'done' && depsHold(d)));
+    }
+    return holdMemo.get(id);
+  };
+
+  const conflicts = [];
+  for (const [id, s] of Object.entries(prevTasks)) {
+    if (isLive(s) && !newById.has(id)) conflicts.push(id);
+  }
+  const now = new Date().toISOString();
+  for (const t of manifest.tasks) {
+    const id = t.id;
+    const s = prevTasks[id];
+    if (!s) continue;
+    if (isLive(s)) {
+      if (unchanged(id) && depsHold(id)) state.tasks[id] = { ...s, status: 'dispatched', paused_reason: null };
+      else conflicts.push(id);
+      continue;
+    }
+    if (!unchanged(id)) {
+      if (s.status !== 'pending') reset.push(id);
+      if (s.escalated) replacedEscalated.push(id);
+      continue;
+    }
+    if (s.status === 'done' || s.status === 'reported') {
+      if (depsHold(id)) { state.tasks[id] = s; kept.push(id); } else reset.push(id);
+    } else if (s.status === 'failed') {
+      state.tasks[id] = s;
+    } else if (s.status === 'blocked') {
+      state.tasks[id] = s.escalated ? s : { ...s, status: 'pending', result: null, updated_at: now };
+    } else if (s.status === 'paused') {
+      state.tasks[id] = { ...s, status: 'pending', paused_reason: null };
+    } else {
+      state.tasks[id] = s;
+    }
+  }
+  if (conflicts.length) {
+    throw new Error(`tasks_set refused: ${conflicts.join(', ')} still has a worker running and the new manifest changes or drops it (or something it depends on). Wait for the worker and call task_report first (if the worker is gone, report it yourself with status "blocked"), then call tasks_set again. Nothing was changed.`);
+  }
+  if (prev.deviations && prev.deviations.length) state.deviations = prev.deviations;
+  return { state, kept, reset, replacedEscalated };
+}
+
+// The user's model string for this task's tier (default "standard"), or null. Never throws: no config, a config error or
+// no mapping all mean "no model".
+function modelFor(ctx, task) {
+  let cfg = null;
+  try { cfg = ctx && ctx.getConfig ? ctx.getConfig() : null; } catch (_) { return null; }
+  const tiers = cfg && cfg.config && cfg.config.tiers;
+  if (!tiers || typeof tiers !== 'object') return null;
+  const m = tiers[(task && task.tier) || 'standard'];
+  return typeof m === 'string' && m ? m : null;
+}
 
 function mirrorTasksMd(ctx, st, scope) {
   const sc = normalizeScope(scope);
@@ -285,6 +368,6 @@ function stringifyYaml(obj) { return YAML.stringify(obj); }
 
 module.exports = {
   validateManifest, validateResult, readTasksState, initialTasksState, readyIds, countsOf,
-  assertMayReplace, onDeviations, setHooks, mirrorTasksMd, appendEvidence, MAX_ATTEMPTS, parseYaml, stringifyYaml,
+  mergeTasksState, onDeviations, mirrorTasksMd, modelFor, appendEvidence, MAX_ATTEMPTS, parseYaml, stringifyYaml,
   STATE_NAME, normalizeScope, stateNameFor, SCOPE_PROP, SCOPE_DESC, DEFAULT_TTL_MS, SATISFIED, manifestSchema, resultSchema,
 };

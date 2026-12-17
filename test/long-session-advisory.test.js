@@ -168,13 +168,4 @@ describe('advisory (default policy) long session', () => {
     expect(d.status).toBe('pending');
     expect(denied(await pre('Write', W()))).toBe(true);
   });
-
-  it('a plan amendment gate (<agent>-amend-1) stays pending even as kind=phase', async () => {
-    const id = `${AGENT}-amend-1`;
-    const d = await req(id, 'phase', 3);
-    expect(d).toMatchObject({ result: 'opened', status: 'pending' });
-    expect(denied(await pre('Write', W()))).toBe(true);
-    await humanConfirm(id, 'amendment accepted');
-    expect(gate(id)).toMatchObject({ status: 'confirmed', proof: { tier: 'chat-reply' } });
-  });
 });

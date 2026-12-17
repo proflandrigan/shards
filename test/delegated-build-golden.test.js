@@ -47,13 +47,13 @@ describe('delegated-build golden harness (dry-run)', () => {
     fs.writeFileSync(specsOf(p), s);
     expect(score(p).pass).toBe(false);
   });
-  it('fails on an escalated task and on open drift', () => {
+  it('fails on an escalated task; logged deviations are informational', () => {
     const p = build();
     const f = tasksFile(p); const j = JSON.parse(fs.readFileSync(f, 'utf8'));
-    j.tasks.t2.escalated = true; j.drift = { open: true }; fs.writeFileSync(f, JSON.stringify(j));
+    j.tasks.t2.escalated = true; j.deviations = [{ task: 't2', status: 'done', deviations: ['x'], at: '2026-01-01T00:00:00Z' }]; fs.writeFileSync(f, JSON.stringify(j));
     const r = score(p);
     expect(r.pass).toBe(false);
     expect(r.rows.find((x) => x.name === 'escalated count').ok).toBe(false);
-    expect(r.rows.find((x) => x.name.startsWith('plan changes')).ok).toBe(false);
+    expect(r.rows.find((x) => x.name === 'deviations logged')).toMatchObject({ value: '1', ok: null });
   });
 });

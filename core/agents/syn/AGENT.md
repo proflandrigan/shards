@@ -229,4 +229,5 @@ If accepted, enter PM Phase 0 with the brainstorm context pre-loaded.
   fix, or a one-file change stays on one agent. Read
   [`protocols/swarm.md`](../../protocols/swarm.md) for the full
   protocol. In PM mode, workstream size is handled by the workstream lead's own
-  task list instead (more task cards, a higher `max_parallel`).
+  task list instead (more task cards, a higher `max_parallel`); a small
+  workstream has no lead and Syn runs its cards.

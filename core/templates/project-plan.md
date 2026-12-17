@@ -35,7 +35,7 @@
 
 ## Contracts
 
-<!-- One row per handoff between workstreams, derived from design.md §9. A lead builds to these; changing one after the Phase 2 gate needs a plan amendment. No cell may read TBD. -->
+<!-- One row per handoff between workstreams, derived from design.md §9. A lead builds to these; changing one after the Phase 2 gate is Syn's decision, logged in the Plan changes table. No cell may read TBD. -->
 
 | # | Producer | Consumer | Artifact (path or table) | Schema / format | Cadence | Validation check | Design ref |
 |---|---|---|---|---|---|---|---|
@@ -60,6 +60,13 @@
 ## Execution Log
 
 <!-- Syn appends entries here as workstreams execute, complete, get reviewed, etc. -->
+
+## Plan changes
+
+<!-- One row per change to design.md or a contract after the Phase 2 gate. -->
+
+| Date | Change | Why | Workstreams affected |
+|------|--------|-----|----------------------|
 
 ---
 

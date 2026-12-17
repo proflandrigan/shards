@@ -78,10 +78,8 @@ function score(dir) {
     add('owned-path violations (successful writes outside owned_paths)', String(viol.length), viol.length === 0, `denied attempts: ${denials}${viol.length ? '; ' + viol.join(', ') : ''}`);
   }
 
-  // plan changes without amendment gate
-  const amended = (st.consumed_amendments || []).length;
-  const driftOpen = !!(st.drift && st.drift.open);
-  add('plan changes without amendment gate', driftOpen ? 'drift still open' : '0', !driftOpen, `consumed amendments: ${amended}; unresolved drift fails (replacement without gate is refused by the runtime)`);
+  // logged worker deviations (the plan may change without a gate)
+  add('deviations logged', String((st.deviations || []).length), null, 'informational')
 
   add('context ratio vs legacy', 'OPEN: needs legacy run', null, 'never claimed from a single run');
   const pass = rows.every((r) => r.ok !== false);

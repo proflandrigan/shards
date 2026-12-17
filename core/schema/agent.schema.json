@@ -55,6 +55,16 @@
       "items": { "type": "string", "minLength": 1 },
       "description": "Specialist rules for the shared worker template (core/modes/worker.md), rendered as the bullets of its 'Specialist rules' section. Required by the build when consult_entries.worker is set and the shared template exists."
     },
+    "lead_entry": {
+      "type": "string",
+      "pattern": "^modes/[a-z_]+\\.md$",
+      "description": "File a PM workstream lead reads after the lead contract. `modes/lead.md` renders from the shared core/modes/lead.md."
+    },
+    "lead_build_phase": {
+      "type": "string",
+      "pattern": "^phases[a-z_]*/phase-\\d+(-\\d+)*\\.md$",
+      "description": "Phase file whose Component specifications the shared lead entry points at."
+    },
     "review_mode": { "enum": ["custom"], "description": "Set to custom when the agent keeps its own modes/review.md instead of rendering it from the shared core/modes/review.md and review_checklist.md." },
     "advise_mode": { "enum": ["custom"], "description": "Set to custom when the agent keeps its own modes/advise.md instead of rendering it from the shared core/modes/advise.md and advise_focus.md." },
     "reviewers": {

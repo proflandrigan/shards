@@ -56,8 +56,10 @@ describe('task scopes', () => {
     await call('task_verify', { id: 'a', pass: true, expected: 'exit 0', observed: 'exit 0', scope: B });
     expect(read(`${B}/project-specs.md`)).toMatch(/\| a: goal a/);
     expect(text(await call('task_status', { scope: B }))).toMatch(/"ready"/);
-    // replacing A's manifest after work started is refused; B unaffected and unscoped state untouched
-    expect((await call('tasks_set', { manifest: m(), scope: A })).isError).toBe(true);
+    // re-registering A's unchanged manifest keeps A's state; B unaffected
+    const before = state.read(T.stateNameFor(A)).tasks;
+    expect((await call('tasks_set', { manifest: m(), scope: A })).isError).toBeFalsy();
+    expect(state.read(T.stateNameFor(A)).tasks).toEqual(before);
     expect(state.read('tasks').manifest).toBeFalsy();
     expect(text(await call('task_status', {}))).toMatch(/No task manifest/);
   });

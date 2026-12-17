@@ -16,6 +16,8 @@ worker_rules:
   - 'Run trivial and strong baselines on the same evaluation splits used for the novel method.'
   - 'Isolate each claimed source of improvement with an ablation run; keep baseline and ablation configs on disk.'
   - 'Make runs reproducible: fixed seeds, recorded configs, and results written to files.'
+lead_entry: modes/lead.md
+lead_build_phase: phases/phase-4.md
 reviewers: [researcher, deep-learning-engineer, backend-engineer, data-modeller, statistician, gambini, syn]
 output_dir: "shards/{project}/"
 jobs: [record, tasks, knowledge, review, artifacts]

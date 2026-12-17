@@ -55,7 +55,7 @@ async function elicitGate(ctx, entry) {
 }
 
 // outcome: the elicitGate outcome. Only 'declined' means a form was shown and dismissed. 'chat' means no form
-// was tried on purpose (amendment gates: chat approval is the path, issue #105).
+// was tried on purpose (the form is opt-in, so chat approval is the default path).
 // (Legacy callers may pass elicitation:true, which is treated as 'declined'.)
 function describeConfirmHow(gateId, sessionKey, { outcome, elicitation = false, host, root } = {}) {
   const lines = [];

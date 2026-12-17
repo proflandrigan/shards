@@ -30,11 +30,10 @@ async function appendArCards(ctx, args, scope) {
   if (args.manifest === undefined) throw new Error('tasks_set: append needs `manifest` (the new cards), not `path`.');
   const existing = T.readTasksState(ctx.state, scope);
   if (!existing.manifest) throw new Error('tasks_set: append needs a registered manifest; call tasks_set without append first.');
-  if (existing.drift && existing.drift.open) throw new Error('tasks_set: append refused: a worker reported deviations; follow plan_drift.');
   const add = (args.manifest && Array.isArray(args.manifest.tasks)) ? args.manifest.tasks : [];
   if (!add.length) throw new Error('tasks_set: append needs manifest.tasks with at least one card.');
   const notAr = add.filter((t) => !t || !t.ar).map((t) => (t && t.id) || '?');
-  if (notAr.length) throw new Error(`tasks_set: append is only for AR iteration cards (tasks with \`ar\`); not AR: ${notAr.join(', ')}. Other manifest changes go through plan_drift.`);
+  if (notAr.length) throw new Error(`tasks_set: append is only for AR iteration cards (tasks with \`ar\`); not AR: ${notAr.join(', ')}. For other manifest changes call tasks_set without append.`);
   const manifest = { ...existing.manifest, tasks: [...existing.manifest.tasks, ...add] };
   let agents;
   try { agents = loadAgents(); if (!agents.size) agents = undefined; } catch (_) { agents = undefined; }
@@ -61,7 +60,7 @@ async function appendArCards(ctx, args, scope) {
 
 module.exports = defineTool({
   name: 'tasks_set',
-  description: 'Register the task manifest for this session. Pass exactly one of `manifest` (object: {version:1, tasks:[{id, goal, plan_ref, inputs, owned_paths, acceptance:{command,expected}, depends_on, worker, size (1-60 min), phase?, delegate?}]}; written to <output_dir>/tasks.yaml) or `path` (an existing tasks.yaml). The manifest is validated (schema, unique ids, no cycles, real acceptance checks, safe owned_paths, no overlapping owned_paths between tasks that could run in parallel, inline only for phases with <= 2 tasks); ALL problems are listed in one error and nothing is stored. All tasks start pending; TASKS.md is mirrored. Then call task_dispatch with ready task ids. Optional `scope`: when you are a workstream lead under PM mode, pass the same `scope` (your workstream dir, given by the lead contract) on EVERY task_* call so parallel leads keep separate manifests; with `scope` and a `manifest`, output_dir defaults to `scope` and TASKS.md is mirrored to <scope>/TASKS.md. A lead whose instructions give it a scope outside PM mode (because another manifest is already registered in this session) passes it the same way. Omit `scope` otherwise.',
+  description: 'Register the task manifest for this session. Pass exactly one of `manifest` (object: {version:1, tasks:[{id, goal, plan_ref, inputs, owned_paths, acceptance:{command,expected}, depends_on, worker, size (1-60 min), phase?, delegate?}]}; written to <output_dir>/tasks.yaml) or `path` (an existing tasks.yaml). The manifest is validated (schema, unique ids, no cycles, real acceptance checks, safe owned_paths, no overlapping owned_paths between tasks that could run in parallel, inline only for phases with <= 2 tasks); ALL problems are listed in one error and nothing is stored. New tasks start pending; calling it again with a revised manifest keeps the state of every task that did not change (done stays done) and resets only changed tasks and the finished tasks that depend on them. No approval gate is needed. TASKS.md is mirrored. Then call task_dispatch with ready task ids. Optional `scope`: when you are a workstream lead under PM mode, pass the same `scope` (your workstream dir, given by the lead contract) on EVERY task_* call so parallel leads keep separate manifests; with `scope` and a `manifest`, output_dir defaults to `scope` and TASKS.md is mirrored to <scope>/TASKS.md. A lead whose instructions give it a scope outside PM mode (because another manifest is already registered in this session) passes it the same way. Omit `scope` otherwise.',
   inputSchema: {
     type: 'object',
     additionalProperties: false,
@@ -69,8 +68,7 @@ module.exports = defineTool({
       manifest: { type: 'object' },
       path: { type: 'string', minLength: 1 },
       output_dir: { type: 'string', minLength: 1 },
-      amendment_gate: { type: 'string', minLength: 1 },
-      append: { type: 'boolean', description: 'AR iteration cards only (issue #91, H4): add the tasks in `manifest` to the registered manifest, keeping every existing task state. Each appended task must carry `ar` (an autonomous-research iteration card) and depend on the previous iteration card when they own the same paths. No amendment gate is needed; any other change goes through plan_drift.' },
+      append: { type: 'boolean', description: 'AR iteration cards only (issue #91, H4): add the tasks in `manifest` to the registered manifest, keeping every existing task state. Each appended task must carry `ar` (an autonomous-research iteration card) and depend on the previous iteration card when they own the same paths.' },
       scope: T.SCOPE_PROP,
     },
   },
@@ -96,26 +94,31 @@ module.exports = defineTool({
     const v = T.validateManifest(manifest, { knownAgents: agents });
     if (!v.ok) throw new Error(`Task manifest rejected (${v.errors.length} problem${v.errors.length === 1 ? '' : 's'}):\n${v.errors.map((e) => `  - ${e}`).join('\n')}`);
 
-    const session = { root: ctx.root, sessionKey: ctx.sessionKey, state: ctx.state };
-    const existing = T.readTasksState(ctx.state, scope);
-    let verdict;
-    if (existing.manifest) verdict = await T.assertMayReplace(session, existing, manifest, args);
-
+    // Merge under the state lock so a concurrent task_report is not lost. State first (it can refuse), then
+    // tasks.yaml, so a refusal leaves the file untouched.
+    let merged;
+    const next = await ctx.state.update(T.stateNameFor(scope), (cur) => {
+      const prev = { manifest: cur.manifest || null, path: cur.path || null, tasks: cur.tasks || {}, deviations: cur.deviations || [] };
+      merged = T.mergeTasksState(prev, manifest, manifestPath);
+      return merged.state;
+    });
     if (toWrite) {
       fs.mkdirSync(path.dirname(toWrite), { recursive: true });
       fs.writeFileSync(toWrite, T.stringifyYaml(manifest));
     }
-    const next = T.initialTasksState(manifest, manifestPath);
-    const consumed = [...(existing.consumed_amendments || [])];
-    if (verdict && verdict.consume) consumed.push(verdict.consume);
-    if (consumed.length) next.consumed_amendments = consumed;
-    await ctx.state.update(T.stateNameFor(scope), () => next);
+    const { kept, reset, replacedEscalated } = merged;
     const mirror = T.mirrorTasksMd(ctx, next, scope);
     const data = {
       ...(scope ? { scope } : {}),
       manifest_path: manifestPath, total: manifest.tasks.length, counts: T.countsOf(next), ready: T.readyIds(next),
+      ...(kept.length ? { kept } : {}), ...(reset.length ? { reset } : {}),
       mirror: mirror.mirrored ? mirror.path : null, ...(mirror.note ? { mirror_note: mirror.note } : {}),
     };
-    return { text: `Task manifest accepted (${data.total} tasks, ready: ${data.ready.join(', ') || 'none'}). Next: task_dispatch with the ready ids.\n\n${JSON.stringify(data, null, 2)}` };
+    const line = `Task manifest accepted (${data.total} tasks, ready: ${data.ready.join(', ') || 'none'}).`
+      + (kept.length ? ` Kept as they were: ${kept.join(', ')}.` : '')
+      + (reset.length ? ` Back to pending because they or a dependency changed: ${reset.join(', ')}.` : '')
+      + ' Next: task_dispatch with the ready ids.'
+      + (replacedEscalated.length ? ` ${replacedEscalated.join(', ')} had run out of retries: replace such a task only after the user (or, for a workstream lead, Syn) has decided how to proceed.` : '');
+    return { text: `${line}\n\n${JSON.stringify(data, null, 2)}` };
   },
 });

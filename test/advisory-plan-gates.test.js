@@ -25,9 +25,9 @@ describe('approval gates stay human under advisory', () => {
       expect(line).toMatch(/requires_human=true/);
     });
   }
-  it('DIVERGE proposals and plan amendments ask for requires_human', () => {
+  it('DIVERGE proposals ask for requires_human', () => {
     expect(fs.readFileSync(path.join(ROOT, 'core/protocols/diverge.md'), 'utf8')).toMatch(/gate_request\(kind=phase, requires_human=true\)/);
-    expect(fs.readFileSync(path.join(ROOT, 'core/protocols/plan_drift.md'), 'utf8')).toMatch(/`kind=phase`, `requires_human=true`, `id=<agent>-amend-<n>`/);
+    expect(fs.readFileSync(path.join(ROOT, 'core/protocols/plan_drift.md'), 'utf8')).not.toMatch(/gate_request/);
   });
 });
 

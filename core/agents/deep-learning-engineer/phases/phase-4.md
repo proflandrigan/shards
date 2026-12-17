@@ -105,8 +105,8 @@ by the plan phase (the other phase's tasks are not dispatched here).
    alone.
 5. **On failure** re-dispatch with the failure output as feedback, at most 2
    retries; then stop and ask the user with a summary.
-6. **Deviations** or a plan that cannot be met: pause dependent tasks and follow
-   {{protocol plan_drift}}; amend the plan only via a confirmed gate.
+6. **Deviations** or a plan that cannot be met: log them, decide, and follow
+   {{protocol plan_drift}}. No gate; log any plan change in `## Plan changes`.
 7. **Dispatch** tasks unblocked by done tasks until all `phase: 4` tasks
    are done.
 8. You write no build code yourself except for `delegate: inline` tasks.

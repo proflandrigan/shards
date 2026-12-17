@@ -169,8 +169,10 @@ git:
   #   globs: ["*.parquet", "*.pkl"]
   #   max_file_size_bytes: 5242880
 
-# Optional tier hints. Shards uses the session's model unless you map tiers here.
+# Optional tiers for build workers started from task cards. Shards uses the session's model unless you map tiers here.
+# "standard" is the default tier, so mapping only it is enough; retries, leads and reviewers use the session's model.
 # tiers:
+#   standard: <your model string>
 #   small: <your model string>
 #   large: <your model string>
 

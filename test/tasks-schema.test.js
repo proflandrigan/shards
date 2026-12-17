@@ -14,6 +14,10 @@ const result = (o = {}) => ({ status: 'done', files_changed: [], check: { comman
 describe('tasks.schema.json', () => {
   it('accepts a minimal manifest', () => { expect(vt({ version: 1, tasks: [task()] })).toBe(true); });
   it('accepts optional fields', () => { expect(vt({ version: 1, tasks: [task({ phase: 5, delegate: 'inline', depends_on: [] })] })).toBe(true); });
+  it('accepts tier small and rejects tier huge', () => {
+    expect(vt({ version: 1, tasks: [task({ tier: 'small' })] })).toBe(true);
+    expect(vt({ version: 1, tasks: [task({ tier: 'huge' })] })).toBe(false);
+  });
   it('rejects bad shapes', () => {
     for (const bad of [
       { version: 2, tasks: [task()] }, { version: 1, tasks: [] }, { version: 1, tasks: [task({ id: 'T1' })] },

@@ -1,14 +1,12 @@
 ---
 name: plan-drift-protocol
-description: Lead-side procedure for amending the plan when a worker reports deviations or the plan cannot be met as written
+description: Lead-side procedure for deviations and plan changes — log them, decide, change the plan when needed, and ask the user only in three cases
 type: reference
 ---
 
 # Plan Drift Protocol
 
-For the lead. Workers never change the plan; they report deviations. This protocol decides what happens next.
-
-**Invariant:** the plan (`project-specs.md`) and the task manifest (`tasks.yaml`) change only after a confirmed amendment gate. Deviations by themselves open nothing and change nothing.
+For the lead. Workers never change the plan; they report deviations. A deviation needs no approval and opens no gate. The runtime logs it (`task_report`), and `task_status` lists it. You decide what happens next.
 
 ## Triggers
 
@@ -16,14 +14,25 @@ For the lead. Workers never change the plan; they report deviations. This protoc
 - You discover the plan cannot be met as written.
 - A failed acceptance check that points to a plan flaw rather than a worker error.
 
-## Procedure
+## What the lead does
 
-1. **Pause the affected work.** When `task_report` returns deviations, the runtime auto-pauses every task that depends (transitively) on the reporting task (status `paused`). Pause any others you know are affected. Independent tasks may continue.
-2. **Draft the amendment.** State what changes in `project-specs.md` and `tasks.yaml`, why, and which tasks are affected. Write nothing to the plan yet except a draft note.
-3. **Raise the amendment gate and stop.** Call `gate_request` with `kind=phase`, `requires_human=true`, `id=<agent>-amend-<n>` (`n` is the next integer for that agent, starting at 1), `phase=<current phase number>`, `summary=<the proposed change>`, `record_ref=<the amendment draft section>`. Never confirm it yourself.
-   - **Confirmation is a chat reply.** Amendment gates show no form. Put the proposed change to the user in chat and end your turn. When they answer, call `gate_confirm` with their whole message verbatim. Background task completion notices that arrive in between are not replies; the runtime skips them.
-   - Answer clarification questions while the gate stays pending. Relay the decision within the first three human messages. If the window runs out, call `gate_request` again for the same id and wait for a fresh decision.
-   - Never print a terminal confirm command for a gate you have not opened yet, and do not reach for one while chat confirmation still works. If the user says they ran one but `gates_open` still shows the gate pending, ask for the command's output.
-   - Leads and workers on unaffected work keep running while the amendment is pending. Only you (the lead raising it) and the paused dependent tasks wait.
-4. **Apply only after confirmation.** Update `project-specs.md`, then call `tasks_set` with the revised manifest and `amendment_gate=<that gate id>`. The runtime refuses a manifest replacement while an amendment gate is pending, or after a deviation without a confirmed amendment gate. Then resume or redispatch the paused tasks.
-5. **Handle the answer.** If the user requests changes, revise the proposal and re-request the same gate id. If it is rejected, keep the original plan and either fix within the plan or escalate to the user.
+1. **Decide.** Accept the result (verify the task as usual), re-dispatch the task, or change the plan.
+2. **To change the plan,** update `project-specs.md`, then call `tasks_set` with the full revised manifest. Tasks whose card did not change keep their state (done stays done). A changed task, and finished tasks that depend on it, go back to pending. To redo a finished task, change its card and say in `goal` what must change; to fix part of its output, add a new task that depends on it.
+3. **Log it.** Add one row to the `## Plan changes` table in `project-specs.md` (create the table if it is missing): date, what changed, why, tasks affected.
+4. **Say so.** Mention each plan change in your next report or gate summary, so the user sees it.
+
+Changing a card to get around the retry limit is not allowed.
+
+## When to ask the user
+
+Ask only when:
+
+- a task has run out of retries,
+- a success criterion or the stated goal cannot be met, or
+- the change would spend money, touch production or alter something outside this project.
+
+Otherwise do not ask and do not wait.
+
+## Under PM mode
+
+A lead changes its own tasks freely, with the same logging. If a change touches `design.md` or a contract, the lead stops only that part and reports it to Syn. Syn decides, updates `design.md` and `project-plan.md`, logs the change there, tells the affected leads and lists it in the next status update. The user is asked only in the three cases above.

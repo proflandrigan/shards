@@ -126,7 +126,7 @@ Each task in `<output_dir>/tasks.yaml` cites one of these specifications through
 3. **Receive** each worker's result via `task_report`.
 4. **Verify before it counts.** Re-run (or independently check) the acceptance command, compare with the `plan_ref` specification, then write an evidence row to the `## Validation` Evidence table (Check = task id + component, Expected, Observed, Pass/Fail), with measured facts (for example `df.shape = (48211, 47)`, `pass rate = 0.96`). Never mark a task done on the worker's word alone.
 5. **On failure**, re-dispatch the task with the failure output as feedback, at most 2 retries; then stop and ask the user with a summary.
-6. **Deviations.** If a worker reports a deviation or the plan cannot be met, pause dependent tasks and follow {{protocol plan_drift}}; amend the plan or task list only through a confirmed gate.
+6. **Deviations.** If a worker reports a deviation or the plan cannot be met, log it, decide, and follow {{protocol plan_drift}}. No gate; log any plan change in the `## Plan changes` table.
 7. **Continue** dispatching tasks unblocked by tasks you have verified as done.
 8. You write no build code yourself unless a task is marked `delegate: inline`.
 

@@ -91,7 +91,7 @@ app starts headless without error; `requirements.txt` installs.
 Run the lead loop from the delegated build protocol above. BI specifics:
 queries come before the Python that reads them (use `depends_on`), and a chart
 that cannot be built as planned or a panel the data does not support is a
-deviation ({{protocol plan_drift}}).
+deviation: log it and follow {{protocol plan_drift}}, with no gate.
 
 **Final integration check (lead, after all tasks are done):** start the
 assembled app end to end, confirm every panel loads with its default filters,

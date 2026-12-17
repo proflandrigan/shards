@@ -54,9 +54,9 @@ event. An inaccessible external prerequisite remains blocked.
 
 Dispatch at the workstream boundary. If one child in a grouped lead brief is
 blocked, changed, removed or taken by another owner, hold the entire workstream.
-To run its remaining tickets separately, amend the plan and split the brief,
+To run its remaining tickets separately, change the plan and split the brief,
 ownership, dependencies and acceptance checks before launching a lead. Continue
-independent ready workstreams. Each ready workstream has one lead. Use PM's
+independent ready workstreams. Each ready medium or large workstream has one lead; a small one may run without a lead per PM Phase 4. Use PM's
 lead launch, scoped task lists, worker verification and revision cycle. Leads
 return evidence against each assigned key. Syn owns Jira communication.
 
@@ -69,23 +69,21 @@ nor prevents an agreed continuation. Resolve uncertain ownership before dispatch
 
 Give a returning lead its original workstream scope. If a manifest is already
 registered, continue from its verified results and ready cards without calling
-tasks_set again. Re-registering resets task state. If the original session
+tasks_set again. Re-registering keeps the state of unchanged tasks, so it is safe but not needed when nothing changed. If the original session
 state is unavailable, reconcile the recorded evidence and ownership before
 planning the remaining work. Preserve previously verified results and their
 artifacts, and record externally completed issues with their source.
 
-For a material change to the approved scope or dependencies, follow the
-amendment procedure. {{protocol plan_drift}} Syn records the proposed change
-by issue key and requests a fresh phase gate with id `syn-amend-<n>`, using
-the next unused number. The original PM plan gate cannot approve new scope.
-Wait for the user's decision on this amendment before applying changes or
-dispatching affected work. The decision is a chat reply relayed with
-gate_confirm; leads on unaffected workstreams keep running meanwhile, so do not
-hold the amendment back until they finish, and never give the user a terminal
-confirm command in advance. After approval, update the affected workstream
-specs, groups and briefs. When a started manifest must be replaced, the lead
-uses its original scope and the confirmed amendment_gate for the remaining
-cards. Preserve the prior verification evidence in the project record.
+A change to which tickets are in scope, or to a ticket's scope, dependencies
+or ownership in Jira, still needs the user's yes, because other people work
+from those tickets. Syn asks in chat, names the issue keys and the change, ends
+its turn, and applies it only after a clear yes. No gate call. Leads on
+unaffected workstreams keep running meanwhile. After a yes, update the affected
+workstream specs, groups and briefs. Changes inside a workstream that leave
+ticket scope alone follow {{protocol plan_drift}}. When a started manifest
+must be replaced, the lead uses its original scope and calls tasks_set with the
+full revised manifest for the remaining cards. Preserve the prior verification
+evidence in the project record.
 
 Update the ticket mapping after each group with validation results and artifact
 paths, keeping local implementation status separate from observed Jira status.

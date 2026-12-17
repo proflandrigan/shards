@@ -25,6 +25,7 @@ describe('delegate macro', () => {
     expect(run('{{delegate}}', 'codex').text).toContain('mcp__shards__task_dispatch');
     expect(run('{{delegate}}', 'codex').text).toContain('spawn_agent');
     expect(run('{{delegate}}', 'skills').text).toContain('inline');
+    expect(run('{{delegate}}', 'claude').text).toContain("card has a `model`");
   });
   it('accepts tasks and max_parallel', () => {
     const r = run('{{delegate tasks=x/tasks.yaml max_parallel=2}}', 'claude');

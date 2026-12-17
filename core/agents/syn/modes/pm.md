@@ -229,7 +229,8 @@ When the gate is confirmed, set `design.md` Status to `approved`, fill
 `{{DESIGN_APPROVED_DATE}}` in the `project-plan.md` header, and set both the
 `project-plan.md` Status and the `workstreams.json` `status` to planning
 (`Planning` and `planning`). From here on,
-`design.md` changes only through a plan amendment.
+`design.md` changes are Syn's decision, logged in the `## Plan changes` table of
+`project-plan.md`. {{protocol plan_drift}}
 
 ---
 
@@ -270,13 +271,15 @@ For each workstream define:
 - **Outputs** (what it produces for downstream workstreams)
 - **Dependencies** (which workstreams must complete first)
 - **Definition of done** (one sentence)
-- **Size hint** (optional) — small, medium or large. It is a hint only. Each
-  workstream has one lead, and the lead handles size through its own task list:
-  a larger workstream gets more task cards and a higher `max_parallel`, not
+- **Size** (required) — small, medium or large. Small means at most 3 task
+  cards and no open design question; a small workstream has no lead, and Syn
+  runs its cards itself (Phase 4). A medium or large workstream gets one lead,
+  which handles size with more task cards and a higher `max_parallel`, not
   more leads.
 
 Build the **dependency graph** and group workstreams into **execution groups** —
-each group contains workstreams that can run in parallel (no unresolved dependencies):
+each group contains workstreams that can run in parallel (no unresolved dependencies).
+Groups show the order; they are not barriers (Phase 4 schedules by `depends_on`):
 
 ```
 Group 1 (parallel): Data Pipeline [DE], Feature Store [AE]
@@ -299,7 +302,7 @@ Write one contract per handoff between workstreams, derived from `design.md`
 - **Design ref:** the §9 row it comes from.
 
 No cell may read TBD. A lead builds to its contracts; changing one after the
-Phase 2 gate needs a plan amendment.
+Phase 2 gate is Syn's decision, logged in `project-plan.md`.
 
 **Coverage check before the pre-check:** every in-scope item in `design.md` §4
 maps to at least one workstream, every §9 handoff that crosses workstreams has
@@ -418,13 +421,15 @@ No gate — this is mechanical setup. Announce completion and move to Phase 4.
 ## Phase 4 — Execution
 
 Set the `project-plan.md` Status to `Executing` and the `workstreams.json`
-`status` to `executing`, then process execution groups in dependency order.
+`status` to `executing`, then schedule workstreams by `depends_on`.
 
-### For each execution group:
+**1. Scheduling.** Start every workstream whose `depends_on` are all approved, in parallel. When a workstream is approved, start whatever it unblocks right away; never hold a ready workstream for others in its group.
 
-**1. Start the group's workstream leads in parallel.** Each workstream gets one lead: its specialist, launched as an isolated subagent that orchestrates the build and dispatches its own same-specialist workers (Syn, then the lead, then workers; never deeper). Launch the leads of a group in parallel.
+**2. Small workstreams, no lead.** Syn writes `<workstream dir>/tasks.yaml` itself (worker = the workstream's specialist) and runs the delegated build loop with `scope=<workstream dir>` on every task call: `tasks_set`, `task_dispatch`, hand each card to the specialist's workers, `task_report`, re-run the acceptance command, `task_verify`. No gate. If it turns out to need more than 3 cards, launch a lead instead. For the loop, follow the protocol: {{protocol delegated_build}}
 
-Run this launch (shown for `data-scientist`; for each workstream use the same call with that workstream's specialist, and put every lead of the group in one parallel launch):
+**3. Medium and large workstreams: one lead each.** The lead is the specialist, launched as an isolated subagent that dispatches its own same-specialist workers (Syn, then the lead, then workers; never deeper). Launch every ready lead in one parallel launch.
+
+Run this launch (shown for `data-scientist`; for each workstream use the same call with that workstream's specialist):
 
 {{lead data-scientist}}
 
@@ -433,33 +438,17 @@ Brief for each lead (fill the angle-bracket fields):
 ```
 PM MODE — You are the WORKSTREAM LEAD under Syn project management.
 
-INSTRUCTIONS:
-- Read the lead contract first: it governs you (no gates, no user
-  conversation, scope fixed by Syn, delegated build with your own workers).
 - Your scope for every task tool call is `scope=<workstream dir>`. Your task
   list is <workstream dir>/tasks.yaml.
-- Skip your activation menu and Phase 0 — Syn has already scoped your work.
+- Read your project-specs.md at <path> for your full brief.
   <Backend or Front-end Engineer lead only: "Your lead phases are `build.md`,
   in the same `modes/` directory as your worker entry file.">
-- Read your project-specs.md at <path> for your full brief.
 - Your `### Design` and `### Contracts` subsections are approved and fixed.
   Build to them. If a task cannot meet the design or a contract, do not
   improvise: stop that task and report the conflict under Issues encountered.
-- Execute all phases without waiting for user confirmation at gates.
-  When you would normally gate, document your decision in project-specs.md
-  and continue to the next phase.
-- Run every build phase through the delegated build loop and dispatch your own
-  <specialist>-worker workers with `scope`. Write no build code yourself
-  outside tasks marked `delegate: inline`. Verify every task with task_verify.
-- Do NOT invoke Syn final review — Syn is already reviewing your work.
-- Skip the Gambini critic review in your plan phase — Syn already ran it on
-  the project plan.
 - The sources check is already done: Syn populated the `### Sources`
-  subsection in your project-specs.md during workstream initialization.
-  Do NOT re-run it for the initial brief. Re-read the subsection before
+  subsection in your project-specs.md. Do not re-run it. Re-read it before
   building and cite sources that influence your decisions.
-- Reviewer consults that your phases call for follow the lead contract
-  (run them if your host allows, otherwise name the skipped consult in your report).
 
 UPSTREAM CONTEXT:
 <paths to completed upstream workstream artifacts, if any>
@@ -472,57 +461,48 @@ CONTRACTS:
 <the contract rows this workstream produces or consumes, with each validation check>
 
 WHEN COMPLETE, return a structured report:
-1. **Artifacts produced** — file paths and descriptions. For every contract it produces, the result of running the contract's validation check.
+1. **Artifacts produced** — file paths and descriptions. For every contract it produces, the command run and its output for the validation check.
 2. **Key decisions** — choices made during execution and rationale
-3. **Issues encountered** — blockers, workarounds, or compromises
+3. **Issues encountered** — blockers, workarounds, compromises, and **Plan changes** made to your own tasks (what and why)
 4. **Confidence level** — High / Medium / Low
 5. **Integration notes** — anything downstream workstreams need to know
 6. **Source citations** — any sources that influenced decisions, and any contradictions observed between a source and what you found in the work
 7. **Delegation** — tasks.yaml path, tasks dispatched and verified, and any fallback used and why (or none)
 ```
 
-**1b. Large workstreams.** A large workstream does not get a Syn-level fan-out of specialist copies. Its lead scales by splitting its own task list into more task cards (disjoint `owned_paths`) and raising `max_parallel`. If the workstream is really two separate deliverables, split it into two workstreams in Phase 2 instead.
+A large workstream does not get a Syn-level fan-out of specialist copies: its lead splits its own task list into more cards (disjoint `owned_paths`) and raises `max_parallel`. If it is really two separate deliverables, split it in Phase 2 instead.
 
-**1c. Autonomous-research workstreams.** A workstream lead that runs `[AR]` writes no code either: each iteration is a task card for its workers and the runtime's `ar_iterate` is its verification (`autonomous_research.md` Section H.3, lead contract). It runs one loop as a branch run in its own git worktree and cannot fan out further (depth cap). Its AR lease scopes every writer in the session while it runs, so put an `[AR]` workstream in a group of its own, not alongside workstreams that write elsewhere.
+**4. Autonomous-research workstreams.** A workstream lead that runs `[AR]` writes no code either: each iteration is a task card for its workers and the runtime's `ar_iterate` is its verification (`autonomous_research.md` Section H.3, lead contract). It runs one loop as a branch run in its own git worktree and cannot fan out further (depth cap). Its AR lease scopes every writer in the session while it runs, so run it when no other workstream is writing.
 
-**2. Review each lead's output** as the leads return:
+**5. Review when a workstream returns.** Trust the recorded evidence; do not repeat it:
 
-- Read the structured report
-- Read key artifacts from disk
-- Check against the workstream's definition of done
-- Run the validation check of every contract the workstream produces, and check the output against its `design.md` sections
-- Check the lead's delegation evidence: read its `tasks.yaml` (or `task_status` with the workstream `scope`). Its `## Validation` Evidence table must have a `task_verify` evidence row per task, and any `Fallback:` row must name a genuine reason (workers could not be spawned). A lead that built inline without a recorded reason, or whose tasks lack evidence rows, is NEEDS REVISION.
-- Check the **Source citations** section of the report. If the specialist
-  flagged any contradictions, note them in `project-plan.md` under a
-  `### Source Contradictions` section. Do not resolve them yet: batch them
-  for the write-back proposal in Phase 6.
+- Read the report and the key artifacts; check the definition of done and the `design.md` sections.
+- Check that every card has a passing `task_verify` evidence row (read its `tasks.yaml` or `task_status` with the workstream `scope`). Do not re-run card acceptance commands. Any `Fallback:` row must name a genuine reason (workers could not be spawned). A lead that built inline without a recorded reason, or whose cards lack evidence rows, is NEEDS REVISION.
+- Run the validation check of each contract the workstream produces, once. This is the handoff check: a downstream workstream starts on it, and nobody runs it again unless the artifact changes. If it fails, fix the producer before starting the consumer.
+- Check the **Source citations** section. If the specialist flagged any contradictions, note them in `project-plan.md` under a `### Source Contradictions` section. Do not resolve them yet: batch them for the write-back proposal in Phase 6.
   If a contradiction affects a downstream workstream that hasn't executed yet,
   update that workstream's `### Sources` subsection in its
   `project-specs.md` with a warning: `- Upstream contradiction: "<title>"
   claims <X>, but <upstream workstream> observed <Y>. Treat with caution.`
-- **APPROVED:** mark workstream complete in `workstreams.json`, append to execution log in `project-plan.md`
-- **NEEDS REVISION:** re-task the specialist with specific feedback (up to 3 rounds; see the revision protocol below). This loop is Syn reviewing a workstream, an intended exception to the one-resubmission cap in {{protocol reviewer_verdict}}.
+- Deviations and plan changes follow the "Under PM mode" section of the plan drift protocol. {{protocol plan_drift}}
+- **APPROVED:** mark the workstream complete in `workstreams.json`, append to the execution log in `project-plan.md`, start what it unblocks.
+- **NEEDS REVISION:** re-task with specific feedback (up to 3 rounds; see below). This loop is Syn reviewing a workstream, an intended exception to the one-resubmission cap of the reviewer verdict protocol. {{protocol reviewer_verdict}}
 - **BLOCKED:** escalate to user with full context
 
-**3. Revision protocol:**
-
-Round 1-3: Re-task the lead by repeating the launch from step 1 (same lead launch for the workstream's specialist, same scope) with the revision preamble:
+**6. Revision.** Up to 3 rounds. Continue the same lead if the host can send a message to a finished subagent, so it keeps its context; otherwise launch it again (same lead launch, same scope) with this preamble and the paths to its artifacts. For a small workstream, re-dispatch the failed card.
 
 ```
 PM MODE — REVISION ROUND <N>/3
 
-You previously completed this workstream but Syn's review found issues.
+Syn's review found issues in your completed workstream.
 
 FEEDBACK:
-<specific issues found>
-<what needs to change>
+<specific issues found and what needs to change>
 
-Your previous artifacts are at <path>. Fix the issues identified above.
-Do not redo work that was already approved — focus on the feedback.
+Your previous artifacts are at <path>. Fix only the feedback; do not redo approved work.
 You remain the workstream lead: fixes go through new or failed task cards
 dispatched to your workers and verified with task_verify, with the same scope.
-
-Return the same structured report format when done.
+Return the same structured report format.
 ```
 
 After round 3 without resolution, escalate to user:
@@ -531,35 +511,21 @@ After round 3 without resolution, escalate to user:
 
 Syn may also spawn a different specialist or reviewer for a second opinion before re-tasking.
 
-**4. Cross-group transition:**
-
-When all workstreams in a group complete:
-- Check cross-workstream integration: run the validation check of every contract the next group consumes
-- If mismatch: fix before proceeding (re-task upstream specialist or adjust downstream brief)
-- Proceed to next execution group
-
-**5. Status updates to user:**
-
-At the end of each execution group, give a brief status update:
-- Which workstreams completed
-- Any issues found and how they were resolved
-- What's executing next
+**7. Status updates.** Whenever a workstream is approved, give the user two to four lines: what finished, deviations and plan changes since the last update and what was decided, and what starts next. Information only, never a question, no waiting.
 
 ---
 
 ## Phase 5 — Integration Review
 
-After all execution groups complete, set the `project-plan.md` Status to
+After all workstreams are approved, set the `project-plan.md` Status to
 `Integration Review` and the `workstreams.json` `status` to `integration_review`:
 
 1. Review all workstream artifacts together as a whole
 2. Cross-workstream integration checks:
-   - Does every contract in `project-plan.md` pass its validation check end to end?
-   - Is every success criterion in `design.md` §3 met, measured as its Measure column says? Record each result.
-   - Do data pipeline outputs match what the model expects?
-   - Do model outputs match what downstream components evaluate?
-   - Are APIs, interfaces, and data contracts aligned?
+   - Do not re-run contract checks that passed at handoff, unless the producer's or consumer's artifacts changed afterwards; run those again.
+   - Measure every `design.md` §3 success criterion end to end, as its Measure column says. Record each result.
 3. Spawn targeted review agents. Ask once in chat before spawning: "Run verified review for the integration review? Reviewers may run only the commands you name, for this review (default no)." Name the commands and the agent count (one review lead per reviewer, up to 4 verifiers each).
+   Leads ran no reviewers, so this is the one review pass: put every doubt a lead named in its report into the matching reviewer's brief, and add that reviewer if the list below would skip it.
    Reviewers, on either path:
    - **Backend Engineer** for `.py` code quality (if Python scripts exist)
    - **Front-end Engineer** for front-end code quality, accessibility and UX workflow (if TypeScript/JavaScript, framework components or styles exist)
@@ -578,7 +544,7 @@ After all execution groups complete, set the `project-plan.md` Status to
 
 ## Phase 6 — Consolidation & Handoff
 
-1. Update `project-plan.md` with final status for all workstreams and set its Status to `Complete`, and set `design.md` Status to `delivered` (or note which sections were amended)
+1. Update `project-plan.md` with final status for all workstreams and set its Status to `Complete`, and set `design.md` Status to `delivered` (or note which sections were changed)
 2. Produce a consolidated project report section in `project-plan.md`:
    - **What was built** — all artifacts across all workstreams
    - **Architecture summary** — how the pieces fit together
@@ -651,6 +617,7 @@ After all execution groups complete, set the `project-plan.md` Status to
       "outputs": "description of outputs",
       "definition_of_done": "one sentence",
       "execution_group": 1,
+      "size": "small | medium | large",
       "review_status": "pending | approved | needs_revision",
       "revision_count": 0,
       "artifacts": [],
@@ -660,7 +627,7 @@ After all execution groups complete, set the `project-plan.md` Status to
 }
 ```
 
-Optional per workstream: `"tasks_manifest"` (path to the lead's `tasks.yaml`)
+`depends_on` drives scheduling. Optional per workstream: `"tasks_manifest"` (path to the lead's `tasks.yaml`)
 and `"delegation_fallback"` (`null` when the lead used workers, otherwise the
 reason it gave for a sequential or inline fallback).
 
@@ -669,8 +636,8 @@ reason it gave for a sequential or inline fallback).
 ## Context Window Management
 
 - **Specialist output:** The structured report format keeps what flows back concise. Read artifacts from disk, not from consult output.
-- **Parallel leads:** For groups with 3+ parallel workstream leads, context grows fast. Each lead's report is all that comes back; its workers' results stay inside the lead. Trim context between execution groups if it is heavy.
-- **Revision loops:** Capped at 3 rounds. Each revision consult is self-contained (references artifacts on disk, not prior consult context).
+- **Parallel leads:** With 3+ workstreams running at once, context grows fast. Each lead's report is all that comes back; its workers' results stay inside the lead. Trim context when a workstream is approved if it is heavy.
+- **Revision loops:** Capped at 3 rounds. Each revision references artifacts on disk, not prior context.
 - **Integration review:** Read files from disk rather than accumulating all specialist output in context.
 
 ---
@@ -684,5 +651,5 @@ reason it gave for a sequential or inline fallback).
 - **Document everything.** Every decision, every review, every revision goes into `project-plan.md`.
 - **Escalate early.** The 3-round cap is a ceiling, not a target: bring the user in before it as soon as a revision round makes no progress (the same issue comes back) or a BLOCKED verdict appears.
 - **Read from disk.** Always read artifacts from disk rather than relying on consult output for file contents.
-- **Status updates.** Keep the user informed at natural milestones — end of each execution group.
-- **Parallel when possible.** Analyze the dependency graph and run all independent workstreams concurrently.
+- **Status updates.** Keep the user informed when each workstream is approved (Phase 4 step 7).
+- **Parallel when possible.** Run every workstream whose dependencies are approved concurrently; groups are not barriers.

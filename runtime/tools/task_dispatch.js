@@ -22,7 +22,7 @@ function dispatchProblems(ids, tasks, byId) {
 
 module.exports = defineTool({
   name: 'task_dispatch',
-  description: 'Dispatch ready tasks. Each id must be pending (or failed with attempts < 3, for a retry; the card then carries `feedback`), have all depends_on done, and not be paused; otherwise the whole call is refused and nothing is dispatched. Opens a lease on each non-inline task\'s owned_paths and returns one task card per id. Hand each card to a worker subagent (card.entry_file says what the worker reads first); the worker returns task-result JSON; pass it to task_report. Inline cards (inline:true) are done by you directly and hold no lease. Workstream leads under PM mode: pass the same `scope` you gave tasks_set (given by the lead contract); omit otherwise.',
+  description: 'Dispatch ready tasks. Each id must be pending (or failed with attempts < 3, for a retry; the card then carries `feedback`), have all depends_on done, and not be paused; otherwise the whole call is refused and nothing is dispatched. Opens a lease on each non-inline task\'s owned_paths and returns one task card per id. Hand each card to a worker subagent (card.entry_file says what the worker reads first); the worker returns task-result JSON; pass it to task_report. Inline cards (inline:true) are done by you directly and hold no lease. When the user has mapped the tier of a card under `tiers`, a first-attempt card carries `tier` and `model`; start the worker on that model if your host allows it (a retry card carries `tier` only). Workstream leads under PM mode: pass the same `scope` you gave tasks_set (given by the lead contract); omit otherwise.',
   inputSchema: {
     type: 'object',
     additionalProperties: false,
@@ -84,17 +84,23 @@ module.exports = defineTool({
     const mirror = T.mirrorTasksMd(ctx, { ...next, manifest: st0.manifest, path: st0.path }, scope);
     const cards = args.ids.map((id) => {
       const t = byId.get(id);
+      const inline = t.delegate === 'inline';
+      const prior = ((st0.tasks[id] && st0.tasks[id].attempts) || 0);
+      const model = inline ? null : T.modelFor(ctx, t);
+      const tierKeys = model ? { tier: t.tier || 'standard', ...(prior === 0 ? { model } : {}) } : {};
       return {
         id, goal: t.goal, plan_ref: t.plan_ref, inputs: t.inputs, owned_paths: t.owned_paths, acceptance: t.acceptance,
         ...(t.ar ? { ar: t.ar } : {}),
-        worker: t.worker, size: t.size, feedback: (st0.tasks[id] && st0.tasks[id].feedback) || null, lease_id: leaseIds[id], inline: t.delegate === 'inline',
+        worker: t.worker, size: t.size, feedback: (st0.tasks[id] && st0.tasks[id].feedback) || null, lease_id: leaseIds[id], inline,
         entry_file: `Entry worker: read agents/${t.worker}/modes/worker.md first`,
+        ...tierKeys,
       };
     });
     const text = [
       `Dispatched ${cards.length} task(s): ${args.ids.join(', ')}.`,
       'Hand each card to a worker subagent (inline cards: do the work yourself). The worker returns task-result JSON; call task_report({id, result}) with it.',
       mirror.mirrored ? `TASKS.md updated (${mirror.path}).` : mirror.note,
+      cards.some((c) => c.model) ? 'Cards with a "model": start that worker on it if your host\'s subagent call takes a model, otherwise ignore it.' : undefined,
       '', JSON.stringify({ cards }, null, 2),
     ].filter((x) => x !== undefined).join('\n');
     return { text };
