@@ -7,6 +7,8 @@ const path = require('path');
 
 const USAGE = 'Usage: node scripts/session-timing.js <session.jsonl> [<session2.jsonl> ...] [--json]';
 const NOT_HUMAN_PREFIXES = ['<task-notification', '<system-reminder', '<command-', '<local-command'];
+// Tools whose call-to-result time is the human answering, not work: questions, plan approval and the gate prompts/forms.
+const WAIT_TOOLS = new Set(['AskUserQuestion', 'ExitPlanMode', 'gate_request', 'gate_advance']);
 
 function readLines(file) {
   const out = [];
@@ -49,6 +51,7 @@ function isHumanTurn(obj) {
     if (bs.some((b) => b.type === 'tool_result')) return false;
     const t = bs.find((b) => b.type === 'text');
     if (t) text = typeof t.text === 'string' ? t.text : '';
+    else if (bs.some((b) => b.type === 'image' || b.type === 'document')) text = '';
   }
   if (text === null) return false;
   const lead = text.trimStart();
@@ -61,6 +64,25 @@ function mergeIntervals(iv) {
   for (const [a, b] of s) {
     if (out.length && a <= out[out.length - 1][1]) out[out.length - 1][1] = Math.max(out[out.length - 1][1], b);
     else out.push([a, b]);
+  }
+  return out;
+}
+
+// [first, last] timestamp of a list of lines. A loop, not Math.min(...): spreading a long transcript overflows the stack.
+function span(lines) {
+  let lo = Infinity; let hi = -Infinity;
+  for (const { ms } of lines) { if (ms < lo) lo = ms; if (ms > hi) hi = ms; }
+  return [lo, hi];
+}
+
+// Time between a WAIT_TOOLS call in the main transcript and its result.
+function promptWaits(lines) {
+  const open = new Map(); const out = [];
+  for (const { ms, obj } of lines) {
+    for (const b of blocks(obj)) {
+      if (b.type === 'tool_use' && b.id && WAIT_TOOLS.has(lastSeg(b.name))) open.set(b.id, ms);
+      else if (b.type === 'tool_result' && open.has(b.tool_use_id)) { out.push([open.get(b.tool_use_id), ms]); open.delete(b.tool_use_id); }
+    }
   }
   return out;
 }
@@ -93,28 +115,27 @@ const lastSeg = (n) => String(n || '').split('__').pop();
 const min1 = (ms) => Math.round((ms / 60000) * 10) / 10;
 
 function analyze(file) {
-  const main = readLines(file);
+  const main = readLines(file).sort((a, b) => a.ms - b.ms);
   const subDir = file.replace(/\.jsonl$/, '') + path.sep + 'subagents';
   const subs = listJsonl(subDir).map(readLines).filter((l) => l.length);
 
   const all = main.concat(...subs);
-  const stamps = all.map((l) => l.ms);
-  const wall = stamps.length ? Math.max(...stamps) - Math.min(...stamps) : 0;
+  const [first, last] = span(all);
+  const wall = all.length ? last - first : 0;
 
-  const intervals = subs.map((l) => {
-    const t = l.map((x) => x.ms);
-    return [Math.min(...t), Math.max(...t)];
-  });
+  const intervals = subs.map(span);
   const merged = mergeIntervals(intervals);
 
-  let waiting = 0; let humanTurns = 0; let prev = null;
+  const waits = promptWaits(main); let humanTurns = 0; let prev = null;
   for (const { ms, obj } of main) {
     if (isHumanTurn(obj)) {
       humanTurns += 1;
-      if (humanTurns > 1 && prev !== null && ms > prev) waiting += (ms - prev) - overlap(prev, ms, merged);
+      if (humanTurns > 1 && prev !== null && ms > prev) waits.push([prev, ms]);
     }
     prev = ms;
   }
+  let waiting = 0;
+  for (const [a, b] of mergeIntervals(waits)) waiting += (b - a) - overlap(a, b, merged);
 
   const byModel = {};
   for (const l of subs) { const m = firstModel(l); byModel[m] = (byModel[m] || 0) + 1; }

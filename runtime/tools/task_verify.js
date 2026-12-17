@@ -75,11 +75,17 @@ module.exports = defineTool({
     const escalate = !ar && !args.pass && retriesUsed >= 2;
     const status = ar || args.pass ? 'done' : (escalate ? 'blocked' : 'failed');
     const arNote = ar ? `AR ${ar.metric_outcome.toUpperCase()}: ${ar.result}${ar.iteration ? ` (iteration ${ar.iteration})` : ''}` : null;
-    const file = T.appendEvidence(ctx, st0, {
-      check: `${args.id}: ${t.goal}${args.check ? ` [${args.check}]` : ` [${t.acceptance.command}]`}`,
-      expected: args.expected, observed: args.observed, pass: ar ? ar.result === 'kept' : args.pass, notes: [arNote, args.notes].filter(Boolean).join('; '),
-    });
+    let file;
     const next = await ctx.state.update(T.stateNameFor(scope), (cur) => {
+      // Re-check under the state lock: a concurrent tasks_set may have reset this task since s0 was read.
+      const s = cur.tasks[args.id];
+      if (!s || s.status !== 'reported' || s.lease_id !== s0.lease_id || (s.attempts || 0) !== attempts) {
+        throw new Error(`task_verify: task ${args.id} is ${s ? s.status : 'missing'} (it changed concurrently); nothing was recorded.`);
+      }
+      file = T.appendEvidence(ctx, st0, {
+        check: `${args.id}: ${t.goal}${args.check ? ` [${args.check}]` : ` [${t.acceptance.command}]`}`,
+        expected: args.expected, observed: args.observed, pass: ar ? ar.result === 'kept' : args.pass, notes: [arNote, args.notes].filter(Boolean).join('; '),
+      });
       const patch = { status, updated_at: new Date().toISOString() };
       if (ar) { patch.feedback = null; patch.escalated = false; patch.ar_outcome = ar; } else if (args.pass) { patch.feedback = null; patch.escalated = false; } else { patch.feedback = args.observed; if (escalate) patch.escalated = true; }
       cur.tasks[args.id] = { ...cur.tasks[args.id], ...patch };

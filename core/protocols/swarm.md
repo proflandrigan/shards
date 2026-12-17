@@ -5,7 +5,7 @@ decompose the work into bounded, independently verifiable slices and run them
 as multiple same-type subagents in parallel, then merge the results. It applies
 when Syn orchestrates in Free Form or general routing. In PM Mode it does not:
 a large workstream scales inside its lead's own task list (more task cards,
-a higher `max_parallel`; `modes/pm.md` 1b), and a workstream that is really two
+a higher `max_parallel`; `modes/pm.md` Phase 4 item 3), and a workstream that is really two
 deliverables is split into two workstreams in PM Phase 2. It is the default,
 not an opt-in mode. Syn is never limited to one instance of an agent
 per project.

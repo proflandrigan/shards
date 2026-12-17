@@ -187,6 +187,11 @@ describe('task_dispatch tiers', () => {
     expect(c).not.toHaveProperty('model');
     expect(text(r)).not.toContain('Cards with a "model"');
   });
+  it('uses the model mapped to the tier on the card', async () => {
+    await setup(task('a', { tier: 'large' }));
+    const [c] = cards(await call('task_dispatch', { ids: ['a'] }, tcfg({ standard: 'model-std', large: 'model-lg' })));
+    expect(c).toMatchObject({ tier: 'large', model: 'model-lg' });
+  });
   it('omits the model on a retry but keeps the tier', async () => {
     await setup(task('a'));
     await call('task_dispatch', { ids: ['a'] }, tcfg({ standard: 'model-std' }));

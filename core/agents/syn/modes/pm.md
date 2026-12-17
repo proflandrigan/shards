@@ -14,7 +14,7 @@ narrower request: a plan-only request ends with the plan and dispatches nothing.
 
 **1. Read the scope.** {{protocol jira_issue}}
 
-For an epic, also list its direct children with the binding's `tasks.list`:
+For an epic, also list its direct children on the epic's own site with the binding's `tasks.list`:
 follow pagination until exhausted, verify membership, and do not treat linked
 issues as children. If a page fails, record partial coverage and resume the
 listing before presenting a complete plan. If there are no visible children,
@@ -34,15 +34,19 @@ it, resume that project (item 5) instead of starting another.
   Phases 0 to 2 become one planning step with one approval:
   1. Do Phase 0 Step 1 (look before asking). Ask only what the issues and the
      repository leave open and the plan depends on, all in one message.
-  2. Write `design.md` with §1, §3, §4, §8 and §9 from the issues, citing keys;
-     mark the other sections `N/A — covered by <key>`. Write `project-plan.md`
-     and `workstreams.json` as Phase 2 describes. A single issue is usually one
-     workstream.
+  2. Pick the project name (snake_case, never a reserved name) and create the
+     directory and its three files as Phase 0 Step 4 describes. Write
+     `design.md` with §1, §3, §4, §8 and §9 from the issues, citing keys, and §6
+     from what you found; mark the other sections `N/A — covered by <key>` and
+     the design review verdict `N/A — Jira short path`. Then fill in
+     `project-plan.md` and `workstreams.json` as Phase 2 describes. A single
+     issue is usually one workstream.
   3. Skip the approaches, the specialist pre-checks, the design review, the
      critic review and the Phase 0 and Phase 1 gates.
   4. Present the plan at the Phase 2 gate. Put the Phase 5 verified-review
      question in the same message, so nothing stops the run later. When the gate
-     is confirmed, set the `design.md` Status to `approved`.
+     is confirmed, set the `design.md` Status to `approved` and fill
+     `{{DESIGN_APPROVED_DATE}}` in `project-plan.md`.
 - **Full path**, when the goal or criteria are unclear or a design choice is
   open. Run Phases 0 to 2 as written. An issue field can answer a Phase 0
   coverage item, with its key as the source; ask only about what is left. The
@@ -58,7 +62,8 @@ Include done, blocked and externally owned issues so coverage is visible. Issues
 can share a workstream if each one's checks stay individually verifiable. Each
 workstream owns its deliverables alone. Copy the issue references and checks
 into each `project-specs.md` and lead brief. List proposed missing tickets in
-the plan for backlog refinement.
+the plan for backlog refinement. On either path, the Phase 2 gate summary also
+shows this table, the blocked or unresolved issues and any proposed tickets.
 
 **4. Run and reconcile.** Before starting a workstream, refresh its issues,
 owners and blockers.
@@ -88,7 +93,9 @@ and inspect each workstream's `project-specs.md`, evidence and scoped
 returning lead its original scope; if its manifest is registered, continue from
 the verified results without calling `tasks_set` again. If the session state is
 gone, reconcile the recorded evidence and ownership before planning what
-remains. An in-progress Jira status alone does not prove a lead is running.
+remains: keep verified results, and record externally completed issues with
+their source. An in-progress Jira status alone does not prove a lead is running;
+settle unclear ownership with the user before dispatching.
 
 **6. Close.** In Phase 5, check every included issue's acceptance criteria and,
 for an epic, its overall outcome. A finished lead alone does not satisfy an
@@ -523,7 +530,7 @@ Set the `project-plan.md` Status to `Executing` and the `workstreams.json`
 
 **1. Scheduling.** Start every workstream whose `depends_on` are all approved, in parallel. When a workstream is approved, start whatever it unblocks right away; never hold a ready workstream for others in its group.
 
-**2. Small workstreams, no lead.** Syn writes `<workstream dir>/tasks.yaml` itself (worker = the workstream's specialist) and runs the delegated build loop with `scope=<workstream dir>` on every task call: `tasks_set`, `task_dispatch`, hand each card to the specialist's workers, `task_report`, re-run the acceptance command, `task_verify`. No gate. If it turns out to need more than 3 cards, launch a lead instead. {{protocol delegated_build}}
+**2. Small workstreams, no lead.** Syn writes `<workstream dir>/tasks.yaml` itself (worker = the workstream's specialist) and runs the delegated build loop with `scope=<workstream dir>` on every task call: `tasks_set`, `task_dispatch`, hand each card to the specialist's workers, `task_report`, re-run the acceptance command, `task_verify`. Plan and verify the cards as Steps 1 to 3 of the specialist's lead entry say (`agents/<specialist>/modes/lead.md`, or `agents/backend-engineer/modes/build.md` and `agents/frontend-engineer/modes/build.md` for those two): its component specifications, placement and specialist rules apply with you in the lead's place. No gate. If it turns out to need more than 3 cards, launch a lead instead. {{protocol delegated_build}}
 
 **3. Medium and large workstreams: one lead each.** The lead is the specialist, launched as an isolated subagent that dispatches its own same-specialist workers (Syn, then the lead, then workers; never deeper). Launch every ready lead in one parallel launch.
 
@@ -574,7 +581,7 @@ A large workstream does not get a Syn-level fan-out of specialist copies: its le
 
 **5. Review when a workstream returns.** Trust the recorded evidence; do not repeat it:
 
-- Read the report and the key artifacts; check the definition of done and the `design.md` sections.
+- Read the report (a small workstream has none: use your own evidence rows) and the key artifacts; check the definition of done and the `design.md` sections.
 - Check that every card has a passing `task_verify` evidence row (read its `tasks.yaml` or `task_status` with the workstream `scope`). Do not re-run card acceptance commands. Any `Fallback:` row must name a genuine reason (workers could not be spawned). A lead that built inline without a recorded reason, or whose cards lack evidence rows, is NEEDS REVISION.
 - Run the validation check of each contract the workstream produces, once. This is the handoff check: a downstream workstream starts on it, and nobody runs it again unless the artifact changes. If it fails, fix the producer before starting the consumer.
 - Check the **Source citations** section. If the specialist flagged any contradictions, note them in `project-plan.md` under a `### Source Contradictions` section. Do not resolve them yet: batch them for the write-back proposal in Phase 6.

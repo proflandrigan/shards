@@ -11,7 +11,7 @@ function dispatchProblems(ids, tasks, byId) {
     if (!t) { problems.push(`${id}: unknown task`); continue; }
     const s = tasks[id];
     if (!s) { problems.push(`${id}: unknown task`); continue; }
-    if (s.paused_reason || s.status === 'paused') problems.push(`${id}: paused (${s.paused_reason || 'no reason recorded'})`);
+    if (s.paused_reason || s.status === 'paused') problems.push(`${id}: paused (${s.paused_reason || 'no reason recorded'}); call tasks_set with the current manifest to clear the pause`);
     else if (s.status === 'failed' && (s.attempts || 0) >= T.MAX_ATTEMPTS) problems.push(`${id}: failed after ${s.attempts} attempts (2 retries used); escalate to the user instead of re-dispatching`);
     else if (s.status !== 'pending' && s.status !== 'failed') problems.push(`${id}: status is ${s.status}, only pending or failed tasks can be dispatched`);
     const unmet = (t.depends_on || []).filter((d) => !tasks[d] || !T.SATISFIED.includes(tasks[d].status));
@@ -70,6 +70,8 @@ module.exports = defineTool({
       next = await ctx.state.update(T.stateNameFor(scope), (cur) => {
         // Re-check under the state lock: a concurrent dispatch may have taken these ids since st0 was read.
         const late = dispatchProblems(args.ids, cur.tasks, byId);
+        const curCards = new Map(cur.manifest.tasks.map((t) => [t.id, JSON.stringify(t)]));
+        for (const id of args.ids) if (curCards.get(id) !== JSON.stringify(byId.get(id))) late.push(`${id}: its card was changed by tasks_set`);
         if (late.length) throw new Error(`task_dispatch refused; nothing was dispatched (state changed concurrently):\n${late.map((p) => `  - ${p}`).join('\n')}`);
         for (const id of args.ids) {
           const s = cur.tasks[id];

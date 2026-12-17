@@ -92,6 +92,28 @@ describe('session-timing', () => {
     expect(r.waiting_on_user_minutes).toBe(5 - 4); // previous line at minute 4
   });
 
+  it('counts questions and gate prompts as waiting, minus subagent time, without double counting', () => {
+    const f = session(tmp(), [
+      user(0, 'hi'),
+      asst(1, [use('q', 'AskUserQuestion', {}), use('b', 'Bash', {})]), user(5, [result('b')]), user(11, [result('q')]),
+      asst(12, [use('g', 'mcp__x__gate_advance', { id: 'p1' })]), user(15, 'typed while open'), user(16, [result('g')]),
+    ], { 'a.jsonl': [asst(2, 'w'), asst(4, 'w')] });
+    const r = analyze(f);
+    expect(r.waiting_on_user_minutes).toBe(8 + 4);
+    expect(r.working_minutes).toBe(16 - 12);
+  });
+
+  it('handles out-of-order lines and image-only replies', () => {
+    const image = [{ type: 'image', source: {} }];
+    expect(analyze(session(tmp(), [user(3, image), user(0, 'hi'), asst(1, 'ok')]))).toMatchObject({ human_turns: 2, waiting_on_user_minutes: 2 });
+  });
+
+  it('does not overflow the stack on a long transcript', () => {
+    const line = JSON.stringify(asst(1, 'x'));
+    const f = session(tmp(), [user(0, 'hi'), ...Array(200000).fill(line)]);
+    expect(analyze(f).wall_minutes).toBe(1);
+  });
+
   it('CLI prints JSON and exits 2 without args or on a missing file', () => {
     const f = session(tmp(), [user(0, 'hi'), user(2, 'again')]);
     const out = JSON.parse(execFileSync('node', [SCRIPT, f, '--json'], { encoding: 'utf8' }));

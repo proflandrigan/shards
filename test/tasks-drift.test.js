@@ -129,6 +129,53 @@ describe('tasks_set and live workers', () => {
   });
 });
 
+describe('tasks_set edge cases', () => {
+  it('refuses when a done dependency of a live task changed', async () => {
+    await call('tasks_set', { manifest: manifest(task('a'), task('b', { depends_on: ['a'] })) });
+    await finish('a');
+    await call('task_dispatch', { ids: ['b'] });
+    const r = await call('tasks_set', { manifest: manifest(task('a', { goal: 'changed' }), task('b', { depends_on: ['a'] })) });
+    expect(text(r)).toMatch(/tasks_set refused: b still has a worker running/);
+    expect(st().tasks.a.status).toBe('done');
+  });
+  it('protects a live inline task, which holds no lease', async () => {
+    await call('tasks_set', { manifest: manifest(task('a', { delegate: 'inline' })) });
+    await call('task_dispatch', { ids: ['a'] });
+    const r = await call('tasks_set', { manifest: manifest(task('a', { delegate: 'inline', goal: 'changed' })) });
+    expect(text(r)).toMatch(/tasks_set refused/);
+  });
+  it('resets a reported task whose dependency changed and keeps the deviation log', async () => {
+    await call('tasks_set', { manifest: manifest(task('a'), task('b', { depends_on: ['a'] })) });
+    await finish('a');
+    await report('b', { deviations: ['schema differs'] });
+    await call('tasks_set', { manifest: manifest(task('a', { goal: 'changed' }), task('b', { depends_on: ['a'] })) });
+    expect(st().tasks.b).toMatchObject({ status: 'pending', attempts: 0, result: null });
+    expect(st().deviations).toHaveLength(1);
+  });
+  // Runs `between` after the tool has read the state but before it takes the state lock.
+  const interleave = (between) => {
+    const update = state.update.bind(state);
+    state.update = async (...a) => { state.update = update; await between(); return update(...a); };
+  };
+  it('a verify that loses a race with tasks_set records nothing', async () => {
+    await call('tasks_set', { manifest: manifest(task('a')) });
+    await report('a');
+    interleave(() => call('tasks_set', { manifest: manifest(task('a', { goal: 'changed' })) }));
+    const r = await verify('a');
+    expect(text(r)).toMatch(/changed concurrently\); nothing was recorded/);
+    expect(st().tasks.a.status).toBe('pending');
+    expect(fs.existsSync(path.join(root, 'shards/p/project-specs.md'))).toBe(false);
+  });
+  it('a dispatch that loses a race with tasks_set hands out no stale card', async () => {
+    const m = (goal) => manifest(task('a', { delegate: 'inline', goal }));
+    await call('tasks_set', { manifest: m('old') });
+    interleave(() => call('tasks_set', { manifest: m('new') }));
+    const r = await call('task_dispatch', { ids: ['a'] });
+    expect(text(r)).toMatch(/its card was changed by tasks_set/);
+    expect(st().tasks.a.status).toBe('pending');
+  });
+});
+
 describe('tasks_set and failed or blocked tasks', () => {
   it('a failed task keeps its attempts over a re-register', async () => {
     const m = manifest(task('a'));
@@ -161,6 +208,7 @@ describe('tasks_set and failed or blocked tasks', () => {
     const m = manifest(task('a'));
     await call('tasks_set', { manifest: m });
     await state.update('tasks', (cur) => { cur.tasks.a = { ...cur.tasks.a, status: 'paused', paused_reason: 'dependency x reported deviation', lease_id: null }; return cur; });
+    expect(text(await call('task_dispatch', { ids: ['a'] }))).toMatch(/call tasks_set with the current manifest to clear the pause/);
     await call('tasks_set', { manifest: m });
     expect(st().tasks.a).toMatchObject({ status: 'pending', paused_reason: null });
   });

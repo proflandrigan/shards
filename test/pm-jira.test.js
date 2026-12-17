@@ -27,6 +27,10 @@ describe.each(['claude', 'codex', 'skills'])('Jira work in PM mode on %s', (targ
       expect(jira).toContain('protocols/jira_issue.md');
       expect(jira).toContain('**Short path**');
       expect(jira).toContain('Present the plan at the Phase 2 gate');
+      // The short path skips Phase 0 Step 4's gate, not its files: without them there is no PM project to resume.
+      expect(jira).toContain('three files as Phase 0 Step 4 describes');
+      expect(jira).toContain('fill `{{DESIGN_APPROVED_DATE}}`');
+      expect(jira).toContain('the blocked or unresolved issues');
       expect(jira).toContain('**Full path**');
       expect(jira).toContain('follow pagination until exhausted');
       expect(jira).toContain('hold the entire workstream');
@@ -37,6 +41,8 @@ describe.each(['claude', 'codex', 'skills'])('Jira work in PM mode on %s', (targ
       expect(jira).toContain('Syn asks in chat');
       expect(jira).toContain('protocols/external_writes.md');
       expect(jira).not.toContain('gate_request('); // it reuses the phase gates, it adds none
+      // A workstream without a lead still gets the specialist's lead workflow.
+      expect(pm).toContain('`agents/<specialist>/modes/lead.md`');
     } finally {
       fs.rmSync(out, { recursive: true, force: true });
     }

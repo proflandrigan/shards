@@ -52,6 +52,12 @@ describe('shared lead template', () => {
     expect(r.errors.join('\n')).toMatch(/lead_build_phase is set but lead_entry is not/);
   });
 
+  it('empty worker_rules and a nonexistent lead_entry file are rejected', () => {
+    const noRules = alphaYaml().replace(/worker_rules:\n.*\n/, '');
+    expect(build({ 'modes/lead.md': LEAD, 'agents/alpha/agent.yaml': noRules }).r.errors.join('\n')).toMatch(/lead entry 'modes\/lead\.md' .*needs a non-empty worker_rules list/);
+    expect(build({ 'modes/lead.md': LEAD, 'agents/alpha/agent.yaml': alphaYaml('lead_entry: modes/build.md\n') }).r.errors.join('\n')).toMatch(/lead_entry file 'modes\/build\.md' does not exist/);
+  });
+
   it('real core: every worker agent has a lead entry; shared ones render', () => {
     const core = loadCore(path.resolve('core'));
     expect(core.errors).toEqual([]);
@@ -66,7 +72,7 @@ describe('shared lead template', () => {
       const gen = a.generated['modes/lead.md'];
       expect(gen).not.toMatch(/\{\{(AGENT|LEAD|WORKER)/);
       expect(gen).toContain(a.doc.lead_build_phase);
-      expect(read(a.dir, a.doc.lead_build_phase)).toContain('Component specifications');
+      expect(read(a.dir, a.doc.lead_build_phase)).toMatch(/^(#{2,4} Component specifications|\*\*Component specifications\.\*\*)/m);
     }
     expect(shared).toBe(11);
   });
