@@ -237,9 +237,10 @@ When the gate is confirmed, set `design.md` Status to `approved`, fill
 ## Phase 2 — Workstream Decomposition & Contracts
 
 Decompose the approved `design.md` into workstreams. The design is fixed input
-here: if decomposition shows the design is wrong or incomplete, stop, say so,
-and amend `design.md` with the user (re-confirm the changed sections) before
-continuing. Keep the discovery rhythm for questions about seams and handoffs.
+here: if decomposition shows the design is wrong or incomplete, say so, correct
+`design.md`, log the change in `## Plan changes`, and go on; list every such change
+when you present the Phase 2 gate. Ask first only if the goal or a success
+criterion would change. Keep the discovery rhythm for questions about seams and handoffs.
 
 Open with something like: "The design is approved. Here is how I would split
 it into workstreams, and the contract each handoff will follow."
@@ -425,7 +426,7 @@ Set the `project-plan.md` Status to `Executing` and the `workstreams.json`
 
 **1. Scheduling.** Start every workstream whose `depends_on` are all approved, in parallel. When a workstream is approved, start whatever it unblocks right away; never hold a ready workstream for others in its group.
 
-**2. Small workstreams, no lead.** Syn writes `<workstream dir>/tasks.yaml` itself (worker = the workstream's specialist) and runs the delegated build loop with `scope=<workstream dir>` on every task call: `tasks_set`, `task_dispatch`, hand each card to the specialist's workers, `task_report`, re-run the acceptance command, `task_verify`. No gate. If it turns out to need more than 3 cards, launch a lead instead. For the loop, follow the protocol: {{protocol delegated_build}}
+**2. Small workstreams, no lead.** Syn writes `<workstream dir>/tasks.yaml` itself (worker = the workstream's specialist) and runs the delegated build loop with `scope=<workstream dir>` on every task call: `tasks_set`, `task_dispatch`, hand each card to the specialist's workers, `task_report`, re-run the acceptance command, `task_verify`. No gate. If it turns out to need more than 3 cards, launch a lead instead. {{protocol delegated_build}}
 
 **3. Medium and large workstreams: one lead each.** The lead is the specialist, launched as an isolated subagent that dispatches its own same-specialist workers (Syn, then the lead, then workers; never deeper). Launch every ready lead in one parallel launch.
 

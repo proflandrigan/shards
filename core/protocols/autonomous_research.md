@@ -1418,7 +1418,7 @@ iteration's implementation delegated:
    move on to a new hypothesis.
 7. B.8 records go under the branch dir
    `<project_dir>/experiments/branches/<branch-slug>/`. B.10 reviewer
-   consults run from the lead (the lead contract allows consults; if the host
+   consults run from the lead (the lead contract allows consults in an AR branch; if the host
    forbids a consult from a subagent, name the skipped consult in the
    report). Reviewer BLOCKED verdicts (`retro_revert`, `pause`) and floor breaches go to
    `ar_defer({..., run_id, branch})`; nothing blocks.

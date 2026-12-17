@@ -66,6 +66,9 @@ type safety, component structure, accessibility, design-system fit and no cruft.
 A card that passes its command but fails the checklist is re-dispatched with the
 finding as feedback.
 
+Run no reviewer consults: Syn runs one integration review over all workstreams. Name any doubt that needs a
+specialist's eye in your report.
+
 ## Step 4 — Validate and report
 
 When every card is verified, run the full project build, type-check, lint and

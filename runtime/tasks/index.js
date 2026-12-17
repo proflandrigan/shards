@@ -274,7 +274,8 @@ function mergeTasksState(prev, manifest, manifestPath) {
     if (s.status === 'done' || s.status === 'reported') {
       if (depsHold(id)) { state.tasks[id] = s; kept.push(id); } else reset.push(id);
     } else if (s.status === 'failed') {
-      state.tasks[id] = s;
+      // Its attempts were spent against the old dependencies; if one of them changed, start over.
+      if (depsHold(id)) state.tasks[id] = s; else reset.push(id);
     } else if (s.status === 'blocked') {
       state.tasks[id] = s.escalated ? s : { ...s, status: 'pending', result: null, updated_at: now };
     } else if (s.status === 'paused') {

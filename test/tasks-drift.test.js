@@ -88,6 +88,15 @@ describe('tasks_set keeps verified work', () => {
     expect(st().tasks.e.status).toBe('pending');
     expect(text(r)).toContain('ready: e');
   });
+  it('a failed task downstream of a changed task starts over', async () => {
+    await call('tasks_set', { manifest: manifest(task('a'), task('b', { depends_on: ['a'] })) });
+    await finish('a');
+    await report('b', { status: 'failed' });
+    expect(st().tasks.b).toMatchObject({ status: 'failed', attempts: 1 });
+    const r = await call('tasks_set', { manifest: manifest(task('a', { goal: 'new goal' }), task('b', { depends_on: ['a'] })) });
+    expect(text(r)).toMatch(/Back to pending[^.]*: a, b/);
+    expect(st().tasks.b).toMatchObject({ status: 'pending', attempts: 0 });
+  });
   it('a size-only change keeps done', async () => {
     await call('tasks_set', { manifest: manifest(task('a')) });
     await finish('a');
