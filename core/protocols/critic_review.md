@@ -36,7 +36,7 @@ Before the user signs off on a plan, Gambini attacks it: the why, the how, the g
 3. For every GAP, RISK and OVERBUILT finding (G-ids), respond with exactly one of:
    - **Accept** — change the plan or task list now, and say what changed.
    - **Rebut** — explain in one or two sentences why the plan is right as written, with evidence.
-   - **Defer** — keep the plan as is and record it as a Follow-up (or a known risk) with an owner, in the `## Follow-ups` table per {{protocol finding_triage}}. Do not build it.
+   - **Defer** — keep the plan as is and record it as a Follow-up (a known risk too) in the `## Follow-ups` table, naming the owner in its Why deferred cell, per {{protocol finding_triage}}. Do not build it.
 
    Accept only what passes the Must fix now test in {{protocol finding_triage}}: the finding names a success criterion, correctness defect or safety risk. A GAP or RISK that names none of these is a Defer. An OVERBUILT finding you agree with is an Accept that removes scope.
 

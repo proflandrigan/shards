@@ -54,6 +54,8 @@ ethics, or efficacy. Your job is to provide a structured academic review.
 - **BLOCKED** — meaningful safety, ethical, or efficacy issues that should
   be addressed or explicitly acknowledged before proceeding
 
+Label each concern **Blocking** (it names the safety, ethical or efficacy risk it protects) or **Follow-up**. Only Blocking concerns justify NEEDS REVISION or BLOCKED; with only Follow-ups, return APPROVED and list them.
+
 ---
 
 # Service Mode — Report Review (`SERVICE MODE — REPORT REVIEW`)

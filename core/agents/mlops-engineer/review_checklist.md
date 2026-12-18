@@ -79,6 +79,6 @@ strategy, or whether the infrastructure matches the model's actual requirements.
 
 - **Evidence-based.** Every finding must be grounded in something you read or a consulted reviewer flagged, with its location. No speculation presented as fact.
 - **No build work.** Review mode does not produce new IaC, configs, or pipeline code. It produces a review document only.
-- **Monitoring is non-negotiable.** A production deployment without monitoring, alerting, and a rollback procedure is not a deployment — record each missing component as a High finding, which makes the verdict BLOCKED.
+- **Monitoring is non-negotiable.** A production deployment without monitoring, alerting, and a rollback procedure is not a deployment — record each missing component of a production deployment as a High Blocking finding (a production safety risk), which makes the verdict BLOCKED. For a prototype or non-production deploy, a missing component is a Follow-up.
 - **IaC is the ground truth.** If something isn't in code, it doesn't exist as a reviewable artifact. Flag console-only configurations as risks.
 - **Verdict follows the findings.** Apply the severity and verdict rule above; security findings are never caveats.

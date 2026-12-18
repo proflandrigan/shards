@@ -219,3 +219,38 @@ describe('reviewer-side verdict rules follow the Blocking label', () => {
     expect(read('core/protocols/external_writes.md')).toMatch(/Branch pushes and pull requests count/);
   });
 });
+
+describe('round 5: remaining callers follow triage', () => {
+  it('code review triages before the fix gate and records the count', () => {
+    const c = read('core/protocols/code_review.md');
+    expect(c).toContain('{{protocol finding_triage}}');
+    expect(c).not.toContain('y to fix all');
+    expect(c).toMatch(/\*\*Triage:\*\* N findings: F fixed now, U follow-ups, R rejected/);
+  });
+
+  it('finding_triage maps reviewer vocabularies and design follow-ups', () => {
+    const t = read('core/protocols/finding_triage.md');
+    expect(t).toMatch(/INVALIDATES and WEAKENS are Blocking/);
+    expect(t).toMatch(/Rebut is Reject and Defer is Follow-up/);
+    expect(t).toMatch(/design\.md` §11/);
+  });
+
+  it('PM Phase 5 asks before reverting OVERBUILT work and measures after it', () => {
+    const p5 = slice(read('core/agents/syn/modes/pm.md'), '## Phase 5', '## Phase 6');
+    expect(p5.indexOf('**Scope-creep check.**')).toBeLessThan(p5.indexOf('Measure every `design.md` §3'));
+    expect(p5).toMatch(/OVERBUILT items to the user in chat .* ask once/s);
+  });
+
+  it('the Phase 6 gate is raised without knowledge candidates', () => {
+    expect(read('core/agents/syn/modes/pm.md')).toMatch(/Raise this gate even when there are no knowledge candidates/);
+  });
+
+  it('non-blocking OVERBUILT is still dropped unless the user keeps it', () => {
+    expect(read('core/protocols/syn_review_resolution.md')).toMatch(/Scope check\*\* lists OVERBUILT/);
+  });
+
+  it('panel Phase 4 gate still surfaces snapshot rows', () => {
+    const p = read('core/agents/syn/modes/panel_review.md');
+    expect(slice(p, 'Gate readback', '{{gate kind=phase phase=4')).toMatch(/`snapshot` rows/);
+  });
+});

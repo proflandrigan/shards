@@ -20,7 +20,7 @@ Put each finding in exactly one bucket.
 
 **Default rule.** If a finding cannot name the success criterion, correctness defect or safety risk it protects, it is a Follow-up. Adding scope needs a reason; leaving it out does not. When unsure, choose Follow-up.
 
-A reviewer's own label (**Blocking** or **Follow-up**, see {{protocol consult_mode}}) is a strong hint, not the decision. A finding marked Blocking that names no criterion, defect or risk is a Follow-up. A finding marked Follow-up that in fact breaks a success criterion is Must fix now; say why.
+A reviewer's own label (**Blocking** or **Follow-up**, see {{protocol consult_mode}}) is a strong hint, not the decision. Reviewers with their own vocabulary map as follows: Statistician INVALIDATES and WEAKENS are Blocking (a claim that does not follow from the evidence is a correctness defect; the fix is the supported wording), OFFENDS is a Follow-up; a Researcher or Academic finding is Blocking only when it names the criterion, defect or risk, as for any reviewer; a Gambini Accept is Must fix now (or a cut), Rebut is Reject and Defer is Follow-up. A finding marked Blocking that names no criterion, defect or risk is a Follow-up. A finding marked Follow-up that in fact breaks a success criterion is Must fix now; say why.
 
 ## Rules
 
@@ -32,7 +32,7 @@ A reviewer's own label (**Blocking** or **Follow-up**, see {{protocol consult_mo
 
 ## Record
 
-Write deferred findings to the `## Follow-ups` section of the plan document you are working from: `project-specs.md`, or `project-plan.md` in PM mode. Create the section if it is missing.
+Write deferred findings to the `## Follow-ups` section of the plan document you are working from: `project-specs.md`, or `project-plan.md` in PM mode. Create the section if it is missing. During PM design (Phase 1), write them to the Follow-ups subsection of `design.md` §11; Phase 2 copies them into `project-plan.md`. A scope cut you agree with is recorded the same way, with "cut" as the reason, and the item moves to the design's non-goals.
 
 ```markdown
 ## Follow-ups

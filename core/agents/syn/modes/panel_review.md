@@ -617,7 +617,7 @@ Append a `## Phase 3 — Coalesced Findings` section to `panel-report.md`:
 ### Summary
 
 - **Total findings:** N (fixes: N, caveats: N)
-- **Blocking / Follow-ups:** <n> blocking, <n> follow-ups
+- **Blocking / Follow-ups (fix-type rows):** <n> blocking, <n> follow-ups
 - **High severity:** N
 - **Medium severity:** N
 - **Low severity:** N
@@ -779,6 +779,7 @@ group counts and a pointer to `sequencing-plan.md`.
 Gate readback (pass this as the `summary`): read the coalesced findings and the
 sequencing plan back to the user. Then:
 - list `unowned` findings in the plan (Blocking or promoted) and ask the user to assign a specialist or skip them;
+- list any `snapshot` rows and ask whether to rerun the review on the current tree;
 - list contradictions and ask which recommendation to keep;
 - list the Follow-ups (ID, severity, one line each) and ask which, if any, to
   promote into the plan (default none);
@@ -945,7 +946,7 @@ Append a `## Phase 6 — Summary` section to `panel-report.md`:
 - **Reviewers convened:** <comma-separated list>
 - **Reviewer verdicts:** <reviewer: verdict, ...>
 - **Total findings:** N (fixes N, caveats N)
-- **Triage:** N fix-type findings: B in the plan (Blocking or promoted), U follow-ups not promoted (their outcomes are in the fix lines below)
+- **Triage:** N fix-type findings: B in the plan (Blocking or promoted), U follow-ups not promoted (listed in the Follow-ups section, not fixed)
 - **Findings by severity:** High <n>, Medium <n>, Low <n>
 - **Fixes applied:** N of M approved
 - **Fixes by specialist:**

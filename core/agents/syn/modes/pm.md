@@ -477,7 +477,7 @@ Keep it tight. No preamble. Just assessment.
 
 Run advisory checks in parallel where possible.
 
-Triage the feedback per {{protocol finding_triage}}. Apply only Must fix now items, and every proposed cut you agree with; write follow-ups to the `## Follow-ups` section of `project-plan.md`. Then:
+Triage the feedback per {{protocol finding_triage}}. Apply only Must fix now items, and every proposed cut you agree with; write follow-ups, the follow-ups from `design.md` §11 and each cut (reason "cut") to the `## Follow-ups` section of `project-plan.md`. A cut of a §4 in-scope item also moves it to the §4 non-goals and is named at the plan gate; re-run the coverage check after cuts. Then:
 
 1. Write the full workstream details, the contracts, the dependency graph and the delivery plan to `project-plan.md`, and the pre-check results to its Plan Review section
 2. Fill in `shards/<project_name>/workstreams.json` (created in Phase 0) with the workstreams and execution groups and the `delivery` block, per the schema below
@@ -677,8 +677,8 @@ After all workstreams are approved, set the `project-plan.md` Status to
 1. Review all workstream artifacts together as a whole
 2. Cross-workstream integration checks:
    - Do not re-run contract checks that passed at handoff, unless the producer's or consumer's artifacts changed afterwards; run those again.
-   - Measure every `design.md` §3 success criterion end to end, as its Measure column says. Record each result.
-   - **Scope-creep check.** Every changed file or component must trace to a `design.md` §3 success criterion, an in-scope item in §4, a contract, or a Must fix now finding. Flag anything that does not trace as OVERBUILT: move it to `## Follow-ups` and revert it (re-task the owning workstream, or a fix card for a small one). This extends the YAGNI check of the design review from the design to the delivered change.
+   - **Scope-creep check.** Every changed file or component must trace to a `design.md` §3 success criterion, an in-scope item in §4, a contract, or a Must fix now finding. Flag anything that does not trace as OVERBUILT. List the OVERBUILT items to the user in chat with the proposed revert and ask once; for each one they agree to, move it to `## Follow-ups` and revert it (re-task the owning workstream, or a fix card for a small one; the revision cap applies). Items the user keeps stay, noted in the report. This extends the YAGNI check of the design review from the design to the delivered change.
+   - Measure every `design.md` §3 success criterion end to end, as its Measure column says, after any revert. Record each result.
 3. Spawn targeted review agents. Unless the user already answered at the plan gate, ask once in chat before spawning: "Run verified review for the integration review? Reviewers may run only the commands you name, for this review (default no)." Name the commands and the agent count (one review lead per reviewer, up to 4 verifiers each).
    Leads ran no reviewers, so this is the one review pass: put every doubt a lead named in its report into the matching reviewer's brief, and add that reviewer if the list below would skip it.
    Reviewers, on either path:
@@ -734,7 +734,7 @@ After all workstreams are approved, set the `project-plan.md` Status to
       items + contradiction updates), grouped by category. Summaries only. List as separate groups the branch pushes and PRs from 2a (branch, base, PR title) and, when the project came from Jira, the proposed follow-up tickets, so the Phase 6 gate approves them with the write-back.
 
    e. {{gate kind=final phase=6 id=syn-pm-phase-6}}
-      This is the one gate in the write-back flow. The user may edit,
+      Raise this gate even when there are no knowledge candidates, whenever 2a or the follow-up tickets have something to approve. This is the one gate in the write-back flow. The user may edit,
       remove, or add candidates.
 
    f. Write confirmed candidates through the knowledge job only after the

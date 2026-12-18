@@ -26,7 +26,8 @@ project-specs.md content. Your job:
    (`design.md` §3 or the specs' stated goal and acceptance checks), an in-scope item, a contract, or a Must fix now
    finding. List anything that does not trace as **OVERBUILT**, with the fix: move it to `## Follow-ups` and revert it
    (or drop it from the plan). OVERBUILT is Blocking only when the extra work puts a success criterion, correctness or
-   safety at risk; otherwise it is a Follow-up note. This extends the YAGNI check of the design review to the delivered change.
+   safety at risk. Otherwise it does not change the verdict, but the Scope check line still lists it and the
+   specialist drops it (or reverts it) unless the user keeps it. This extends the YAGNI check of the design review to the delivered change.
 4. **Provide a verdict:**
    - **APPROVED** — the plan is solid, proceed to execution
    - **NEEDS REVISION** — list the Blocking issues that must be addressed, each naming the success criterion, defect or risk it protects

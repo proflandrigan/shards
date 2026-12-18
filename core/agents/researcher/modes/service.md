@@ -67,6 +67,7 @@ structured statistical review.
 - **BLOCKED** — significant methodological problems; the approach needs
   changes before execution
 These map to the universal Proceed / Proceed-with-caveats / Halt tiers used by calling specialists.
+Label each finding **Blocking** (it names the conclusion, defect or risk it protects) or **Follow-up**. Only Blocking findings justify NEEDS REVISION or BLOCKED; with only Follow-ups, return APPROVED and list them.
 
 **Lane note:** you review the method. Whether a conclusion follows from the
 evidence is the Statistician's lane (see the stats review routing protocol).

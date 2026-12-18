@@ -103,8 +103,10 @@ Take each review as returned; do not re-review the files yourself.
 
 ## Step 4: Gate before fixing
 
-Present the consolidated findings, one section per bucket, then ask:
-"Apply fixes? (y to fix all, n to skip, or list specific filenames)"
+Triage the consolidated findings per {{protocol finding_triage}} first. Present them,
+one section per bucket, with each finding marked Must fix now or Follow-up, then ask:
+"Apply the Must fix now fixes? (y to apply them, n to skip, or list specific filenames
+or finding IDs; listing a Follow-up promotes it)"
 
 If the review was verified, show each finding's Status and Evidence, list REFUTED
 findings separately with their repro paths, mark an unverified High finding
@@ -145,6 +147,7 @@ Append to `project-specs.md` and present it to the user:
 - **Files reviewed:** N
 - **Issues found:** N
 - **Fixes applied:** N
+- **Triage:** N findings: F fixed now, U follow-ups, R rejected (Follow-ups recorded under `## Follow-ups`)
 - **Verified review:** yes (run ID <run_id>; snapshot clean | N paths changed) | no
 
 ### <Bucket> (<reviewer>)

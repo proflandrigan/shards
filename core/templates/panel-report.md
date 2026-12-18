@@ -50,7 +50,7 @@
 ### Summary
 
 - **Total findings:** {{TOTAL_FINDINGS}} (fixes: {{FIX_COUNT}}, caveats: {{CAVEAT_COUNT}})
-- **Blocking / Follow-ups:** {{BLOCKING_COUNT}} blocking, {{FOLLOWUP_COUNT}} follow-ups
+- **Blocking / Follow-ups (fix-type rows):** {{BLOCKING_COUNT}} blocking, {{FOLLOWUP_COUNT}} follow-ups
 - **High severity:** {{HIGH_COUNT}}
 - **Medium severity:** {{MEDIUM_COUNT}}
 - **Low severity:** {{LOW_COUNT}}
@@ -130,7 +130,7 @@ defect or risk>` or `no` (a Follow-up, per protocols/finding_triage.md).
 - **Reviewers convened:** {{REVIEWERS_CONVENED}}
 - **Reviewer verdicts:** {{REVIEWER_VERDICTS}}
 - **Total findings:** {{TOTAL_FINDINGS}} (fixes {{FIX_COUNT}}, caveats {{CAVEAT_COUNT}})
-- **Triage:** {{FIX_COUNT}} fix-type findings: {{PLANNED_COUNT}} in the plan (Blocking or promoted), {{UNPROMOTED_FOLLOWUP_COUNT}} follow-ups not promoted (their outcomes are in the fix lines below)
+- **Triage:** {{FIX_COUNT}} fix-type findings: {{PLANNED_COUNT}} in the plan (Blocking or promoted), {{UNPROMOTED_FOLLOWUP_COUNT}} follow-ups not promoted (listed in the Follow-ups section, not fixed)
 - **Findings by severity:** High {{HIGH_COUNT}}, Medium {{MEDIUM_COUNT}}, Low {{LOW_COUNT}}
 - **Fixes applied:** {{FIXES_APPLIED}} of {{FIXES_PLANNED}} approved
 - **Fixes by specialist:**
