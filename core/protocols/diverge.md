@@ -302,8 +302,9 @@ When the user selects a winning branch:
    `## Placement` targets (re-pass them as `targets` on the convergence gate); bookkeeping
    and `experiments/` records stay in the project folder. For AR fan-out, copy the
    winner's records from `<project_dir>/experiments/branches/<winning-branch>/`
-   (brief, results.json, iteration files, history_summary.md) to
-   `<project_dir>/experiments/`.
+   (results.json, iteration files, history_summary.md) to
+   `<project_dir>/experiments/`, and append the branch brief's Research Log lines to
+   the global brief rather than overwriting it.
 
 3. **Do NOT copy `branch-report.md`** to the main directory — it stays in the branch
    directory as historical record.

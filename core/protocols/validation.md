@@ -43,7 +43,7 @@ Render this section into `project-specs.md`. The `gate_request` tool parses it �
 ## Validation
 
 **Track:** quick | deep | fixer
-**Mode:** <agent-specific, e.g. greenfield | iteration | experiment | adhoc | build | ...>  ← optional
+**Mode:** <agent-specific, e.g. greenfield | iteration | adhoc | build | ...>  ← optional
 **Checklist:** <agent_name>/validation_checklist.md
 **Applied at:** Phase <N> — <phase name>
 

@@ -58,8 +58,8 @@ strictly on the approach constraint and the resulting artifacts.
 Treat gaps within `epsilon_abs` as ties. Look at convergence reasons: a branch
 that hit `budget-exhausted` at a still-improving rate may be more promising
 than one that hit `plateau` early, even if current metrics are similar. A
-branch with pending deferred decisions (retro_revert, floor breach) is flagged,
-not ranked silently.
+branch with pending deferred decisions (retro_revert, floor breach) or an
+`eval-invalid` stop is flagged, not ranked silently.
 
 ---
 

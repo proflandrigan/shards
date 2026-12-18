@@ -337,8 +337,10 @@ adoption gate confirm (commit) or reject (reverse) the applied change.
    This carries additions, edits and deletions in the mutable scope only. If
    the main tree changed since the run started and the patch does not apply,
    stop and show the user the conflict; never force it.
-3. Copy the winner's branch records (`results.json`, iteration records) into
-   `<project_dir>/experiments/` as the run's record, before the Phase 3
+3. Copy the winner's branch records (`results.json`, iteration records,
+   `history_summary.md`) into `<project_dir>/experiments/` as the run's record
+   (append its `research_brief.md` Research Log lines to the global brief's
+   `## Research Log` rather than overwriting the global brief), before the Phase 3
    finalization: `autonomous_research.md` I.1 then finalizes this copy
    (`status: "complete"`, the convergence object, net delta), keeping its
    `branchContext`.
