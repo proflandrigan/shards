@@ -513,6 +513,7 @@ function trailers(run, t) {
   if (t.unwind) lines.push(['AR-Unwind', t.unwind.join(',')]);
   if (t.revert) lines.push(['AR-Revert', t.revert]);
   if (t.stop) lines.push(['AR-Stop', oneLine(t.stop, 200)]);
+  if (t.settle) lines.push(['AR-Settle', t.settle]);
   if (t.holdout) lines.push(['AR-Holdout', holdoutTrailer(run, t.holdout)]);
   if (t.needsHuman) lines.push(['AR-Needs-Human', t.needsHuman]);
   if (t.retroTo) lines.push(['AR-Retro-To', t.retroTo]);
@@ -1026,7 +1027,7 @@ async function iterate(ctx, args) {
     const iterMsg = message(
       `research(${slug}): iter ${N} ${decision}${kept ? '' : unwind ? ' (unwinds proxy chain)' : ' (reverted)'}: ${oneLine(args.hypothesis, 60)}`,
       `${run.eval.name} (${evalType}): ${fmt(before)} -> ${fmt(after)}${failure ? ` [${failure}]` : ''}; epsilon ${fmt(eps)}; log ${logRel}.`,
-      trailers(run, { iter: N, decision, before, after, evalType, source, hypothesis: hyp, kept, best, failure, loc, rebaselined, ...(proxyMode ? { proxyBest: kept ? proxyBest : run.proxyReference } : {}) }),
+      trailers(run, { iter: N, decision, before, after, evalType, source, settle: settling ? run0.stop_reason : undefined, hypothesis: hyp, kept, best, failure, loc, rebaselined, ...(proxyMode ? { proxyBest: kept ? proxyBest : run.proxyReference } : {}) }),
     );
     // Commits are created first and the ref advances once, after the revert: a failure before that point leaves the
     // ref and the session state consistent (ar_iterate can be retried), not a moved ref with a stale run.tip.
@@ -1041,12 +1042,12 @@ async function iterate(ctx, args) {
         ? message(
           `research(${slug}): unwind iters ${unwind.join(',')} + ${N} to ${baseCommit.slice(0, 12)}`,
           `The full eval (${fmt(after)}${failure ? ` [${failure}]` : ''}) is not better than the last full-verified kept state (${fmt(before)}) by more than ${fmt(eps)}: the proxy-kept iterations ${unwind.join(', ')} are unwound. Restored ${reverted.restored.length} path(s), deleted ${reverted.deleted.length} file(s).`,
-          trailers(run, { iter: N, decision, before, after, evalType, source, kept: false, best, failure, proxyBest, unwind, revert: baseCommit }),
+          trailers(run, { iter: N, decision, before, after, evalType, source, settle: settling ? run0.stop_reason : undefined, kept: false, best, failure, proxyBest, unwind, revert: baseCommit }),
         )
         : message(
           `research(${slug}): revert iter ${N} to ${baseCommit.slice(0, 12)}`,
           `Restored ${reverted.restored.length} path(s), deleted ${reverted.deleted.length} file(s) created by the iteration.`,
-          trailers(run, { iter: N, decision, before, after, evalType, source, kept: false, best, failure, ...(proxyMode ? { proxyBest } : {}), revert: baseCommit }),
+          trailers(run, { iter: N, decision, before, after, evalType, source, settle: settling ? run0.stop_reason : undefined, kept: false, best, failure, ...(proxyMode ? { proxyBest } : {}), revert: baseCommit }),
         );
       revertCommit = await commitTree(root, baseTree, iterCommit, revMsg);
       newTip = revertCommit;
@@ -1175,6 +1176,7 @@ async function rebuildFromRef(root, ref) {
     }
     if (!run) continue;
     run.tip = sha;
+    if (t['AR-Settle']) run.settleStop = t['AR-Settle'];
     const n = Number(t['AR-Iter']);
     if (t['AR-Decision'] === 'stop') {
       run.status = 'ended'; run.stop_reason = t['AR-Stop'] || null; run.converged = true;
@@ -1233,7 +1235,10 @@ async function rebuildFromRef(root, ref) {
   if (!run) throw new Error(`research ref ${ref} has no baseline commit`);
   Object.assign(run, deriveCounters(run.iterations));
   if (run.status === 'active') {
-    const r = stopReason(run);
+    // A settling iteration leaves the run stopped on its original reason; recomputing could name another one (the
+    // unwound chain turns a diminishing-returns stop into plateau) or find none (a kept full GREEN breaks the plateau).
+    let r = stopReason(run);
+    if (run.settleStop && r !== 'tamper') r = run.settleStop;
     if (r) { run.status = 'converged'; run.converged = true; run.stop_reason = r; }
   }
   return run;

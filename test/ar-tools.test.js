@@ -703,6 +703,10 @@ describe('proxy / full evals and unwind (issue #91, bug 8)', () => {
     expect(st).toMatchObject({ iteration: 11, eval_type: 'full', kept: false, unwound: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], converged: true, stop_reason: 'diminishing-returns' });
     expect(fs.existsSync(path.join(root, 'src/proxy.txt'))).toBe(false);
     expect((await call('ar_status', {})).proxy.unverified_kept).toEqual([]);
+    // a rebuild in a new session keeps the stop reason (recomputing would say plateau) and the run stopped
+    key = 'sess-settle'; state = new StateStore(root, key);
+    expect(await call('ar_status', { run_id: 'r1' })).toMatchObject({ source: 'ref', status: 'converged', converged: true, stop_reason: 'diminishing-returns' });
+    await call('ar_status', { run_id: 'r1', resume: true });
     // nothing left to settle: the run is stopped for good
     await expect(call('ar_iterate', { hypothesis: 'again', full: true })).rejects.toThrow(/has stopped \(diminishing-returns\); call ar_end/);
     expect(await call('ar_end', { reason: 'diminishing-returns' })).toMatchObject({ stop_reason: 'diminishing-returns' });

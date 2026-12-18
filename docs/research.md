@@ -141,7 +141,7 @@ History follows the first parent:
 | Commit | Parent | Tree | Key trailers |
 |---|---|---|---|
 | baseline | pre-loop HEAD | HEAD tree | `AR-Iter: 0`, `AR-Decision: baseline`, `AR-Config: {json}` |
-| iteration N | previous tip | lastKept tree + mutable changes | `AR-Decision: green\|yellow\|red`, `AR-Kept`, `AR-Best`, `AR-LOC`, `AR-Failure?`, `AR-Hypothesis` |
+| iteration N | previous tip | lastKept tree + mutable changes | `AR-Decision: green\|yellow\|red`, `AR-Kept`, `AR-Best`, `AR-LOC`, `AR-Failure?`, `AR-Hypothesis`, `AR-Settle?: <stop reason>` (a settling full eval after a stop; its revert commit carries it too) |
 | revert N (not kept) | iteration N | lastKept tree (an unwind: lastFull tree) | `AR-Revert: <sha>`, `AR-Unwind?: <n,...>` |
 | needs-human (`ar_defer`) | tip | tip tree, or the kept tree before M for a retro-revert | `AR-Decision: needs-human`, `AR-Needs-Human: <kind>`, `AR-Detail`, `AR-Retro-To?`, `AR-Revert?` |
 | stop | tip | tip tree | `AR-Decision: stop`, `AR-Stop: <reason>`, `AR-Holdout?` |
