@@ -945,7 +945,7 @@ Append a `## Phase 6 — Summary` section to `panel-report.md`:
 - **Reviewers convened:** <comma-separated list>
 - **Reviewer verdicts:** <reviewer: verdict, ...>
 - **Total findings:** N (fixes N, caveats N)
-- **Triage:** N fix-type findings: F fixed now (applied), U follow-ups (not promoted), R rejected (excluded by the user or refused)
+- **Triage:** N fix-type findings: B in the plan (Blocking or promoted), U follow-ups not promoted (their outcomes are in the fix lines below)
 - **Findings by severity:** High <n>, Medium <n>, Low <n>
 - **Fixes applied:** N of M approved
 - **Fixes by specialist:**

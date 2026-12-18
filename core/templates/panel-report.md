@@ -130,7 +130,7 @@ defect or risk>` or `no` (a Follow-up, per protocols/finding_triage.md).
 - **Reviewers convened:** {{REVIEWERS_CONVENED}}
 - **Reviewer verdicts:** {{REVIEWER_VERDICTS}}
 - **Total findings:** {{TOTAL_FINDINGS}} (fixes {{FIX_COUNT}}, caveats {{CAVEAT_COUNT}})
-- **Triage:** {{FIX_COUNT}} fix-type findings: {{FIXED_NOW_COUNT}} fixed now (applied), {{FOLLOWUP_COUNT}} follow-ups (not promoted), {{REJECTED_COUNT}} rejected (excluded by the user or refused)
+- **Triage:** {{FIX_COUNT}} fix-type findings: {{PLANNED_COUNT}} in the plan (Blocking or promoted), {{UNPROMOTED_FOLLOWUP_COUNT}} follow-ups not promoted (their outcomes are in the fix lines below)
 - **Findings by severity:** High {{HIGH_COUNT}}, Medium {{MEDIUM_COUNT}}, Low {{LOW_COUNT}}
 - **Fixes applied:** {{FIXES_APPLIED}} of {{FIXES_PLANNED}} approved
 - **Fixes by specialist:**
