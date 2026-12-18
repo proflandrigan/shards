@@ -56,7 +56,7 @@ Every validation-eligible phase writes this into `project-specs.md` before calli
 ### Track vs Mode
 
 - **Track** (universal, strict vocabulary: `quick | deep | fixer`) controls depth. The runtime validates this.
-- **Mode** (agent-specific, free-form, optional) describes the flavor of work — `greenfield`, `iteration`, `experiment`, `adhoc`, `build`. The runtime does not validate Mode values; it's an auditing aid. Omit the line entirely if not meaningful.
+- **Mode** (agent-specific, free-form, optional) describes the flavor of work — `greenfield`, `iteration`, `research`, `adhoc`, `build`. The runtime does not validate Mode values; it's an auditing aid. Omit the line entirely if not meaningful.
 
 Examples:
 - ML Engineer, new recommender → `Track: deep`, `Mode: greenfield`
@@ -80,7 +80,7 @@ Checks that measure many things (feature distributions across 47 features, per-s
 | Track | When | What's expected |
 |-------|------|-----------------|
 | `deep` | Full build phases — new mart, new model, new service, new pipeline, new dashboard | Full checklist per the agent's Track Calibration table |
-| `quick` | Adhoc analyses, schema tweaks, experiment iterations, prompt-lab versions | Subset — usually 4-6 of the most impactful checks |
+| `quick` | Adhoc analyses, schema tweaks, prompt-lab versions | Subset — usually 4-6 of the most impactful checks |
 | `fixer` | `[F]` Fixer-mode fixes | Minimal — "what changed, what didn't break" + 1-2 smoke checks |
 
 Each agent's checklist defines exactly which checks belong to which Track.

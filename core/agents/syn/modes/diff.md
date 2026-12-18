@@ -42,8 +42,8 @@ exist):
 
 1. `project-specs.md` — the core comparison source
 2. `experiments/results.json` — machine-readable experiment metrics
-3. `experiments/experiment_summary.md` — synthesis of experiment results
-4. `experiments/experiment_plan.md` — what was planned vs. executed
+3. `experiments/research_summary.md` — synthesis of the iterate run's results
+4. `experiments/research_brief.md` — the brief; its Plan section (attended runs) is what was planned vs. executed
 
 Then for each directory:
 

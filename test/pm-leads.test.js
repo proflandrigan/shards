@@ -27,7 +27,7 @@ describe('PM mode launches workstream leads (issue 89)', () => {
   });
 
   it('Phase 4 runs an [AR] workstream alone, as the one scheduling exception (its lease scopes every writer)', () => {
-    expect(phase3).toContain('The one exception is an `[AR]` workstream, which runs alone (item 4)');
+    expect(phase3).toContain('The one exception is an iterate-loop (`[AR]`) workstream, which runs alone (item 4)');
     expect(phase3).toContain('start nothing else until it has ended');
   });
 

@@ -200,7 +200,7 @@ Subagent MCP tools. A Claude subagent with a `tools:` list gets no `mcp__` tools
 
 | Subagent | Task | Shards MCP tools |
 |---|---|---|
-| `<id>` (general: lead for a specialist or reviewer) | yes, except Syn | `fanout_start`, `fanout_collect`, `tasks_set`, `task_dispatch`, `task_report`, `task_status`, `task_verify`, `load_phase`, `ar_iterate`, `ar_status`, `ar_defer`, `ar_end` |
+| `<id>` (general: lead for a specialist or reviewer) | yes, except Syn | `fanout_start`, `fanout_collect`, `tasks_set`, `task_dispatch`, `task_report`, `task_status`, `task_verify`, `load_phase`, `ar_start`, `ar_iterate`, `ar_status`, `ar_defer`, `ar_end` |
 | `syn` (general) | no | none |
 | `<id>-worker` | no | `fanout_claim` |
 | `verify` (shared) | no | `fanout_claim` |
@@ -264,7 +264,7 @@ Expired leases stop excluding paths because `listActive` filters on `expires_at`
 
 ### 5.1 Autonomous-research (AR) lease and git guard (issue #91)
 
-An `[AR]` run holds one session-wide **AR lease** that makes its write scope and its git policy enforceable, not just prose. It lives in the same `leases` state with `owner: 'ar'`, `worker_type: 'ar'`, `slices: []` and an `ar` block `{run_id, project, mutable, immutable, allow}`. It has no slices, so `getLeasedPaths` never excludes the mutable code from gate commits and no worker can bind to it. At most one AR lease is active per session; the branch runs of one AR fan-out (same `run_id`, distinct `branch`) share it, with `ar.branches.<branch> = {root, mutable, immutable}` prefixed by each branch's worktree (`.shards/worktrees/<run>/<branch>`, see [`research.md`](research.md#fan-out-branch-runs-and-worktrees-h4)). For a branched lease the top-level `mutable` is the union of the branches' prefixed entries and `immutable` is the main-tree list plus every branch's prefixed list.
+An iterate-loop run (`[AR]` or `[EX]` on the runtime) holds one session-wide **AR lease** that makes its write scope and its git policy enforceable, not just prose. It lives in the same `leases` state with `owner: 'ar'`, `worker_type: 'ar'`, `slices: []` and an `ar` block `{run_id, project, mutable, immutable, allow}`. It has no slices, so `getLeasedPaths` never excludes the mutable code from gate commits and no worker can bind to it. At most one AR lease is active per session; the branch runs of one AR fan-out (same `run_id`, distinct `branch`) share it, with `ar.branches.<branch> = {root, mutable, immutable}` prefixed by each branch's worktree (`.shards/worktrees/<run>/<branch>`, see [`research.md`](research.md#fan-out-branch-runs-and-worktrees-h4)). For a branched lease the top-level `mutable` is the union of the branches' prefixed entries and `immutable` is the main-tree list plus every branch's prefixed list.
 
 | Function (`runtime/leases`) | Behaviour |
 |----------|-----------|

@@ -156,10 +156,10 @@ Rules:
 - **Leaderboard columns:** `approach_id, role, primary_metric, <secondary metrics...>, <constraint measurements...>, constraints_pass, run_timestamp, params_hash`.
   The runner appends a row per run; `leaderboard.md` shows the latest row per
   approach, sorted by the primary metric, with the decision-rule winner marked.
-- **Filenames do not collide with experiment mode or AR.** Experiment mode
-  (`modes/experiment.md`) and autonomous research (`modes/research.md`) write
-  `experiments/results.json`, `experiment_plan.md`, `experiment_<N>_<name>.md`,
-  `research_brief.md` and `history_summary.md`; the harness never writes those
+- **Filenames do not collide with the iterate mode.** The iterate mode
+  (`modes/iterate.md`, attended and unattended styles) writes
+  `experiments/results.json`, `experiment_<N>_<name>.md`, `research_brief.md`,
+  `history_summary.md`, `research_summary.md` and `research_recommendations.md`; the harness never writes those
   names.
 
 ## Section C — Interfaces
@@ -262,6 +262,6 @@ py_compile` on the harness files is allowed; nothing is run against data).
   `experiments.yaml` params; `[F]` fan-out uses one approach family per branch;
   `[N]` adds a new approach (one module plus its `experiments.yaml` entry, in a
   single task that runs alone) and re-runs the runner.
-- **Experiment mode and AR** (`modes/experiment.md`, `modes/research.md`): when
+- **The iterate mode** (`modes/iterate.md`, attended and unattended styles): when
   an `experiments/` harness exists, each experiment is a new or modified
   approach module plus a runner call, and the result is read from the leaderboard.

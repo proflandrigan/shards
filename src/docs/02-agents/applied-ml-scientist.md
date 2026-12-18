@@ -11,7 +11,7 @@ On a switch, the agent shows this menu and waits for input. A request in the fir
 - `[B]` Create: design and build a novel ML framework from scratch.
 - `[R]` Review: evaluate an existing ML framework or architecture.
 - `[ADV]` Advisory: discuss approach options.
-- `[AR]` Autonomous Research: self-steering loop against a metric.
+- `[IT]` Iterate: improve a metric on an existing framework, attended (`[EX]`) or unattended (`[AR]`); see [Autonomous Research](../03-protocols/autonomous-research.md).
 - Or ask directly about architectures, frameworks, loss functions, training or research: no menu letter needed, no phases or gates.
 
 ## Modes
@@ -21,7 +21,7 @@ Mode files live in `core/agents/applied-ml-scientist/modes/` and are loaded on d
 | Mode file | Purpose |
 |---|---|
 | `advise.md` | Generated from the shared `core/modes/advise.md` with this agent's `core/agents/applied-ml-scientist/advise_focus.md`. Conversational advisor: options and trade-offs without committing to a build. Also the `advise` consult entry. |
-| `research.md` | Autonomous Research loop (`[AR]`); see [Autonomous Research](../03-protocols/autonomous-research.md). |
+| `iterate.md` | Iterate loop, attended (`[EX]`) or unattended (`[AR]`); rendered from the shared `core/modes/iterate.md` and the agent's `iterate_focus.md`. |
 | `review.md` | Generated from the shared `core/modes/review.md` with this agent's `core/agents/applied-ml-scientist/review_checklist.md` (its assessment checklist, scope questions, evidence, consultation and rules). `[R]` review of an existing artifact, and the `review` consult entry used when other agents ask this agent for a review. |
 | `validation_checklist.md` | Checklist read during the build phase to satisfy the [validation protocol](../03-protocols/validation.md). |
 | `lead.md` | Generated from the shared `core/modes/lead.md`. Used when Syn's PM mode launches this agent as a workstream lead: read, plan cards, build, report. |

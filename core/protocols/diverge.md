@@ -24,14 +24,14 @@ DIVERGE is appropriate when ALL of the following are true:
 
 1. You are in an **allowed phase**:
    - (a) A **planning phase** (methodology, architecture, or model design), or
-   - (b) The **start of an `[AR]` (Autonomous Research) session** — specifically before the Phase 1 research-brief gate, per `autonomous_research.md` Section H. DIVERGE inside an already-executing AR loop is forbidden; only at AR session start.
+   - (b) The **start of an unattended iterate run (`[AR]`)** — specifically before the Phase 1 research-brief gate, per `ar_fanout.md`. DIVERGE inside an already-executing AR loop is forbidden; only at AR session start.
 2. You have identified **2-3 mutually exclusive approaches** that are genuinely viable.
 3. **No single approach is clearly superior.** If one approach dominates on every dimension (accuracy, complexity, interpretability, cost), just pick it. DIVERGE is for genuine uncertainty.
-4. The approaches are **fundamentally different** — different model families, different analytical methodologies, different architectural paradigms. Not minor hyperparameter variations (that is Experiment Mode or the inner AR loop).
+4. The approaches are **fundamentally different** — different model families, different analytical methodologies, different architectural paradigms. Not minor hyperparameter variations (that is what the iterate loop itself does).
 
 **Do NOT propose DIVERGE when:**
 - One approach is clearly better — just pick it
-- The difference is a tuning choice (learning rate, regularization) — use Experiment Mode or let AR's own loop explore it
+- The difference is a tuning choice (learning rate, regularization) — use the iterate loop (`[IT]`) and let it explore it
 - The user has already expressed a strong preference for one approach
 - The project is in an execution phase **other than** the allowed AR-session start — DIVERGE is never mid-loop
 
@@ -120,7 +120,7 @@ Before spawning any branch subagents, append the following to the main `project-
 
 Spawn one subagent per branch. **All branch subagents must be called in parallel** — do not run them sequentially. (The one exception is a host that cannot spawn subagents; see the end of "Concurrent git strategy" below.)
 
-**AR fan-out** does not use this section's fan-out workers: it launches one AR branch lead per approach family (`autonomous_research.md` Section H.3). The slug and specialist-type rules below still apply.
+**AR fan-out** does not use this section's fan-out workers: it launches one AR branch lead per approach family (`ar_fanout.md` Section H.3). The slug and specialist-type rules below still apply.
 
 **Specialist type across branches:**
 - A fork initiated by a specialist typically spawns branches of the same specialist type (a data-scientist fork spawns data-scientist branches).
@@ -190,8 +190,7 @@ the chosen strategy in each branch's prompt.
 - **`branch-dir` (default):** the branch writes only inside its own directory
   `<project_dir>/.shards/branches/<branch-slug>/` (or its leased slice paths)
   and makes **no git commits, tags or branch switches**. Lineage lives in the
-  per-iteration markdown and `results.json`. The solo-AR Section B checkpoint
-  calls are skipped inside a branch. Promotion (Section G) copies the winner's
+  per-iteration markdown and `results.json`. Promotion (Section G) copies the winner's
   files into the main project directory, and the runtime commits them at the
   next confirmed gate under `git.commit` and `git.denylist`.
 
@@ -212,7 +211,7 @@ explicitly.
 **AR fan-out does not use these strategies.** Its branches are AR branch leads
 (not fan-out workers), each in a runtime-owned git worktree under
 `.shards/worktrees/<run-id>/<branch-slug>` with its own research ref; see
-`autonomous_research.md` Sections H.3 and H.5. `no-vcs` is its fallback only for a project with no git repository, and only after the user accepts that reverts are not git-backed (`autonomous_research.md` Section H.5).
+`ar_fanout.md` Sections H.3 and H.5. `no-vcs` is its fallback only for a project with no git repository, and only after the user accepts that reverts are not git-backed (`ar_fanout.md` Section H.5).
 
 Solo (non-fanned-out) AR uses the main working tree directly. If the host cannot spawn subagents, branches run one at a time in the main session; this is the only exception to parallel spawning, and each branch still writes only inside its own branch directory.
 
@@ -250,7 +249,7 @@ instructions to produce a leaderboard and comparison.
 For an AR fan-out, replace **Branch reports** with `**AR run:** <run-id>` and
 the branch refs (`refs/shards/research/<project>/<run-id>/<branch-slug>`, from
 `ar_status({run_id})`); the arbiter compares refs and trailers, not prose
-(`autonomous_research.md` Section H.9).
+(`ar_fanout.md` Section H.9).
 
 3. Write the leaderboard Syn returned to `<project_dir>/.shards/branches/leaderboard.md` (AR fan-out: `<project_dir>/experiments/branches/leaderboard.md`), then present it and Syn's recommendation to the user.
 
@@ -293,7 +292,7 @@ When the user selects a winning branch:
    - **`worktree`:** copy the winner's files from its worktree (step 2) rather
      than merging refs. Losing worktrees and their refs remain for reference.
      **Do NOT remove them** without explicit user confirmation.
-   - **AR fan-out:** promote per `autonomous_research.md` Section H.11 (apply
+   - **AR fan-out:** promote per `ar_fanout.md` Section H.11 (apply
      the winner's kept diff from its research ref; no ref merge, no branch
      switch); steps 2 to 4 apply to its records under
      `<project_dir>/experiments/branches/<winning-branch>/`.
@@ -303,8 +302,9 @@ When the user selects a winning branch:
    `## Placement` targets (re-pass them as `targets` on the convergence gate); bookkeeping
    and `experiments/` records stay in the project folder. For AR fan-out, copy the
    winner's records from `<project_dir>/experiments/branches/<winning-branch>/`
-   (brief, results.json, iteration files, history_summary.md) to
-   `<project_dir>/experiments/`.
+   (results.json, iteration files, history_summary.md) to
+   `<project_dir>/experiments/`, and append the branch brief's Research Log lines to
+   the global brief rather than overwriting it.
 
 3. **Do NOT copy `branch-report.md`** to the main directory — it stays in the branch
    directory as historical record.
@@ -344,4 +344,4 @@ When the user selects a winning branch:
 
    For AR fan-out specifically, the parent specialist continues at AR Phase 3
    (see `autonomous_research.md` Section I) and proposes knowledge write-backs ({{protocol sources}} §4) at that
-   point (not during the branch loops — see Section H.10 of that protocol).
+   point (not during the branch loops — see Section H.10 of `ar_fanout.md`).

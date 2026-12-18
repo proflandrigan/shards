@@ -54,7 +54,7 @@ The lead re-verifies independently and never accepts a result on your word.
 
 ## AR iteration cards
 
-A card with an `ar` field is one autonomous-research iteration (`autonomous_research.md` Section H.3):
+A card with an `ar` field is one autonomous-research iteration (`ar_fanout.md` Section H.3):
 
 - Implement exactly the hypothesis in `goal` (and `ar.hypothesis`) inside `owned_paths`, which lie in the branch's git worktree (`.shards/worktrees/<run>/<branch>/...`). Never edit the eval harness, tests or data (they are immutable; a write is denied, a change through a symlink is a tamper).
 - Run `acceptance.command` from `acceptance.cwd` (the worktree). Report its exit code and excerpt, and optionally `metric: {name, value}` with the value you saw.

@@ -56,6 +56,12 @@ const SHARED_MODES = {
   advise: { template: 'modes/advise.md', domain: 'advise_focus.md', flag: 'advise_mode' },
 };
 
+// Shared iterate mode (core/modes/iterate.md): the one experiment / autonomous-research loop, rendered per agent that sets
+// iterate_entry: modes/iterate.md, from the agent's iterate_focus.md slots (same slot syntax as review/advise).
+const SHARED_ITERATE = { template: 'modes/iterate.md', domain: 'iterate_focus.md' };
+// Per-agent mode files the iterate mode replaced; the build rejects them.
+const RETIRED_MODES = ['modes/experiment.md', 'modes/research.md'];
+
 function slotKey(name) {
   return name.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 }
@@ -159,7 +165,9 @@ function loadCore(coreDir) {
     const p = path.join(coreDir, m.template);
     sharedTemplates[mode] = { path: p, text: fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null };
   }
-  const domainFiles = Object.values(SHARED_MODES).map((m) => m.domain);
+  const iteratePath = path.join(coreDir, SHARED_ITERATE.template);
+  const sharedIterate = fs.existsSync(iteratePath) ? fs.readFileSync(iteratePath, 'utf8') : null;
+  const domainFiles = [...Object.values(SHARED_MODES).map((m) => m.domain), SHARED_ITERATE.domain];
   for (const a of good) {
     const dir = path.join(agentsDir, a.dir);
     const doc = a.doc || {};
@@ -199,6 +207,39 @@ function loadCore(coreDir) {
       errors.push(`${yamlLabel}:1: lead_entry file '${leadRel}' does not exist`);
     }
     if (doc.lead_build_phase && leadRel !== SHARED_LEAD) errors.push(`${yamlLabel}:1: lead_build_phase is set but lead_entry is not ${SHARED_LEAD}`);
+    for (const rel of RETIRED_MODES) {
+      if (files.includes(rel)) {
+        errors.push(`${label(path.join(dir, rel))}:1: agent '${a.dir}' has its own ${rel}; experiment and autonomous research run from the shared ${label(iteratePath)} (iterate_entry: modes/iterate.md in agent.yaml, domain content in iterate_focus.md), so delete this file`);
+      }
+    }
+    const iterRel = doc.iterate_entry;
+    const focusPath = path.join(dir, SHARED_ITERATE.domain);
+    const hasFocus = fs.existsSync(focusPath);
+    if (hasFocus && iterRel !== SHARED_ITERATE.template) {
+      errors.push(`${label(focusPath)}:1: agent '${a.dir}' has iterate_focus.md but no iterate_entry: modes/iterate.md in agent.yaml, so the file is unused`);
+    }
+    if (iterRel !== SHARED_ITERATE.template && files.includes(SHARED_ITERATE.template)) {
+      errors.push(`${label(path.join(dir, SHARED_ITERATE.template))}:1: agent '${a.dir}' has its own ${SHARED_ITERATE.template}; iterate entries render from the shared ${label(iteratePath)}, so set iterate_entry: modes/iterate.md in agent.yaml, move its domain content into iterate_focus.md and delete this file`);
+    }
+    if (iterRel === SHARED_ITERATE.template) {
+      if (sharedIterate === null) {
+        errors.push(`${yamlLabel}:1: iterate_entry renders from ${label(iteratePath)}, which does not exist`);
+      } else if (files.includes(iterRel)) {
+        errors.push(`${label(path.join(dir, iterRel))}:1: agent '${a.dir}' has its own ${iterRel}; iterate entries render from the shared ${label(iteratePath)} and iterate_focus.md, so move its domain content into iterate_focus.md and delete this file`);
+      } else if (!hasFocus) {
+        errors.push(`${yamlLabel}:1: iterate_entry renders from the shared ${label(iteratePath)} and needs iterate_focus.md in the agent directory`);
+      } else {
+        const parsed = parseSlots(fs.readFileSync(focusPath, 'utf8'));
+        const rendered = parsed.errors.length ? { text: '', errors: [] } : renderSharedMode(sharedIterate, parsed.slots, a.dir, doc);
+        const errs = [...parsed.errors, ...rendered.errors];
+        for (const e of errs) errors.push(`${label(focusPath)}:1: ${e}`);
+        if (!errs.length) {
+          generated[iterRel] = rendered.text;
+          files.push(iterRel);
+          files.sort((x, y) => (x < y ? -1 : 1));
+        }
+      }
+    }
     const sharedFailed = new Set(); // entries whose shared render already reported an error
     for (const [mode, m] of Object.entries(SHARED_MODES)) {
       const rel = (doc.consult_entries || {})[mode];
@@ -248,4 +289,4 @@ function loadCore(coreDir) {
   return { coreDir, agents, protocols, templates, errors };
 }
 
-module.exports = { loadCore, walk, label, agentSource, renderSharedWorker, SHARED_WORKER, renderSharedLead, SHARED_LEAD, parseSlots, renderSharedMode, SHARED_MODES };
+module.exports = { loadCore, walk, label, agentSource, renderSharedWorker, SHARED_WORKER, renderSharedLead, SHARED_LEAD, parseSlots, renderSharedMode, SHARED_MODES, SHARED_ITERATE, RETIRED_MODES };

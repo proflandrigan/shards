@@ -1,0 +1,312 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Iterate loop results.json",
+ "description": "Derived view of the research ref when the AR runtime is used: copy the values ar_iterate / ar_status return, never compute metrics or pointers yourself. Without the runtime (attended run, no git) the agent writes it directly.",
+ "type": "object",
+ "additionalProperties": true,
+ "required": ["projectName", "agent", "baseline", "experiments"],
+ "properties": {
+  "projectName": { "type": "string", "description": "Project name." },
+  "agent": { "type": "string", "description": "Agent id running the loop." },
+  "style": {
+   "enum": ["attended", "unattended"],
+   "description": "Loop style of the run."
+  },
+  "mode": {
+   "enum": ["experiment", "autonomous-research"],
+   "description": "experiment for older attended runs; autonomous-research for every run of the iterate loop; absence means experiment."
+  },
+  "preset": {
+   "enum": ["attended", "interactive", "overnight", "custom"],
+   "description": "Constraint preset chosen at setup."
+  },
+  "steeringDocument": { "type": "string", "description": "Path to the research brief." },
+  "outcomeMetric": { "type": "string", "description": "The agreed primary metric." },
+  "successThreshold": {
+   "type": ["number", "null"],
+   "description": "Target value for the metric, or null."
+  },
+  "baseline": {
+   "type": "object",
+   "description": "Baseline measurement.",
+   "properties": {
+    "value": { "type": "number", "description": "Baseline metric value." },
+    "source": { "type": "string", "description": "Where the baseline came from." }
+   }
+  },
+  "plannedCount": { "type": "integer", "description": "Planned iterations (attended runs)." },
+  "versioningMode": { "type": "string", "description": "dvc, git or none." },
+  "status": {
+   "enum": ["setup", "running", "reviewing", "complete"],
+   "description": "Run state."
+  },
+  "currentExperiment": {
+   "type": ["integer", "null"],
+   "description": "Index of the iteration in progress, or null."
+  },
+  "finalOutcomeMetric": {
+   "type": ["number", "null"],
+   "description": "Metric value after the last kept iteration."
+  },
+  "netDelta": {
+   "type": ["number", "null"],
+   "description": "Total change from baseline."
+  },
+  "thresholdReached": {
+   "type": ["boolean", "null"],
+   "description": "Whether successThreshold was met."
+  },
+  "constraints": {
+   "type": "object",
+   "description": "Loop limits set at setup.",
+   "properties": {
+    "iterationBudget": { "type": "integer", "description": "Maximum iterations." },
+    "perIterationTimeLimit": {
+     "type": ["string", "null"],
+     "description": "Per-iteration duration limit."
+    },
+    "maxConsecutiveRegressions": { "type": "integer", "description": "Consecutive regressions before stopping." },
+    "metricDegradationFloor": {
+     "type": ["number", "null"],
+     "description": "Metric floor that halts the loop."
+    },
+    "reviewerCadence": { "type": "integer", "description": "Iterations between reviewer consults." },
+    "plateauWindow": { "type": "integer", "description": "Iterations examined for plateau." },
+    "diminishingReturnsThreshold": { "type": "number", "description": "Improvement rate below which returns diminish." },
+    "epsilon": { "type": "number", "description": "Minimum delta counted as a change." },
+    "wallClockMinutes": {
+     "type": ["integer", "null"],
+     "description": "Wall-clock budget in minutes."
+    },
+    "costCeiling": {
+     "type": "object",
+     "description": "Advisory cost ceiling.",
+     "properties": {
+      "tokens": {
+       "type": ["integer", "null"],
+       "description": "Token ceiling."
+      },
+      "dollars": {
+       "type": ["number", "null"],
+       "description": "Dollar ceiling."
+      }
+     }
+    },
+    "fullEvalCadence": { "type": "integer", "description": "Iterations between full evals when proxying." },
+    "fixedComputeBudgetSeconds": {
+     "type": ["integer", "null"],
+     "description": "Fixed compute budget per eval."
+    },
+    "holdout": { "type": "boolean", "description": "Whether a sealed holdout is used." },
+    "microGateEveryK": {
+     "type": ["integer", "null"],
+     "description": "Micro-gate interval in iterations."
+    },
+    "microGateAutoCloseSeconds": {
+     "type": ["integer", "null"],
+     "description": "Micro-gate auto-close timeout."
+    }
+   }
+  },
+  "convergence": {
+   "type": "object",
+   "description": "Stop-condition state.",
+   "properties": {
+    "detected": { "type": "boolean", "description": "Whether a stop condition fired." },
+    "reason": {
+     "enum": ["plateau", "diminishing-returns", "budget-exhausted", "time-budget", "cost-ceiling", "consecutive-failures", "metric-floor-breach", "user-interrupt", "reviewer-pause", "scope-violation", "eval-invalid", "tamper", "error-limit", "timeout-limit", "plan-complete", "target-reached", null],
+     "description": "Stop reason; plan-complete and target-reached are for attended runs."
+    },
+    "iterationsSinceLastGreen": { "type": "integer", "description": "Iterations since the last green result." },
+    "consecutiveRegressions": { "type": "integer", "description": "Current regression streak." },
+    "consecutiveYellowKept": { "type": "integer", "description": "Current kept-yellow streak." },
+    "avgImprovementRate": { "type": "number", "description": "Average improvement per iteration." },
+    "activationFloorReached": { "type": "boolean", "description": "Whether the activation floor was reached." },
+    "finalIteration": {
+     "type": ["integer", "null"],
+     "description": "Last iteration index, or null."
+    }
+   }
+  },
+  "lastKeptCommit": {
+   "type": ["string", "null"],
+   "description": "SHA of the last kept iteration."
+  },
+  "lastGreenCommit": {
+   "type": ["string", "null"],
+   "description": "SHA of the last green iteration."
+  },
+  "comparisonReference": { "type": "number", "description": "Metric value new iterations are compared against." },
+  "preLoopDirty": {
+   "type": "array",
+   "items": { "type": "string" },
+   "description": "Paths dirty before the loop started."
+  },
+  "costAccounting": {
+   "type": "object",
+   "description": "Advisory cost estimates.",
+   "properties": {
+    "tokensIn": { "type": "integer", "description": "Input tokens used." },
+    "tokensOut": { "type": "integer", "description": "Output tokens used." },
+    "dollarsSpent": { "type": "number", "description": "Dollars spent." },
+    "reviewerTasksSpawned": { "type": "integer", "description": "Reviewer consults spawned." }
+   }
+  },
+  "branchContext": {
+   "type": "object",
+   "description": "Only in fan-out and DIVERGE branches.",
+   "properties": {
+    "branchSlug": { "type": "string", "description": "Branch slug." },
+    "approachConstraint": { "type": "string", "description": "One-line approach constraint." },
+    "parentProjectDir": { "type": "string", "description": "Parent project path." },
+    "gitStrategy": {
+     "enum": ["branch-dir", "worktree", "no-vcs"],
+     "description": "How the branch is isolated."
+    },
+    "runId": { "type": "string", "description": "Run id." },
+    "ref": { "type": "string", "description": "Research ref of the branch." }
+   }
+  },
+  "experiments": {
+   "type": "array",
+   "description": "One entry per iteration.",
+   "items": {
+    "type": "object",
+    "properties": {
+     "index": { "type": "integer", "description": "Iteration number." },
+     "name": { "type": "string", "description": "Short iteration name." },
+     "hypothesis": { "type": "string", "description": "What was expected and why." },
+     "intervention": { "type": "string", "description": "What was changed." },
+     "risk": {
+      "enum": ["Low", "Medium", "High"],
+      "description": "Risk rating."
+     },
+     "metrics": {
+      "type": "object",
+      "description": "Measured results.",
+      "properties": {
+       "outcome": {
+        "type": "object",
+        "description": "Primary metric.",
+        "properties": {
+         "before": { "type": "number", "description": "Value before." },
+         "after": { "type": "number", "description": "Value after." },
+         "delta": { "type": "number", "description": "after minus before." }
+        }
+       },
+       "secondary": {
+        "type": "array",
+        "description": "Secondary metrics.",
+        "items": {
+         "type": "object",
+         "properties": {
+          "name": { "type": "string", "description": "Metric name." },
+          "before": { "type": "number", "description": "Value before." },
+          "after": { "type": "number", "description": "Value after." },
+          "delta": { "type": "number", "description": "after minus before." }
+         }
+        }
+       }
+      }
+     },
+     "checkpoint": {
+      "type": "object",
+      "description": "Versioned checkpoint of the iteration.",
+      "properties": {
+       "type": {
+        "type": ["string", "null"],
+        "description": "git, dvc or null."
+       },
+       "tag": {
+        "type": ["string", "null"],
+        "description": "Checkpoint tag."
+       },
+       "commit": {
+        "type": ["string", "null"],
+        "description": "Checkpoint commit SHA."
+       }
+      }
+     },
+     "outcome": {
+      "enum": ["Improvement", "Regression", "Neutral"],
+      "description": "Attended outcome label."
+     },
+     "dsVerdict": { "type": "string", "description": "Attended reviewer verdict text." },
+     "recommendation": {
+      "enum": ["Adopt", "Revert", "Refine"],
+      "description": "Attended recommendation."
+     },
+     "autoDecision": {
+      "enum": ["green", "red", "yellow"],
+      "description": "Keep/revert colour."
+     },
+     "reverted": { "type": "boolean", "description": "Whether the change was reverted." },
+     "retroInvalidated": { "type": "boolean", "description": "Whether a later review invalidated this iteration." },
+     "startState": {
+      "type": "object",
+      "description": "Record-only path: the loop state this iteration started from, restored by a retro-revert to it.",
+      "properties": {
+       "comparisonReference": { "type": "number" },
+       "consecutiveYellowKept": { "type": "integer" },
+       "consecutiveRegressions": { "type": "integer" }
+      }
+     },
+     "snapshotFiles": { "type": "array", "items": { "type": "string" }, "description": "Record-only path: repository-relative paths copied to experiments/snapshots/<N>/ before this iteration edited them." },
+     "createdFiles": { "type": "array", "items": { "type": "string" }, "description": "Record-only path: repository-relative paths this iteration created." },
+     "retroInvalidationReason": {
+      "type": ["string", "null"],
+      "description": "Why it was invalidated."
+     },
+     "hypothesisSource": {
+      "enum": ["plan", "adaptive", "steering", "reviewer-suggested"],
+      "description": "Where the hypothesis came from."
+     },
+     "evalType": {
+      "enum": ["full", "proxy"],
+      "description": "Evaluation type used."
+     },
+     "unwound": { "type": "boolean", "description": "A later full eval did not confirm this proxy-kept iteration." },
+     "reviewerVerdict": {
+      "enum": ["APPROVED", "NEEDS REVISION", "BLOCKED", null],
+      "description": "Reviewer verdict, if consulted."
+     },
+     "statisticianVerdict": { "type": ["string", "null"], "description": "Statistician claim-review verdict for this iteration, when one ran (Data Scientist)." },
+     "reviewerAction": {
+      "enum": ["pause", "retro_revert", null],
+      "description": "Action the reviewer triggered."
+     },
+     "nextSteps": { "type": "string", "description": "Follow-up for kept yellows." },
+     "bestSoFar": { "type": "number", "description": "Best metric value so far." },
+     "validation": {
+      "type": "object",
+      "description": "Lightweight validation block for kept iterations.",
+      "properties": {
+       "track": { "type": "string", "description": "Validation track, e.g. fixer." },
+       "mode": { "type": "string", "description": "Validation mode, e.g. research." },
+       "checklist": { "type": "string", "description": "Checklist file used." },
+       "checks": {
+        "type": "array",
+        "description": "Individual checks.",
+        "items": {
+         "type": "object",
+         "properties": {
+          "check": { "type": "string", "description": "Check id." },
+          "observed": { "type": "string", "description": "Observed value." },
+          "passFail": { "type": "string", "description": "Pass or fail mark." },
+          "notes": { "type": "string", "description": "Free-text notes." }
+         }
+        }
+       },
+       "artifacts": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Artifact paths."
+       },
+       "summary": { "type": "string", "description": "One sentence on what changed and what was confirmed." }
+      }
+     }
+    }
+   }
+  }
+ }
+}

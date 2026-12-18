@@ -150,7 +150,6 @@ Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
 | **deep** | `handoff` (greenfield-data / ML-engineer handoff) | DS-01, DS-02, DS-03, DS-04, DS-11 | DS-05, DS-12 | DS-06, DS-07, DS-08, DS-09, DS-10 |
 | **deep** | `research` (AR Phase 3 consolidation) | DS-11, DS-12 aggregated across kept iterations, headline metric baseline → final, sealed holdout delta if configured | — | rest |
 | **quick** | `adhoc` (escalated from Data Analyst) | DS-01, DS-02, DS-11, DS-12 | DS-03, DS-07 | rest |
-| **quick** | `experiment` (kept `[X]` iteration) | DS-11 + headline metric diff vs prior | DS-12 | rest |
 | **fixer** | (Mode omitted) | DS-11, DS-12 + "what changed, what didn't break" | — | rest |
 
 **Where each check is applied (deep track).** Phase 6 is write-only, so its gate validates only what can be checked without running anything: query and notebook files on disk, schemas and join paths traced, the planned sections present. Every check whose Observed value needs executed output (row counts and re-run stability in DS-01, missingness, outliers, metrics, the clean-kernel run in DS-11, the claims map in DS-12) is applied in Phase 7, after the notebook has been run. At the Phase 6 gate, record those as `n/a` with Notes `applied in Phase 7 (after the notebook run)`.

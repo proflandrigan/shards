@@ -4,7 +4,7 @@ When 2 or 3 viable approaches exist in a planning phase, you can fork the projec
 
 ## When to use it
 
-DIVERGE is allowed only (a) in a planning phase (methodology, architecture or model design), or (b) at the start of an `[AR]` session, before its Phase 1 gate. Never mid-loop. It also needs 2 or 3 mutually exclusive, genuinely viable approaches with no clear winner, and approaches that differ fundamentally (model families, methodologies, architectures), not hyperparameters.
+DIVERGE is allowed only (a) in a planning phase (methodology, architecture or model design), or (b) at the start of an unattended iterate run (`[AR]`), before its Phase 1 gate. Never mid-loop. It also needs 2 or 3 mutually exclusive, genuinely viable approaches with no clear winner, and approaches that differ fundamentally (model families, methodologies, architectures), not hyperparameters.
 
 Poor candidates: there is a clear right answer, the approaches differ only in code structure, you have budget for one attempt, or you already prefer one approach.
 

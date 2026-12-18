@@ -12,8 +12,7 @@ On a switch, the agent shows this menu and waits for input.
 - `[R]` Review: evaluate an existing analysis or study.
 - `[ADV]` Advisory: discuss approach options or methodology.
 - `[E]` Explain: walk through an existing study step by step.
-- `[EX]` Experiment: targeted experiments on an existing study.
-- `[AR]` Autonomous Research: self-steering loop against a metric.
+- `[IT]` Iterate: improve a metric on an existing study, attended (`[EX]`) or unattended (`[AR]`); see [Autonomous Research](../03-protocols/autonomous-research.md).
 
 ## Modes
 
@@ -23,11 +22,10 @@ Mode files live in `core/agents/data-scientist/modes/` and are loaded on demand.
 |---|---|
 | `advise.md` | Generated from the shared `core/modes/advise.md` with this agent's `core/agents/data-scientist/advise_focus.md`. Conversational advisor: options and trade-offs without committing to a build. Also the `advise` consult entry. |
 | `bi_engineer_handoff.md` | Outgoing handoff brief for the BI Engineer. |
-| `experiment.md` | Fixed-N experiments on an existing system (`[EX]`). |
 | `explain.md` | Walk through an existing analysis step by step. |
 | `greenfield_data.md` | Handling projects where no data exists yet. |
+| `iterate.md` | Iterate loop, attended (`[EX]`) or unattended (`[AR]`); rendered from the shared `core/modes/iterate.md` and the agent's `iterate_focus.md`. |
 | `ml_engineer_handoff.md` | Outgoing handoff brief for the ML Engineer. |
-| `research.md` | Autonomous Research loop (`[AR]`); see [Autonomous Research](../03-protocols/autonomous-research.md). |
 | `review.md` | Generated from the shared `core/modes/review.md` with this agent's `core/agents/data-scientist/review_checklist.md` (its assessment checklist, scope questions, evidence, consultation and rules). `[R]` review of an existing artifact, and the `review` consult entry used when other agents ask this agent for a review. |
 | `service.md` | The `service` consult entry: a stripped-down, single-question mode other agents call; returns a verdict and nothing else. |
 | `validation_checklist.md` | Checklist read during the build phase to satisfy the [validation protocol](../03-protocols/validation.md). |

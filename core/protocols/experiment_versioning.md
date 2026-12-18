@@ -1,17 +1,18 @@
 ---
 name: experiment-versioning
 description: >
-  Versioning protocol for experiment mode. Detects DVC or git availability
-  and creates checkpoints after each experiment result. Referenced by all
-  experiment-capable agents during their Phase 2 loop.
+  Versioning protocol. Detects DVC or git availability (used by the iterate
+  mode, which takes no checkpoints) and defines checkpoints after each
+  experiment result.
 type: reference
 ---
 
 # Experiment Versioning Protocol
 
-This protocol governs artifact versioning during experiment mode. It is
-referenced by all experiment-capable agents (ML Engineer, AI Engineer, Data
-Scientist) at specific points in their experiment workflow.
+This protocol detects the versioning mode and defines experiment checkpoints.
+The iterate mode (`modes/iterate.md`) uses only Section A: its loop is journaled
+by the runtime, or kept in snapshots on the record-only path, so it skips the
+announcement and the checkpoints below.
 
 **Path convention.** `experiments/` in this protocol always means
 `<output_dir>/experiments/` (the agent's output directory), as set by
@@ -201,8 +202,9 @@ If versioning mode is `none`, set the entire `checkpoint` object to:
 
 ## Section E — Summary Enhancement
 
-In Phase 3, after writing `<output_dir>/experiments/experiment_summary.md`, append this
-section if versioning mode is not `none`:
+In Phase 3, after writing the experiment summary, append this section if versioning
+mode is not `none` and checkpoints were taken. (The iterate mode takes none, so it
+skips this section; its summary says where each iteration can be restored from.)
 
 ```markdown
 ## Versioning

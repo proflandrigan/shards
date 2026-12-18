@@ -1,6 +1,6 @@
 # Experiment Versioning
 
-Experiment mode (`[EX]` on ML Engineer, AI Engineer and Data Scientist) runs fixed-N experiments with versioned checkpoints. Unlike [Autonomous Research](autonomous-research.md), it is human-planned: you decide what to try, and the specialist runs each variant and records results. The same checkpoint protocol is used by the AR loop.
+This protocol detects how a project is versioned (dvc, git or none) and defines versioned experiment checkpoints. The iterate mode (`[IT]`, typed `[EX]` or `[AR]`, on ML Engineer, AI Engineer, Data Scientist, Applied ML Scientist and Deep Learning Engineer) uses only the detection step and takes no checkpoints: when the runtime runs the loop it journals every iteration on its research ref, and the record-only path (no runtime) keeps per-iteration snapshots under `experiments/snapshots/`. See [Autonomous Research](autonomous-research.md).
 
 ## Detection
 
@@ -24,24 +24,24 @@ If a git or dvc command fails, the specialist warns, records the failure in the 
 |---|---|
 | `experiments/results.json` | Top-level `versioningMode`, and per experiment a `checkpoint` object with `type`, `tag` and `commit`. |
 | `experiments/experiment_<N>_<name>.md` | The per-experiment result file. |
-| `experiments/experiment_summary.md` | Phase 3 summary. With versioning on it ends with a Versioning section: mode, checkpoints created, failures, tag prefix, and the commands to restore (file-level: `git checkout exp/<project_name>/<N>-<name> -- <paths>`) or list tags. |
+| `experiments/research_summary.md` | Phase 3 summary of an iterate run. It creates no checkpoints or tags; it says where each iteration can be restored from: its commit on the research ref, or `experiments/snapshots/` on the record-only path. |
 
 ## Parallel branches
 
 When DIVERGE branches or AR fan-out run in parallel they share one repository, so each branch picks a git strategy at spawn time: `branch-dir` (its own folder and no git operations, the default), `worktree` (its own git worktree, only if you opt in), or `no-vcs`. See [DIVERGE](diverge.md).
 
-## Experiment versus AR
+## Attended versus unattended iterate
 
-| | Experiment mode | Autonomous Research |
+| | Attended (`[EX]`) | Unattended (`[AR]`) |
 |---|---|---|
-| Planning | Human-planned (you list variants) | Specialist adapts hypotheses |
-| Stop condition | N runs complete | Budget or convergence |
-| Decision-making | Reported to you for decision | Auto-keep or revert |
-| Steering | Per-run conversation | `research_brief.md` |
+| Planning | Human-planned (you approve the iterations at Phase 1) | Specialist adapts hypotheses |
+| Stop condition | Plan complete, or first to reach the target | Budget or convergence |
+| Decision-making | Runtime keeps or reverts; blocking decisions wait for you | Runtime keeps or reverts; human decisions deferred to Phase 3 |
+| Steering | `research_brief.md` | `research_brief.md` |
 
 ## Relation to build evidence
 
-Experiment checkpoints log results. Task evidence logs the build (see [Incremental Testing](incremental-testing.md)). In experiment and AR modes both apply.
+Experiment checkpoints log results. Task evidence logs the build (see [Incremental Testing](incremental-testing.md)). In the iterate mode the runtime's journal (or the record-only snapshots) takes the place of checkpoints.
 
 ## See also
 

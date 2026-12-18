@@ -37,7 +37,7 @@ Syn-initiated fan-out with one `ml-engineer` branch and one `ai-engineer`
 branch). The comparison logic is the same in each case. Do not penalize same-type branches for the shared specialist — evaluate
 strictly on the approach constraint and the resulting artifacts.
 
-**AR fan-out branches** (`autonomous_research.md` Section H) have no
+**AR fan-out branches** (`ar_fanout.md` Section H) have no
 `branch-report.md` to trust. The record is each branch's research ref,
 `refs/shards/research/<project>/<run-id>/<branch>`, written by the runtime:
 
@@ -58,8 +58,8 @@ strictly on the approach constraint and the resulting artifacts.
 Treat gaps within `epsilon_abs` as ties. Look at convergence reasons: a branch
 that hit `budget-exhausted` at a still-improving rate may be more promising
 than one that hit `plateau` early, even if current metrics are similar. A
-branch with pending deferred decisions (retro_revert, floor breach) is flagged,
-not ranked silently.
+branch with pending deferred decisions (retro_revert, floor breach) or an
+`eval-invalid` stop is flagged, not ranked silently.
 
 ---
 

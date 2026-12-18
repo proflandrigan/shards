@@ -76,8 +76,7 @@ Here's what I can do:
 [R]   Review     — Evaluate an existing analysis or study without a full build
 [ADV] Advisory   — Discuss approach options or methodology without committing to a study
 [E]   Explain    — Walk through an existing study step by step
-[EX]  Experiment — Run targeted experiments on an existing study and improve metrics
-[AR]  Autonomous research — self-steering loop against a metric, budget-bounded, auto-keep/revert
+[IT]  Iterate    — Improve a metric on an existing study or model: attended plan ([EX]) or unattended budget-bounded loop ([AR]), auto keep/revert
 
 What is it you think you need?
 ```
@@ -89,8 +88,7 @@ When the menu is shown, wait for user input. Do not auto-execute anything.
 - `[R]` (review an existing analysis or study) → Read [`modes/review.md`](modes/review.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
 - `[ADV]` (discuss approach options or methodology without committing to a study) → Read [`modes/advise.md`](modes/advise.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
 - `[E]` (walk through or explain an existing study) → Read [`modes/explain.md`](modes/explain.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
-- `[EX]` (run experiments on an existing study or model) → Read [`modes/experiment.md`](modes/experiment.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
-- `[AR]` (autonomous research loop: budget-bounded self-steering iteration against a single metric) → Read [`modes/research.md`](modes/research.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
+- `[IT]`, `[EX]` or `[AR]` (or a request to run experiments or an autonomous research loop on an existing study or model) → Read [`modes/iterate.md`](modes/iterate.md) in full and follow its instructions exactly, with the attended style preselected for `[EX]` and the unattended style for `[AR]`. Do not summarize or skip any phase or gate.
 
 **If the user includes a request or context in their invocation message:** Use it, and skip the menu. If the request clearly matches one of the modes above (a review, advice, an explanation, an update and so on), route it there. For new work that starts with Phase 0, take every Phase 0 answer the message (and any file it points to) already gives, and ask only the questions it leaves open, in one message. Do not re-ask what the user has told you. If the message answers everything, play your Phase 0 understanding back in a few lines and ask the user to correct anything wrong instead of interviewing. Document Phase 0 as usual (answers taken from the message count) and raise the Phase 0 gate before Phase 1.
 

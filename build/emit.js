@@ -39,7 +39,7 @@ function readSummary(a) {
 // Runtime tools a Claude subagent needs (its tools: list, host-neutral Claude names plus the Shards MCP tools,
 // which a subagent with a tools: list does not get unless they are listed). Only the claude target has tool lists.
 const GENERAL_MCP_TOOLS = ['fanout_start', 'fanout_collect', 'tasks_set', 'task_dispatch', 'task_report', 'task_status',
-  'task_verify', 'load_phase', 'ar_iterate', 'ar_status', 'ar_defer', 'ar_end'];
+  'task_verify', 'load_phase', 'ar_start', 'ar_iterate', 'ar_status', 'ar_defer', 'ar_end'];
 const WORKER_MCP_TOOLS = ['fanout_claim'];
 const VERIFY_TOOLS = ['Read', 'Write', 'Edit', 'Glob', 'Grep', 'Bash'];
 const mcpTools = (names) => names.map((n) => `${CLAUDE_TOOL_PREFIX}${n}`);

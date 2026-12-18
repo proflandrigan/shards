@@ -18,6 +18,7 @@ worker_rules:
   - 'Log prompt and model versions alongside each eval result so runs are comparable.'
 lead_entry: modes/lead.md
 lead_build_phase: phases/phase-6.md
+iterate_entry: modes/iterate.md
 reviewers: [ml-engineer, researcher, statistician, academic, mlops-engineer, backend-engineer, data-scientist, data-modeller, gambini, syn]
 output_dir: "shards/{project}/"
 jobs: [record, tasks, knowledge, review, artifacts]

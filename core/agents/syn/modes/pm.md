@@ -402,7 +402,7 @@ For each workstream define:
 - **Definition of done** (one sentence)
 - **Size** (required) — small, medium or large. Small means at most 3 task
   cards and no open design question; a small workstream has no lead, and Syn
-  runs its cards itself (Phase 4); an `[AR]` workstream always has a lead. A medium or large workstream gets one lead,
+  runs its cards itself (Phase 4); an iterate-loop (`[AR]`) workstream always has a lead. A medium or large workstream gets one lead,
   which handles size with more task cards and a higher `max_parallel`, not
   more leads.
 
@@ -566,7 +566,7 @@ section, leaving out its issue steps when there is no Jira work. A card still
 `dispatched` whose worker is gone is reported with `task_report` status
 `blocked`; `tasks_set` with the same manifest then makes it ready again.
 
-**1. Scheduling.** Start every workstream whose `depends_on` are all approved, in parallel. When a workstream is approved, start whatever it unblocks right away; never hold a ready workstream for others in its group. The one exception is an `[AR]` workstream, which runs alone (item 4).
+**1. Scheduling.** Start every workstream whose `depends_on` are all approved, in parallel. When a workstream is approved, start whatever it unblocks right away; never hold a ready workstream for others in its group. The one exception is an iterate-loop (`[AR]`) workstream, which runs alone (item 4).
 
 **2. Small workstreams, no lead.** Syn writes `<workstream dir>/tasks.yaml` itself (worker = the workstream's specialist) and runs the delegated build loop with `scope=<workstream dir>` on every task call: `tasks_set`, `task_dispatch`, hand each card to the specialist's workers, `task_report`, re-run the acceptance command, `task_verify`. Plan, build and check the workstream as Steps 1 to 4 of the specialist's lead entry say (`agents/<specialist>/modes/lead.md`, or `agents/backend-engineer/modes/build.md` and `agents/frontend-engineer/modes/build.md` for those two, in the same Shards content directory as this file, not in the user's project): its component specifications, placement and specialist rules apply with you in the lead's place. You return no structured report, but you still run what was built and write its answer or findings file as Step 4 says; this is an exception to your "Don't do the specialist's job" rule. Points those files tell a lead to name in its report go in the workstream's `project-specs.md` and into the Phase 5 reviewer briefs. Give every card to a worker (no `delegate: inline`), and where those files say to return `BLOCKED` to Syn, ask the user yourself. No plan or phase gate, whatever the build protocol says about one. If the planned work turns out to need more than 3 cards, launch a lead instead (fix cards from a revision do not count). When cards are already registered in that scope, first let running ones finish and report them, and tell the lead in its brief to keep the existing cards unchanged in its manifest and add to them: `tasks_set` drops any card the new manifest leaves out. {{protocol delegated_build}}
 
@@ -615,7 +615,7 @@ WHEN COMPLETE, return a structured report:
 
 A large workstream does not get a Syn-level fan-out of specialist copies: its lead splits its own task list into more cards (disjoint `owned_paths`) and raises `max_parallel`. If it is really two separate deliverables, split it in Phase 2 instead.
 
-**4. Autonomous-research workstreams.** A workstream lead that runs `[AR]` writes no code either: each iteration is a task card for its workers and the runtime's `ar_iterate` is its verification (`autonomous_research.md` Section H.3, lead contract). It always has a lead, whatever its size. It runs one loop as a branch run in its own git worktree and cannot fan out further (depth cap). Its AR lease scopes every writer in the session while it runs, so run it alone: finish the other ready work first, launch it when nothing else is running, and start nothing else until it has ended.
+**4. Autonomous-research workstreams.** A workstream lead that runs the iterate loop (`[AR]`) writes no code either: each iteration is a task card for its workers and the runtime's `ar_iterate` is its verification (`ar_fanout.md` Section H.3, lead contract). It always has a lead, whatever its size. It runs one loop as a branch run in its own git worktree and cannot fan out further (depth cap). Its AR lease scopes every writer in the session while it runs, so run it alone: finish the other ready work first, launch it when nothing else is running, and start nothing else until it has ended.
 
 **5. Review when a workstream returns.** Trust the recorded evidence; do not repeat it:
 

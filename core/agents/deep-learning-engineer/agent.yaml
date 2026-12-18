@@ -18,6 +18,7 @@ worker_rules:
   - 'Quantify parameters and memory (VRAM at a stated batch size and precision), not adjectives.'
 lead_entry: modes/lead.md
 lead_build_phase: phases/phase-4.md
+iterate_entry: modes/iterate.md
 reviewers: [applied-ml-scientist, ml-engineer, mlops-engineer, backend-engineer, researcher, statistician, gambini, syn]
 output_dir: "shards/{project}/"
 jobs: [record, tasks, knowledge, review, artifacts]

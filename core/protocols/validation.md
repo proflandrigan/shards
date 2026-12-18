@@ -43,7 +43,7 @@ Render this section into `project-specs.md`. The `gate_request` tool parses it �
 ## Validation
 
 **Track:** quick | deep | fixer
-**Mode:** <agent-specific, e.g. greenfield | iteration | experiment | adhoc | build | ...>  ← optional
+**Mode:** <agent-specific, e.g. greenfield | iteration | adhoc | build | ...>  ← optional
 **Checklist:** <agent_name>/validation_checklist.md
 **Applied at:** Phase <N> — <phase name>
 
@@ -76,7 +76,7 @@ Two orthogonal fields describe a validation instance:
 Examples:
 - ML Engineer building a new recommender from scratch → `Track: deep`, `Mode: greenfield`
 - ML Engineer retuning an existing churn model → `Track: deep`, `Mode: iteration`
-- ML Engineer `[X]` experiment iteration that kept its change → `Track: quick`, `Mode: experiment`
+- ML Engineer iterate-loop (`[IT]`) run consolidated at Phase 3 → `Track: deep`, `Mode: research`
 - Analytics Engineer shipping a new mart → `Track: deep` (Mode omitted or `build`)
 - Analytics Engineer adhoc refund-attribution tweak → `Track: quick`, `Mode: adhoc`
 - Any Fixer-mode fix (`[F]`) → `Track: fixer`
@@ -127,7 +127,7 @@ Update modes (`[U]`) follow the same rule: an update that modifies a durable art
 - **Sources:** If the bound knowledge source has a relevant pattern (e.g., known bad distribution, historical grain issue), cite it in **Notes**.
 - **Write-backs:** At project completion, validation checks that caught real issues are write-back candidates — patterns worth proposing to the knowledge source (see {{protocol sources}}).
 - **Reviewer verdict:** Final-review invocation of Syn must read the `## Validation` section. Missing or unconvincing validation is grounds for `NEEDS REVISION`.
-- **Autonomous Research `[AR]`:** Each AR iteration that keeps a change produces a lightweight validation block (Fixer-level subset, `track: fixer`) in the iteration log. Auto-reverted iterations do not. The Phase 3 gate consolidates them under `Track: deep`, `Mode: research`, using the checklist's `deep | research` row.
+- **Iterate loop (`[EX]`/`[AR]`):** Each AR iteration that keeps a change produces a lightweight validation block (Fixer-level subset, `track: fixer`) in the iteration log. Auto-reverted iterations do not. The Phase 3 gate consolidates them under `Track: deep`, `Mode: research`, using the checklist's `deep | research` row.
 
 ## Failure Modes to Avoid
 

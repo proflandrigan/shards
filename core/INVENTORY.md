@@ -39,7 +39,7 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 16 | `src/agents/specific_instructions/academic/report.md` | `core/agents/academic/modes/report.md` |  |
 | 17 | `src/agents/specific_instructions/ai_engineer/advise.md` | (dropped) | split into the shared `core/modes/advise.md` and `core/agents/ai-engineer/advise_focus.md` (#120) |
 | 18 | `src/agents/specific_instructions/ai_engineer/bi_engineer_handoff.md` | `core/agents/ai-engineer/modes/bi_engineer_handoff.md` |  |
-| 19 | `src/agents/specific_instructions/ai_engineer/experiment.md` | `core/agents/ai-engineer/modes/experiment.md` |  |
+| 19 | `src/agents/specific_instructions/ai_engineer/experiment.md` | (dropped) | merged into the shared iterate mode `core/modes/iterate.md` + `iterate_focus.md` (issue #118) |
 | 20 | `src/agents/specific_instructions/ai_engineer/experiment_ui_mode.md` | (dropped) | UI mode folded into `artifact_emit` (E-ui fold); UI hook removed |
 | 21 | `src/agents/specific_instructions/ai_engineer/phases.md` | -> deleted (orphaned v1 monolith; phases live in `phases*/`) |  |
 | 22 | `src/agents/specific_instructions/ai_engineer/phases/index.md` | `core/agents/ai-engineer/phases/index.md` |  |
@@ -52,7 +52,7 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 29 | `src/agents/specific_instructions/ai_engineer/phases/phase-7.md` | `core/agents/ai-engineer/phases/phase-7.md` |  |
 | 30 | `src/agents/specific_instructions/ai_engineer/prompt_lab.md` | `core/agents/ai-engineer/modes/prompt_lab.md` |  |
 | 31 | `src/agents/specific_instructions/ai_engineer/prompt_lab_ui_mode.md` | (dropped) | UI mode folded into `artifact_emit` (E-ui fold); UI hook removed |
-| 32 | `src/agents/specific_instructions/ai_engineer/research.md` | `core/agents/ai-engineer/modes/research.md` |  |
+| 32 | `src/agents/specific_instructions/ai_engineer/research.md` | (dropped) | merged into the shared iterate mode `core/modes/iterate.md` + `iterate_focus.md` (issue #118) |
 | 33 | `src/agents/specific_instructions/ai_engineer/research_ui_mode.md` | (dropped) | UI mode folded into `artifact_emit` (E-ui fold); UI hook removed |
 | 34 | `src/agents/specific_instructions/ai_engineer/review.md` | (dropped) | split into the shared `core/modes/review.md` and `core/agents/ai-engineer/review_checklist.md` (#120) |
 | 35 | `src/agents/specific_instructions/ai_engineer/validation_checklist.md` | `core/agents/ai-engineer/modes/validation_checklist.md` |  |
@@ -86,7 +86,7 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 63 | `src/agents/specific_instructions/applied_ml_scientist/phases/phase-3.md` | `core/agents/applied-ml-scientist/phases/phase-3.md` |  |
 | 64 | `src/agents/specific_instructions/applied_ml_scientist/phases/phase-4.md` | `core/agents/applied-ml-scientist/phases/phase-4.md` |  |
 | 65 | `src/agents/specific_instructions/applied_ml_scientist/phases/phase-5.md` | `core/agents/applied-ml-scientist/phases/phase-5.md` |  |
-| 66 | `src/agents/specific_instructions/applied_ml_scientist/research.md` | `core/agents/applied-ml-scientist/modes/research.md` |  |
+| 66 | `src/agents/specific_instructions/applied_ml_scientist/research.md` | (dropped) | merged into the shared iterate mode `core/modes/iterate.md` + `iterate_focus.md` (issue #118) |
 | 67 | `src/agents/specific_instructions/applied_ml_scientist/review.md` | (dropped) | split into the shared `core/modes/review.md` and `core/agents/applied-ml-scientist/review_checklist.md` (#120) |
 | 68 | `src/agents/specific_instructions/applied_ml_scientist/validation_checklist.md` | `core/agents/applied-ml-scientist/modes/validation_checklist.md` |  |
 | 69 | `src/agents/specific_instructions/backend_engineer/clean.md` | `core/agents/backend-engineer/modes/clean.md` |  |
@@ -151,7 +151,7 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 128 | `src/agents/specific_instructions/data_modeller/validation_checklist.md` | `core/agents/data-modeller/modes/validation_checklist.md` |  |
 | 129 | `src/agents/specific_instructions/data_scientist/advise.md` | (dropped) | split into the shared `core/modes/advise.md` and `core/agents/data-scientist/advise_focus.md` (#120) |
 | 130 | `src/agents/specific_instructions/data_scientist/bi_engineer_handoff.md` | `core/agents/data-scientist/modes/bi_engineer_handoff.md` |  |
-| 131 | `src/agents/specific_instructions/data_scientist/experiment.md` | `core/agents/data-scientist/modes/experiment.md` |  |
+| 131 | `src/agents/specific_instructions/data_scientist/experiment.md` | (dropped) | merged into the shared iterate mode `core/modes/iterate.md` + `iterate_focus.md` (issue #118) |
 | 132 | `src/agents/specific_instructions/data_scientist/experiment_ui_mode.md` | (dropped) | UI mode folded into `artifact_emit` (E-ui fold); UI hook removed |
 | 133 | `src/agents/specific_instructions/data_scientist/explain.md` | `core/agents/data-scientist/modes/explain.md` |  |
 | 134 | `src/agents/specific_instructions/data_scientist/greenfield_data.md` | `core/agents/data-scientist/modes/greenfield_data.md` |  |
@@ -166,7 +166,7 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 143 | `src/agents/specific_instructions/data_scientist/phases/phase-5.md` | `core/agents/data-scientist/phases/phase-5.md` |  |
 | 144 | `src/agents/specific_instructions/data_scientist/phases/phase-6.md` | `core/agents/data-scientist/phases/phase-6.md` |  |
 | 145 | `src/agents/specific_instructions/data_scientist/phases/phase-7.md` | `core/agents/data-scientist/phases/phase-7.md` |  |
-| 146 | `src/agents/specific_instructions/data_scientist/research.md` | `core/agents/data-scientist/modes/research.md` |  |
+| 146 | `src/agents/specific_instructions/data_scientist/research.md` | (dropped) | merged into the shared iterate mode `core/modes/iterate.md` + `iterate_focus.md` (issue #118) |
 | 147 | `src/agents/specific_instructions/data_scientist/research_ui_mode.md` | (dropped) | UI mode folded into `artifact_emit` (E-ui fold); UI hook removed |
 | 148 | `src/agents/specific_instructions/data_scientist/review.md` | (dropped) | split into the shared `core/modes/review.md` and `core/agents/data-scientist/review_checklist.md` (#120) |
 | 149 | `src/agents/specific_instructions/data_scientist/service_mode.md` | `core/agents/data-scientist/modes/service.md` |  |
@@ -179,12 +179,12 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 156 | `src/agents/specific_instructions/deep_learning_engineer/phases/phase-3.md` | `core/agents/deep-learning-engineer/phases/phase-3.md` |  |
 | 157 | `src/agents/specific_instructions/deep_learning_engineer/phases/phase-4.md` | `core/agents/deep-learning-engineer/phases/phase-4.md` |  |
 | 158 | `src/agents/specific_instructions/deep_learning_engineer/phases/phase-5.md` | `core/agents/deep-learning-engineer/phases/phase-5.md` |  |
-| 159 | `src/agents/specific_instructions/deep_learning_engineer/research.md` | `core/agents/deep-learning-engineer/modes/research.md` |  |
+| 159 | `src/agents/specific_instructions/deep_learning_engineer/research.md` | (dropped) | merged into the shared iterate mode `core/modes/iterate.md` + `iterate_focus.md` (issue #118) |
 | 160 | `src/agents/specific_instructions/deep_learning_engineer/review.md` | (dropped) | split into the shared `core/modes/review.md` and `core/agents/deep-learning-engineer/review_checklist.md` (#120) |
 | 161 | `src/agents/specific_instructions/deep_learning_engineer/validation_checklist.md` | `core/agents/deep-learning-engineer/modes/validation_checklist.md` |  |
 | 162 | `src/agents/specific_instructions/ml_engineer/advise.md` | (dropped) | split into the shared `core/modes/advise.md` and `core/agents/ml-engineer/advise_focus.md` (#120) |
 | 163 | `src/agents/specific_instructions/ml_engineer/bi_engineer_handoff.md` | `core/agents/ml-engineer/modes/bi_engineer_handoff.md` |  |
-| 164 | `src/agents/specific_instructions/ml_engineer/experiment.md` | `core/agents/ml-engineer/modes/experiment.md` |  |
+| 164 | `src/agents/specific_instructions/ml_engineer/experiment.md` | (dropped) | merged into the shared iterate mode `core/modes/iterate.md` + `iterate_focus.md` (issue #118) |
 | 165 | `src/agents/specific_instructions/ml_engineer/experiment_ui_mode.md` | (dropped) | UI mode folded into `artifact_emit` (E-ui fold); UI hook removed |
 | 166 | `src/agents/specific_instructions/ml_engineer/notebook_walkthrough.md` | (dropped) |  |
 | 167 | `src/agents/specific_instructions/ml_engineer/phases.md` | -> deleted (orphaned v1 monolith; phases live in `phases*/`) |  |
@@ -197,7 +197,7 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 174 | `src/agents/specific_instructions/ml_engineer/phases/phase-6-5.md` | `core/agents/ml-engineer/phases/phase-6-5.md` |  |
 | 175 | `src/agents/specific_instructions/ml_engineer/phases/phase-6.md` | `core/agents/ml-engineer/phases/phase-6.md` |  |
 | 176 | `src/agents/specific_instructions/ml_engineer/phases/phase-7.md` | `core/agents/ml-engineer/phases/phase-7.md` |  |
-| 177 | `src/agents/specific_instructions/ml_engineer/research.md` | `core/agents/ml-engineer/modes/research.md` |  |
+| 177 | `src/agents/specific_instructions/ml_engineer/research.md` | (dropped) | merged into the shared iterate mode `core/modes/iterate.md` + `iterate_focus.md` (issue #118) |
 | 178 | `src/agents/specific_instructions/ml_engineer/research_ui_mode.md` | (dropped) | UI mode folded into `artifact_emit` (E-ui fold); UI hook removed |
 | 179 | `src/agents/specific_instructions/ml_engineer/review.md` | (dropped) | split into the shared `core/modes/review.md` and `core/agents/ml-engineer/review_checklist.md` (#120) |
 | 180 | `src/agents/specific_instructions/ml_engineer/service_mode.md` | `core/agents/ml-engineer/modes/service.md` |  |

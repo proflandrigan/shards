@@ -62,9 +62,9 @@ Available paths:
 [D] Deterministic pick — lock the leader on primary metric. No iteration work.
     Cost: none. Available when candidates have been evaluated.
 [A] Solo AR on leading candidate — push the leader further for N iterations.
-    Cost: N iterations + token/compute spend. Requires git/DVC.
+    Cost: N iterations + token/compute spend. Requires git with git.commit.
 [F] AR fan-out across approach families — K parallel AR loops, arbiter picks.
-    Cost: K × N iterations + token/compute spend. Requires git/DVC and cost ceiling.
+    Cost: K × N iterations + token/compute spend. Requires git with git.commit, and a cost ceiling.
 [M] I'll run the notebook myself — come back with results.
     Cost: none to agent. Re-enters 6.5 after you return.
 [S] Skip winner selection — lock whatever is in eval-results.json and move on.
@@ -105,13 +105,14 @@ Run the protocol's lead loop over the 6.5 tasks once the path is chosen and the 
    `bestCandidate.deltas` (vs. baseline). Recompute `summary.overallVerdict`.
 
 **[A] Solo AR on leading candidate:** (one task per candidate re-run or iteration batch, owned paths limited to the Phase 5 mutable scope)
-1. Pre-flight: verify git (or DVC) is available per
-   [`protocols/experiment_versioning.md`](../../../protocols/experiment_versioning.md)
-   Section A. If unavailable, refuse and offer `[D]` instead.
+1. Pre-flight: the unattended style needs the AR runtime tools and a git
+   repository with `git.commit` enabled (DVC alone is not enough;
+   `modes/iterate.md`, "Versioning"). If any is missing, refuse and offer `[D]`
+   instead.
 2. Determine the leading candidate (same selection logic as `[D]`). If no
    candidate has been evaluated, use the Phase 4 candidate the user identifies.
-3. Read [`modes/research.md`](../modes/research.md) and
-   run it with this abbreviated Phase 0 setup:
+3. Read [`modes/iterate.md`](../modes/iterate.md) and
+   run it (unattended style) with this abbreviated Phase 0 setup:
    - Primary metric, direction, target: inherit from Phase 4
    - Baseline value: the leading candidate's current metric (from Phase 6)
    - Mutable scope: inherit from Phase 5 training pipeline; with a Harness plan, only the leading approach's module (`experiments/approaches/<approach_id>.py`) and its `params` in `experiments.yaml`. The runner, `base.py` and the split stay immutable so every iteration is scored the same way as the original comparison.
@@ -122,14 +123,14 @@ Run the protocol's lead loop over the 6.5 tasks once the path is chosen and the 
    `bestCandidate`. Record iterations consumed and budget spent in Phase 6.5 doc. With a Harness plan, each kept iteration also appends a leaderboard row.
 
 **[F] AR fan-out across approach families:** (one AR branch lead per family; each lead runs its loop in its own git worktree and dispatches every iteration as a worker task card; the runtime's `ar_iterate` measures every iteration)
-1. Pre-flight: verify git is available, the AR runtime tools are present, and the cost ceiling is confirmed (K branches, and each iteration's eval runs in the worker's check and in `ar_iterate`).
+1. Pre-flight: verify git is available with `git.commit` enabled, the AR runtime tools are present, and the cost ceiling is confirmed (K branches, and each iteration's eval runs in the worker's check and in `ar_iterate`).
 2. Identify 2-3 approach families from the Phase 4 experiment plan (with a Harness plan: approach modules in `experiments/approaches/`, one family per branch). Confirm mutual
    exclusivity and genuine viability with the user.
 3. Follow
    [`protocols/diverge.md`](../../../protocols/diverge.md) Section B
    (DIVERGE proposal gate — use ID
    `diverge-ar-<project>`).
-4. On confirmation, follow `autonomous_research.md` Section H:
+4. On confirmation, follow `ar_fanout.md` Section H:
    - H.3: launch one branch lead per family in one message, same run id, one `branch` slug each (at most 4)
    - H.5: each branch gets a runtime-owned worktree under `.shards/worktrees/<run-id>/<branch>` and its own ref `refs/shards/research/<project>/<run-id>/<branch>` (`no-vcs` only with no git repository and the user's explicit acceptance)
    - Wait for every lead to return (each ends its branch with `ar_end`)
