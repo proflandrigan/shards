@@ -254,3 +254,27 @@ describe('round 5: remaining callers follow triage', () => {
     expect(slice(p, 'Gate readback', '{{gate kind=phase phase=4')).toMatch(/`snapshot` rows/);
   });
 });
+describe('round 7: last callers and delivery ownership', () => {
+  it('callers that resolve reviews triage first', () => {
+    const pm = read('core/agents/syn/modes/pm.md');
+    expect(pm).not.toContain('fix every listed issue in `design.md`');
+    expect(read('core/agents/analytics-engineer/phases_quick/phase-2.md')).toContain('{{protocol finding_triage}}');
+    expect(read('core/agents/ml-engineer/phases/phase-4.md')).toContain('{{protocol finding_triage}}');
+    expect(read('core/agents/syn/modes/fixer.md')).toContain('{{protocol finding_triage}}');
+  });
+
+  it('every review-fix-task step triages first', () => {
+    const files = [
+      'core/agents/analytics-engineer/phases_quick/phase-2.md',
+      'core/agents/data-modeller/phases_quick/phase-2.md',
+      'core/agents/data-modeller/phases_deep/phase-6.md',
+    ];
+    for (const f of files) expect(read(f), f).toMatch(/finding_triage[\s\S]{0,200}get no fix task/);
+  });
+
+  it('delivery slicing names its owner in and out of PM mode', () => {
+    const d = read('core/protocols/delegated_build.md');
+    expect(d).toMatch(/a workstream lead skips this section/);
+    expect(d).toMatch(/`### Delivery plan` table in the phase's section of `project-specs.md`/);
+  });
+});

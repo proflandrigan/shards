@@ -214,7 +214,7 @@ extension). Example: `shards/onboarding/study-report.md` →
 ## Verdict
 **{{APPROVED | NEEDS REVISION | BLOCKED}}** — {{SUMMARY}}
 
-_APPROVED = report stands as written | NEEDS REVISION = caveats should be added before publication | BLOCKED = revise before publication_
+_APPROVED = report stands as written | NEEDS REVISION = Blocking caveats should be added before publication (label each concern Blocking or Follow-up; Follow-ups alone leave it APPROVED) | BLOCKED = revise before publication_
 ```
 
 If file mode: write the file, then read it back to the user in full.

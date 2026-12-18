@@ -182,7 +182,7 @@ implementation fidelity, numerical stability, tensor correctness).
 
 ### Verdict
 - **Verdict:** APPROVED | NEEDS REVISION | BLOCKED
-- **Findings:** `[High|Medium|Low] <file:line> — <issue> (fix | caveat)`, highest first; mark high-ROI changes that need minimal rework as quick wins
+- **Findings:** `[High|Medium|Low] <file:line> — <issue> (fix | caveat) [Blocking: <criterion, defect or risk> | Follow-up]`, highest first; mark high-ROI changes that need minimal rework as quick wins
 - **Open questions for the caller:** <missing context, consults you would have made>
 - **Plain summary:** <2 sentences maximum>
 ```

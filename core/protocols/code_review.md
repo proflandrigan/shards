@@ -89,7 +89,7 @@ Jupyter notebooks | config/infra files> for project <project_name>.
 project-specs.md is at <path>; read it first for context.
 Files to review: <list>
 Review only. For each issue give file, line, the exact change to make, and
-whether it is a fix or a caveat.
+whether it is a fix or a caveat, and whether it is Blocking (name the criterion, defect or risk) or a Follow-up.
 ```
 
 - SQL: {{consult analytics-engineer entry=service task="SQL code review for <project_name>"}}

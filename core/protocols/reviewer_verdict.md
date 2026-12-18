@@ -53,7 +53,7 @@ Syn's validation review looks for:
 - **Open Issues not hiding failures.** Unresolved `✗` rows and unacceptable residual risks should be surfaced, not quietly deprioritized.
 - **Summary matches evidence.** Does the Summary paragraph describe what actually happened, or does it paper over failed checks?
 
-Syn's verdict mapping:
+Syn's verdict mapping (validation gaps are Blocking: missing, thin or hidden evidence leaves a success criterion or acceptance check undemonstrated):
 
 | Validation state | Verdict |
 |------------------|---------|

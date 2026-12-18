@@ -235,7 +235,7 @@ extension). Example: `shards/ab_test/study-report.md` →
 ## Verdict
 **{{APPROVED | NEEDS REVISION | BLOCKED}}** — {{SUMMARY}}
 
-_APPROVED = methodology supports the conclusions | NEEDS REVISION = methodology has issues that should be acknowledged or mitigated | BLOCKED = significant methodological problems; rework before publication_
+_APPROVED = methodology supports the conclusions | NEEDS REVISION = methodology has Blocking issues that should be acknowledged or mitigated (label each issue Blocking or Follow-up; Follow-ups alone leave it APPROVED) | BLOCKED = significant methodological problems; rework before publication_
 ```
 
 If file mode: write the file, then read it back to the user in full.

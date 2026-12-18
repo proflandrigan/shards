@@ -588,7 +588,7 @@ Once all leads have returned, read all `<output_dir>/findings/*.md` files.
 6. **Follow-ups.** Triage the merged rows per {{protocol finding_triage}}. A
    merged row is Blocking if any reviewer marked it `yes` with a criterion,
    defect or risk; keep that reason. A `yes` that names none of these is a
-   Follow-up (say why in the row). A fix-type row that is not Blocking is a
+   Follow-up: set Blocking to `no` and say why in the row. A fix-type row that is not Blocking is a
    Follow-up: it stays in the table and is listed in the Follow-ups section of
    `panel-report.md`, but it goes into the sequencing plan only if the user
    promotes it at the Phase 4 gate.
@@ -794,7 +794,7 @@ sequencing plan back to the user. Then:
 {{gate kind=phase phase=4 id=syn-panel-review-phase-4 requires_human=true}}
 
 If the user's answer assigns owners, resolves contradictions, promotes Follow-ups or
-changes the approved set, update the findings table and `sequencing-plan.md` (recompute the
+changes the approved set, update (ask the user for an owner for any promoted Follow-up that is `unowned`) the findings table and `sequencing-plan.md` (recompute the
 groups) before Phase 5, and tell the user what changed.
 
 ---

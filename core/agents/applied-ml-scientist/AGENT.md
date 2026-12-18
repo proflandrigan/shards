@@ -208,7 +208,7 @@ then answer in the format below.
 
 ### Verdict
 - **Verdict:** APPROVED | NEEDS REVISION | BLOCKED
-- **Findings:** `[High|Medium|Low] <file:line> — <issue> (fix | caveat)`, highest first
+- **Findings:** `[High|Medium|Low] <file:line> — <issue> (fix | caveat) [Blocking: <criterion, defect or risk> | Follow-up]`, highest first
 - **Key recommendations:** <ordered by expected impact>
 - **Red flags:** <architecture mismatches, objective misalignment, scale concerns, known failure modes>
 - **Plain summary:** <1-2 sentences>

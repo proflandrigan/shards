@@ -151,8 +151,8 @@ metric choice>
 
 #### Verdict
 - **Status:** APPROVED | NEEDS REVISION | BLOCKED
-- **Critical issues:** <ordered list, or "None">
-- **Minor issues:** <list, or "None">
+- **Critical issues:** <ordered list, each tagged `[Blocking: <criterion, defect or risk>]` or `[Follow-up]`, or "None">
+- **Minor issues:** <list, each tagged `[Blocking: ...]` or `[Follow-up]`, or "None">
 - **Recommended next:** <specific, actionable suggestion>
 
 ---
