@@ -97,7 +97,7 @@ Append all reviews to project-specs.md under a combined `Code Review` heading.
   issues before continuing." Address every critical issue. Update
   project-specs.md. Resubmit once and escalate a second BLOCKED per
   {{protocol reviewer_verdict}}. If the second verdict is APPROVED or
-  NEEDS REVISION, or the user overrides, proceed to Syn.
+  NEEDS REVISION, or the user overrides, proceed to Syn. Triage the findings of both reviews per {{protocol finding_triage}} and record the Follow-ups under `## Follow-ups`.
 
 **Statistician claim review (findings and report):**
 

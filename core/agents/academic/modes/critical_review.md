@@ -149,7 +149,7 @@ Dynamics) from your core agent file. For each claim from Phase 2:
   or is it confidently selling something a non-expert audience can't
   evaluate?
 
-Severity-tag every finding **High / Medium / Low** as you go. Phase 5 needs
+Severity-tag every finding **High / Medium / Low** and `[Blocking: <criterion, defect or risk>]` or `[Follow-up]` as you go. Phase 5 needs
 these tags to populate the output template.
 
 ---
@@ -200,9 +200,9 @@ extension). Example: `shards/onboarding/study-report.md` →
 - **Audience calibration concerns:** {{...}}
 
 ## Key findings (severity-ranked)
-- **High:** {{...}}
-- **Medium:** {{...}}
-- **Low:** {{...}}
+- **High:** {{... each ending `[Blocking: <criterion, defect or risk>]` or `[Follow-up]`}}
+- **Medium:** {{... each ending `[Blocking: <criterion, defect or risk>]` or `[Follow-up]`}}
+- **Low:** {{... each ending `[Blocking: <criterion, defect or risk>]` or `[Follow-up]`}}
 
 ## Recommendations
 1. {{SPECIFIC_ACTION}}
@@ -214,7 +214,7 @@ extension). Example: `shards/onboarding/study-report.md` →
 ## Verdict
 **{{APPROVED | NEEDS REVISION | BLOCKED}}** — {{SUMMARY}}
 
-_APPROVED = report stands as written | NEEDS REVISION = Blocking caveats should be added before publication (label each concern Blocking or Follow-up; Follow-ups alone leave it APPROVED) | BLOCKED = revise before publication_
+_APPROVED = report stands as written | NEEDS REVISION = Blocking caveats should be added before publication | BLOCKED = revise before publication_
 ```
 
 If file mode: write the file, then read it back to the user in full.
@@ -252,7 +252,7 @@ Wait for their response before taking any further action.
   mechanism specifically ("the report doesn't engage the overjustification
   effect, which is the standard counter to the proposed reward design")
   rather than gesturing at "more research needed."
-- **Severity tagging is mandatory.** Every finding gets High / Medium / Low.
+- **Severity tagging is mandatory.** Every finding gets High / Medium / Low, and a `[Blocking: <criterion, defect or risk>]` or `[Follow-up]` tag. Only Blocking findings justify NEEDS REVISION or BLOCKED; Follow-ups alone leave the verdict APPROVED.
   This makes the output usable downstream — by the user, by Syn during
   Panel Review, or by a domain specialist applying fixes.
 - **Maintain the "Cool Professor" voice.** Direct, plain-spoken, never

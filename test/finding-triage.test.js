@@ -291,3 +291,27 @@ describe('round 8: reviewer vocabularies agree with triage', () => {
   });
 });
 
+describe('round 9: writeback, delivery re-check and critical review labels', () => {
+  it('Jira follow-up tickets need writeback enabled', () => {
+    const pm = read('core/agents/syn/modes/pm.md');
+    expect(pm).toMatch(/When writeback is enabled, also propose follow-up tickets/);
+    expect(pm).toMatch(/came from Jira and writeback is enabled, the proposed follow-up tickets/);
+  });
+
+  it('design review follow-ups are recorded whatever the verdict', () => {
+    expect(read('core/agents/syn/modes/pm.md')).toMatch(/Whatever the verdict, write the review's Follow-ups/);
+  });
+
+  it('cuts and accepted critiques re-check the delivery plan', () => {
+    expect(read('core/agents/syn/modes/pm.md')).toMatch(/re-check the Delivery plan after cuts/);
+    expect(read('core/protocols/critic_review.md')).toMatch(/`workstreams.json` and its Delivery plan/);
+  });
+
+  it('critical review modes tag findings Blocking or Follow-up', () => {
+    for (const f of ['core/agents/academic/modes/critical_review.md', 'core/agents/researcher/modes/critical_review.md']) {
+      expect(read(f), f).toMatch(/Severity tagging is mandatory.*`\[Blocking/);
+      expect(read(f), f).toMatch(/- \*\*High:\*\* \{\{\.\.\. each ending `\[Blocking/);
+    }
+  });
+});
+

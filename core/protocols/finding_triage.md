@@ -32,7 +32,7 @@ A reviewer's own label (**Blocking** or **Follow-up**, see {{protocol consult_mo
 
 ## Record
 
-Write deferred findings to the `## Follow-ups` section of the plan document you are working from: `project-specs.md`, or `project-plan.md` in PM mode. Create the section if it is missing. During PM design (Phase 1), write them to the Follow-ups subsection of `design.md` §11; Phase 2 copies them into `project-plan.md`. A scope cut you agree with is recorded the same way, with "cut" as the reason, and the item moves to the design's non-goals.
+Write deferred findings to the `## Follow-ups` section of the plan document you are working from: `project-specs.md`, or `project-plan.md` in PM mode (`panel-report.md` in Syn's panel review). Create the section if it is missing. During PM design (Phase 1), write them to the Follow-ups subsection of `design.md` §11; Phase 2 copies them into `project-plan.md`. A scope cut you agree with is recorded the same way, with "cut" as the reason, and the item moves to the design's non-goals.
 
 ```markdown
 ## Follow-ups
@@ -50,4 +50,4 @@ State the counts in the gate summary or report: "N findings: F fixed now, U foll
 
 ## Follow-up tickets
 
-At the end of the project the Follow-ups table becomes proposed follow-up tickets: title, one-line description and the parent issue or project. Create them in a tracker only after a confirmed gate, per {{protocol external_writes}}. Without a tracker, list them in the final report as a ready-to-paste ticket list.
+At the end of the project the Follow-ups table becomes proposed follow-up tickets: title, one-line description and the parent issue or project. Create them in a tracker only after a confirmed gate, and only where the caller's mode allows tracker writes (in PM mode, a Jira project with writeback enabled), per {{protocol external_writes}}. Without a tracker, list them in the final report as a ready-to-paste ticket list.

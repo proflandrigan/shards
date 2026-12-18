@@ -36,7 +36,7 @@ Pick a `run_id` (`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`), unique per review. Take t
 
 ## 5. Fix acceptance
 
-- Triage the merged findings per `{{protocol finding_triage}}` before fixing anything. Only Must fix now findings are fixed in this review. Follow-ups go to `## Follow-ups` in the plan document and are not built; the review output states "N findings: F fixed now, U follow-ups, R rejected."
+- Triage the merged findings per `{{protocol finding_triage}}` before fixing anything. Only Must fix now findings are fixed in this review. Follow-ups go to `## Follow-ups` in the plan document (in Syn's panel review mode, the Follow-ups section of `panel-report.md`) and are not built; the review output states "N findings: F fixed now, U follow-ups, R rejected."
 - A CONFIRMED finding's repro command becomes the acceptance check for its fix.
 - After the fix, rerun that command only if the user approved code execution for the fix stage. The review's approval does not carry over (`{{protocol review_execution}}`). Without it, record the check as `not run (code execution not approved)`.
 - When it runs, it must now pass. Report the real result.

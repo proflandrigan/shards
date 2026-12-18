@@ -123,7 +123,7 @@ scheduled again.
 for an epic, its overall outcome. A finished lead alone does not satisfy an
 issue. Report verified, externally completed, blocked and outstanding work by
 key. If `jira_context` reports writeback enabled, offer a progress comment in
-the Phase 6 gate and post it with `tasks.update` once that gate is confirmed. Propose follow-up tickets from `## Follow-ups` in the same gate (title, one-line description, link to the parent issue) and create them only after it is confirmed.
+the Phase 6 gate and post it with `tasks.update` once that gate is confirmed. When writeback is enabled, also propose follow-up tickets from `## Follow-ups` in the same gate (title, one-line description, link to the parent issue) and create them only after it is confirmed; when it is not, list them in the report as a ready-to-paste ticket list and create nothing.
 {{protocol external_writes}}
 
 On the short path, skip the Phase 6 gate when there is no write-back
@@ -331,11 +331,11 @@ to `design.md`.
 
 {{consult syn entry=design_review task="Design review of shards/<project_name>/design.md"}}
 
+Whatever the verdict, write the review's Follow-ups (Blocking `no` issues and its
+Notes) to the design's Follow-ups subsection, per {{protocol finding_triage}}.
 - **APPROVED:** continue to Step 5.
-- **NEEDS REVISION:** triage the issues per {{protocol finding_triage}}: fix the
-  Must fix now issues in `design.md` and write the Follow-ups (Blocking `no` issues
-  and the review's Notes) to the design's Follow-ups subsection, then run the review
-  once more. On APPROVED, record its Blocking `no` issues and its Notes there too. If it still returns NEEDS REVISION, take the remaining issues to the
+- **NEEDS REVISION:** triage the issues: fix the Must fix now issues in `design.md`,
+  then run the review once more. If it still returns NEEDS REVISION, take the remaining issues to the
   user with your recommendation for each.
 - **BLOCKED:** stop and take the reviewer's reason to the user before changing
   the design.
@@ -480,7 +480,7 @@ Keep it tight. No preamble. Just assessment.
 
 Run advisory checks in parallel where possible.
 
-Triage the feedback per {{protocol finding_triage}}. Apply only Must fix now items, and every proposed cut you agree with; write follow-ups, the follow-ups from `design.md` §11 and each cut (reason "cut") to the `## Follow-ups` section of `project-plan.md`. A cut of a §4 in-scope item also moves it to the §4 non-goals and is named at the plan gate; re-run the coverage check after cuts. Then:
+Triage the feedback per {{protocol finding_triage}}. Apply only Must fix now items, and every proposed cut you agree with; write follow-ups, the follow-ups from `design.md` §11 and each cut (reason "cut") to the `## Follow-ups` section of `project-plan.md`. A cut of a §4 in-scope item also moves it to the §4 non-goals and is named at the plan gate; re-run the coverage check and re-check the Delivery plan after cuts (no PR names a removed workstream, every workstream is in a PR). Then:
 
 1. Write the full workstream details, the contracts, the dependency graph and the delivery plan to `project-plan.md`, and the pre-check results to its Plan Review section
 2. Fill in `shards/<project_name>/workstreams.json` (created in Phase 0) with the workstreams and execution groups and the `delivery` block, per the schema below
@@ -711,7 +711,7 @@ After all workstreams are approved, set the `project-plan.md` Status to
    - **Review results** — findings from integration review and specialist reviews
    - **Open items** — anything remaining, and every row of `## Follow-ups`
    - **Suggested next steps** — maintenance, monitoring, iteration ideas
-   - **Proposed follow-up tickets** — one per `## Follow-ups` row: title, one-line description, size and a link to the parent (the Jira issue or epic when the project came from Jira). For a project not from Jira, a ready-to-paste ticket list.
+   - **Proposed follow-up tickets** — one per `## Follow-ups` row: title, one-line description, size and a link to the parent (the Jira issue or epic when the project came from Jira). For a project not from Jira, or a Jira project without writeback, a ready-to-paste ticket list.
 
 2a. **Delivery.** Deliver per the `## Delivery plan`. For a stacked plan, prepare one branch per PR, kept local until the gate, in stack order: branch the first PR from its base with the `owned_paths` of its workstreams and the unowned files the plan assigns to it, then branch each next PR from the one before with its own paths. A file changed after planning (a Phase 4 fix card or a Phase 5 fix) goes in the PR of the workstream that owns it, or, if none does, the first PR that needs it. Run each PR's acceptance check on its own branch before preparing the next; if one fails because it needs a later PR's files, the slicing is wrong: fix the `## Delivery plan` (move the workstream or merge the two PRs) and show the changed stack at the Phase 6 gate; never split a file across PRs by hand. Each PR's description names its base and its acceptance check. A single-PR plan uses one branch. Follow-ups are not in any PR. Pushing the branches and opening the PRs are external writes: list them in the Phase 6 gate and do them, in stack order, only after it is confirmed, per {{protocol external_writes}}.
 
@@ -734,7 +734,7 @@ After all workstreams are approved, set the `project-plan.md` Status to
       keep the version with more detail and higher confidence.
 
    d. Present all candidates to the user in a single numbered list (new
-      items + contradiction updates), grouped by category. Summaries only. List as separate groups the branch pushes and PRs from 2a (branch, base, PR title) and, when the project came from Jira, the proposed follow-up tickets, so the Phase 6 gate approves them with the write-back.
+      items + contradiction updates), grouped by category. Summaries only. List as separate groups the branch pushes and PRs from 2a (branch, base, PR title) and, when the project came from Jira and writeback is enabled, the proposed follow-up tickets, so the Phase 6 gate approves them with the write-back.
 
    e. {{gate kind=final phase=6 id=syn-pm-phase-6}}
       Raise this gate even when there are no knowledge candidates, whenever 2a or the follow-up tickets have something to approve. This is the one gate in the write-back flow. The user may edit,

@@ -47,8 +47,8 @@ ethics, or efficacy. Your job is to provide a structured academic review.
 ```
 
 **Verdict definitions:**
-- **APPROVED** — no significant safety or ethical concerns; efficacy has a
-  reasonable evidence base; proceed
+- **APPROVED** — no Blocking safety, ethical or efficacy concerns; efficacy has a
+  reasonable evidence base; proceed (any Follow-ups are listed)
 - **NEEDS REVISION** — at least one Blocking concern that can be handled with a
   fix or an explicit caveat; tradeoffs worth knowing that name no risk are
   Follow-ups and leave the verdict APPROVED

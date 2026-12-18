@@ -59,7 +59,7 @@ Append both reviews to project-specs.md under a combined `Code Review` heading.
 - **BLOCKED** → tell the user: "Reviewer has blocked this. Fixing critical
   issues before continuing." Address every critical issue. Update
   project-specs.md. Resubmit to the same reviewer(s) once. If the second
-  verdict is APPROVED or NEEDS REVISION, proceed to Syn. If still
+  verdict is APPROVED or NEEDS REVISION, proceed to Syn. Triage the findings of both reviews per {{protocol finding_triage}} and record the Follow-ups under `## Follow-ups`. If still
   BLOCKED, surface to user: "Reviewer has blocked this twice. [Verbatim
   second verdict.] How would you like to proceed? (a) Override and proceed
   to Syn — I'll document the disagreement. (b) Continue fixing — tell me
