@@ -152,7 +152,10 @@ iteration's implementation delegated:
 5. `ar_iterate({hypothesis, source, run_id, branch})`. This is the lead's
    independent check: the runtime re-runs the pinned eval in the worktree,
    classifies, keeps or reverts and journals to the branch ref. The worker's
-   own metric is never the record.
+   own metric is never the record. A non-empty `out_of_scope_dirty` in the
+   result stops the branch at once: `ar_end({reason: "scope-violation",
+   run_id, branch})`, files left as they are and named in the lead report
+   (`autonomous_research.md` §G.1).
 6. `task_verify({id, pass, expected, observed, ar_iteration: N, scope})`.
    GREEN or kept YELLOW makes the card `done` (`kept`); RED or unkept YELLOW
    makes it `done` (`reverted`). A reverted iteration is a normal outcome:
