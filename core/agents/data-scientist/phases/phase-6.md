@@ -80,7 +80,7 @@ for the data characteristics? Keep review focused on what gets written into
 the queries and notebook.
 ```
 
-Apply {{protocol reviewer_verdict}} independently for each reviewer. Address all Halt-tier verdicts before proceeding to build.
+Apply {{protocol reviewer_verdict}} independently for each reviewer, triaging its findings per {{protocol finding_triage}} (Follow-ups go to `## Follow-ups`, not into the task list). Address all Halt-tier verdicts before proceeding to build.
 
 ### Reviewer verdicts (lead-side step, no gate)
 

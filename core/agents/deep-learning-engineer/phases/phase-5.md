@@ -191,7 +191,7 @@ escalation in {{protocol syn_review_resolution}}.
 **Multi-reviewer conflict protocol:**
 
 If no reviewer returns a blocking verdict (BLOCKED):
-→ Proceed to report.md. Document every specialist verdict.
+→ Proceed to report.md. Document every specialist verdict. Triage every reviewer's findings per {{protocol finding_triage}}: build only the Must fix now items and record the Follow-ups under `## Follow-ups`.
 
 If all reviewers with blocking concerns agree on the same root cause:
 → Discuss with the user and revise the binding issue before proceeding.

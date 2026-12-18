@@ -50,4 +50,4 @@ State the counts in the gate summary or report: "N findings: F fixed now, U foll
 
 ## Follow-up tickets
 
-At the end of the project the Follow-ups table becomes proposed follow-up tickets: title, one-line description and the parent issue or project. Create them in a tracker only after a confirmed gate, and only where the caller's mode allows tracker writes (in PM mode, a Jira project with writeback enabled), per {{protocol external_writes}}. Without a tracker, list them in the final report as a ready-to-paste ticket list.
+At the end of the project the Follow-ups table becomes proposed follow-up tickets: title, one-line description and the parent issue or project. Create them in a tracker only after a confirmed gate, and only where the caller's mode allows tracker writes (in PM mode, a Jira project with writeback enabled), per {{protocol external_writes}}. Without a tracker, list them in the final report as a ready-to-paste ticket list. Where the caller's report has no ticket list of its own (a code review, a panel review, a specialist build), the Follow-ups table, with its ticket title and size columns, is that list.

@@ -23,8 +23,8 @@ project-specs.md content. Your job:
    - If this is a Data Scientist study with "Deployment intent: Productionized" in
      Phase 4, flag in the review that the next step should be ML Engineer handoff.
 3b. **Check for scope creep.** Every planned or changed file, component and task must trace to a success criterion
-   (`design.md` §3 or the specs' stated goal and acceptance checks), an in-scope item, a contract, or a Must fix now
-   finding. List anything that does not trace as **OVERBUILT**, with the fix: move it to `## Follow-ups` and revert it
+   (`design.md` §3 or the specs' stated goal and acceptance checks), an in-scope item, a contract, a Must fix now
+   finding, or a supporting file the delivery plan assigns (project records, lockfiles, shared config). List anything that does not trace as **OVERBUILT**, with the fix: move it to `## Follow-ups` and revert it
    (or drop it from the plan). OVERBUILT is Blocking only when the extra work puts a success criterion, correctness or
    safety at risk. Otherwise it does not change the verdict, but the Scope check line still lists it and the
    specialist drops it (or reverts it) unless the user keeps it. This extends the YAGNI check of the design review to the delivered change.

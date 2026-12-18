@@ -334,3 +334,22 @@ describe('round 10: advisory consult callers and delivery records', () => {
   });
 });
 
+describe('round 11: remaining consult callers and delivery files', () => {
+  it('consult callers in DL, AMS, MLOps, DS and AI phases triage', () => {
+    for (const f of [
+      'core/agents/deep-learning-engineer/phases/phase-5.md',
+      'core/agents/applied-ml-scientist/phases/phase-5.md',
+      'core/agents/mlops-engineer/phases/phase-7.md',
+      'core/agents/data-scientist/phases/phase-6.md',
+      'core/agents/ai-engineer/phases/phase-5.md',
+    ]) {
+      expect(read(f), f).toContain('{{protocol finding_triage}}');
+    }
+  });
+
+  it('scope checks accept the files the delivery plan assigns', () => {
+    expect(read('core/agents/syn/modes/pm.md')).toMatch(/or a file the Delivery plan assigns/);
+    expect(read('core/agents/syn/modes/final_review.md')).toMatch(/supporting file the delivery plan assigns/);
+  });
+});
+

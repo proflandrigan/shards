@@ -25,6 +25,15 @@ describe('workstreams.schema.json delivery block', () => {
     expect(v(withDelivery({ strategy: 'single', prs: [pr('pr1', 'main')] }))).toBe(true);
   });
 
+  it('rejects a delivery block without a strategy', () => {
+    expect(v(withDelivery({}))).toBe(false);
+  });
+
+  it('rejects a PR with an empty base or acceptance', () => {
+    expect(v(withDelivery({ strategy: 'stacked', prs: [pr('pr1', ''), pr('pr2', 'pr1')] }))).toBe(false);
+    expect(v(withDelivery({ strategy: 'stacked', prs: [pr('pr1', 'main', { acceptance: '' }), pr('pr2', 'pr1')] }))).toBe(false);
+  });
+
   it('rejects an empty prs list (omit prs instead)', () => {
     expect(v(withDelivery({ strategy: 'single', prs: [] }))).toBe(false);
   });

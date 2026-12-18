@@ -51,7 +51,7 @@
 
 ## Delivery plan
 
-<!-- Required when the change is large (protocols/delegated_build.md, "Delivery slicing"): a stack of PRs, each one reviewable and independently testable, leaving main working. Map each workstream to exactly one PR. For a small change write "Single PR". Follow-ups never go into the stack. -->
+<!-- Required when the change is large (protocols/delegated_build.md, "Delivery slicing"): a stack of PRs, each one reviewable and independently testable, leaving main working. Map each workstream to exactly one PR. For a small change write one row: the single PR, base `main` and its acceptance command. Follow-ups never go into the stack. -->
 
 | PR # | Base | Contents (workstreams / tasks) | Acceptance | Depends on |
 |---|---|---|---|---|
