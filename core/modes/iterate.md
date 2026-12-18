@@ -40,7 +40,7 @@ Confirm the style (attended or unattended) and the preset (`autonomous_research.
 - **Primary metric** and **direction** (maximize or minimize). {{SLOT:METRIC_EXAMPLES}}
 - **Baseline** value and source; **target** (optional).
 - **Attended:** the number of planned iterations (default 3) and the **stopping rule**: run all, or stop at the first that reaches the target. Agreed now; Phase 2 does not ask again.
-- **Unattended:** iteration budget; wall-clock minutes (required for `overnight`, runtime-enforced); reviewer cadence K; plateau window W; diminishing-returns threshold; opt-in micro-gates (§B.12).
+- **Unattended:** iteration budget; wall-clock minutes (required for `overnight`, runtime-enforced); reviewer cadence K; plateau window W; diminishing-returns threshold (% of baseline; default 2 × `epsilon_abs`); opt-in micro-gates (§B.12).
 - **Both:** per-eval timeout; max consecutive regressions (default 3); metric floor (optional); epsilon (default 1% of baseline); advisory cost ceiling (optional, §G.5).
 - **Evaluation:** the full eval command and how it prints the metric; baseline repeats for the noise floor (default from the runtime); optional proxy eval and full-eval cadence M (§C.6); optional fixed compute budget in seconds (§G.10).
 - **Sealed holdout** (optional): holdout command and split paths, scored only by `ar_end`; never read or run it yourself (§G.11).

@@ -12,8 +12,8 @@ agrees the plan and the stopping point, and Phase 2 runs to it; see
 `modes/iterate.md`.)
 
 - At the pre-loop gate (the agent's own Phase 1 gate), present the plan and
-  the budget (iterations, cost ceiling, metric floor, target). If the user
-  chooses an unattended loop, raise that same gate with
+  the budget (iterations, cost ceiling, metric floor, target). For an
+  unattended loop (the style the user chose at Phase 0), raise that same gate with
   `plan_approval: "<run-id>"`, where the run id is unique to this run. That
   gate is the plan approval; never raise a second one. Then STOP and wait for
   the user to confirm. Never confirm it yourself.

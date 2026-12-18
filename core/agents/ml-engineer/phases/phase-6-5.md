@@ -62,9 +62,9 @@ Available paths:
 [D] Deterministic pick — lock the leader on primary metric. No iteration work.
     Cost: none. Available when candidates have been evaluated.
 [A] Solo AR on leading candidate — push the leader further for N iterations.
-    Cost: N iterations + token/compute spend. Requires git/DVC.
+    Cost: N iterations + token/compute spend. Requires git with git.commit.
 [F] AR fan-out across approach families — K parallel AR loops, arbiter picks.
-    Cost: K × N iterations + token/compute spend. Requires git/DVC and cost ceiling.
+    Cost: K × N iterations + token/compute spend. Requires git with git.commit, and a cost ceiling.
 [M] I'll run the notebook myself — come back with results.
     Cost: none to agent. Re-enters 6.5 after you return.
 [S] Skip winner selection — lock whatever is in eval-results.json and move on.
@@ -123,7 +123,7 @@ Run the protocol's lead loop over the 6.5 tasks once the path is chosen and the 
    `bestCandidate`. Record iterations consumed and budget spent in Phase 6.5 doc. With a Harness plan, each kept iteration also appends a leaderboard row.
 
 **[F] AR fan-out across approach families:** (one AR branch lead per family; each lead runs its loop in its own git worktree and dispatches every iteration as a worker task card; the runtime's `ar_iterate` measures every iteration)
-1. Pre-flight: verify git is available, the AR runtime tools are present, and the cost ceiling is confirmed (K branches, and each iteration's eval runs in the worker's check and in `ar_iterate`).
+1. Pre-flight: verify git is available with `git.commit` enabled, the AR runtime tools are present, and the cost ceiling is confirmed (K branches, and each iteration's eval runs in the worker's check and in `ar_iterate`).
 2. Identify 2-3 approach families from the Phase 4 experiment plan (with a Harness plan: approach modules in `experiments/approaches/`, one family per branch). Confirm mutual
    exclusivity and genuine viability with the user.
 3. Follow

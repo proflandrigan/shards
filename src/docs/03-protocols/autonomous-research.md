@@ -11,7 +11,7 @@ Available on: Data Scientist, ML Engineer, AI Engineer, Applied ML Scientist, De
 
 Choose attended when you have a few specific things to try, or want to approve each decision. Choose unattended when you have a metric and a budget, cannot enumerate the experiments ahead of time, and want adaptive hypotheses. Both need a single primary metric and changes that can be reverted with git.
 
-Both styles use the same runtime (`ar_start`, `ar_iterate`, `ar_defer`, `ar_status`, `ar_end`) when git is available. Without git, the attended style can run on a record-only path: the numbers are self-reported and the runtime does not revert changes.
+Both styles use the same runtime (`ar_start`, `ar_iterate`, `ar_defer`, `ar_status`, `ar_end`), which needs a git repository with `git.commit` enabled (DVC alone is not enough). Without that, only the attended style is available, on a record-only path: the numbers are self-reported and reverts use per-iteration file snapshots instead of git.
 
 Both styles write the same files under `experiments/`, and the gate ids are `<agent>-iterate-phase-0`, `-phase-1` and `-phase-3`.
 
@@ -53,7 +53,7 @@ Edit `experiments/research_brief.md` while the loop runs. The next iteration rea
 
 ## Unattended loops: the `plan` gate policy
 
-Goal mode is the `plan` gate policy, used by the unattended style. At the Phase 1 gate the specialist offers an unattended Phase 2; if you approve the plan and budget, the loop runs without prompts and stops on a failure, an anomaly or budget exhaustion. The Phase 3 adoption gate always waits for you. For the approval flow, the budget rules, deferred decisions and running overnight, see the [runtime reference](https://github.com/proflandrigan/shards/blob/main/docs/research.md#unattended-runs-h3). See also [Gate Pattern](gate-pattern.md).
+Goal mode is the `plan` gate policy, used by the unattended style. You choose the style at Phase 0; for an unattended run the Phase 1 gate is the plan approval, and once you approve the plan and budget the loop runs without prompts and stops on a failure, an anomaly or budget exhaustion. The Phase 3 adoption gate always waits for you. For the approval flow, the budget rules, deferred decisions and running overnight, see the [runtime reference](https://github.com/proflandrigan/shards/blob/main/docs/research.md#unattended-runs-h3). See also [Gate Pattern](gate-pattern.md).
 
 ## Reviewer cadence
 

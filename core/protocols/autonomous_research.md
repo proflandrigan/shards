@@ -78,7 +78,7 @@ Surface prior runs on the same metric, data or model family (saturation points, 
 | `overnight` | unattended | 100 | 10 | 10 | required (minutes) |
 | `custom` | either | user-set | user-set | user-set | user-set |
 
-Presets are defaults; every parameter stays user-overridable. Other defaults: epsilon 1% of baseline, max consecutive regressions 3, plateau window W 5, diminishing-returns threshold 2 × epsilon, per-eval timeout 15 min for overnight. The overnight preset is driven by a shell loop (§G.9).
+Presets are defaults; every parameter stays user-overridable. Other defaults: epsilon 1% of baseline, max consecutive regressions 3, plateau window W 5, diminishing-returns threshold 2 × `epsilon_abs` (the runtime default; a user-set threshold is `diminishing_returns_pct`, % of baseline), per-eval timeout 15 min for overnight. The overnight preset is driven by a shell loop (§G.9).
 
 ### A.3 The research brief
 

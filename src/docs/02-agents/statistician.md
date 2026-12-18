@@ -44,7 +44,7 @@ Findings carry one of three labels: **INVALIDATES** (the conclusion does not fol
 Declares no reviewers, because consults never nest. In the phase files:
 
 - [Data Analyst](data-analyst.md): phase 3 Step 5b claim review; optionally phase 2.
-- [Data Scientist](data-scientist.md): phase 7 findings review; optionally phase 3; experiment mode; review and advise modes.
+- [Data Scientist](data-scientist.md): phase 7 findings review; optionally phase 3; the iterate mode (claim review); review and advise modes.
 - [ML Engineer](ml-engineer.md): phase 6 evaluation-results claim review; optionally phase 4.
 - [AI Engineer](ai-engineer.md): phase 7 Review 3b; optionally phase 4.
 - [Applied ML Scientist](applied-ml-scientist.md), [Deep Learning Engineer](deep-learning-engineer.md), [ML Engineer](ml-engineer.md), [AI Engineer](ai-engineer.md): review mode, when the work under review states claims on results.
