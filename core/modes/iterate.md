@@ -27,7 +27,7 @@ This file governs `[IT]`, the {{AGENT_NAME}}'s one loop for improving a metric o
 
 ### Versioning
 
-Follow Section A (Detection) of {{protocol experiment_versioning}}. The runtime loop needs git (DVC alone does not satisfy `ar_start`). Without git, offer: (a) `git init`, (b) the attended style on the record-only path (`autonomous_research.md`, "Without the runtime"), or (c) cancel. The unattended style and fan-out need git.
+Follow Section A (Detection) of {{protocol experiment_versioning}}. The runtime loop needs git (DVC alone does not satisfy `ar_start`) with `git.commit` enabled (`autonomous_research.md`, "Git"). Without git, or with `git.commit: false`, offer: (a) `git init`, (b) the attended style on the record-only path (`autonomous_research.md`, "Without the runtime"), or (c) cancel. The unattended style and fan-out need git.
 
 ### Knowledge
 
@@ -42,7 +42,7 @@ Confirm the style (attended or unattended) and the preset (`autonomous_research.
 - **Attended:** the number of planned iterations (default 3) and the **stopping rule**: run all, or stop at the first that reaches the target. Agreed now; Phase 2 does not ask again.
 - **Unattended:** iteration budget; wall-clock minutes (required for `overnight`, runtime-enforced); reviewer cadence K; plateau window W; diminishing-returns threshold; opt-in micro-gates (§B.12).
 - **Both:** per-eval timeout; max consecutive regressions (default 3); metric floor (optional); epsilon (default 1% of baseline); advisory cost ceiling (optional, §G.5).
-- **Evaluation:** the full eval command and how it prints the metric; optional proxy eval and full-eval cadence M (§C.6); optional fixed compute budget in seconds (§G.10).
+- **Evaluation:** the full eval command and how it prints the metric; baseline repeats for the noise floor (default from the runtime); optional proxy eval and full-eval cadence M (§C.6); optional fixed compute budget in seconds (§G.10).
 - **Sealed holdout** (optional): holdout command and split paths, scored only by `ar_end`; never read or run it yourself (§G.11).
 - **Mutable scope** (paths the loop may change) and **immutable scope** (everything else, at least the data, the eval harness and the tests). {{SLOT:SCOPE_EXAMPLES}}
 {{#SLOT:EXTRA_PARAMETERS}}{{/SLOT:EXTRA_PARAMETERS}}
@@ -111,7 +111,7 @@ Run `autonomous_research.md` Section B: `ar_start` once, then per iteration stee
 
 {{SLOT:REVIEWERS}}
 
-Attended runs consult on every iteration; unattended runs on the §D.1 cadence. Act on verdicts per §D.2 without asking the user mid-loop (attended BLOCKED `pause` halts; unattended defers, §B.14).
+Attended runs consult on every iteration; unattended runs on the §D.1 cadence. Act on verdicts per §D.2 without asking the user mid-loop, with two attended exceptions that block: a BLOCKED `pause` halts and goes to Phase 3, and a BLOCKED `retro_revert` raises the confirm gate (§C.4). Unattended runs defer both (§B.14).
 
 ### Hypothesis categories
 
@@ -123,7 +123,7 @@ Draw hypotheses from these (unattended: adaptively, from the results so far, not
 
 {{SLOT:DOMAIN_CHECKS}}
 
-Record these under `## Domain Checks` in the iteration file. A failed check makes the iteration not adoptable whatever the metric did (`autonomous_research.md` B.8).
+Record these under `## Domain Checks` in the iteration file (use any block heading given above inside that section). A failed check makes the iteration not adoptable whatever the metric did (`autonomous_research.md` B.8).
 
 ---
 

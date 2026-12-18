@@ -27,11 +27,11 @@ DIVERGE is appropriate when ALL of the following are true:
    - (b) The **start of an unattended iterate run (`[AR]`)** — specifically before the Phase 1 research-brief gate, per `ar_fanout.md`. DIVERGE inside an already-executing AR loop is forbidden; only at AR session start.
 2. You have identified **2-3 mutually exclusive approaches** that are genuinely viable.
 3. **No single approach is clearly superior.** If one approach dominates on every dimension (accuracy, complexity, interpretability, cost), just pick it. DIVERGE is for genuine uncertainty.
-4. The approaches are **fundamentally different** — different model families, different analytical methodologies, different architectural paradigms. Not minor hyperparameter variations (that is Experiment Mode or the inner AR loop).
+4. The approaches are **fundamentally different** — different model families, different analytical methodologies, different architectural paradigms. Not minor hyperparameter variations (that is what the iterate loop itself does).
 
 **Do NOT propose DIVERGE when:**
 - One approach is clearly better — just pick it
-- The difference is a tuning choice (learning rate, regularization) — use Experiment Mode or let AR's own loop explore it
+- The difference is a tuning choice (learning rate, regularization) — use the iterate loop (`[IT]`) and let it explore it
 - The user has already expressed a strong preference for one approach
 - The project is in an execution phase **other than** the allowed AR-session start — DIVERGE is never mid-loop
 

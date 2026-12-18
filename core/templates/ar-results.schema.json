@@ -259,6 +259,7 @@
       "enum": ["APPROVED", "NEEDS REVISION", "BLOCKED", null],
       "description": "Reviewer verdict, if consulted."
      },
+     "statisticianVerdict": { "type": ["string", "null"], "description": "Statistician claim-review verdict for this iteration, when one ran (Data Scientist)." },
      "reviewerAction": {
       "enum": ["pause", "retro_revert", null],
       "description": "Action the reviewer triggered."

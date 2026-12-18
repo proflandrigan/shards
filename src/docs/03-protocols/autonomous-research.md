@@ -22,7 +22,7 @@ Both styles write the same files under `experiments/`, and the gate ids are `<ag
 3. **Implement**: a small, reversible change to the current candidate.
 4. **Evaluate**: run the eval and record the metric.
 5. **Auto-keep or auto-revert**: if the metric improved, keep the change, otherwise revert.
-6. **Log**: an iteration file, `history.jsonl` and `results.json` are updated, and an experiment checkpoint is made (see [Experiment Versioning](experiment-versioning.md)).
+6. **Log**: the iteration file, the Research Log line in the brief and `results.json` are updated; the runtime journals the iteration on the research ref (on the record-only path, a checkpoint per [Experiment Versioning](experiment-versioning.md)).
 7. **Check**: budget exhausted, converged, or steering updated? If not, go back to step 2.
 
 With the Shards runtime, steps 4 to 6 belong to the runtime, not the specialist. `ar_start` pins the eval harness and measures a baseline noise floor. `ar_iterate` runs the eval itself, classifies the result as GREEN, YELLOW or RED, and keeps or reverts the change. It also commits every iteration, kept or reverted, to the git ref `refs/shards/research/<project>/<run>`, with `AR-*` trailers; your branch is never touched. `ar_status` and `ar_end` report and close the run. After a context loss, the run is rebuilt from that ref. Details: `docs/research.md`.
@@ -34,7 +34,6 @@ Phase 0, Phase 1 and Phase 3 stay gated. Facilitate-don't-generate is suspended 
 | File | Purpose |
 |---|---|
 | `research_brief.md` | The steering document (with Style and Plan sections). You can edit it mid-loop, and the specialist re-reads it every iteration. |
-| `history.jsonl` | Iteration-by-iteration log: hypothesis, change, metric, decision. |
 | `results.json` | Summary state: best candidate, convergence record, cost, budget remaining. Carries `mode: "autonomous-research"` and `style`. |
 | `experiment_<N>_<name>.md` | One file per iteration: hypothesis, changes, metrics, auto-decision, reviewer note or self-assessment. |
 | `research_summary.md` | Written in Phase 3 after the loop exits. |
@@ -58,8 +57,9 @@ Goal mode is the `plan` gate policy, used by the unattended style. At the Phase 
 
 ## Reviewer cadence
 
-- **Every iteration**: the specialist's own self-assessment (metric direction, cost).
-- **Periodic**: a reviewer (Researcher, ML Engineer and others, depending on the agent) reviews convergence evidence and methodology. A reviewer can also trigger a retroactive revert.
+- **Attended**: a reviewer (Researcher, Data Scientist and others, depending on the agent) sees every iteration.
+- **Unattended**: the reviewer runs on a cadence (the first iteration, every K-th, after a large gain, before stopping on consecutive failures). Between consults the specialist writes a one-line self-assessment in each iteration file.
+- A reviewer can trigger a retroactive revert: attended, you confirm it; unattended, it is deferred to the Phase 3 gate.
 
 ## Convergence detection
 
