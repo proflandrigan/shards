@@ -234,7 +234,7 @@ During the run, decisions that need a human go to `ar_defer`, not to gates. The 
 
 ## Fan-out: branch runs and worktrees (H4)
 
-Fan-out explores 2 to 4 approach families in parallel when the approach space itself is unclear. The user confirms it (with the plan) at the Phase 1 gate; it is decided at AR session start only, never mid-loop. The initiator launches one branch lead per family. A reverted iteration is a normal outcome, not a failed task. When every branch has ended, `ar_status` gives a leaderboard of the branch refs and the Syn Arbiter compares them, using the refs and their trailers rather than prose reports. The user picks the winner at the human gate (see [Promotion](#promotion)). Each branch's worktree is removed when the branch ends.
+Fan-out explores 2 or 3 approach families in parallel when the approach space itself is unclear. The user confirms it (with the plan) at the Phase 1 gate; it is decided at AR session start only, never mid-loop. The initiator launches one branch lead per family. A reverted iteration is a normal outcome, not a failed task. When every branch has ended, `ar_status` gives a leaderboard of the branch refs and the Syn Arbiter compares them, using the refs and their trailers rather than prose reports. The user picks the winner at the human gate (see [Promotion](#promotion)). Each branch's worktree is removed when the branch ends.
 
 An AR fan-out runs one **branch run** per approach family. All branch runs share one `run_id`; each has its own `branch` name. The protocol (`ar_fanout.md` §H) puts each branch under a lead → worker model, like Syn's PM mode:
 

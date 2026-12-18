@@ -9,7 +9,7 @@ Available on: Data Scientist, ML Engineer, AI Engineer, Applied ML Scientist, De
 - **Attended** (type `[EX]`, or choose it inside `[IT]`): you approve a short plan of iterations (default 3) at the Phase 1 gate. The reviewer sees every iteration, and decisions block until you answer.
 - **Unattended** (type `[AR]`): the specialist adapts hypotheses within a budget. Presets are `interactive` (10 iterations), `overnight` (100) and `custom`. The reviewer runs on a cadence, and human decisions are deferred with `ar_defer`.
 
-Choose attended when you have a few specific things to try, or want to approve each decision. Choose unattended when you have a metric and a budget, cannot enumerate the experiments ahead of time, and want adaptive hypotheses. Both need a single primary metric and changes that can be reverted with git.
+Choose attended when you have a few specific things to try, or want to approve each decision. Choose unattended when you have a metric and a budget, cannot enumerate the experiments ahead of time, and want adaptive hypotheses. Both need a single primary metric and changes that can be reverted.
 
 Both styles use the same runtime (`ar_start`, `ar_iterate`, `ar_defer`, `ar_status`, `ar_end`), which needs a git repository with `git.commit` enabled (DVC alone is not enough). Without that, only the attended style is available, on a record-only path: the numbers are self-reported and reverts use per-iteration file snapshots instead of git.
 
@@ -22,7 +22,7 @@ Both styles write the same files under `experiments/`, and the gate ids are `<ag
 3. **Implement**: a small, reversible change to the current candidate.
 4. **Evaluate**: run the eval and record the metric.
 5. **Auto-keep or auto-revert**: if the metric improved, keep the change, otherwise revert.
-6. **Log**: the iteration file, the Research Log line in the brief and `results.json` are updated; the runtime journals the iteration on the research ref (on the record-only path, a checkpoint per [Experiment Versioning](experiment-versioning.md)).
+6. **Log**: the iteration file, the Research Log line in the brief and `results.json` are updated; the runtime journals the iteration on the research ref (on the record-only path, per-iteration file snapshots under `experiments/snapshots/`; no checkpoints).
 7. **Check**: budget exhausted, converged, or steering updated? If not, go back to step 2.
 
 With the Shards runtime, steps 4 to 6 belong to the runtime, not the specialist. `ar_start` pins the eval harness and measures a baseline noise floor. `ar_iterate` runs the eval itself, classifies the result as GREEN, YELLOW or RED, and keeps or reverts the change. It also commits every iteration, kept or reverted, to the git ref `refs/shards/research/<project>/<run>`, with `AR-*` trailers; your branch is never touched. `ar_status` and `ar_end` report and close the run. After a context loss, the run is rebuilt from that ref. Details: `docs/research.md`.
@@ -74,7 +74,7 @@ Convergence checks start only after an activation floor of `max(10, budget * 0.2
 
 ## Fan-out (branch leads and worktrees)
 
-When the approach space itself is unclear, the loop can fan out: 2 to 4 approach families explored in parallel, each by a branch lead in its own git worktree, so your checkout and branch are never touched. You confirm the fan-out at the Phase 1 gate, and pick the winning branch at the human gate. The fan-out rules live in `core/protocols/ar_fanout.md`, which is loaded only when fan-out is approved. For leads, worktrees, refs and promotion, see the [runtime reference](https://github.com/proflandrigan/shards/blob/main/docs/research.md#fan-out-branch-runs-and-worktrees-h4). See also [DIVERGE](diverge.md).
+When the approach space itself is unclear, the loop can fan out: 2 or 3 approach families explored in parallel, each by a branch lead in its own git worktree, so your checkout and branch are never touched. You confirm the fan-out at the Phase 1 gate, and pick the winning branch at the human gate. The fan-out rules live in `core/protocols/ar_fanout.md`, which is loaded only when fan-out is approved. For leads, worktrees, refs and promotion, see the [runtime reference](https://github.com/proflandrigan/shards/blob/main/docs/research.md#fan-out-branch-runs-and-worktrees-h4). See also [DIVERGE](diverge.md).
 
 ## Studio
 
