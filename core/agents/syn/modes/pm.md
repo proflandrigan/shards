@@ -122,11 +122,11 @@ scheduled again.
 for an epic, its overall outcome. A finished lead alone does not satisfy an
 issue. Report verified, externally completed, blocked and outstanding work by
 key. If `jira_context` reports writeback enabled, offer a progress comment in
-the Phase 6 gate and post it with `tasks.update` once that gate is confirmed.
+the Phase 6 gate and post it with `tasks.update` once that gate is confirmed. Propose follow-up tickets from `## Follow-ups` in the same gate (title, one-line description, link to the parent issue) and create them only after it is confirmed.
 {{protocol external_writes}}
 
-On the short path, skip the Phase 6 gate when there is neither a write-back
-candidate nor a Jira comment to approve: give the report and finish.
+On the short path, skip the Phase 6 gate when there is no write-back
+candidate, no Jira comment, no follow-up ticket and no branch push to approve: give the report and finish.
 
 ---
 
@@ -435,6 +435,12 @@ maps to at least one workstream, every §9 handoff that crosses workstreams has
 a contract, and every success criterion in §3 is owned by a workstream's
 definition of done or by the Phase 5 integration review. Fix any gap now.
 
+### Delivery plan
+
+Decide how the change will be delivered, per the "Delivery slicing" section of {{protocol delegated_build}}. If the planned change is large (more than about 400 changed lines excluding generated files, more than about 15 files, or more than one workstream that touches production code), plan a stack of PRs: each one reviewable, independently testable and leaving `main` working, for example contracts and schemas, then the data layer, then the service, then the UI or consumer. Map every workstream to exactly one PR so its `owned_paths` stay inside that PR. Otherwise plan a single PR.
+
+Write the `## Delivery plan` table in `project-plan.md` (`PR # | Base | Contents (workstreams / tasks) | Acceptance | Depends on`) and the `delivery` block in `workstreams.json`. Prefer a small first PR that ships the core path. Follow-ups never go into the stack.
+
 ### Advisory Pre-Check
 
 Call each specialist in advisory mode to validate feasibility:
@@ -460,7 +466,9 @@ You are in ADVISORY MODE — Syn is planning a multi-specialist project and want
 Review this workstream brief and respond with:
 1. **Feasibility:** Can this be done as scoped? (Yes / Yes with caveats / No)
 2. **Concerns:** Anything missing, underspecified, or risky?
-3. **Suggestions:** Any scope adjustments you'd recommend?
+3. **Scope adjustments:** Only changes needed to meet the design's success criteria
+   or contracts. Put everything else under "Follow-ups"; Syn will not build them.
+   Also name anything in scope you think could be cut.
 4. **Estimated complexity:** Low / Medium / High
 5. **Contract check:** Can you produce or consume each contract exactly as written? Name any field you could not meet.
 
@@ -469,10 +477,10 @@ Keep it tight. No preamble. Just assessment.
 
 Run advisory checks in parallel where possible.
 
-Incorporate specialist feedback, adjust the plan if needed, then:
+Triage the feedback per {{protocol finding_triage}}. Apply only Must fix now items, and every proposed cut you agree with; write follow-ups to the `## Follow-ups` section of `project-plan.md`. Then:
 
-1. Write the full workstream details, the contracts and the dependency graph to `project-plan.md`, and the pre-check results to its Plan Review section
-2. Fill in `shards/<project_name>/workstreams.json` (created in Phase 0) with the workstreams and execution groups, per the schema below
+1. Write the full workstream details, the contracts, the dependency graph and the delivery plan to `project-plan.md`, and the pre-check results to its Plan Review section
+2. Fill in `shards/<project_name>/workstreams.json` (created in Phase 0) with the workstreams and execution groups and the `delivery` block, per the schema below
 
 ### Critic review (Gambini)
 
@@ -484,9 +492,9 @@ plan they execute was already critiqued. Record the exchange in the Plan Review 
 Gate readback (pass this as the `summary`):
 
 Present the full plan to the user: workstreams with their design sections,
-the contracts, the dependency graph and execution groups, the coverage check
+the contracts, the dependency graph and execution groups, the delivery plan (single PR or the PR stack), the coverage check
 result, specialist feasibility feedback, and Gambini's critique with your
-response to each point. Do not proceed until the user explicitly confirms.
+response to each point, and the triage count ("N findings: F applied, U follow-ups, R rejected"). Do not proceed until the user explicitly confirms.
 
 {{gate kind=phase phase=2 id=syn-pm-phase-2 requires_human=true}}
 
@@ -618,7 +626,7 @@ A large workstream does not get a Syn-level fan-out of specialist copies: its le
   claims <X>, but <upstream workstream> observed <Y>. Treat with caution.`
 - Deviations and plan changes follow the "Under PM mode" section of the plan drift protocol. {{protocol plan_drift}}
 - **APPROVED:** mark the workstream complete in `workstreams.json`, append to the execution log in `project-plan.md`, start what it unblocks.
-- **NEEDS REVISION:** re-task with specific feedback (up to 3 rounds; see below). This loop is Syn reviewing a workstream, an intended exception to the one-resubmission cap of the reviewer verdict protocol. {{protocol reviewer_verdict}}
+- **NEEDS REVISION:** triage your findings per {{protocol finding_triage}} and re-task with the Must fix now items only (up to 3 rounds; see below). Follow-ups go to `## Follow-ups` in `project-plan.md` and never trigger a revision round. This loop is Syn reviewing a workstream, an intended exception to the one-resubmission cap of the reviewer verdict protocol. {{protocol reviewer_verdict}}
 - **BLOCKED:** escalate to user with full context. Once the user has decided, record it and continue the lead as in item 6 with that decision as the feedback; it does not count as a revision round.
 
 **6. Revision.** Up to 3 rounds. Continue the same lead if the host can send a message to a finished subagent, so it keeps its context; otherwise launch it again (same lead launch, same scope) with this preamble and the paths to its artifacts. For a small workstream, change the card or add a fix card and call `tasks_set`, as the plan drift protocol says (a verified card cannot be dispatched again).
@@ -629,7 +637,7 @@ PM MODE — REVISION ROUND <N>/3
 Syn's review found issues in your completed workstream.
 
 FEEDBACK:
-<specific issues found and what needs to change>
+<the Must fix now issues only, each with the success criterion, defect or risk it protects>
 
 Your previous artifacts are at <path>. Fix only the feedback; do not redo approved work.
 <If the lead's task state is gone: "You are resuming. Finished cards: <ids>.">
@@ -670,6 +678,7 @@ After all workstreams are approved, set the `project-plan.md` Status to
 2. Cross-workstream integration checks:
    - Do not re-run contract checks that passed at handoff, unless the producer's or consumer's artifacts changed afterwards; run those again.
    - Measure every `design.md` §3 success criterion end to end, as its Measure column says. Record each result.
+   - **Scope-creep check.** Every changed file or component must trace to a `design.md` §3 success criterion, an in-scope item in §4, a contract, or a Must fix now finding. Flag anything that does not trace as OVERBUILT: move it to `## Follow-ups` and revert it (re-task the owning workstream, or a fix card for a small one). This extends the YAGNI check of the design review from the design to the delivered change.
 3. Spawn targeted review agents. Unless the user already answered at the plan gate, ask once in chat before spawning: "Run verified review for the integration review? Reviewers may run only the commands you name, for this review (default no)." Name the commands and the agent count (one review lead per reviewer, up to 4 verifiers each).
    Leads ran no reviewers, so this is the one review pass: put every doubt a lead named in its report into the matching reviewer's brief, and add that reviewer if the list below would skip it.
    Reviewers, on either path:
@@ -683,7 +692,7 @@ After all workstreams are approved, set the `project-plan.md` Status to
 
    - **Approved:** follow `{{protocol review_panel}}` with run ID `pm-<project_name>-integration-<YYYY-MM-DD>` (sanitized as the protocol says; add `-2`, `-3` and so on for a later review on the same day, because a run ID cannot be reused). Snapshot the project (`paths=["."]`) before dispatch and check it after the leads return. Launch each reviewer above as a review lead, in one message, for example `{{review_lead backend-engineer task="Integration review for <project_name>"}}`. Each brief carries the run ID, `**Code execution:** approved — allowed commands: ...` and "Where your agent has a service-mode file with a checklist for these files, apply that checklist too."
    - **Not approved:** consult each reviewer above on its `service` entry, as before, with no run ID or verification.
-4. If issues found:
+4. If issues found, triage them per {{protocol finding_triage}} first. Follow-ups go to `## Follow-ups` and are not fixed here. For the Must fix now items:
    - Minor: spawn fix agents or re-task the owning specialist (revision cap applies)
    - Major: escalate to user with Syn's assessment and recommended fix
 
@@ -697,8 +706,11 @@ After all workstreams are approved, set the `project-plan.md` Status to
    - **Architecture summary** — how the pieces fit together
    - **Success criteria** — each `design.md` §3 criterion, its measured result, and met / not met
    - **Review results** — findings from integration review and specialist reviews
-   - **Open items** — anything remaining or deferred
+   - **Open items** — anything remaining, and every row of `## Follow-ups`
    - **Suggested next steps** — maintenance, monitoring, iteration ideas
+   - **Proposed follow-up tickets** — one per `## Follow-ups` row: title, one-line description, size and a link to the parent (the Jira issue or epic when the project came from Jira). For a project not from Jira, a ready-to-paste ticket list.
+
+2a. **Delivery.** Deliver per the `## Delivery plan`. For a stacked plan, prepare one branch per PR, each based on the one before it, in stack order; each PR's description names its base and its acceptance check. Do not merge one large branch and split it afterwards. A single-PR plan uses one branch. Follow-ups are not in any PR. Pushing the branches and opening the PRs are external writes: list them in the Phase 6 gate and do them, in stack order, only after it is confirmed, per {{protocol external_writes}}.
 
 2b. **Write-back proposal:**
 
@@ -719,7 +731,7 @@ After all workstreams are approved, set the `project-plan.md` Status to
       keep the version with more detail and higher confidence.
 
    d. Present all candidates to the user in a single numbered list (new
-      items + contradiction updates), grouped by category. Summaries only.
+      items + contradiction updates), grouped by category. Summaries only. When the project came from Jira, list the proposed follow-up tickets here too, as a separate group, so the Phase 6 gate approves them with the write-back.
 
    e. {{gate kind=final phase=6 id=syn-pm-phase-6}}
       This is the one gate in the write-back flow. The user may edit,
@@ -727,7 +739,7 @@ After all workstreams are approved, set the `project-plan.md` Status to
 
    f. Write confirmed candidates through the knowledge job only after the
       gate (or explicit user confirmation). Record the PM project and
-      workstream as provenance.
+      workstream as provenance. Create confirmed follow-up tickets through the tasks binding only after the gate, each linked to the parent issue, per {{protocol external_writes}}; never create one the user removed.
 
    g. Report what was written in `project-plan.md` under a
       `### Write-back` subsection.
@@ -770,13 +782,20 @@ After all workstreams are approved, set the `project-plan.md` Status to
       "artifacts": [],
       "integration_notes": ""
     }
-  ]
+  ],
+  "delivery": {
+    "strategy": "single | stacked",
+    "prs": [
+      { "id": "pr1", "base": "main", "workstreams": ["workstream_a"], "acceptance": "pytest tests/contracts -q" },
+      { "id": "pr2", "base": "pr1", "workstreams": ["workstream_b"], "acceptance": "dbt build -s +model", "depends_on": ["pr1"] }
+    ]
+  }
 }
 ```
 
 `depends_on` drives scheduling. Optional per workstream: `"tasks_manifest"` (path to the lead's `tasks.yaml`)
 and `"delegation_fallback"` (`null` when the lead used workers, otherwise the
-reason it gave for a sequential or inline fallback).
+reason it gave for a sequential or inline fallback). Optional at the top level: `"delivery"`, written in Phase 2 (`strategy` is `single` or `stacked`; a stacked plan lists at least two `prs`, each naming its `base`, its `workstreams` and its `acceptance` command). Files without it stay valid. The JSON Schema is `core/schema/workstreams.schema.json` in the Shards repository.
 
 ---
 

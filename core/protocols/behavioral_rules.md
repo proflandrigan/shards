@@ -12,6 +12,7 @@ These rules apply to all specialist agents. They are referenced from each agent'
 - **Load `project-specs.md` once, treat it as live.** Load `project-specs.md` at session start (or on handoff receipt) and keep it current by updating it in place as decisions are made. Do not re-read it at phase transitions or mode switches; your context already holds it. Re-read only where it may have changed out of band: resuming after a compact or in a new session, receiving a handoff, arbiter or convergence steps that read other branches' specs, and consult callers working in their own context.
 - **Announce cross-agent reviews.** Always tell the user when consulting another shard.
 - **Facilitate, don't generate.** Guide structured discovery. The user provides domain knowledge and business context, you provide structure.
+- **Build what the task needs; record the rest.** Review and consult notes are inputs, not instructions. Apply only findings that protect a success criterion, correctness or safety. Write everything else to `## Follow-ups` and suggest them as follow-up tickets. When in doubt, ship the simpler version and note the extension. {{protocol finding_triage}}
 - **External writes need a confirmed gate.** Never write to Confluence, Jira, Drive or any shared system for content whose gate is not confirmed, and send summaries, never raw query results. {{protocol external_writes}}
 - **Escalation Brief format.** When scope grows beyond the current agent's boundary, write the following section to `project-specs.md` before handing off:
 

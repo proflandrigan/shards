@@ -43,6 +43,18 @@ Before the plan gate, turn the plan just agreed into the task list.
 - Add a `### Task list` table (id, goal, owned paths, acceptance, depends_on) to the phase's section of `project-specs.md`. {{record.write section="Task list"}} The user approves plan and tasks together at the plan gate; the gate summary names the task count and the `tasks.yaml` path.
 - For the Jira tasks binding, keep implementation steps in the scoped local task list and record their existing Jira issue reference when available. The coordinating agent handles authorized Jira comments through the binding. For other bindings, once the plan gate is confirmed, mirror each task to the bound task tracker (for the default git binding this keeps `TASKS.md` in step with `tasks.yaml`). For each task: {{tasks.create title="<task goal>" owns="<owned_paths>" accept="<acceptance command>"}}
 
+## Delivery slicing
+
+Size the delivery, not just the tasks. A 60-minute card limit still lets a big project land as one PR nobody can review.
+
+- **When to stack.** Plan delivery as a stack of PRs when the planned change is large. Rough guide: more than about 400 changed lines excluding generated files, more than about 15 files, or more than one workstream that touches production code. Otherwise deliver a single PR.
+- **Each PR is one step.** Every PR in the stack is reviewable on its own, independently testable, and leaves `main` working. A typical order: contracts and schemas, then the data layer, then the service, then the UI or consumer, then cleanup.
+- **Map work to PRs.** Every workstream (or group of task cards) belongs to exactly one PR, so `owned_paths` line up with PR boundaries. A card that spans two PRs is split.
+- **Record it.** Write the stack to the `## Delivery plan` table of the plan document: `PR # | Base | Contents (workstreams / tasks) | Acceptance | Depends on`. Under PM mode also set `delivery` in `workstreams.json`. Show the stack at the plan gate so the user approves the slicing with the plan.
+- **Deliver as stacked branches.** Prepare one branch per PR, each based on the one before it. Do not build one large branch and split it afterwards. Pushing branches and opening PRs are external writes: do them only after a confirmed gate ({{protocol external_writes}}).
+- **Small first.** Prefer a small first PR that ships the core path over one PR that ships everything.
+- **Follow-ups never go into the stack.** Findings triaged as Follow-up per {{protocol finding_triage}} are recorded, not delivered.
+
 ## Lead loop (build phase)
 
 1. Load the task list approved at the plan gate and call `tasks_set`.

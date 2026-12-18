@@ -1,0 +1,53 @@
+---
+name: finding-triage
+description: Triage every review, consult or critic finding into must fix now, follow-up or reject before changing a plan, a task list or code
+type: reference
+---
+
+# Finding Triage
+
+Review and consult findings are inputs, not instructions. Reviewers still report everything they see; this protocol decides what gets built. Apply it to every finding you receive (a consult, a review lead, Syn's final review, the PM advisory pre-check, the PM integration review, Gambini) before you change a plan, a task list or code.
+
+## Buckets
+
+Put each finding in exactly one bucket.
+
+| Bucket | Test | Action |
+|---|---|---|
+| **Must fix now** | It names what it protects: a success criterion (`design.md` §3, or the phase's acceptance check), a correctness defect (wrong result, data loss, broken contract) or a safety risk (security, privacy, cost). | Fix it in this task. |
+| **Follow-up** | A real improvement this task's success criteria do not need: hardening, generalisation, extra configurability, refactors of adjacent code, tests beyond the acceptance bar, performance work with no stated budget. | Record it under `## Follow-ups` (table below). Do not build it. |
+| **Reject** | Wrong, or contradicted by evidence. | Record a one-line reason. |
+
+**Default rule.** If a finding cannot name the success criterion, correctness defect or safety risk it protects, it is a Follow-up. Adding scope needs a reason; leaving it out does not. When unsure, choose Follow-up.
+
+A reviewer's own label (**Blocking** or **Follow-up**, see {{protocol consult_mode}}) is a strong hint, not the decision. A finding marked Blocking that names no criterion, defect or risk is a Follow-up. A finding marked Follow-up that in fact breaks a success criterion is Must fix now; say why.
+
+## Rules
+
+- Never apply a Follow-up "while you're in there". A follow-up is built only by a later task the user starts.
+- Triage before acting. Do not start fixing until every finding of the review has a bucket.
+- Never hide a finding. Rejected and deferred findings stay in the record with their reason.
+- The user can move any finding between buckets at the next gate.
+- Ship the simpler version and note the extension as a Follow-up.
+
+## Record
+
+Write deferred findings to the `## Follow-ups` section of the plan document you are working from: `project-specs.md`, or `project-plan.md` in PM mode. Create the section if it is missing.
+
+```markdown
+## Follow-ups
+
+| # | Source (reviewer, finding id) | Suggestion | Why deferred | Proposed ticket title | Size |
+|---|---|---|---|---|---|
+| F1 | backend-engineer, #3 | Add retry with backoff to the loader | No reliability target in §3 | Loader: retry transient failures | S |
+```
+
+Size is S, M or L. Rejected findings go in the review record of the phase (one line each: finding, reason), not in Follow-ups.
+
+## Gate summary
+
+State the counts in the gate summary or report: "N findings: F fixed now, U follow-ups, R rejected." Lead with the most important must-fix item, in plain words.
+
+## Follow-up tickets
+
+At the end of the project the Follow-ups table becomes proposed follow-up tickets: title, one-line description and the parent issue or project. Create them in a tracker only after a confirmed gate, per {{protocol external_writes}}. Without a tracker, list them in the final report as a ready-to-paste ticket list.

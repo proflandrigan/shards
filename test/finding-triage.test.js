@@ -1,0 +1,158 @@
+import { describe, it, expect, beforeAll } from 'vitest';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const { compile } = require('../build/compile.js');
+const root = path.join(__dirname, '..');
+const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+const slice = (s, a, b) => s.slice(s.indexOf(a), s.indexOf(b));
+let out;
+beforeAll(() => {
+  out = fs.mkdtempSync(path.join(os.tmpdir(), 'shards-triage-'));
+  const r = compile({ bundleDeps: false, target: 'claude', outDir: out, strict: true });
+  expect(r.errors).toEqual([]);
+});
+
+const REFERENCING = [
+  'core/protocols/reviewer_verdict.md',
+  'core/protocols/consult_mode.md',
+  'core/protocols/syn_review_resolution.md',
+  'core/protocols/critic_review.md',
+  'core/protocols/review_panel.md',
+  'core/protocols/behavioral_rules.md',
+  'core/protocols/delegated_build.md',
+  'core/agents/syn/modes/pm.md',
+  'core/agents/syn/modes/final_review.md',
+];
+
+const RENDERED = [
+  'content/protocols/reviewer_verdict.md',
+  'content/protocols/consult_mode.md',
+  'content/protocols/syn_review_resolution.md',
+  'content/protocols/critic_review.md',
+  'content/protocols/review_panel.md',
+  'content/protocols/behavioral_rules.md',
+  'content/protocols/delegated_build.md',
+  'content/agents/syn/modes/pm.md',
+  'content/agents/syn/modes/final_review.md',
+];
+
+describe('finding triage protocol', () => {
+  it('defines three buckets and the default rule', () => {
+    const t = read('core/protocols/finding_triage.md');
+    expect(t).toContain('name: finding-triage');
+    expect(t).toContain('Must fix now');
+    expect(t).toContain('Follow-up');
+    expect(t).toContain('Reject');
+    expect(t).toContain('If a finding cannot name');
+    expect(t).toContain('| # | Source (reviewer, finding id) | Suggestion | Why deferred | Proposed ticket title | Size |');
+    expect(t).toContain('N findings: F fixed now, U follow-ups, R rejected.');
+    expect(t).not.toContain('{{protocol finding_triage}}');
+  });
+
+  it.each(REFERENCING)('%s references the protocol', (f) => {
+    expect(read(f)).toContain('{{protocol finding_triage}}');
+  });
+
+  it('compiles into the build and is linked from rendered files', () => {
+    expect(fs.existsSync(path.join(out, 'content/protocols/finding_triage.md'))).toBe(true);
+    for (const rel of RENDERED) {
+      const c = fs.readFileSync(path.join(out, rel), 'utf8');
+      expect(c, rel).toContain('content/protocols/finding_triage.md');
+      expect(c, rel).not.toContain('{{protocol');
+    }
+  });
+});
+
+describe('reviewers label findings', () => {
+  it('consult_mode.md labels Blocking and Follow-up', () => {
+    const t = read('core/protocols/consult_mode.md');
+    expect(t).toContain('**Blocking**');
+    expect(t).toContain('**Follow-up**');
+    expect(t).not.toContain('whether it is a caveat to record or a fix to make');
+  });
+
+  it('review_lead_contract.md has a Severity column and blocking rule', () => {
+    const t = read('core/protocols/review_lead_contract.md');
+    expect(t).toContain('| Severity | Blocking |');
+    expect(t).toContain('Only Blocking findings can make the verdict NEEDS REVISION or BLOCKED');
+  });
+
+  it('reviewer_verdict.md keeps approved with follow-ups approved', () => {
+    expect(read('core/protocols/reviewer_verdict.md')).toContain('**APPROVED with follow-ups** is still APPROVED');
+  });
+
+  it('syn_review_resolution.md acts on blocking findings only', () => {
+    expect(read('core/protocols/syn_review_resolution.md')).toContain('blocking findings only');
+  });
+
+  it('critic_review.md defers into Follow-ups', () => {
+    expect(read('core/protocols/critic_review.md')).toMatch(/\*\*Defer\*\*[^\n]*## Follow-ups/);
+  });
+
+  it('behavioral_rules.md says build what the task needs', () => {
+    expect(read('core/protocols/behavioral_rules.md')).toContain('**Build what the task needs; record the rest.**');
+  });
+});
+
+describe('PM mode and final review keep scope tight', () => {
+  const pm = read('core/agents/syn/modes/pm.md');
+
+  it('Phase 2 names cuts, delivery plan and triage', () => {
+    const p2 = slice(pm, '## Phase 2', '## Phase 3');
+    expect(p2).toContain('Also name anything in scope you think could be cut');
+    expect(p2).toContain('### Delivery plan');
+    expect(p2).toContain('{{protocol finding_triage}}');
+    expect(pm).not.toContain('**Suggestions:** Any scope adjustments');
+    expect(pm).not.toContain('Incorporate specialist feedback');
+  });
+
+  it('Phase 5 has a scope-creep check', () => {
+    const p5 = slice(pm, '## Phase 5', '## Phase 6');
+    expect(p5).toContain('Scope-creep check');
+    expect(p5).toContain('OVERBUILT');
+  });
+
+  it('Phase 6 proposes follow-up tickets and one branch per PR', () => {
+    const p6 = slice(pm, '## Phase 6', '## workstreams.json Schema');
+    expect(p6).toContain('Proposed follow-up tickets');
+    expect(p6).toContain('one branch per PR');
+  });
+
+  it('workstreams.json schema section shows delivery', () => {
+    const s = slice(pm, '## workstreams.json Schema', '## Context Window Management');
+    expect(s).toContain('"delivery": {');
+  });
+
+  it('final_review.md checks scope creep', () => {
+    const t = read('core/agents/syn/modes/final_review.md');
+    expect(t).toContain('Check for scope creep');
+    expect(t).toContain('OVERBUILT');
+    expect(t).toContain('**Scope check:**');
+  });
+
+  it('delegated_build.md has delivery slicing before the lead loop', () => {
+    const t = read('core/protocols/delegated_build.md');
+    expect(t).toContain('## Delivery slicing');
+    expect(t.indexOf('## Delivery slicing')).toBeLessThan(t.indexOf('## Lead loop (build phase)'));
+  });
+});
+
+describe('templates carry follow-ups', () => {
+  it('project-specs.md and project-plan.md have a Follow-ups section', () => {
+    expect(read('core/templates/project-specs.md')).toMatch(/^## Follow-ups$/m);
+    expect(read('core/templates/project-plan.md')).toMatch(/^## Follow-ups$/m);
+  });
+
+  it('project-plan.md has a delivery plan table', () => {
+    const t = read('core/templates/project-plan.md');
+    expect(t).toMatch(/^## Delivery plan$/m);
+    expect(t).toContain('| PR # | Base | Contents (workstreams / tasks) | Acceptance | Depends on |');
+  });
+
+  it('design.md lists deferred follow-ups', () => {
+    expect(read('core/templates/design.md')).toContain('### Follow-ups (deferred, not built)');
+  });
+});

@@ -32,9 +32,11 @@ Pick a `run_id` (`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`), unique per review. Take t
 - REFUTED rows are dropped from the findings table and listed in the review log with their repro paths.
 - A High finding that is not CONFIRMED is labelled `High (unverified)`. Keep Medium and Low severity and status as returned.
 - Contradictions between leads go to the user unresolved, per `{{protocol reviewer_verdict}}`.
+- Keep each row's Blocking label. Two leads disagreeing on Blocking for the same issue is not a contradiction: keep `yes` with its reason, and the caller decides at triage.
 
 ## 5. Fix acceptance
 
+- Triage the merged findings per `{{protocol finding_triage}}` before fixing anything. Only Must fix now findings are fixed in this review. Follow-ups go to `## Follow-ups` in the plan document and are not built; the review output states "N findings: F fixed now, U follow-ups, R rejected."
 - A CONFIRMED finding's repro command becomes the acceptance check for its fix.
 - After the fix, rerun that command only if the user approved code execution for the fix stage. The review's approval does not carry over (`{{protocol review_execution}}`). Without it, record the check as `not run (code execution not approved)`.
 - When it runs, it must now pass. Report the real result.

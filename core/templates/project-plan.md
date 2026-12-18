@@ -49,6 +49,16 @@
 
 ---
 
+## Delivery plan
+
+<!-- Required when the change is large (protocols/delegated_build.md, "Delivery slicing"): a stack of PRs, each one reviewable and independently testable, leaving main working. Map each workstream to exactly one PR. For a small change write "Single PR". Follow-ups never go into the stack. -->
+
+| PR # | Base | Contents (workstreams / tasks) | Acceptance | Depends on |
+|---|---|---|---|---|
+{{DELIVERY_PLAN}}
+
+---
+
 ## Plan Review
 
 <!-- Specialist advisory pre-check results and the Gambini critique with Syn's Accept / Rebut / Defer response to each point. -->
@@ -76,6 +86,15 @@
 
 ---
 
+## Follow-ups
+
+<!-- Findings from the advisory pre-check, Gambini, workstream reviews and the integration review, triaged as Follow-up per protocols/finding_triage.md. Recorded, not built. Phase 6 turns them into proposed follow-up tickets. -->
+
+| # | Source (reviewer, finding id) | Suggestion | Why deferred | Proposed ticket title | Size |
+|---|---|---|---|---|---|
+
+---
+
 ## Final Report
 
-<!-- Consolidated outcomes, artifacts, open items, next steps -->
+<!-- Consolidated outcomes, artifacts, open items, next steps, and proposed follow-up tickets from ## Follow-ups -->

@@ -125,6 +125,13 @@ A section that does not apply says `N/A — <reason>`.
 |---|----------|-------|-------------------|
 | 1 | {{QUESTION}} | {{OWNER}} | {{NEEDED_BY_PHASE}} |
 
+### Follow-ups (deferred, not built)
+
+<!-- Ideas raised during design or design review that §3 does not need. They are out of scope for this project (see §4 non-goals) and are proposed as follow-up tickets at the end. Write "None" if there are none. -->
+
+| # | Source (reviewer, finding id) | Suggestion | Why deferred | Proposed ticket title | Size |
+|---|---|---|---|---|---|
+
 ---
 
 ## 12. First concrete milestone
