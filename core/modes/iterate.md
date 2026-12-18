@@ -27,11 +27,11 @@ This file governs `[IT]`, the {{AGENT_NAME}}'s one loop for improving a metric o
 
 ### Versioning
 
-{{protocol experiment_versioning}} Use only its Section A, to detect the versioning mode; skip its announcement and its checkpoints: the runtime journals every iteration on its research ref, and the record-only path keeps snapshots. The runtime loop needs git (DVC alone does not satisfy `ar_start`) with `git.commit` enabled (`autonomous_research.md`, "Git"). Without git, or with `git.commit: false`, offer: (a) `git init`, (b) the attended style on the record-only path (`autonomous_research.md`, "Without the runtime"), or (c) cancel. The unattended style and fan-out need git.
+{{protocol experiment_versioning}}. Use only its Section A, to detect the versioning mode; skip its announcement and its checkpoints: the runtime journals every iteration on its research ref, and the record-only path keeps snapshots. The runtime loop needs git (DVC alone does not satisfy `ar_start`) with `git.commit` enabled (`autonomous_research.md`, "Git"). Without git, or with `git.commit: false`, offer: (a) `git init`, (b) the attended style on the record-only path (`autonomous_research.md`, "Without the runtime"), or (c) cancel. The unattended style and fan-out need git.
 
 ### Knowledge
 
-{{protocol sources}} Use its AR entry point: match on metric, domain and approach family, and bring prior dead ends into the plan.
+{{protocol sources}}. Use its AR entry point: match on metric, domain and approach family, and bring prior dead ends into the plan.
 
 ### Style, preset and parameters
 
@@ -43,7 +43,7 @@ Confirm the style (attended or unattended) and the preset (`autonomous_research.
 - **Unattended:** iteration budget; wall-clock minutes (required for `overnight`, runtime-enforced); reviewer cadence K; plateau window W; diminishing-returns threshold (% of baseline; default 2 × `epsilon_abs`); opt-in micro-gates (§B.12).
 - **Both:** per-eval timeout; max consecutive regressions (default 3); metric floor (optional); epsilon (default 1% of baseline); advisory cost ceiling (optional, §G.5).
 - **Evaluation:** the full eval command and how it prints the metric; baseline repeats for the noise floor (default from the runtime); optional proxy eval and full-eval cadence M (§C.6); optional fixed compute budget in seconds (§G.10).
-- **Sealed holdout** (optional): holdout command and split paths, scored only by `ar_end`; never read or run it yourself (§G.11).
+- **Sealed holdout** (optional, runtime only): holdout command and split paths, scored only by `ar_end`; never read or run it yourself (§G.11).
 - **Mutable scope** (paths the loop may change) and **immutable scope** (everything else, at least the data, the eval harness and the tests). {{SLOT:SCOPE_EXAMPLES}}
 {{#SLOT:EXTRA_PARAMETERS}}{{/SLOT:EXTRA_PARAMETERS}}
 
@@ -88,7 +88,7 @@ Append to `project-specs.md`:
 2. **Attended:** propose the plan, up to the agreed count, each item with a short name, hypothesis, intervention, the metric it should move, and risk (Low / Medium / High with one line why), drawn from the hypothesis categories below. Explain the order briefly. Write it into the brief's Plan section with the stopping rule. The message before the gate states the whole run: the items in order, the metric, the target, the stopping rule and the stop conditions (`autonomous_research.md` Section E); Phase 2 then runs to that point without asking.
 3. **Unattended:** consider fan-out. Propose it only when two or three viable, fundamentally different approach families exist, none is clearly superior, and the user accepts K times the budget (`protocols/diverge.md` Section A). Typical families:
 {{SLOT:FANOUT_FAMILIES}}
-   If it is warranted: {{protocol ar_fanout}} Then propose DIVERGE per its H.2 (gate namespace `diverge-ar-<project>`); the user picks solo or fan-out.
+   If it is warranted: {{protocol ar_fanout}}. Then propose DIVERGE per its H.2 (gate namespace `diverge-ar-<project>`); the user picks solo or fan-out.
 4. Make the behavioural-exception announcement (`autonomous_research.md` §A.5). For an unattended run, request this gate with `plan_approval: "<run-id>"` and use the same run id for `ar_start` (§A.6); an attended run's gate carries no `plan_approval`.
 5. With git, check that the mutable scope is clean before raising the gate (`git status --porcelain` on the mutable paths): `ar_start` refuses a dirty scope, and on an unattended run nobody may be there to commit or stash it later. Ask the user to commit or stash first.
 6. Pass the deliverable paths the loop will edit (from `## Placement`, or new ones you propose) as `targets` on this gate, so adopted changes are included in the gate's commit ({{protocol placement}}).
@@ -135,7 +135,7 @@ Follow `autonomous_research.md` Section I: finalize `results.json`, write `exper
 
 **Fan-out:** between finalizing and writing the summary, wait for every lead's `ar_end`, call `ar_status({run_id})`, invoke Syn Arbiter with the run id and branch refs (`protocols/diverge.md` Section F), gate the winner selection there, promote the winner's diff (`ar_fanout.md` H.11), propose write-backs only after promotion (H.10), and cover every branch in the summary.
 
-Read the summary and recommendations back. Gate readback (pass this as the `summary`): what to adopt from this run, every deferred item to confirm or reject, the sealed holdout result, and whether to run another budget or stop. For a fan-out run the winner's diff is already applied: ask the user to confirm or reject it (a rejection reverses the patch).
+Read the summary and recommendations back. Gate readback (pass this as the `summary`): what to adopt from this run, every deferred item to confirm or reject, the sealed holdout result (runtime only), and whether to run another budget or stop. For a fan-out run the winner's diff is already applied: ask the user to confirm or reject it (a rejection reverses the patch).
 
 {{gate kind=final phase=3 validates={{AGENT_ID}} id={{AGENT_ID}}-iterate-phase-3 requires_human=true}}
 
