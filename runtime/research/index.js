@@ -904,6 +904,16 @@ function evalTypeFor(run, N, force) {
   return N - lastFull >= run.eval.full_every ? 'full' : 'proxy';
 }
 // Proxy-kept iterations since the last full-verified kept state (what a disagreeing full eval unwinds).
+const SETTLE_REASONS = new Set(['plateau', 'diminishing-returns']);
+function isSettlement(run, args) {
+  if (run.status !== 'converged' || args.full !== true || !run.proxy || !SETTLE_REASONS.has(run.stop_reason)) return false;
+  if (!proxyChain(run).length || run.iterations.length >= run.budget.iterations) return false;
+  return !(run.budget.minutes && Date.now() - Date.parse(run.started_at) >= run.budget.minutes * 60000);
+}
+function settleHint(run) {
+  if (run.status !== 'converged' || !run.proxy || !SETTLE_REASONS.has(run.stop_reason) || !proxyChain(run).length) return '';
+  return ` with proxy-kept iterations ${proxyChain(run).map((x) => x.n).join(', ')} unverified: pass full=true (no edit) to settle them first, budget permitting`;
+}
 function proxyChain(run) {
   return (run.iterations || []).filter((x) => x.n > (run.lastFullIter || 0) && x.eval_type === 'proxy' && x.kept && !x.unwound && !x.retroInvalidated);
 }
@@ -919,10 +929,14 @@ async function iterate(ctx, args) {
   const run0 = selectLive(state, args, 'ar_iterate');
   if (!run0) throw new Error(`ar_iterate: no active AR run${args.branch ? ` for branch ${args.branch}` : ''} in this session; call ar_start (or ar_status with resume=true after a context loss)`);
   const key = keyOf(run0);
-  if (run0.status !== 'active') throw new Error(`ar_iterate: run ${key} has stopped (${run0.stop_reason}); call ar_end`);
+  // Settlement: a run that converged on plateau or diminishing returns with proxy-kept iterations no full eval has
+  // confirmed accepts one more ar_iterate({full: true}) with no edit, budget permitting, so no unverified proxy
+  // result reaches Phase 3. It keeps or unwinds the chain as usual and leaves the run stopped with its stop reason.
+  const settling = isSettlement(run0, args);
+  if (run0.status !== 'active' && !settling) throw new Error(`ar_iterate: run ${key} has stopped (${run0.stop_reason})${settleHint(run0)}; call ar_end`);
   // A stop reason already due (the wall-clock budget ran out while the driver idled or deferred) is applied before
   // paying for another eval.
-  const due = stopReason(run0);
+  const due = settling ? null : stopReason(run0);
   if (due) {
     await withRunLock(key, async () => saveRun(state, { ...JSON.parse(JSON.stringify(run0)), status: 'converged', converged: true, stop_reason: due }));
     throw new Error(`ar_iterate: run ${key} has stopped (${due}); call ar_end`);
@@ -939,6 +953,9 @@ async function iterate(ctx, args) {
     if (!tip) throw new Error(`ar_iterate: research ref ${run.ref} is missing`);
     if (run.tip && tip !== run.tip) throw new Error(`ar_iterate: research ref ${run.ref} moved outside the runtime (${tip.slice(0, 12)} != ${run.tip.slice(0, 12)}); run ar_status`);
     const N = run.iterations.length + 1;
+    if (settling && (await mutableDiff(wroot, repo, run.lastKeptCommit, run, { write: false })).entries.length) {
+      throw new Error(`ar_iterate: run ${key} has stopped (${run.stop_reason}); the settling full eval takes no edit: undo the changes to the mutable scope first`);
+    }
     const evalType = evalTypeFor(run, N, args.full === true);
     const full = evalType === 'full';
     const proxyMode = !!run.proxy;
@@ -1067,7 +1084,7 @@ async function iterate(ctx, args) {
     const isMut = mutableMatcher(run.mutable);
     const outOfScope = dirty.filter((p) => !pre.has(p) && !isMut(p) && !(p === run.project || p.startsWith(`${run.project}/`)) && !p.startsWith('.shards/'));
 
-    const reason = stopReason(run);
+    const reason = settling ? (failure === 'tamper' ? 'tamper' : run0.stop_reason) : stopReason(run);
     if (reason) { run.converged = true; run.stop_reason = reason; run.status = 'converged'; }
     await advanceRef(root, run.ref, newTip, tip);
     run.tip = newTip;

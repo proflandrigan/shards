@@ -686,6 +686,36 @@ describe('proxy / full evals and unwind (issue #91, bug 8)', () => {
     expect(await call('ar_iterate', { hypothesis: 'model 4' })).toMatchObject({ iteration: 8, eval_type: 'proxy', decision: 'green', before: 3, after: 4 });
   });
 
+  it('settles proxy-kept iterations with one full eval after an early stop, then refuses more', async () => {
+    // proxy wins never move the full-scale best, so diminishing returns fires at the activation floor (10) with the chain pending
+    await call('ar_start', pArgs({ eval: { ...pArgs().eval, full_every: 50 }, convergence: { plateau_window: 3 } }));
+    let r;
+    for (let i = 2; i <= 11; i++) { write(root, 'src/proxy.txt', `${i}\n`); r = await call('ar_iterate', { hypothesis: `fool proxy ${i}` }); }
+    expect(r).toMatchObject({ iteration: 10, eval_type: 'proxy', converged: true, stop_reason: 'diminishing-returns' });
+    expect((await call('ar_status', {})).proxy.unverified_kept).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    // without full=true the stopped run points at settlement
+    await expect(call('ar_iterate', { hypothesis: 'more' })).rejects.toThrow(/unverified: pass full=true \(no edit\)/);
+    // an edit is refused
+    write(root, 'src/proxy.txt', '99\n');
+    await expect(call('ar_iterate', { hypothesis: 'sneak', full: true })).rejects.toThrow(/takes no edit/);
+    write(root, 'src/proxy.txt', '11\n');
+    const st = await call('ar_iterate', { hypothesis: 'settle', full: true });
+    expect(st).toMatchObject({ iteration: 11, eval_type: 'full', kept: false, unwound: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], converged: true, stop_reason: 'diminishing-returns' });
+    expect(fs.existsSync(path.join(root, 'src/proxy.txt'))).toBe(false);
+    expect((await call('ar_status', {})).proxy.unverified_kept).toEqual([]);
+    // nothing left to settle: the run is stopped for good
+    await expect(call('ar_iterate', { hypothesis: 'again', full: true })).rejects.toThrow(/has stopped \(diminishing-returns\); call ar_end/);
+    expect(await call('ar_end', { reason: 'diminishing-returns' })).toMatchObject({ stop_reason: 'diminishing-returns' });
+  });
+
+  it('does not settle a run that stopped on its iteration budget', async () => {
+    await call('ar_start', pArgs({ eval: { ...pArgs().eval, full_every: 50 }, budget: { iterations: 2 } }));
+    write(root, 'src/proxy.txt', '2\n'); await call('ar_iterate', { hypothesis: 'p2' });
+    write(root, 'src/proxy.txt', '3\n');
+    expect(await call('ar_iterate', { hypothesis: 'p3' })).toMatchObject({ converged: true, stop_reason: 'budget-exhausted' });
+    await expect(call('ar_iterate', { hypothesis: 'settle', full: true })).rejects.toThrow(/has stopped \(budget-exhausted\); call ar_end/);
+  });
+
   it('a retro-revert in proxy mode moves the full-verified pointer back too', async () => {
     await call('ar_start', pArgs({ eval: { ...pArgs().eval, full_every: 2 } }));
     model('2\n# a\n# b\n'); await call('ar_iterate', { hypothesis: 'p2' });
