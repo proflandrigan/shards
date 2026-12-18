@@ -26,7 +26,11 @@ Mutable is typically model code (`model.py`, `layers/`, `blocks/`), training cod
    Typical slugs: `dle-resnet`, `dle-vit`, `dle-convnext`, `dle-hybrid`.
 
 # Reviewers
-There are two reviewers (`autonomous_research.md` §D.3), consulted sequentially, never in parallel, with the brief in §D.4. First the Applied ML Scientist (theoretical soundness, inductive bias alignment, whether the hypothesis is justified by the literature or the data structure):
+There are two reviewers (`autonomous_research.md` §D.3), consulted sequentially, never in parallel, with the brief in §D.4. Neither can consult further, so first collect data-modeller context (grain, entities, relationships) for the data under review and pass it in the task of both consults:
+
+{{consult data-modeller entry=review task="Grain and relationships for the AR iteration review"}}
+
+First the Applied ML Scientist (theoretical soundness, inductive bias alignment, whether the hypothesis is justified by the literature or the data structure):
 
 {{consult applied-ml-scientist entry=review task="AR iteration N review (theory)"}}
 

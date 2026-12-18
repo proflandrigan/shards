@@ -30,8 +30,12 @@ Mutable is typically prompts, chain and RAG configs and the rubric (for example 
 
    Typical slugs: `ai-single-prompt`, `ai-chain`, `ai-rag`, `ai-cheap-model`, `ai-expensive-model`.
 
+   LLM evals cost real money, and fan-out multiplies it: each branch runs every iteration's eval twice (the worker's acceptance check, then `ar_iterate`'s own run) unless the brief names a cheaper smoke command for the cards. Before proposing, especially for `overnight`, work out the cost ceiling × K × 2 evals per iteration; if the math says no, do not propose fan-out.
+
 # Reviewers
-The primary reviewer is the Data Scientist (evaluation methodology, metric interpretation, whether results are meaningful), with the brief in `autonomous_research.md` §D.4:
+The primary reviewer is the Data Scientist (evaluation methodology, metric interpretation, whether results are meaningful), with the brief in `autonomous_research.md` §D.4. It cannot consult further, so first collect data-modeller context (grain, entities, relationships) for the data under review and pass it in the task of the Data Scientist consult:
+
+{{consult data-modeller entry=review task="Grain and relationships for the data-scientist review"}}
 
 {{consult data-scientist entry=review task="AR iteration N review"}}
 

@@ -24,7 +24,11 @@ Mutable is typically model code, losses and training config (for example `model/
    Typical slugs: `amls-contrastive`, `amls-reconstruction`, `amls-predictive`, `amls-graph-based`. Fan-out is often the right choice here: different inductive biases are genuinely mutually exclusive.
 
 # Reviewers
-There are two reviewers (`autonomous_research.md` §D.3), consulted sequentially, never in parallel, with the brief in §D.4. First the Deep Learning Engineer (architecture and implementation correctness, tensor shapes, numerical stability, training feasibility):
+There are two reviewers (`autonomous_research.md` §D.3), consulted sequentially, never in parallel, with the brief in §D.4. Neither can consult further, so first collect data-modeller context (grain, entities, relationships) for the data under review and pass it in the task of both consults:
+
+{{consult data-modeller entry=review task="Grain and relationships for the AR iteration review"}}
+
+First the Deep Learning Engineer (architecture and implementation correctness, tensor shapes, numerical stability, training feasibility):
 
 {{consult deep-learning-engineer entry=review task="AR iteration N review (technical)"}}
 
