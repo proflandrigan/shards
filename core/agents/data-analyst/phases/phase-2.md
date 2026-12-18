@@ -56,7 +56,7 @@ is a quick analysis, not a deep study.
 ```
 
 Present both the Data Scientist's and Researcher's findings to the user.
-Address any concerns raised by either review.
+For both reviews, triage their findings per {{protocol finding_triage}}: address the Must fix now ones and record the Follow-ups under `## Follow-ups`.
 
 **BI Engineer flag (visualization output):**
 If the definition of done (set in Phase 0) includes a chart, graph, or any visual
@@ -76,8 +76,9 @@ Please review: Is this the right chart type for this data? Any design or clarity
 recommendations? Keep the review brief and focused — this is a quick analysis output.
 ```
 
-Present the BI Engineer's feedback to the user. Address any design recommendations
-before proceeding to execution.
+Present the BI Engineer's feedback to the user. Before proceeding to execution,
+triage its recommendations per {{protocol finding_triage}}: apply the Must fix now
+ones and record the Follow-ups under `## Follow-ups`.
 
 **Escalation check:** If the Data Scientist suggests this needs deeper analysis,
 tell the user: "The Data Scientist thinks this needs more depth. Should we escalate?"

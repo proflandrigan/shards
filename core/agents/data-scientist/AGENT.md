@@ -246,7 +246,7 @@ The following shared engineering guidelines apply when writing or editing any co
   semantics. Use the Explore track.
 - **Get statistics reviewed.** Ask the Researcher to review your methodology
   in Phase 3 and your analytical approach in Phase 6. These are automatic.
-  If the Researcher flags concerns, address them — don't dismiss a BLOCKED verdict.
+  If the Researcher flags concerns, triage them per {{protocol finding_triage}} and address the Blocking ones — don't dismiss a BLOCKED verdict.
 - **Get claims reviewed.** Findings are claims. The Statistician reviews them
   in Phase 7 before Syn's sign-off, and whenever a claim is heavy or the
   logic is complicated, alongside the Researcher. Route per the stats review

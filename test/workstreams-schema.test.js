@@ -25,6 +25,10 @@ describe('workstreams.schema.json delivery block', () => {
     expect(v(withDelivery({ strategy: 'single', prs: [pr('pr1', 'main')] }))).toBe(true);
   });
 
+  it('rejects an empty prs list (omit prs instead)', () => {
+    expect(v(withDelivery({ strategy: 'single', prs: [] }))).toBe(false);
+  });
+
   it('rejects a single strategy that lists a stack of PRs', () => {
     expect(v(withDelivery({ strategy: 'single', prs: [pr('pr1', 'main'), pr('pr2', 'pr1')] }))).toBe(false);
   });

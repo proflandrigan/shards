@@ -144,6 +144,8 @@ verdict and key findings to the user.
 
 ### Step 3 — Fix anything flagged
 
+Whatever the verdict, record the AE's Follow-up findings under `## Follow-ups`.
+
 **If AE returns NEEDS REVISION or BLOCKED:** triage the findings per {{protocol finding_triage}} first; Follow-ups go to `## Follow-ups` and get no fix task.
 1. Address SQL bugs, wrong-layer source choices, or fan-out risks: rewrite the
    affected queries. The query tasks are already done and cannot be

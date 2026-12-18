@@ -748,7 +748,7 @@ After all workstreams are approved, set the `project-plan.md` Status to
       `### Write-back` subsection, and update the report's **Proposed follow-up tickets** to match the gate: drop any the user removed and add the created ticket keys.
 
 3. Present the report to user
-4. Update `workstreams.json` with final statuses and set its `status` to `complete`
+4. Update `workstreams.json` with final statuses and set its `status` to `complete`. If the delivery plan put the project records in a PR, commit these final record changes (with the Write-back section and ticket keys) to that PR's branch before pushing it
 
 ---
 
@@ -798,7 +798,7 @@ After all workstreams are approved, set the `project-plan.md` Status to
 
 `depends_on` drives scheduling. Optional per workstream: `"tasks_manifest"` (path to the lead's `tasks.yaml`)
 and `"delegation_fallback"` (`null` when the lead used workers, otherwise the
-reason it gave for a sequential or inline fallback). Optional at the top level: `"delivery"`, written in Phase 2 (`strategy` is `single` or `stacked`; a single plan lists at most one PR and a stacked plan at least two `prs`, each naming its `base`, its `workstreams` and its `acceptance` command). Files without it stay valid. The JSON Schema is `core/schema/workstreams.schema.json` in the Shards repository.
+reason it gave for a sequential or inline fallback). Optional at the top level: `"delivery"`, written in Phase 2 (`strategy` is `single` or `stacked`; a single plan lists at most one PR (or omits `prs`) and a stacked plan at least two `prs`, each naming its `base`, its `workstreams` and its `acceptance` command). Files without it stay valid. The JSON Schema is `core/schema/workstreams.schema.json` in the Shards repository.
 
 ---
 

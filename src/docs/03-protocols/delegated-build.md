@@ -24,6 +24,10 @@ Before the plan gate, the lead turns the agreed plan into `<output_dir>/tasks.ya
 
 Where parallel workers are unavailable, the lead works the same cards one at a time inline. Cards, checks and evidence rows are identical.
 
+## Delivery slicing
+
+A large change (roughly more than 400 changed lines, 15 files, or more than one workstream touching production code) is delivered as a stack of PRs, each reviewable and testable on its own and leaving `main` working. The plan gate shows the stack (`### Delivery plan` in `project-specs.md`, or `## Delivery plan` in `project-plan.md` under PM mode, where Syn owns it). Branches are cut per PR from the owned paths at the final gate and pushed only after that gate is confirmed. Follow-ups never go into the stack. See `core/protocols/delegated_build.md`.
+
 ## Worker contract
 
 A worker receives one task card and returns one JSON result: `status` (`done`, `failed`, `blocked`), `files_changed`, `check` (command, exit code, output excerpt), `deviations` and `open_questions`. Workers:

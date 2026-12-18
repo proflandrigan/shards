@@ -315,3 +315,22 @@ describe('round 9: writeback, delivery re-check and critical review labels', () 
   });
 });
 
+describe('round 10: advisory consult callers and delivery records', () => {
+  it('no caller addresses every concern without triage', () => {
+    for (const f of [
+      'core/agents/bi-engineer/phases/phase-2.md',
+      'core/agents/data-analyst/phases/phase-2.md',
+      'core/agents/ml-engineer/phases/phase-5.md',
+      'core/agents/data-scientist/AGENT.md',
+    ]) {
+      expect(read(f), f).not.toMatch(/Address any concerns|Address any design recommendations|flags concerns, address them/);
+      expect(read(f), f).toContain('{{protocol finding_triage}}');
+    }
+  });
+
+  it('plan drift and Phase 6 keep the delivery plan and records in step', () => {
+    expect(read('core/protocols/plan_drift.md')).toMatch(/re-checking the Delivery plan/);
+    expect(read('core/agents/syn/modes/pm.md')).toMatch(/commit these final record changes/);
+  });
+});
+

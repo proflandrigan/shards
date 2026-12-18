@@ -188,7 +188,7 @@ Repeat per notebook. After all notebooks:
 ```markdown
 ### Overall Summary (Notebooks)
 - **Notebooks reviewed:** N
-- **APPROVED:** N
+- **APPROVED (no findings):** N
 - **APPROVED (with follow-ups):** N
 - **NEEDS REVISION:** N
 - **BLOCKED:** N

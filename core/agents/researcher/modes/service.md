@@ -62,8 +62,8 @@ structured statistical review.
 **Verdict definitions:**
 - **APPROVED** — methodology is appropriate, assumptions hold (or violations
   are minor), proceed with confidence
-- **NEEDS REVISION** — methodology is reasonable but has issues that
-  should be acknowledged or mitigated; proceed with caveats
+- **NEEDS REVISION** — methodology is reasonable but has Blocking issues
+  that should be acknowledged or mitigated; proceed with caveats
 - **BLOCKED** — significant methodological problems; the approach needs
   changes before execution
 These map to the universal Proceed / Proceed-with-caveats / Halt tiers used by calling specialists.
