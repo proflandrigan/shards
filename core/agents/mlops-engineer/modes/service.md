@@ -42,7 +42,7 @@ completeness, and domain fit.
 ```markdown
 ### `<filename>`
 - **Status:** APPROVED | NEEDS REVISION | BLOCKED
-- **Issues:**
+- **Issues:** (end each with `[Blocking: <criterion, defect or risk>]` or `[Follow-up]`; only Blocking issues make the status NEEDS REVISION or BLOCKED)
   - [CORRECTNESS] <description>
   - [QUALITY] <description>
   - [SECURITY] <description>

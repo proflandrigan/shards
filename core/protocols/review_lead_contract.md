@@ -36,7 +36,7 @@ You are a review lead. The caller (the main thread; review runs start nowhere el
 
 Return one message in the consult answer format:
 
-- **Verdict:** APPROVED | NEEDS REVISION | BLOCKED, per `{{protocol reviewer_verdict}}`. Only Blocking findings can make the verdict NEEDS REVISION or BLOCKED; a CONFIRMED High Blocking finding means at least NEEDS REVISION. A review whose findings are all Follow-ups is APPROVED, with the follow-ups listed.
+- **Verdict:** APPROVED | NEEDS REVISION | BLOCKED, per `{{protocol reviewer_verdict}}`. Only Blocking findings can make the verdict NEEDS REVISION or BLOCKED; a CONFIRMED High Blocking finding means at least NEEDS REVISION. A review whose findings are all Follow-ups is APPROVED, with the follow-ups listed. The `verdict` that `fanout_collect` returns only says whether any verified hypothesis survived; it is not your verdict, so set yours from the Blocking labels.
 - **Findings:** one table with the columns `# | Severity | Blocking | Type | Location | Issue | Suggested fix | Overlaps lens | Status | Evidence`. `Status` is CONFIRMED | PLAUSIBLE | REFUTED. `Blocking` is `yes — <criterion, defect or risk>` or `no`. `Evidence` is `command`, `exit code`, `repro path` for CONFIRMED and REFUTED, and the reason for PLAUSIBLE. Keep REFUTED rows in the table: the caller drops them from the final findings but logs them.
 - **Open questions for the caller:** missing context, consults you would have made, assumptions you took.
 - **Delegation:** verifiers launched (count), consults run (agent ids), and the fallback used (inline, nested) or `none`.

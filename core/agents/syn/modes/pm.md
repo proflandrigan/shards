@@ -44,7 +44,8 @@ later session can find it.
      from what you found; mark the other sections `N/A — covered by <key>` and
      the design review verdict and the plan's Plan Review section
      `N/A — Jira short path`. Then fill in
-     `project-plan.md` and `workstreams.json` as Phase 2 describes. A single
+     `project-plan.md` and `workstreams.json` as Phase 2 describes, including
+     the delivery plan and the `delivery` block. A single
      issue is usually one workstream.
   3. Skip the approaches, the specialist pre-checks, the design review, the
      critic review and the Phase 0 and Phase 1 gates.
@@ -742,7 +743,7 @@ After all workstreams are approved, set the `project-plan.md` Status to
       workstream as provenance. Create confirmed follow-up tickets through the tasks binding only after the gate, each linked to the parent issue, per {{protocol external_writes}}; never create one the user removed.
 
    g. Report what was written in `project-plan.md` under a
-      `### Write-back` subsection.
+      `### Write-back` subsection, and update the report's **Proposed follow-up tickets** to match the gate: drop any the user removed and add the created ticket keys.
 
 3. Present the report to user
 4. Update `workstreams.json` with final statuses and set its `status` to `complete`

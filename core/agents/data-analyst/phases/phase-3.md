@@ -135,7 +135,8 @@ Please:
    before the sweep, `{{auto_verify end}}` after. Read-only only; gates always win. See
    `../../../protocols/auto_verify_mode.md`.
 5. Return a verdict: APPROVED / NEEDS REVISION / BLOCKED — with specific issues
-   ordered by severity, plus the expected row counts from step 4.
+   ordered by severity and each labelled Blocking or Follow-up, plus the expected
+   row counts from step 4.
 ```
 
 Append the AE's review verbatim to the Phase 3 specs section. Present the
@@ -143,7 +144,7 @@ verdict and key findings to the user.
 
 ### Step 3 — Fix anything flagged
 
-**If AE returns NEEDS REVISION or BLOCKED:**
+**If AE returns NEEDS REVISION or BLOCKED:** triage the findings per {{protocol finding_triage}} first; Follow-ups go to `## Follow-ups` and get no fix task.
 1. Address SQL bugs, wrong-layer source choices, or fan-out risks: rewrite the
    affected queries. The query tasks are already done and cannot be
    re-dispatched, so add fix tasks through {{protocol plan_drift}} (no gate:

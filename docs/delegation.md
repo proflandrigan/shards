@@ -188,7 +188,7 @@ Rules for `fanout_start(purpose="review")` (`runtime/review/index.js`, `runtime/
 - **PLAUSIBLE**: not verified; the reason is given. Also used when code execution is not approved.
 - **REFUTED**: the test showed no problem. Kept in `per_slice` for the record.
 
-The result is `{verdict, counts, per_slice}`. `verdict` is `APPROVED` only when every finding is REFUTED; otherwise `NEEDS REVISION`. `BLOCKED` is never produced for review leases. Every slice needs exactly one result; an unknown, duplicate or missing `slice_id`, or an invalid status, throws and closes nothing. The lease is closed whatever the verdict.
+The result is `{verdict, counts, per_slice}`. `verdict` is `APPROVED` only when every finding is REFUTED; otherwise `NEEDS REVISION`. `BLOCKED` is never produced for review leases. This merged verdict ignores the Blocking / Follow-up label (`core/protocols/finding_triage.md`): the review lead sets its own verdict from the labels, so a CONFIRMED Follow-up can still end in APPROVED. Every slice needs exactly one result; an unknown, duplicate or missing `slice_id`, or an invalid status, throws and closes nothing. The lease is closed whatever the verdict.
 
 Guardrails. These limit what the hook and the runtime can see. They are not a sandbox.
 
