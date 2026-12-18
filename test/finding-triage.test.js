@@ -353,3 +353,9 @@ describe('round 11: remaining consult callers and delivery files', () => {
   });
 });
 
+describe('round 13: workstream follow-ups roll up', () => {
+  it('an approved workstream copies its Follow-ups into project-plan.md', () => {
+    expect(slice(read('core/agents/syn/modes/pm.md'), '## Phase 4', '## Phase 5')).toMatch(/copy the rows of the workstream's `project-specs.md` `## Follow-ups` into `project-plan.md`/);
+  });
+});
+

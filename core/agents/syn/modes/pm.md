@@ -628,7 +628,7 @@ A large workstream does not get a Syn-level fan-out of specialist copies: its le
   `project-specs.md` with a warning: `- Upstream contradiction: "<title>"
   claims <X>, but <upstream workstream> observed <Y>. Treat with caution.`
 - Deviations and plan changes follow the "Under PM mode" section of the plan drift protocol. {{protocol plan_drift}}
-- **APPROVED:** mark the workstream complete in `workstreams.json`, append to the execution log in `project-plan.md`, start what it unblocks.
+- **APPROVED:** mark the workstream complete in `workstreams.json`, append to the execution log in `project-plan.md`, copy the rows of the workstream's `project-specs.md` `## Follow-ups` into `project-plan.md` `## Follow-ups` (naming the workstream as the source), start what it unblocks.
 - **NEEDS REVISION:** triage your findings per {{protocol finding_triage}} and re-task with the Must fix now items only (up to 3 rounds; see below). Follow-ups go to `## Follow-ups` in `project-plan.md` and never trigger a revision round. This loop is Syn reviewing a workstream, an intended exception to the one-resubmission cap of the reviewer verdict protocol. {{protocol reviewer_verdict}}
 - **BLOCKED:** escalate to user with full context. Once the user has decided, record it and continue the lead as in item 6 with that decision as the feedback; it does not count as a revision round.
 
