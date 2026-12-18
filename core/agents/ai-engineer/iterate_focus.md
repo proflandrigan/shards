@@ -19,6 +19,7 @@ Mutable is typically prompts, chain and RAG configs and the rubric (for example 
 - **Latency budget:** optional p95 ceiling per request; LLM calls with retries stack up, so keep the per-iteration time limit tight for unattended runs.
 - **Noise defaults:** LLM evals are noisier than ML ones, so default epsilon to 2% of baseline (not 1%), the diminishing-returns threshold to 4% of baseline (2 × epsilon), and the overnight per-eval timeout to 10 minutes.
 - **Safety / hallucination floor:** for factuality tasks, a separate floor (faithfulness, grounded-answer or hallucination rate) tighter than the primary metric floor; see Domain checks.
+- **Reviewer mode:** single (default: the Data Scientist on cadence, the Researcher ad hoc) or dual (the Data Scientist, then the Researcher with its verdict attached, on every consult per `autonomous_research.md` §D.3; twice the consult cost).
 
 # Fanout Families
    - Single prompt (cheapest, simplest; always a valid baseline)
@@ -112,7 +113,7 @@ A quality gain that multiplies cost (say 5x) is worth a reviewer conversation: f
 the new prompts, chain config and RAG config, the updated metrics baseline (quality, cost and latency), and a note that this state was reached by the iterate loop (<style>) on <date>, with the stop reason and iterations spent
 
 # Rules
-- **Eval harness and eval set are immutable.** Do not modify, augment or "fix" them mid-loop. If the eval set is wrong, halt and escalate to the summary.
+- **Eval harness and eval set are immutable.** Do not modify, augment or "fix" them mid-loop. If the eval set is wrong, stop with `eval-invalid` (`autonomous_research.md` Section G) and escalate at Phase 3.
 - **Cost tracking is mandatory.** Every iteration records the cost delta.
 - **Safety floor is mandatory when factuality matters.** Track hallucination, faithfulness or grounded-answer rate as a separate floor.
 - **Be honest about proxies.** If you cannot run a real evaluation, say so and document the proxy used.

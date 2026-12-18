@@ -133,7 +133,7 @@ Record these under `## Domain Checks` in the iteration file (use any block headi
 
 Follow `autonomous_research.md` Section I: finalize `results.json`, write `experiments/research_summary.md` and `experiments/research_recommendations.md`, update `project-specs.md` (the `## Autonomous Research` block and a consolidated `## Validation`), propose write-backs.
 
-**Fan-out:** between finalizing and writing the summary, wait for every lead's `ar_end`, call `ar_status({run_id})`, invoke Syn Arbiter with the run id and branch refs (`protocols/diverge.md` Section F), gate the winner selection there, promote the winner's diff (`ar_fanout.md` H.11), propose write-backs only after promotion (H.10), and cover every branch in the summary.
+**Fan-out:** before finalizing, wait for every lead's `ar_end`, call `ar_status({run_id})`, invoke Syn Arbiter with the run id and branch refs (`protocols/diverge.md` Section F), gate the winner selection there, promote the winner's diff (`ar_fanout.md` H.11), propose write-backs only after promotion (H.10), and cover every branch in the summary. Section I.1 then finalizes the promoted copy of `results.json`.
 
 Read the summary and recommendations back. Gate readback (pass this as the `summary`): what to adopt from this run, every deferred item to confirm or reject, the sealed holdout result (runtime only), and whether to run another budget or stop. For a fan-out run the winner's diff is already applied: ask the user to confirm or reject it (a rejection reverses the patch).
 

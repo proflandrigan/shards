@@ -114,7 +114,7 @@
    "properties": {
     "detected": { "type": "boolean", "description": "Whether a stop condition fired." },
     "reason": {
-     "enum": ["plateau", "diminishing-returns", "budget-exhausted", "time-budget", "cost-ceiling", "consecutive-failures", "metric-floor-breach", "user-interrupt", "reviewer-pause", "scope-violation", "tamper", "error-limit", "timeout-limit", "plan-complete", "target-reached", null],
+     "enum": ["plateau", "diminishing-returns", "budget-exhausted", "time-budget", "cost-ceiling", "consecutive-failures", "metric-floor-breach", "user-interrupt", "reviewer-pause", "scope-violation", "eval-invalid", "tamper", "error-limit", "timeout-limit", "plan-complete", "target-reached", null],
      "description": "Stop reason; plan-complete and target-reached are for attended runs."
     },
     "iterationsSinceLastGreen": { "type": "integer", "description": "Iterations since the last green result." },

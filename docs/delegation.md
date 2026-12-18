@@ -200,7 +200,7 @@ Subagent MCP tools. A Claude subagent with a `tools:` list gets no `mcp__` tools
 
 | Subagent | Task | Shards MCP tools |
 |---|---|---|
-| `<id>` (general: lead for a specialist or reviewer) | yes, except Syn | `fanout_start`, `fanout_collect`, `tasks_set`, `task_dispatch`, `task_report`, `task_status`, `task_verify`, `load_phase`, `ar_iterate`, `ar_status`, `ar_defer`, `ar_end` |
+| `<id>` (general: lead for a specialist or reviewer) | yes, except Syn | `fanout_start`, `fanout_collect`, `tasks_set`, `task_dispatch`, `task_report`, `task_status`, `task_verify`, `load_phase`, `ar_start`, `ar_iterate`, `ar_status`, `ar_defer`, `ar_end` |
 | `syn` (general) | no | none |
 | `<id>-worker` | no | `fanout_claim` |
 | `verify` (shared) | no | `fanout_claim` |

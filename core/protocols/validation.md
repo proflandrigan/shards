@@ -76,7 +76,7 @@ Two orthogonal fields describe a validation instance:
 Examples:
 - ML Engineer building a new recommender from scratch → `Track: deep`, `Mode: greenfield`
 - ML Engineer retuning an existing churn model → `Track: deep`, `Mode: iteration`
-- ML Engineer `[X]` experiment iteration that kept its change → `Track: quick`, `Mode: experiment`
+- ML Engineer iterate-loop (`[IT]`) run consolidated at Phase 3 → `Track: deep`, `Mode: research`
 - Analytics Engineer shipping a new mart → `Track: deep` (Mode omitted or `build`)
 - Analytics Engineer adhoc refund-attribution tweak → `Track: quick`, `Mode: adhoc`
 - Any Fixer-mode fix (`[F]`) → `Track: fixer`

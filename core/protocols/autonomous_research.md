@@ -201,6 +201,7 @@ The runtime returns the stop reason for the budget, the wall clock, `tamper`, `e
 - **E.6 Metric floor breach** — always live. A **full** eval below the floor: attended, halt with `metric-floor-breach`, and if the runtime kept that iteration (a YELLOW within `epsilon_abs`), mark it not adoptable and put it first at the Phase 3 gate, whose rejection undoes it (§B.14); unattended, defer (§B.14) and continue. A proxy below the floor only triggers `ar_iterate(full=true)` on the next iteration.
 - **User and reviewer stops** — `user-interrupt` (§B.1), `reviewer-pause` (§D.2); attended `plan-complete`, `target-reached` (§B.11).
 - **Scope violation** — `scope-violation` when `ar_iterate` reports `out_of_scope_dirty` (§B.6, §G.1).
+- **Invalid eval** — `eval-invalid` when the eval set or harness itself is wrong (§G, last rule).
 
 Write the stop into `results.json.convergence` (fields per §A.4's results schema) and print the `Convergence detected:` echo.
 
@@ -214,7 +215,7 @@ Write the stop into `results.json.convergence` (fields per §A.4's results schem
 - **G.9 Running overnight.** Run the host headless in a shell loop that starts a fresh turn until `shards research status --json` reports `done`; each turn begins with `ar_status(resume=true)`. The runtime docs (`docs/research.md`, "Running overnight") give the commands.
 - **G.10 Fixed compute budget.** Iterations are comparable only if the immutable training script reads `SHARDS_AR_COMPUTE_BUDGET_S` and stops when it is spent; otherwise a change that trains longer wins for that reason alone.
 - **G.11 Sealed holdout.** **Never read, run or summarise the holdout data or its output yourself, and never let a worker or reviewer do it.** The pin catches edits, not reads. Report the holdout delta next to the eval delta at Phase 3: an eval gain with no holdout gain means the loop overfit the eval.
-- **Never edit the eval** or its harness, never tune against the holdout, and never present a proxy or self-reported number as a full runtime result.
+- **Never edit the eval** or its harness, never tune against the holdout, and never present a proxy or self-reported number as a full runtime result. If the eval set or harness is itself wrong (mislabeled examples, a broken scorer), stop with `ar_end("eval-invalid")` on either style (record-only: write it to `results.json.convergence`), say what is wrong, and leave the fix to the user at Phase 3.
 
 ---
 

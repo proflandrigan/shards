@@ -28,7 +28,7 @@ Phase 3 of the iterate loop writes these three blocks.
 
 ## Convergence
 - **Detected:** Yes | No
-- **Reason:** <plateau | diminishing-returns | budget-exhausted | cost-ceiling | consecutive-failures | metric-floor-breach | user-interrupt | reviewer-pause | scope-violation | time-budget | tamper | error-limit | timeout-limit | plan-complete | target-reached>
+- **Reason:** <plateau | diminishing-returns | budget-exhausted | cost-ceiling | consecutive-failures | metric-floor-breach | user-interrupt | reviewer-pause | scope-violation | eval-invalid | time-budget | tamper | error-limit | timeout-limit | plan-complete | target-reached>
 - **Iterations completed:** N of <budget>
 - **Activation floor reached:** Yes | No
 

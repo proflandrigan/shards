@@ -148,10 +148,9 @@ Rows are indexed by `(Track, Mode)` per `protocols/validation.md`. Declare both 
 | **deep** | `greenfield` | ML-01, ML-03, ML-04, ML-05, ML-06, ML-07, ML-09, ML-11, ML-12 | ML-02, ML-08, ML-10 | — |
 | **deep** | `iteration` | ML-01, ML-02, ML-06, ML-07, ML-09, ML-12 | ML-03, ML-05, ML-08, ML-10, ML-11 | ML-04 (if feature set unchanged) |
 | **deep** | `research` (AR Phase 3 consolidation) | ML-06, ML-12 aggregated across kept iterations, headline metric baseline → final, sealed holdout delta if configured | — | rest |
-| **quick** | `experiment` (kept `[X]` iteration) | ML-06 + diff vs prior run | ML-07 | most |
 | **fixer** | (none; Mode omitted) | ML-12 + "what changed, what didn't break" + ML-06 diff if the fix touches model outputs | — | rest |
 
-Any skipped check must still appear in the evidence table with `Pass/Fail: n/a` and a Notes cell explaining why (e.g., `skipped for track=quick, mode=experiment — see shared protocol`). The audit trail must show *what was chosen to skip*, not an implicit gap.
+Any skipped check must still appear in the evidence table with `Pass/Fail: n/a` and a Notes cell explaining why (e.g., `skipped for track=fixer — see shared protocol`). The audit trail must show *what was chosen to skip*, not an implicit gap.
 
 For checks that are genuinely not applicable to the model type (e.g., ML-08 calibration on a regression model, ML-09 inference parity when the pipeline module is literally shared between training and serving), use `Pass/Fail: n/a` with the reason in Notes — no "skipped" phrasing needed.
 

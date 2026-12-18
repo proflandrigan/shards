@@ -164,8 +164,11 @@ iteration's implementation delegated:
    hypothesis) is retried with feedback as usual; if the card ends `blocked`,
    call `ar_iterate` anyway (the metric decides what the worktree keeps) and
    move on to a new hypothesis.
-7. `autonomous_research.md` B.8 records go under the branch dir
-   `<project_dir>/experiments/branches/<branch-slug>/`. B.10 reviewer
+7. `autonomous_research.md` B.8 records, the B.2 `history_summary.md` and the
+   Research Log line go under the branch dir
+   `<project_dir>/experiments/branches/<branch-slug>/`: the log line goes in the
+   `## Research Log` section of the branch `research_brief.md` (the lead creates
+   the file with that section if it is absent), never in the global brief. B.10 reviewer
    consults run from the lead (the lead contract allows consults in an AR branch; if the host
    forbids a consult from a subagent, name the skipped consult in the
    report). Reviewer BLOCKED verdicts (`retro_revert`, `pause`) and floor breaches go to
@@ -193,9 +196,10 @@ runs per run id, enforced by `ar_start`).
 .shards/worktrees/<run-id>/<branch-slug>/        # git worktree (runtime-owned, removed by ar_end)
 <project_dir>/experiments/branches/<branch-slug>/
   iter_<N>.log                # written by the runtime (ar_start/ar_iterate)
-  research_brief.md           # optional branch-level steering
+  research_brief.md           # optional branch-level steering; its Research Log holds this branch's log lines
   results.json                # derived view of the branch ref, branchContext set
   experiment_<N>_<name>.md    # B.8 iteration records
+  history_summary.md          # B.2 windowed history for this branch
   tasks.yaml, TASKS.md        # the lead's iteration cards (scope)
   project-specs.md            # the lead's decisions and Validation evidence
 refs/shards/research/<project>/<run-id>/<branch-slug>   # the branch journal
@@ -270,7 +274,7 @@ wait for each other.** The initiator waits for every lead to return.
 
 Each lead returns the lead-contract report plus:
 - `branch`, `ref`, `lastKeptCommit`, `baseline`, `bestSoFar`, `iterations`,
-  `stop_reason` (from `ar_end`)
+  `stop_reason` and the `promote` command (from `ar_end`; H.11 applies it)
 - pending deferred decisions (`ar_defer`)
 - skipped consults, fallbacks, and one paragraph of observations
 
@@ -334,7 +338,10 @@ adoption gate confirm (commit) or reject (reverse) the applied change.
    the main tree changed since the run started and the patch does not apply,
    stop and show the user the conflict; never force it.
 3. Copy the winner's branch records (`results.json`, iteration records) into
-   `<project_dir>/experiments/` as the run's record.
+   `<project_dir>/experiments/` as the run's record, before the Phase 3
+   finalization: `autonomous_research.md` I.1 then finalizes this copy
+   (`status: "complete"`, the convergence object, net delta), keeping its
+   `branchContext`.
 4. The Phase 3 adoption gate (`requires_human`, with the mutable paths as
    `targets`) commits the promoted change under `git.commit` and
    `git.denylist`. No ref is merged into the user's branch and no branch is

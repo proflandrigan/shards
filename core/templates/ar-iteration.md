@@ -62,7 +62,7 @@ Copy for each iteration of the iterate loop to `experiments/experiment_<N>_<name
 ```
 
 ```
-Convergence detected: <plateau | diminishing-returns | budget-exhausted | cost-ceiling | consecutive-failures | metric-floor-breach | user-interrupt | reviewer-pause | scope-violation | time-budget | tamper | error-limit | timeout-limit | plan-complete | target-reached>
+Convergence detected: <plateau | diminishing-returns | budget-exhausted | cost-ceiling | consecutive-failures | metric-floor-breach | user-interrupt | reviewer-pause | scope-violation | eval-invalid | time-budget | tamper | error-limit | timeout-limit | plan-complete | target-reached>
 ```
 
 Print it in the same turn, after the iteration file and `results.json` are written.

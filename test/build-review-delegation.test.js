@@ -195,6 +195,7 @@ describe('emitted subagents (spec items 2, 3, 10)', () => {
     const general = head(o, 'agents/alpha.md');
     expect(general).toMatch(/^tools: .*Task, mcp__plugin_shards_shards__fanout_start, mcp__plugin_shards_shards__fanout_collect, /m);
     expect(general).toContain('mcp__plugin_shards_shards__ar_end');
+    expect(general).toContain('mcp__plugin_shards_shards__ar_start'); // AR fan-out branch leads start their own branch run
     expect(general).not.toMatch(/fanout_claim/);
   });
   it('does not add a verifier or MCP tools to consult entries that are not worker', () => {
