@@ -242,6 +242,17 @@
      },
      "reverted": { "type": "boolean", "description": "Whether the change was reverted." },
      "retroInvalidated": { "type": "boolean", "description": "Whether a later review invalidated this iteration." },
+     "startState": {
+      "type": "object",
+      "description": "Record-only path: the loop state this iteration started from, restored by a retro-revert to it.",
+      "properties": {
+       "comparisonReference": { "type": "number" },
+       "consecutiveYellowKept": { "type": "integer" },
+       "consecutiveRegressions": { "type": "integer" }
+      }
+     },
+     "snapshotFiles": { "type": "array", "items": { "type": "string" }, "description": "Record-only path: project-relative paths copied to experiments/snapshots/<N>/ before this iteration edited them." },
+     "createdFiles": { "type": "array", "items": { "type": "string" }, "description": "Record-only path: project-relative paths this iteration created." },
      "retroInvalidationReason": {
       "type": ["string", "null"],
       "description": "Why it was invalidated."

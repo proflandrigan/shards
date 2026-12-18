@@ -105,9 +105,9 @@ Run the protocol's lead loop over the 6.5 tasks once the path is chosen and the 
    `bestCandidate.deltas` (vs. baseline). Recompute `summary.overallVerdict`.
 
 **[A] Solo AR on leading candidate:** (one task per candidate re-run or iteration batch, owned paths limited to the Phase 5 mutable scope)
-1. Pre-flight: verify git (or DVC) is available per
-   [`protocols/experiment_versioning.md`](../../../protocols/experiment_versioning.md)
-   Section A. If unavailable, refuse and offer `[D]` instead.
+1. Pre-flight: the unattended style needs a git repository with `git.commit`
+   enabled (DVC alone is not enough; `modes/iterate.md`, "Versioning"). If
+   either is missing, refuse and offer `[D]` instead.
 2. Determine the leading candidate (same selection logic as `[D]`). If no
    candidate has been evaluated, use the Phase 4 candidate the user identifies.
 3. Read [`modes/iterate.md`](../modes/iterate.md) and

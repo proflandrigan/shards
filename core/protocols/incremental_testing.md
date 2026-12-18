@@ -74,7 +74,7 @@ A component is not "one line of code" or "one cell". A tight group of 2-5 cells 
 - **Delegated build** ({{protocol delegated_build}}): defines the task list, the lead loop and who writes the evidence row.
 - **Validation protocol** ({{protocol validation}}): still required at the phase gate. Per-task evidence rows are the `## Validation` Evidence table.
 - **Join path protocol** (`protocols/join_path.md`): still required before writing any join. The acceptance check runs after the join has been executed and verified.
-- **Experiment versioning** (`experiment_versioning.md`): task evidence is build-time; experiment snapshots are result-time. In the iterate mode (`[IT]`, `[EX]`, `[AR]`) both apply.
+- **Experiment versioning** (`experiment_versioning.md`): task evidence is build-time; experiment snapshots are result-time. The iterate mode (`[IT]`, `[EX]`, `[AR]`) takes no experiment checkpoints: the runtime journals each iteration on its research ref, and the record-only path keeps its own snapshots.
 - **Sources** ({{protocol sources}}): if a mid-phase search surfaces a pattern (known bad distribution, known grain issue), cite it in the Evidence block.
 
 ## Restart & Run All — the Final Reproducibility Check
