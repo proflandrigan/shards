@@ -251,8 +251,8 @@
        "consecutiveRegressions": { "type": "integer" }
       }
      },
-     "snapshotFiles": { "type": "array", "items": { "type": "string" }, "description": "Record-only path: project-relative paths copied to experiments/snapshots/<N>/ before this iteration edited them." },
-     "createdFiles": { "type": "array", "items": { "type": "string" }, "description": "Record-only path: project-relative paths this iteration created." },
+     "snapshotFiles": { "type": "array", "items": { "type": "string" }, "description": "Record-only path: repository-relative paths copied to experiments/snapshots/<N>/ before this iteration edited them." },
+     "createdFiles": { "type": "array", "items": { "type": "string" }, "description": "Record-only path: repository-relative paths this iteration created." },
      "retroInvalidationReason": {
       "type": ["string", "null"],
       "description": "Why it was invalidated."
