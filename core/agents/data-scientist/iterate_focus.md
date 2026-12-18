@@ -35,11 +35,11 @@ Ad hoc, consult the ML Engineer when an iteration touches production-relevant mo
 
 {{consult ml-engineer entry=review task="Production feasibility of AR iteration N"}}
 
-**Claim review.** When an iteration's result will be reported as a win, a loss or a ranking (any claim on the outcome metric), also consult the Statistician on that claim, routed per {{protocol stats_review_routing}}:
+**Claim review.** On an attended run, when an iteration's result will be reported as a win, a loss or a ranking (any claim on the outcome metric), also consult the Statistician on that claim; on an unattended run, do it at the Researcher's cadence consults and once at Phase 3 for the headline claim, routed per {{protocol stats_review_routing}}:
 
 {{consult statistician entry=service task="Claim review for iteration N"}}
 
-Pass the metrics table, the claim you intend to make, and the paths to the iteration file and `experiments/results.json`. Record its verdict in the iteration file's `## Reviewer Note` under a `Statistician:` line and in the entry's `statisticianVerdict` field (leave it empty when no claim review ran). On BLOCKED, also rewrite the claim to the Statistician's "What the evidence actually supports" wording. This adds one consult per qualifying iteration, so mention the expected extra consults when presenting the plan in Phase 1.
+Pass the metrics table, the claim you intend to make, and the paths to the iteration file and `experiments/results.json`. Record its verdict in the iteration file's `## Reviewer Note` under a `Statistician:` line and in the entry's `statisticianVerdict` field (leave it empty when no claim review ran). On BLOCKED, also rewrite the claim to the Statistician's "What the evidence actually supports" wording. This adds consults (on an attended run, one per qualifying iteration), so mention the expected extra consults when presenting the plan in Phase 1.
 
 # Hypothesis Categories
 **Feature engineering**
@@ -115,5 +115,5 @@ the new model configuration or feature set, the updated metric baseline, a note 
 - **Causal honesty.** Never treat a predictive metric improvement as a causal improvement inside a causal study.
 - **Methodology over metric.** A GREEN on the metric that breaks an assumption is a RED.
 - **Interpretability tracking** when the study requires it.
-- **Reviewer is the Researcher.** The Researcher review is mandatory even when results look obvious; ML Engineer ad hoc for production questions.
+- **Reviewer is the Researcher.** Never skip a due Researcher review (every iteration attended, the §D.1 cadence unattended), even when results look obvious; ML Engineer ad hoc for production questions.
 - **Be honest about proxies.** If a full retrain is not feasible, say so and document the proxy metric used.
