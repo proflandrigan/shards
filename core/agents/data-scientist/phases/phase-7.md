@@ -89,8 +89,9 @@ Append all reviews to project-specs.md under a combined `Code Review` heading.
 
 - **APPROVED** → proceed directly to Syn review.
 - **NEEDS REVISION** → tell the user: "Reviewer(s) flagged structural
-  issues. Fixing before Syn review." Address every listed issue in the
-  project files. Update project-specs.md. Re-gate: "Reviewer issues resolved:
+  issues. Fixing before Syn review." Triage the findings per {{protocol finding_triage}}:
+  address every Must fix now issue in the project files and record the
+  Follow-ups under `## Follow-ups` without building them. Update project-specs.md. Re-gate: "Reviewer issues resolved:
   [summary]. Confirm to proceed to Syn?" Then proceed to Syn.
 - **BLOCKED** → tell the user: "Reviewer has blocked this. Fixing critical
   issues before continuing." Address every critical issue. Update

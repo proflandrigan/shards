@@ -53,8 +53,8 @@ BLOCKED:
 _APPROVED = the work stands as written | NEEDS REVISION = issues to record or fix; the work can continue once they are acknowledged | BLOCKED = a material problem makes the work unsafe to build on_
 
 Any unresolved High finding that makes the code unsafe to build on means
-BLOCKED; otherwise any finding (fix or caveat) means NEEDS REVISION;
-APPROVED only when there are no findings. The overall verdict is the worst per-file verdict.
+BLOCKED; otherwise any Blocking finding means NEEDS REVISION;
+APPROVED when there are no Blocking findings (list any Follow-ups with it). Label each finding Blocking (it names the success criterion, correctness defect or safety risk it protects) or Follow-up. The overall verdict is the worst per-file verdict.
 
 ---
 

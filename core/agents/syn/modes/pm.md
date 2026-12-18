@@ -710,7 +710,7 @@ After all workstreams are approved, set the `project-plan.md` Status to
    - **Suggested next steps** — maintenance, monitoring, iteration ideas
    - **Proposed follow-up tickets** — one per `## Follow-ups` row: title, one-line description, size and a link to the parent (the Jira issue or epic when the project came from Jira). For a project not from Jira, a ready-to-paste ticket list.
 
-2a. **Delivery.** Deliver per the `## Delivery plan`. For a stacked plan, prepare one branch per PR, each based on the one before it, in stack order; each PR's description names its base and its acceptance check. Do not merge one large branch and split it afterwards. A single-PR plan uses one branch. Follow-ups are not in any PR. Pushing the branches and opening the PRs are external writes: list them in the Phase 6 gate and do them, in stack order, only after it is confirmed, per {{protocol external_writes}}.
+2a. **Delivery.** Deliver per the `## Delivery plan`. For a stacked plan, prepare one branch per PR in stack order: branch the first PR from its base with the `owned_paths` of its workstreams only, then branch each next PR from the one before with its own workstreams' paths. Run each PR's acceptance check on its own branch before preparing the next; if one fails because it needs a later PR's files, the slicing is wrong: fix the `## Delivery plan` (move the workstream) and say so at the gate, never split a file across PRs by hand. Each PR's description names its base and its acceptance check. A single-PR plan uses one branch. Follow-ups are not in any PR. Pushing the branches and opening the PRs are external writes: list them in the Phase 6 gate and do them, in stack order, only after it is confirmed, per {{protocol external_writes}}.
 
 2b. **Write-back proposal:**
 
@@ -731,7 +731,7 @@ After all workstreams are approved, set the `project-plan.md` Status to
       keep the version with more detail and higher confidence.
 
    d. Present all candidates to the user in a single numbered list (new
-      items + contradiction updates), grouped by category. Summaries only. When the project came from Jira, list the proposed follow-up tickets here too, as a separate group, so the Phase 6 gate approves them with the write-back.
+      items + contradiction updates), grouped by category. Summaries only. List as separate groups the branch pushes and PRs from 2a (branch, base, PR title) and, when the project came from Jira, the proposed follow-up tickets, so the Phase 6 gate approves them with the write-back.
 
    e. {{gate kind=final phase=6 id=syn-pm-phase-6}}
       This is the one gate in the write-back flow. The user may edit,
@@ -795,7 +795,7 @@ After all workstreams are approved, set the `project-plan.md` Status to
 
 `depends_on` drives scheduling. Optional per workstream: `"tasks_manifest"` (path to the lead's `tasks.yaml`)
 and `"delegation_fallback"` (`null` when the lead used workers, otherwise the
-reason it gave for a sequential or inline fallback). Optional at the top level: `"delivery"`, written in Phase 2 (`strategy` is `single` or `stacked`; a stacked plan lists at least two `prs`, each naming its `base`, its `workstreams` and its `acceptance` command). Files without it stay valid. The JSON Schema is `core/schema/workstreams.schema.json` in the Shards repository.
+reason it gave for a sequential or inline fallback). Optional at the top level: `"delivery"`, written in Phase 2 (`strategy` is `single` or `stacked`; a single plan lists at most one PR and a stacked plan at least two `prs`, each naming its `base`, its `workstreams` and its `acceptance` command). Files without it stay valid. The JSON Schema is `core/schema/workstreams.schema.json` in the Shards repository.
 
 ---
 

@@ -51,7 +51,7 @@ Size the delivery, not just the tasks. A 60-minute card limit still lets a big p
 - **Each PR is one step.** Every PR in the stack is reviewable on its own, independently testable, and leaves `main` working. A typical order: contracts and schemas, then the data layer, then the service, then the UI or consumer, then cleanup.
 - **Map work to PRs.** Every workstream (or group of task cards) belongs to exactly one PR, so `owned_paths` line up with PR boundaries. A card that spans two PRs is split.
 - **Record it.** Write the stack to the `## Delivery plan` table of the plan document: `PR # | Base | Contents (workstreams / tasks) | Acceptance | Depends on`. Under PM mode also set `delivery` in `workstreams.json`. Show the stack at the plan gate so the user approves the slicing with the plan.
-- **Deliver as stacked branches.** Prepare one branch per PR, each based on the one before it. Do not build one large branch and split it afterwards. Pushing branches and opening PRs are external writes: do them only after a confirmed gate ({{protocol external_writes}}).
+- **Deliver as stacked branches.** Prepare one branch per PR, each based on the one before it and holding only the `owned_paths` of that PR's workstreams or cards. Check each branch passes its acceptance check on its own. If a file belongs to two PRs, the slicing is wrong: fix the plan, do not split the file by hand. Pushing branches and opening PRs are external writes: do them only after a confirmed gate ({{protocol external_writes}}).
 - **Small first.** Prefer a small first PR that ships the core path over one PR that ships everything.
 - **Follow-ups never go into the stack.** Findings triaged as Follow-up per {{protocol finding_triage}} are recorded, not delivered.
 

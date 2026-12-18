@@ -383,13 +383,15 @@ Answer in this format:
 **Verdict:** APPROVED | NEEDS REVISION | BLOCKED
 
 **Findings:**
-| # | Severity | Type | Location | Issue | Suggested fix | Overlaps lens | Status | Evidence |
-|---|---|---|---|---|---|---|---|---|
-| 1 | High/Medium/Low | fix/caveat | path:line (or path cell N, or path § section) | <what is wrong and why it matters> | <one-liner or short snippet> | <other reviewer id, or —> | CONFIRMED/PLAUSIBLE/REFUTED | command, exit code, repro path (or reason for PLAUSIBLE) |
+| # | Severity | Blocking | Type | Location | Issue | Suggested fix | Overlaps lens | Status | Evidence |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | High/Medium/Low | yes — <criterion, defect or risk> / no | fix/caveat | path:line (or path cell N, or path § section) | <what is wrong and why it matters> | <one-liner or short snippet> | <other reviewer id, or —> | CONFIRMED/PLAUSIBLE/REFUTED | command, exit code, repro path (or reason for PLAUSIBLE) |
 
 Severity: High = wrong results, data loss, security exposure or a production
 failure; Medium = a correctness or maintainability risk to fix before relying on
-the work; Low = polish. Type `caveat` = record only, no change to make. Status and
+the work; Low = polish. Blocking is `yes` only when the finding names the success criterion,
+correctness defect or safety risk it protects; only Blocking findings can make the
+verdict NEEDS REVISION or BLOCKED. Type `caveat` = record only, no change to make. Status and
 Evidence follow the review lead contract: CONFIRMED means the repro ran and showed
 the issue; PLAUSIBLE means it was not run (with the reason).
 
@@ -576,6 +578,11 @@ Once all leads have returned, read all `<output_dir>/findings/*.md` files.
    (method, claims, people) even on the same lines.
 5. **Caveats** (type `caveat`) appear in the table but never in the sequencing
    plan.
+6. **Follow-ups.** Triage the merged rows per {{protocol finding_triage}}. A
+   merged row is Blocking if any reviewer marked it `yes`; keep that reason. A
+   fix-type row that is not Blocking is a Follow-up: it stays in the table, but
+   it goes into the sequencing plan only if the user moves it there at the
+   Phase 4 gate.
 
 ### Step 3d: Assign the owning specialist
 
@@ -601,6 +608,7 @@ Append a `## Phase 3 — Coalesced Findings` section to `panel-report.md`:
 ### Summary
 
 - **Total findings:** N (fixes: N, caveats: N)
+- **Triage:** N findings: F fixed now, U follow-ups, R rejected
 - **High severity:** N
 - **Medium severity:** N
 - **Low severity:** N
@@ -617,11 +625,11 @@ Append a `## Phase 3 — Coalesced Findings` section to `panel-report.md`:
 
 ### Findings table
 
-| ID | Severity | Type | Status | Evidence | File(s) | Reviewer(s) | Issue | Cross-reviewer agreement | Suggested fix | Owning specialist | Conflict group |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| F1 | High | fix | CONFIRMED | `pytest -p no:cacheprovider .shards/review/<run_id>/f1-…/test_repro.py` exit 1; repro `.shards/review/<run_id>/f1-…/test_repro.py` | `train.py:42-58` | backend-engineer, ml-engineer | <issue> | Both flagged this section | <fix> | ml-engineer | — |
-| F2 | High (unverified) | fix | PLAUSIBLE | code execution not approved | `cohort.sql` | analytics-engineer | <issue> | — | <fix> | analytics-engineer | cg-1 |
-| F3 | Medium | fix | PLAUSIBLE | repro could not run (timeout) | `cohort.sql` | researcher | <statistical issue> | — | <fix recommendation> | analytics-engineer (Researcher does not apply fixes) | cg-1 |
+| ID | Severity | Blocking | Type | Status | Evidence | File(s) | Reviewer(s) | Issue | Cross-reviewer agreement | Suggested fix | Owning specialist | Conflict group |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| F1 | High | yes — wrong result | fix | CONFIRMED | `pytest -p no:cacheprovider .shards/review/<run_id>/f1-…/test_repro.py` exit 1; repro `.shards/review/<run_id>/f1-…/test_repro.py` | `train.py:42-58` | backend-engineer, ml-engineer | <issue> | Both flagged this section | <fix> | ml-engineer | — |
+| F2 | High (unverified) | yes — broken contract | fix | PLAUSIBLE | code execution not approved | `cohort.sql` | analytics-engineer | <issue> | — | <fix> | analytics-engineer | cg-1 |
+| F3 | Medium | no | fix | PLAUSIBLE | repro could not run (timeout) | `cohort.sql` | researcher | <statistical issue> | — | <fix recommendation> | analytics-engineer (Researcher does not apply fixes) | cg-1 |
 
 ### Refuted findings
 
@@ -660,8 +668,8 @@ No gate after Phase 3 — move directly into Phase 4.
 
 ## Phase 4 — Sequencing Plan
 
-Build a fix-dependency DAG over the fix-type findings (not caveats, not
-contradictions awaiting a decision) and group them into execution groups.
+Build a fix-dependency DAG over the Blocking fix-type findings (not caveats, not
+Follow-ups the user has not moved into the plan, not contradictions awaiting a decision) and group them into execution groups.
 
 ### Merge first
 

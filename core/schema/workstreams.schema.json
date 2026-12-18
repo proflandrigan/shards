@@ -47,7 +47,8 @@
         }
       },
       "if": { "properties": { "strategy": { "const": "stacked" } } },
-      "then": { "required": ["strategy", "prs"], "properties": { "prs": { "minItems": 2 } } }
+      "then": { "required": ["strategy", "prs"], "properties": { "prs": { "minItems": 2 } } },
+      "else": { "properties": { "prs": { "maxItems": 1 } } }
     }
   }
 }

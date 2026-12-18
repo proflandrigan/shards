@@ -156,3 +156,42 @@ describe('templates carry follow-ups', () => {
     expect(read('core/templates/design.md')).toContain('### Follow-ups (deferred, not built)');
   });
 });
+
+describe('reviewer-side verdict rules follow the Blocking label', () => {
+  const walk = (d) =>
+    fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.md') ? [path.join(d, e.name)] : [],
+    );
+  const files = walk('core');
+
+  it('no agent file still says any finding means NEEDS REVISION', () => {
+    expect(files.length).toBeGreaterThan(50);
+    const stale = files.filter((f) => /APPROVED only when there are no findings|any finding \(fix or caveat\)/.test(read(f)));
+    expect(stale).toEqual([]);
+  });
+
+  it('panel review briefs and reports carry the Blocking column and keep Follow-ups out of the fix plan', () => {
+    const p = read('core/agents/syn/modes/panel_review.md');
+    expect(p).toContain('| # | Severity | Blocking | Type | Location | Issue | Suggested fix | Overlaps lens | Status | Evidence |');
+    expect(p).toContain('| ID | Severity | Blocking | Type | Status |');
+    expect(p).toContain('{{protocol finding_triage}}');
+    expect(p).toMatch(/DAG over the Blocking fix-type findings/);
+  });
+
+  it('phase files that resolve reviewer findings triage them first', () => {
+    for (const f of [
+      'core/agents/ai-engineer/phases/phase-7.md',
+      'core/agents/data-scientist/phases/phase-7.md',
+      'core/agents/ml-engineer/phases/phase-7.md',
+      'core/agents/data-modeller/phases_deep/phase-6.md',
+      'core/agents/data-modeller/phases_quick/phase-2.md',
+    ]) {
+      expect(read(f), f).toContain('{{protocol finding_triage}}');
+      expect(read(f), f).not.toContain('Address every listed issue');
+    }
+  });
+
+  it('external writes cover branch pushes and PRs', () => {
+    expect(read('core/protocols/external_writes.md')).toMatch(/Branch pushes and pull requests count/);
+  });
+});

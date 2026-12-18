@@ -22,6 +22,21 @@ describe('workstreams.schema.json delivery block', () => {
 
   it('accepts single strategy', () => {
     expect(v(withDelivery({ strategy: 'single' }))).toBe(true);
+    expect(v(withDelivery({ strategy: 'single', prs: [pr('pr1', 'main')] }))).toBe(true);
+  });
+
+  it('rejects a single strategy that lists a stack of PRs', () => {
+    expect(v(withDelivery({ strategy: 'single', prs: [pr('pr1', 'main'), pr('pr2', 'pr1')] }))).toBe(false);
+  });
+
+  it('accepts the delivery example in the PM mode workstreams.json section', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const pm = fs.readFileSync(path.join(__dirname, '../core/agents/syn/modes/pm.md'), 'utf8');
+    const block = pm.slice(pm.indexOf('## workstreams.json Schema')).match(/```json\n([\s\S]*?)```/)[1];
+    const { delivery } = JSON.parse(block);
+    expect(delivery.strategy).toBe('single | stacked');
+    expect(v(withDelivery({ ...delivery, strategy: 'stacked' }))).toBe(true);
   });
 
   it('accepts stacked with two PRs and depends_on', () => {
