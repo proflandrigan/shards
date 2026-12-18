@@ -27,7 +27,7 @@ This file governs `[IT]`, the {{AGENT_NAME}}'s one loop for improving a metric o
 
 ### Versioning
 
-Follow Section A (Detection) of {{protocol experiment_versioning}}. The runtime loop needs git (DVC alone does not satisfy `ar_start`) with `git.commit` enabled (`autonomous_research.md`, "Git"). Without git, or with `git.commit: false`, offer: (a) `git init`, (b) the attended style on the record-only path (`autonomous_research.md`, "Without the runtime"), or (c) cancel. The unattended style and fan-out need git.
+Detect the versioning mode with Section A of {{protocol experiment_versioning}}, but skip its announcement and its checkpoints: the runtime journals every iteration on its research ref, and the record-only path keeps snapshots. The runtime loop needs git (DVC alone does not satisfy `ar_start`) with `git.commit` enabled (`autonomous_research.md`, "Git"). Without git, or with `git.commit: false`, offer: (a) `git init`, (b) the attended style on the record-only path (`autonomous_research.md`, "Without the runtime"), or (c) cancel. The unattended style and fan-out need git.
 
 ### Knowledge
 
