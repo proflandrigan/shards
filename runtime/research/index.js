@@ -513,6 +513,7 @@ function trailers(run, t) {
   if (t.unwind) lines.push(['AR-Unwind', t.unwind.join(',')]);
   if (t.revert) lines.push(['AR-Revert', t.revert]);
   if (t.stop) lines.push(['AR-Stop', oneLine(t.stop, 200)]);
+  if (t.settle) lines.push(['AR-Settle', t.settle]);
   if (t.holdout) lines.push(['AR-Holdout', holdoutTrailer(run, t.holdout)]);
   if (t.needsHuman) lines.push(['AR-Needs-Human', t.needsHuman]);
   if (t.retroTo) lines.push(['AR-Retro-To', t.retroTo]);
@@ -904,6 +905,16 @@ function evalTypeFor(run, N, force) {
   return N - lastFull >= run.eval.full_every ? 'full' : 'proxy';
 }
 // Proxy-kept iterations since the last full-verified kept state (what a disagreeing full eval unwinds).
+const SETTLE_REASONS = new Set(['plateau', 'diminishing-returns']);
+function isSettlement(run, args) {
+  if (run.status !== 'converged' || args.full !== true || !run.proxy || !SETTLE_REASONS.has(run.stop_reason)) return false;
+  if (!proxyChain(run).length || run.iterations.length >= run.budget.iterations) return false;
+  return !(run.budget.minutes && Date.now() - Date.parse(run.started_at) >= run.budget.minutes * 60000);
+}
+function settleHint(run) {
+  if (run.status !== 'converged' || !run.proxy || !SETTLE_REASONS.has(run.stop_reason) || !proxyChain(run).length) return '';
+  return ` with proxy-kept iterations ${proxyChain(run).map((x) => x.n).join(', ')} unverified: pass full=true (no edit) to settle them first, budget permitting`;
+}
 function proxyChain(run) {
   return (run.iterations || []).filter((x) => x.n > (run.lastFullIter || 0) && x.eval_type === 'proxy' && x.kept && !x.unwound && !x.retroInvalidated);
 }
@@ -919,10 +930,14 @@ async function iterate(ctx, args) {
   const run0 = selectLive(state, args, 'ar_iterate');
   if (!run0) throw new Error(`ar_iterate: no active AR run${args.branch ? ` for branch ${args.branch}` : ''} in this session; call ar_start (or ar_status with resume=true after a context loss)`);
   const key = keyOf(run0);
-  if (run0.status !== 'active') throw new Error(`ar_iterate: run ${key} has stopped (${run0.stop_reason}); call ar_end`);
+  // Settlement: a run that converged on plateau or diminishing returns with proxy-kept iterations no full eval has
+  // confirmed accepts one more ar_iterate({full: true}) with no edit, budget permitting, so no unverified proxy
+  // result reaches Phase 3. It keeps or unwinds the chain as usual and leaves the run stopped with its stop reason.
+  const settling = isSettlement(run0, args);
+  if (run0.status !== 'active' && !settling) throw new Error(`ar_iterate: run ${key} has stopped (${run0.stop_reason})${settleHint(run0)}; call ar_end`);
   // A stop reason already due (the wall-clock budget ran out while the driver idled or deferred) is applied before
   // paying for another eval.
-  const due = stopReason(run0);
+  const due = settling ? null : stopReason(run0);
   if (due) {
     await withRunLock(key, async () => saveRun(state, { ...JSON.parse(JSON.stringify(run0)), status: 'converged', converged: true, stop_reason: due }));
     throw new Error(`ar_iterate: run ${key} has stopped (${due}); call ar_end`);
@@ -939,6 +954,9 @@ async function iterate(ctx, args) {
     if (!tip) throw new Error(`ar_iterate: research ref ${run.ref} is missing`);
     if (run.tip && tip !== run.tip) throw new Error(`ar_iterate: research ref ${run.ref} moved outside the runtime (${tip.slice(0, 12)} != ${run.tip.slice(0, 12)}); run ar_status`);
     const N = run.iterations.length + 1;
+    if (settling && (await mutableDiff(wroot, repo, run.lastKeptCommit, run, { write: false })).entries.length) {
+      throw new Error(`ar_iterate: run ${key} has stopped (${run.stop_reason}); the settling full eval takes no edit: undo the changes to the mutable scope first`);
+    }
     const evalType = evalTypeFor(run, N, args.full === true);
     const full = evalType === 'full';
     const proxyMode = !!run.proxy;
@@ -1009,7 +1027,7 @@ async function iterate(ctx, args) {
     const iterMsg = message(
       `research(${slug}): iter ${N} ${decision}${kept ? '' : unwind ? ' (unwinds proxy chain)' : ' (reverted)'}: ${oneLine(args.hypothesis, 60)}`,
       `${run.eval.name} (${evalType}): ${fmt(before)} -> ${fmt(after)}${failure ? ` [${failure}]` : ''}; epsilon ${fmt(eps)}; log ${logRel}.`,
-      trailers(run, { iter: N, decision, before, after, evalType, source, hypothesis: hyp, kept, best, failure, loc, rebaselined, ...(proxyMode ? { proxyBest: kept ? proxyBest : run.proxyReference } : {}) }),
+      trailers(run, { iter: N, decision, before, after, evalType, source, settle: settling ? run0.stop_reason : undefined, hypothesis: hyp, kept, best, failure, loc, rebaselined, ...(proxyMode ? { proxyBest: kept ? proxyBest : run.proxyReference } : {}) }),
     );
     // Commits are created first and the ref advances once, after the revert: a failure before that point leaves the
     // ref and the session state consistent (ar_iterate can be retried), not a moved ref with a stale run.tip.
@@ -1024,12 +1042,12 @@ async function iterate(ctx, args) {
         ? message(
           `research(${slug}): unwind iters ${unwind.join(',')} + ${N} to ${baseCommit.slice(0, 12)}`,
           `The full eval (${fmt(after)}${failure ? ` [${failure}]` : ''}) is not better than the last full-verified kept state (${fmt(before)}) by more than ${fmt(eps)}: the proxy-kept iterations ${unwind.join(', ')} are unwound. Restored ${reverted.restored.length} path(s), deleted ${reverted.deleted.length} file(s).`,
-          trailers(run, { iter: N, decision, before, after, evalType, source, kept: false, best, failure, proxyBest, unwind, revert: baseCommit }),
+          trailers(run, { iter: N, decision, before, after, evalType, source, settle: settling ? run0.stop_reason : undefined, kept: false, best, failure, proxyBest, unwind, revert: baseCommit }),
         )
         : message(
           `research(${slug}): revert iter ${N} to ${baseCommit.slice(0, 12)}`,
           `Restored ${reverted.restored.length} path(s), deleted ${reverted.deleted.length} file(s) created by the iteration.`,
-          trailers(run, { iter: N, decision, before, after, evalType, source, kept: false, best, failure, ...(proxyMode ? { proxyBest } : {}), revert: baseCommit }),
+          trailers(run, { iter: N, decision, before, after, evalType, source, settle: settling ? run0.stop_reason : undefined, kept: false, best, failure, ...(proxyMode ? { proxyBest } : {}), revert: baseCommit }),
         );
       revertCommit = await commitTree(root, baseTree, iterCommit, revMsg);
       newTip = revertCommit;
@@ -1067,7 +1085,7 @@ async function iterate(ctx, args) {
     const isMut = mutableMatcher(run.mutable);
     const outOfScope = dirty.filter((p) => !pre.has(p) && !isMut(p) && !(p === run.project || p.startsWith(`${run.project}/`)) && !p.startsWith('.shards/'));
 
-    const reason = stopReason(run);
+    const reason = settling ? (failure === 'tamper' ? 'tamper' : run0.stop_reason) : stopReason(run);
     if (reason) { run.converged = true; run.stop_reason = reason; run.status = 'converged'; }
     await advanceRef(root, run.ref, newTip, tip);
     run.tip = newTip;
@@ -1158,6 +1176,7 @@ async function rebuildFromRef(root, ref) {
     }
     if (!run) continue;
     run.tip = sha;
+    if (t['AR-Settle']) run.settleStop = t['AR-Settle'];
     const n = Number(t['AR-Iter']);
     if (t['AR-Decision'] === 'stop') {
       run.status = 'ended'; run.stop_reason = t['AR-Stop'] || null; run.converged = true;
@@ -1216,7 +1235,10 @@ async function rebuildFromRef(root, ref) {
   if (!run) throw new Error(`research ref ${ref} has no baseline commit`);
   Object.assign(run, deriveCounters(run.iterations));
   if (run.status === 'active') {
-    const r = stopReason(run);
+    // A settling iteration leaves the run stopped on its original reason; recomputing could name another one (the
+    // unwound chain turns a diminishing-returns stop into plateau) or find none (a kept full GREEN breaks the plateau).
+    let r = stopReason(run);
+    if (run.settleStop && r !== 'tamper') r = run.settleStop;
     if (r) { run.status = 'converged'; run.converged = true; run.stop_reason = r; }
   }
   return run;

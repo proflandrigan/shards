@@ -86,7 +86,7 @@ With `eval.proxy`, iterations run the proxy by default. Iteration N runs the ful
   - Kept: `lastFullCommit` (and `lastKeptCommit`) move to it, the full reference moves on a GREEN, and the runtime runs the proxy once on the new state (appended to the iteration log) to re-anchor `proxyReference`.
   - Not kept while proxy-kept iterations are pending: **unwind**. The mutable scope is restored to `lastFullCommit` with the revert helper, the chain's entries get `unwound: true`, `lastKeptCommit`/`lastGreenCommit` move back, `proxyReference` resets to its value at `lastFullCommit`, and the revert commit carries `AR-Unwind: <n,n,...>` and `AR-Revert: <lastFullCommit>`.
 - Unwound GREENs do not count as GREENs for the plateau check. `ar_defer` retro-reverts move `lastFullCommit` back too.
-- `ar_status` reports `proxy: {baseline, noise, epsilon_abs, reference, full_every, lastFullCommit, unverified_kept}`. `unverified_kept` lists proxy-kept iterations no full eval has confirmed yet; when the run stops with some pending, a final `ar_iterate({full: true})` (with no edit) settles them before `ar_end`, budget permitting.
+- `ar_status` reports `proxy: {baseline, noise, epsilon_abs, reference, full_every, lastFullCommit, unverified_kept}`. `unverified_kept` lists proxy-kept iterations no full eval has confirmed yet; when the run stops on `plateau` or `diminishing-returns` with some pending, it accepts one final `ar_iterate({full: true})` with no edit, budget permitting (iterations and wall clock left), which keeps or unwinds the chain and leaves the run stopped with the same stop reason; then call `ar_end`. Any other stop (budget, wall clock, `tamper`, `error-limit`, `timeout-limit`) refuses it, so pass `full: true` on the last planned iteration.
 
 Every iteration commit in proxy mode carries `AR-Proxy-Best` (the proxy reference after it), so a rebuild from the ref restores `proxyReference`, `lastFullCommit` and the unwound marks.
 
@@ -141,7 +141,7 @@ History follows the first parent:
 | Commit | Parent | Tree | Key trailers |
 |---|---|---|---|
 | baseline | pre-loop HEAD | HEAD tree | `AR-Iter: 0`, `AR-Decision: baseline`, `AR-Config: {json}` |
-| iteration N | previous tip | lastKept tree + mutable changes | `AR-Decision: green\|yellow\|red`, `AR-Kept`, `AR-Best`, `AR-LOC`, `AR-Failure?`, `AR-Hypothesis` |
+| iteration N | previous tip | lastKept tree + mutable changes | `AR-Decision: green\|yellow\|red`, `AR-Kept`, `AR-Best`, `AR-LOC`, `AR-Failure?`, `AR-Hypothesis`, `AR-Settle?: <stop reason>` (a settling full eval after a stop; its revert commit carries it too) |
 | revert N (not kept) | iteration N | lastKept tree (an unwind: lastFull tree) | `AR-Revert: <sha>`, `AR-Unwind?: <n,...>` |
 | needs-human (`ar_defer`) | tip | tip tree, or the kept tree before M for a retro-revert | `AR-Decision: needs-human`, `AR-Needs-Human: <kind>`, `AR-Detail`, `AR-Retro-To?`, `AR-Revert?` |
 | stop | tip | tip tree | `AR-Decision: stop`, `AR-Stop: <reason>`, `AR-Holdout?` |
