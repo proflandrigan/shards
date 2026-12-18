@@ -45,7 +45,13 @@ When the Shards runtime offers `ar_start`, `ar_iterate`, `ar_defer`, `ar_status`
 
 What stays with you: the hypotheses, the scope you declare, the reviewer consults, the metric floor (E.6), consecutive failures (E.5), user and reviewer stops, the records, and the Phase 3 summary.
 
-**Without the runtime** (a host with no Shards MCP server) the unattended style is not available. An attended run may continue on the **record-only path**: run the eval yourself, write the same records with `evalType` and the commands you ran, keep or revert by hand only with file-scoped `git checkout <sha> -- <path>` (never `git reset --hard`, `git clean`, branch switches or force pushes), and checkpoint per {{protocol experiment_versioning}} Section B when versioning is on. Say in every record that the numbers are self-reported.
+**Without the runtime** (a host with no Shards MCP server) the unattended style is not available. An attended run may continue on the **record-only path**: run the eval yourself, write the same records with `evalType` and the commands you ran, and say in every record that the numbers are self-reported. You then do by hand what the table above assigns to the runtime:
+
+1. **Before iteration 1.** Record every path `git status --porcelain --untracked-files=all` lists as `results.json.preLoopDirty`: the user's own uncommitted work, which no revert may touch. If any of them is inside the mutable scope, ask the user to commit or stash it first. Set `lastKeptCommit` to `git rev-parse HEAD` and `comparisonReference` to the baseline; run the baseline `repeats` times and set `epsilon_abs` by the noise-floor rule above.
+2. **Classify** each iteration against the comparison reference by Section C, with the same YELLOW and three-YELLOW rules.
+3. **Keep:** checkpoint per {{protocol experiment_versioning}} Section B when versioning is on, and move `lastKeptCommit` to that checkpoint (and the comparison reference on a GREEN).
+4. **Revert** to `lastKeptCommit` (C.4 names an earlier target): take the mutable paths that differ from it (`git diff --name-only <target> -- <mutable paths>`) plus untracked files there (`git ls-files --others --exclude-standard -- <mutable paths>`), drop every `preLoopDirty` path, then restore each path that exists in the target with `git checkout <target> -- <path>` and delete each one the loop created by its explicit path. Never `git reset --hard`, `git clean`, switch branches or force-push. If a path outside the mutable scope, `experiments/` and `preLoopDirty` is now dirty, halt with a scope violation (G.1) and tell the user; do not clean it.
+5. **No git at all:** before editing a file, copy it to `experiments/snapshots/<N>/` and revert by restoring those copies and deleting the files the iteration created; the same exclusions apply.
 
 **Git.** The runtime needs a git repository, and `git.commit` enabled to commit adopted changes at Phase 3. If the repo has git but `git.commit` is `false`, ask the user to enable it or run attended on the record-only path. A project with no git at all runs attended only, record-only, after the user accepts that iterations cannot be reverted through git; record that acceptance in the brief's Constraints.
 
@@ -78,7 +84,7 @@ Write `experiments/research_brief.md` from {{template research-brief}}, filling 
 
 ### A.4 results.json
 
-Initialize `experiments/results.json` with `mode: "autonomous-research"`, `style`, `preset` and the fields in {{template ar-results.schema.json}}. Update `status` at each transition: `setup` after the brief, `running` with `currentExperiment: N` per iteration, `reviewing` during Phase 3, `complete` after it.
+Initialize `experiments/results.json` with `mode: "autonomous-research"`, `style`, `preset` and the fields the results schema defines. {{template ar-results.schema.json}}. Update `status` at each transition: `setup` after the brief, `running` with `currentExperiment: N` per iteration, `reviewing` during Phase 3, `complete` after it.
 
 ### A.5 Announce the behavioural exception
 
@@ -143,7 +149,7 @@ The runtime classifies against the **comparison reference** (the last GREEN's va
 
 ### C.4 Retroactive revert (reviewer-initiated)
 
-A reviewer BLOCKED with action `retro_revert` says an earlier GREEN at iteration M is invalid (leakage, a methodology flaw). Mark `experiments[M].retroInvalidated = true` with the reason. Unattended: `ar_defer(kind="retro_revert", retro_to_iteration=M)` (§B.14). Attended: request `gate_request(kind=confirm, name=retro-revert-<M>)` with `evidence.status: "fail"` (so it blocks under every policy) and the summary "Reviewer flagged iteration M's GREEN as invalid (<reason>). Rolling back to the state before M discards iterations M..N. Confirm?", then STOP and wait; on confirmation call the same `ar_defer` so the runtime performs the rollback. The iteration counter keeps climbing: the next iteration is N+1.
+A reviewer BLOCKED with action `retro_revert` says an earlier GREEN at iteration M is invalid (leakage, a methodology flaw). Mark `experiments[M].retroInvalidated = true` with the reason. Unattended: `ar_defer(kind="retro_revert", retro_to_iteration=M)` (§B.14). Attended: request `gate_request(kind=confirm, name=retro-revert-<M>)` with `evidence.status: "fail"` (so it blocks under every policy) and the summary "Reviewer flagged iteration M's GREEN as invalid (<reason>). Rolling back to the state before M discards iterations M..N. Confirm?", then STOP and wait; on confirmation call the same `ar_defer` so the runtime performs the rollback (record-only path: revert to the kept state before M by step 4 of "Without the runtime"). The iteration counter keeps climbing: the next iteration is N+1.
 
 ### C.6 Proxy and full evaluations
 
@@ -193,7 +199,7 @@ The runtime returns the stop reason for the budget, the wall clock, `tamper`, `e
 - **E.6 Metric floor breach** — always live. A **full** eval below the floor: attended, halt with `metric-floor-breach`; unattended, defer (§B.14) and continue. A proxy below the floor only triggers `ar_iterate(full=true)` on the next iteration.
 - **User and reviewer stops** — `user-interrupt` (§B.1), `reviewer-pause` (§D.2); attended `plan-complete`, `target-reached` (§B.11).
 
-Write the stop into `results.json.convergence` (fields in {{template ar-results.schema.json}}) and print the `Convergence detected:` echo.
+Write the stop into `results.json.convergence` (fields per §A.4's results schema) and print the `Convergence detected:` echo.
 
 ---
 

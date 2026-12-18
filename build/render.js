@@ -136,6 +136,7 @@ function render(m, target, { consultLayout = 'split' } = {}) {
     case 'protocol':
       return `Read the \`${m.name}\` protocol now and follow it: ${contentPath(target, `protocols/${m.file}`)}`;
     case 'template':
+      if (m.file.endsWith('.schema.json')) return `Read the field reference (a JSON Schema, not a file to copy) at ${contentPath(target, `templates/${m.file}`)}`;
       return `Copy and fill in the template ${contentPath(target, `templates/${m.file}`)}`;
     case 'gate': {
       const v = (m.validates ? `, validates=${q(m.validates)}` : '') + (m.requires_human ? ', requires_human=true' : '');

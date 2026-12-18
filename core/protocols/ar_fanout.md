@@ -200,7 +200,7 @@ The main project dir keeps the global `experiments/research_brief.md` (applies
 to all branches unless overridden) and the canonical `project-specs.md` with
 the DIVERGE section written per `protocols/diverge.md` Section D.
 
-Each branch's `results.json` sets `branchContext` ({{template ar-results.schema.json}}).
+Each branch's `results.json` sets `branchContext` (fields per `autonomous_research.md` §A.4's results schema).
 
 `.shards/worktrees/` is git-ignored (the runtime adds it to the repo-local
 `.git/info/exclude` when no ignore rule covers it) and lies outside every

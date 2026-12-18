@@ -60,7 +60,7 @@ Call it after editing mutable files for one hypothesis. `source` is `adaptive` (
 5. **Journal, then act.** The iteration commit goes on the research ref first, whether or not it is kept. Its tree is the lastKept tree plus the iteration's mutable changes.
    - Not kept: the working tree's mutable scope is restored to `lastKeptCommit`. Files are written from a temporary index with `checkout-index`. Files that the iteration created inside the mutable globs, and that are not in `preLoopDirty`, are deleted by explicit path. Then a revert commit (tree = lastKept tree, `AR-Revert: <sha>`) goes on the ref, so the RED's diff stays inspectable.
    - Kept: `lastKeptCommit` moves to the iteration commit, and for a GREEN so does `lastGreenCommit`. A GREEN also moves `comparisonReference` to its value. The pointers move only after the commit exists.
-   - Three kept YELLOWs in a row re-baseline: `comparisonReference` becomes the latest measured value and the commit gets `AR-Rebaseline: true`. That value is a runtime measurement of the kept state, so the "eroded" branch of protocol §C.2 cannot occur here.
+   - Three kept YELLOWs in a row re-baseline: `comparisonReference` becomes the latest measured value and the commit gets `AR-Rebaseline: true`. That value is a runtime measurement of the kept state, so a re-baseline cannot drift from the kept state the way a hand-recorded value could.
 6. **Defensive scope check.** Dirty paths outside the mutable scope, the project dir, `.shards/` and `preLoopDirty` are returned as `out_of_scope_dirty`. They are reported, never cleaned.
 7. **Stop check**, in this order. The first condition that fires names `stop_reason`:
    1. `tamper`.

@@ -97,7 +97,7 @@ Renders as an instruction to read `content/protocols/<name>.md` now and follow i
 
 Example: `{{template project-specs}}`
 Args: `name` (positional; a file in `core/templates/` with or without extension; extensionless resolves to `.md`). Validation: file exists.
-Renders as a reference to `content/templates/<file>` to copy and fill in.
+Renders as a reference to `content/templates/<file>` to copy and fill in. A `*.schema.json` file renders as a field reference to read instead.
 
 ### 3.8 `{{gate kind=<kind> [phase=N] [track=quick|deep] [validates=<agent>] [name=<s>] [agent=<agent>] [id=<id>] [requires_human=true]}}`
 

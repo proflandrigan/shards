@@ -218,6 +218,9 @@ function loadCore(coreDir) {
     if (hasFocus && iterRel !== SHARED_ITERATE.template) {
       errors.push(`${label(focusPath)}:1: agent '${a.dir}' has iterate_focus.md but no iterate_entry: modes/iterate.md in agent.yaml, so the file is unused`);
     }
+    if (iterRel !== SHARED_ITERATE.template && files.includes(SHARED_ITERATE.template)) {
+      errors.push(`${label(path.join(dir, SHARED_ITERATE.template))}:1: agent '${a.dir}' has its own ${SHARED_ITERATE.template}; iterate entries render from the shared ${label(iteratePath)}, so set iterate_entry: modes/iterate.md in agent.yaml, move its domain content into iterate_focus.md and delete this file`);
+    }
     if (iterRel === SHARED_ITERATE.template) {
       if (sharedIterate === null) {
         errors.push(`${yamlLabel}:1: iterate_entry renders from ${label(iteratePath)}, which does not exist`);

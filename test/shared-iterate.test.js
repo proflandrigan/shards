@@ -35,6 +35,19 @@ describe('shared iterate mode', () => {
     expect(r.errors.join('\n')).toMatch(/has its own modes\/iterate\.md/);
   });
 
+  it('own copy without iterate_entry is rejected', () => {
+    const { r } = build({ 'modes/iterate.md': ITER, 'agents/alpha/agent.yaml': alphaYaml(''), 'agents/alpha/modes/iterate.md': '# Mine\n' });
+    expect(r.errors.join('\n')).toMatch(/has its own modes\/iterate\.md/);
+  });
+
+  it('a *.schema.json template renders as a field reference, not a copy instruction', () => {
+    const { r, out } = build({ 'modes/iterate.md': ITER, 'agents/alpha/iterate_focus.md': FOCUS, 'agents/alpha/agent.yaml': alphaYaml(), 'templates/x.schema.json': '{}\n', 'protocols/p.md': '---\nname: p\ndescription: x\n---\nFields: {{template x.schema.json}}\n' });
+    expect(r.errors).toEqual([]);
+    const text = fs.readFileSync(path.join(out, 'content/protocols/p.md'), 'utf8');
+    expect(text).toMatch(/Read the field reference \(a JSON Schema, not a file to copy\) at \$\{CLAUDE_PLUGIN_ROOT\}\/content\/templates\/x\.schema\.json/);
+    expect(text).not.toContain('Copy and fill in');
+  });
+
   it('missing focus is rejected', () => {
     const { r } = build({ 'modes/iterate.md': ITER, 'agents/alpha/agent.yaml': alphaYaml() });
     expect(r.errors.join('\n')).toMatch(/needs iterate_focus\.md/);
