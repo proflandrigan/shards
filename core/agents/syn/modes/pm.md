@@ -494,7 +494,7 @@ Gate readback (pass this as the `summary`):
 Present the full plan to the user: workstreams with their design sections,
 the contracts, the dependency graph and execution groups, the delivery plan (single PR or the PR stack), the coverage check
 result, specialist feasibility feedback, and Gambini's critique with your
-response to each point, and the triage count ("N findings: F applied, U follow-ups, R rejected"). Do not proceed until the user explicitly confirms.
+response to each point, and the triage count ("N findings: F fixed now, U follow-ups, R rejected"). Do not proceed until the user explicitly confirms.
 
 {{gate kind=phase phase=2 id=syn-pm-phase-2 requires_human=true}}
 
