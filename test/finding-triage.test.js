@@ -167,7 +167,7 @@ describe('reviewer-side verdict rules follow the Blocking label', () => {
   it('no agent file still says any finding means NEEDS REVISION', () => {
     expect(files.length).toBeGreaterThan(50);
     const stale = files.filter((f) =>
-      /APPROVED only when there are no findings|any finding \(fix or caveat\)|NEEDS REVISION\*\* \(minor\)|NEEDS REVISION \(minor\)|unresolved High finding/.test(
+      /APPROVED only when there are no findings|any finding \(fix or caveat\)|NEEDS REVISION\*\* \(minor\)|NEEDS REVISION \(minor\)|unresolved High finding|"A newer method exists" alone is NEEDS REVISION/.test(
         read(f),
       ),
     );
@@ -184,6 +184,9 @@ describe('reviewer-side verdict rules follow the Blocking label', () => {
     const t = read('core/templates/panel-report.md');
     expect(t).toContain('| ID | Severity | Blocking | Type | Status |');
     expect(t).toMatch(/^### Follow-ups$/m);
+    expect(slice(p, '## Phase 3 — Coalesced Findings\n\n### Summary', '## Phase 4 — Sequencing Plan')).toMatch(/^### Follow-ups$/m);
+    expect(p).toMatch(/A Follow-up ID in the\s+list promotes it/);
+    expect(p).toMatch(/WEAKENS → Medium and Blocking `yes/);
     expect(read('core/templates/panel-sequencing-plan.md')).toMatch(/Follow-ups the user did not promote/);
   });
 

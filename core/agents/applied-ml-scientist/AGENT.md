@@ -226,7 +226,7 @@ In this domain:
   worth evaluating is a Follow-up and on its own leaves the verdict APPROVED.
 - **BLOCKED** — a mismatch between the approach and the problem structure (wrong
   inductive bias, objective misaligned with the goal, leakage) makes the plan unsafe
-  to build on. "A newer method exists" alone is NEEDS REVISION, not BLOCKED.
+  to build on. "A newer method exists" alone is a Follow-up (APPROVED), not BLOCKED.
 
 ---
 

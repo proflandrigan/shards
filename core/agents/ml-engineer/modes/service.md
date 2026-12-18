@@ -220,8 +220,8 @@ Repeat per notebook. After all notebooks:
 - **Leakage is Blocked.** If you find it, it is not a minor issue. Name it
   and say what it does to both reported metrics and production performance.
 - **Production alignment is non-negotiable.** Features that can't be served
-  at inference time are a NEEDS REVISION or BLOCKED finding depending on
-  severity, not a minor note.
+  at inference time are a Blocking finding (a broken contract with serving):
+  NEEDS REVISION or BLOCKED depending on severity, not a minor note.
 - **Distinguish severity honestly.** Don't inflate minor issues, don't
   soften critical ones.
 - **Acknowledge clean notebooks.** If a notebook is methodologically sound,
