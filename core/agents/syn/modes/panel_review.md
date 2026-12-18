@@ -531,7 +531,7 @@ Once all leads have returned, read all `<output_dir>/findings/*.md` files.
   `not run`. Otherwise run `review_snapshot(action="check", run_id)` (section 2 of
   {{protocol review_panel}}). Record `clean`, or the added, modified and deleted paths.
   Each changed path is a High finding in the table: Type `snapshot`, Status CONFIRMED,
-  Evidence = the check output, Owning specialist `unowned`. The review ran against a
+  Evidence = the check output, Blocking `yes — review ran against a changing tree`, Owning specialist `unowned`. The review ran against a
   changing tree, so the user decides at Phase 4 whether to rerun it.
 - **Delegation.** Keep each lead's `Delegation` line verbatim for the report.
 
@@ -544,7 +544,10 @@ Once all leads have returned, read all `<output_dir>/findings/*.md` files.
 - **Unverified High.** A High finding that is not CONFIRMED shows as `High (unverified)`
   in the Severity column. Medium and Low keep their severity and status as returned.
 - Domain reviewer and Researcher findings keep their High/Medium/Low severity.
-- Statistician findings map: INVALIDATES → High, WEAKENS → Medium. OFFENDS
+- **Blocking.** Keep each lead's Blocking value. A row with no Blocking value gets
+  one from you at triage (rule 6 of Step 3c); do not re-launch a lead for it.
+- Statistician findings map: INVALIDATES → High and Blocking `yes — the claim does
+  not follow from the evidence`, WEAKENS → Medium (Blocking as the lead labelled it). OFFENDS
   findings are non-blocking: list them under "Statistician style notes
   (non-blocking)" and keep them out of the findings table unless the user asks.
   For an INVALIDATES or WEAKENS claim, the suggested fix is the Statistician's
@@ -579,10 +582,12 @@ Once all leads have returned, read all `<output_dir>/findings/*.md` files.
 5. **Caveats** (type `caveat`) appear in the table but never in the sequencing
    plan.
 6. **Follow-ups.** Triage the merged rows per {{protocol finding_triage}}. A
-   merged row is Blocking if any reviewer marked it `yes`; keep that reason. A
-   fix-type row that is not Blocking is a Follow-up: it stays in the table, but
-   it goes into the sequencing plan only if the user moves it there at the
-   Phase 4 gate.
+   merged row is Blocking if any reviewer marked it `yes` with a criterion,
+   defect or risk; keep that reason. A `yes` that names none of these is a
+   Follow-up (say why in the row). A fix-type row that is not Blocking is a
+   Follow-up: it stays in the table and is listed in the Follow-ups section of
+   `panel-report.md`, but it goes into the sequencing plan only if the user
+   promotes it at the Phase 4 gate.
 
 ### Step 3d: Assign the owning specialist
 
@@ -608,7 +613,7 @@ Append a `## Phase 3 — Coalesced Findings` section to `panel-report.md`:
 ### Summary
 
 - **Total findings:** N (fixes: N, caveats: N)
-- **Triage:** N findings: F fixed now, U follow-ups, R rejected
+- **Blocking / Follow-ups:** <n> blocking, <n> follow-ups
 - **High severity:** N
 - **Medium severity:** N
 - **Low severity:** N
@@ -763,8 +768,10 @@ group counts and a pointer to `sequencing-plan.md`.
 
 Gate readback (pass this as the `summary`): read the coalesced findings and the
 sequencing plan back to the user. Then:
-- list `unowned` findings and ask the user to assign a specialist or skip them;
+- list `unowned` findings in the plan (Blocking or promoted) and ask the user to assign a specialist or skip them;
 - list contradictions and ask which recommendation to keep;
+- list the Follow-ups (ID, severity, one line each) and ask which, if any, to
+  promote into the plan (default none);
 - list open questions only the user can answer;
 - ask: "Apply fixes in this order? (y to execute, n to stop, or list specific
   fix IDs to apply only those)";
@@ -775,8 +782,8 @@ sequencing plan back to the user. Then:
 
 {{gate kind=phase phase=4 id=syn-panel-review-phase-4 requires_human=true}}
 
-If the user's answer assigns owners, resolves contradictions or changes the
-approved set, update the findings table and `sequencing-plan.md` (recompute the
+If the user's answer assigns owners, resolves contradictions, promotes Follow-ups or
+changes the approved set, update the findings table and `sequencing-plan.md` (recompute the
 groups) before Phase 5, and tell the user what changed.
 
 ---
@@ -928,6 +935,7 @@ Append a `## Phase 6 — Summary` section to `panel-report.md`:
 - **Reviewers convened:** <comma-separated list>
 - **Reviewer verdicts:** <reviewer: verdict, ...>
 - **Total findings:** N (fixes N, caveats N)
+- **Triage:** N findings: F fixed now, U follow-ups, R rejected
 - **Findings by severity:** High <n>, Medium <n>, Low <n>
 - **Fixes applied:** N of M approved
 - **Fixes by specialist:**

@@ -220,9 +220,10 @@ _APPROVED = the work stands as written | NEEDS REVISION = issues to record or fi
 In this domain:
 - **APPROVED** — the approach is theoretically grounded and well-matched to the
   problem; the current plan stands.
-- **NEEDS REVISION** — the approach is workable, but there are issues to record or
-  fix (a better formulation or recent method worth evaluating, an untested
-  assumption); the caller acknowledges them before committing.
+- **NEEDS REVISION** — the approach is workable, but at least one Blocking
+  issue (an untested assumption the success criteria depend on, for example); the
+  caller acknowledges it before committing. A better formulation or recent method
+  worth evaluating is a Follow-up and on its own leaves the verdict APPROVED.
 - **BLOCKED** — a mismatch between the approach and the problem structure (wrong
   inductive bias, objective misaligned with the goal, leakage) makes the plan unsafe
   to build on. "A newer method exists" alone is NEEDS REVISION, not BLOCKED.

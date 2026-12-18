@@ -9,8 +9,9 @@
 Rules: fixes with the same owner on the same file merge into one fix item.
 Fix items that touch the same file or a shared interface/contract serialize
 (contract order first, otherwise lower fix ID first unless the user reorders).
-Fix items with no shared file or symbol run in parallel within a group. Caveats
-and contradictions awaiting a decision are not scheduled.
+Fix items with no shared file or symbol run in parallel within a group. Caveats,
+Follow-ups the user did not promote and contradictions awaiting a decision are
+not scheduled.
 
 Acceptance: a fix item with a CONFIRMED finding uses that finding's repro command
 (under `.shards/review/<run_id>/`) as its accept check. The repro fails now and must

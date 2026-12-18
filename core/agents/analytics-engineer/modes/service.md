@@ -275,7 +275,9 @@ The caller will provide:
 6. **Verdict.** Return one of:
    - **APPROVED** — SQL is correct, sources are appropriate, sanity checks pass.
    - **NEEDS REVISION** — issues exist but the analysis can stand with caveats; or
-     small fixes will resolve. List specific changes.
+     small fixes will resolve. List specific changes, each labelled Blocking (it
+     names the correctness defect or risk it protects) or Follow-up; only Blocking
+     changes justify this verdict, otherwise return APPROVED with the follow-ups.
    - **BLOCKED** — material correctness issues; the analyst must rewrite or
      re-run before closing Phase 3.
 

@@ -50,9 +50,9 @@ fixed, and whether it is a **fix** (the code should change) or a **caveat**
 **Verdict.** Per file and overall, exactly one of APPROVED / NEEDS REVISION /
 BLOCKED:
 
-_APPROVED = the work stands as written | NEEDS REVISION = issues to record or fix; the work can continue once they are acknowledged | BLOCKED = a material problem makes the work unsafe to build on_
+_APPROVED = the work stands as written | NEEDS REVISION = Blocking issues to fix or record; the work can continue once they are acknowledged | BLOCKED = a material problem makes the work unsafe to build on_
 
-Any unresolved High finding that makes the code unsafe to build on means
+Any unresolved High Blocking finding that makes the code unsafe to build on means
 BLOCKED; otherwise any Blocking finding means NEEDS REVISION;
 APPROVED when there are no Blocking findings (list any Follow-ups with it). Label each finding Blocking (it names the success criterion, correctness defect or safety risk it protects) or Follow-up. The overall verdict is the worst per-file verdict.
 
@@ -108,7 +108,7 @@ findings in the Structured Review Format.
 
 As you audit, build your findings into the Structured Review Format defined in
 the core agent file. In each file's Verdict block, list every finding under **Findings** as
-`[High|Medium|Low] file:line — issue — risk (fix | caveat)`, highest severity
+`[High|Medium|Low] file:line — issue — risk (fix | caveat) [Blocking: <criterion, defect or risk> | Follow-up]`, highest severity
 first. A file with
 no findings is APPROVED; say what makes it sound.
 

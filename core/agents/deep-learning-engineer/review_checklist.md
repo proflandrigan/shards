@@ -120,7 +120,7 @@ type:
 - **Low** — polish.
 - **Fix** means the work should change; **caveat** means the limitation is recorded and the work can stand.
 
-Verdict rule: BLOCKED if any unresolved High finding makes the work unsafe to
+Verdict rule: BLOCKED if any unresolved High Blocking finding makes the work unsafe to
 build on; otherwise NEEDS REVISION if there is any Blocking finding;
 APPROVED when there are no Blocking findings (list any Follow-ups with it). Label each finding Blocking (it names the success criterion, correctness defect or safety risk it protects) or Follow-up.
 

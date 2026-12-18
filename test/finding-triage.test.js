@@ -166,7 +166,11 @@ describe('reviewer-side verdict rules follow the Blocking label', () => {
 
   it('no agent file still says any finding means NEEDS REVISION', () => {
     expect(files.length).toBeGreaterThan(50);
-    const stale = files.filter((f) => /APPROVED only when there are no findings|any finding \(fix or caveat\)/.test(read(f)));
+    const stale = files.filter((f) =>
+      /APPROVED only when there are no findings|any finding \(fix or caveat\)|NEEDS REVISION\*\* \(minor\)|NEEDS REVISION \(minor\)|unresolved High finding/.test(
+        read(f),
+      ),
+    );
     expect(stale).toEqual([]);
   });
 
@@ -176,6 +180,23 @@ describe('reviewer-side verdict rules follow the Blocking label', () => {
     expect(p).toContain('| ID | Severity | Blocking | Type | Status |');
     expect(p).toContain('{{protocol finding_triage}}');
     expect(p).toMatch(/DAG over the Blocking fix-type findings/);
+    expect(slice(p, 'Gate readback', '{{gate kind=phase phase=4')).toMatch(/list the Follow-ups .* promote/s);
+    const t = read('core/templates/panel-report.md');
+    expect(t).toContain('| ID | Severity | Blocking | Type | Status |');
+    expect(t).toMatch(/^### Follow-ups$/m);
+    expect(read('core/templates/panel-sequencing-plan.md')).toMatch(/Follow-ups the user did not promote/);
+  });
+
+  it('per-file review formats carry a Blocking / Follow-up slot', () => {
+    for (const f of [
+      'core/agents/backend-engineer/AGENT.md',
+      'core/agents/backend-engineer/modes/review.md',
+      'core/agents/frontend-engineer/AGENT.md',
+      'core/agents/frontend-engineer/modes/review.md',
+    ]) {
+      expect(read(f), f).toContain('(fix | caveat) [Blocking: <criterion, defect or risk> | Follow-up]');
+    }
+    expect(read('core/modes/review.md')).toContain('`[Blocking: <criterion, defect or risk>]` or `[Follow-up]`');
   });
 
   it('phase files that resolve reviewer findings triage them first', () => {

@@ -50,6 +50,7 @@
 ### Summary
 
 - **Total findings:** {{TOTAL_FINDINGS}} (fixes: {{FIX_COUNT}}, caveats: {{CAVEAT_COUNT}})
+- **Blocking / Follow-ups:** {{BLOCKING_COUNT}} blocking, {{FOLLOWUP_COUNT}} follow-ups
 - **High severity:** {{HIGH_COUNT}}
 - **Medium severity:** {{MEDIUM_COUNT}}
 - **Low severity:** {{LOW_COUNT}}
@@ -68,11 +69,19 @@
 
 Severity shows `High (unverified)` for a High finding that is not CONFIRMED.
 Status is CONFIRMED or PLAUSIBLE; Evidence is the repro command, exit code and
-repro path (CONFIRMED), or the reason (PLAUSIBLE).
+repro path (CONFIRMED), or the reason (PLAUSIBLE). Blocking is `yes — <criterion,
+defect or risk>` or `no` (a Follow-up, per protocols/finding_triage.md).
 
-| ID | Severity | Type | Status | Evidence | File(s) | Reviewer(s) | Issue | Cross-reviewer agreement | Suggested fix | Owning specialist | Conflict group |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| {{FINDING_ID}} | {{SEVERITY}} | {{FINDING_TYPE}} | {{STATUS}} | {{EVIDENCE}} | {{FILES}} | {{REVIEWERS}} | {{ISSUE}} | {{AGREEMENT}} | {{SUGGESTED_FIX}} | {{OWNING_SPECIALIST}} | {{CONFLICT_GROUP}} |
+| ID | Severity | Blocking | Type | Status | Evidence | File(s) | Reviewer(s) | Issue | Cross-reviewer agreement | Suggested fix | Owning specialist | Conflict group |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| {{FINDING_ID}} | {{SEVERITY}} | {{BLOCKING}} | {{FINDING_TYPE}} | {{STATUS}} | {{EVIDENCE}} | {{FILES}} | {{REVIEWERS}} | {{ISSUE}} | {{AGREEMENT}} | {{SUGGESTED_FIX}} | {{OWNING_SPECIALIST}} | {{CONFLICT_GROUP}} |
+
+### Follow-ups
+
+<!-- Fix-type rows triaged as Follow-up (Blocking = no): recorded, not scheduled unless the user promotes them at the Phase 4 gate. Write "None" otherwise. -->
+
+| # | Source (reviewer, finding id) | Suggestion | Why deferred | Proposed ticket title | Size |
+|---|---|---|---|---|---|
 
 ### Refuted findings
 
@@ -121,6 +130,7 @@ repro path (CONFIRMED), or the reason (PLAUSIBLE).
 - **Reviewers convened:** {{REVIEWERS_CONVENED}}
 - **Reviewer verdicts:** {{REVIEWER_VERDICTS}}
 - **Total findings:** {{TOTAL_FINDINGS}} (fixes {{FIX_COUNT}}, caveats {{CAVEAT_COUNT}})
+- **Triage:** {{TOTAL_FINDINGS}} findings: {{FIXED_NOW_COUNT}} fixed now, {{FOLLOWUP_COUNT}} follow-ups, {{REJECTED_COUNT}} rejected
 - **Findings by severity:** High {{HIGH_COUNT}}, Medium {{MEDIUM_COUNT}}, Low {{LOW_COUNT}}
 - **Fixes applied:** {{FIXES_APPLIED}} of {{FIXES_PLANNED}} approved
 - **Fixes by specialist:**

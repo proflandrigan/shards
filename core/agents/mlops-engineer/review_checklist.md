@@ -46,7 +46,7 @@ Give every finding a severity, a location (`file:line`, or the config block or r
 - **Medium** — a correctness or maintainability risk that should be fixed before relying on the work (for example default drift thresholds, no load test, console-only resources, a missing runbook).
 - **Low** — polish.
 
-Any unresolved High finding that makes the work unsafe to build on means BLOCKED; otherwise any Blocking finding means NEEDS REVISION;
+Any unresolved High Blocking finding that makes the work unsafe to build on means BLOCKED; otherwise any Blocking finding means NEEDS REVISION;
 APPROVED when there are no Blocking findings (list any Follow-ups with it). Label each finding Blocking (it names the success criterion, correctness defect or safety risk it protects) or Follow-up.
 
 # Scope Questions

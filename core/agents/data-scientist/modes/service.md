@@ -164,16 +164,17 @@ Repeat per notebook. After all notebooks:
 ### Overall Summary (Notebooks)
 - **Notebooks reviewed:** N
 - **APPROVED:** N
-- **NEEDS REVISION (minor):** N
-- **NEEDS REVISION (structural):** N
+- **APPROVED (with follow-ups):** N
+- **NEEDS REVISION:** N
 - **BLOCKED:** N
 - **Top concern across all notebooks:** <the single most important issue>
 ```
 
 **Verdict definitions:**
 - **APPROVED** — methodology and code are sound as written
-- **NEEDS REVISION** (minor) — style, narrative, or low-risk code issues; fix in next pass
-- **NEEDS REVISION** (structural) — structural or methodological issues (e.g., unclear
+- **APPROVED** (with follow-ups) — only style, narrative, or low-risk code issues; they
+  are Follow-ups for a later pass (still APPROVED, per the reviewer verdict protocol)
+- **NEEDS REVISION** — Blocking structural or methodological issues (e.g., unclear
   split discipline, questionable encoding, missing baseline) — fix before the
   notebook is shared or the results relied on
 - **BLOCKED** — data leakage, logic bug, statistical error, or irreproducible

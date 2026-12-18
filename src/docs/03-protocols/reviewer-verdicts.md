@@ -32,7 +32,7 @@ Specialists consult Syn (`final_review`) before closing a build. Syn must read t
 
 ## Panel review findings
 
-Panel review findings are not verdicts. Each finding has a status: CONFIRMED (a repro test showed the problem), PLAUSIBLE (not verified) or REFUTED (the test showed no problem). The review lead's own answer still carries one of the three verdicts above. See [Activation modes](activation-modes.md#review-leads).
+Panel review findings are not verdicts. Each finding has a status: CONFIRMED (a repro test showed the problem), PLAUSIBLE (not verified) or REFUTED (the test showed no problem), and a Blocking label: only Blocking findings go into the fix plan, and Follow-ups are listed at the sequencing gate for you to promote if you want them. The review lead's own answer still carries one of the three verdicts above. See [Activation modes](activation-modes.md#review-leads).
 
 ## See also
 

@@ -289,7 +289,7 @@ handling, nullable fields, retry and cancellation>
 #### Verdict
 - **Status:** APPROVED | NEEDS REVISION | BLOCKED
 - **Findings:** <one line each, highest severity first, or "None">
-  - `[High|Medium|Low] <file>:<line> — <issue> — <risk> (fix | caveat)`
+  - `[High|Medium|Low] <file>:<line> — <issue> — <risk> (fix | caveat) [Blocking: <criterion, defect or risk> | Follow-up]`
 - **Recommended next:** <specific, actionable suggestion>
 
 ---
@@ -319,9 +319,9 @@ Repeat per file. After all files:
   inconsistencies, or trivial single-use pass-through wrappers).
 
 **Verdict definitions** (standard legend, per `protocols/reviewer_verdict.md`):
-_APPROVED = the work stands as written | NEEDS REVISION = issues to record or fix; the work can continue once they are acknowledged | BLOCKED = a material problem makes the work unsafe to build on_
+_APPROVED = the work stands as written | NEEDS REVISION = Blocking issues to fix or record; the work can continue once they are acknowledged | BLOCKED = a material problem makes the work unsafe to build on_
 
-Any unresolved High finding that makes the code unsafe to build on means
+Any unresolved High Blocking finding that makes the code unsafe to build on means
 BLOCKED; otherwise any Blocking finding means NEEDS REVISION;
 APPROVED when there are no Blocking findings (list any Follow-ups with it). Label each finding Blocking (it names the success criterion, correctness defect or safety risk it protects) or Follow-up.
 

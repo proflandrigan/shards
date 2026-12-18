@@ -192,8 +192,9 @@ _APPROVED = the work stands as written | NEEDS REVISION = issues to record or fi
 
 In this domain:
 - **APPROVED** — architecture and training protocol are sound; the plan stands.
-- **NEEDS REVISION** — the approach is viable but has issues to record or fix,
-  ordered by severity; the caller acknowledges them before committing.
+- **NEEDS REVISION** — the approach is viable but has Blocking issues (each
+  naming the success criterion, defect or risk it protects), ordered by severity;
+  the caller acknowledges them before committing. Follow-ups alone leave it APPROVED.
 - **BLOCKED** — a fundamental mismatch between architecture and data structure,
   or a hardware constraint (memory, latency) that makes the approach infeasible;
   unsafe to build on until redesigned.

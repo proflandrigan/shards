@@ -189,16 +189,17 @@ Repeat per notebook. After all notebooks:
 ### Overall Summary (Notebooks)
 - **Notebooks reviewed:** N
 - **APPROVED:** N
-- **NEEDS REVISION (minor):** N
-- **NEEDS REVISION (structural):** N
+- **APPROVED (with follow-ups):** N
+- **NEEDS REVISION:** N
 - **BLOCKED:** N
 - **Top concern across all notebooks:** <the single most important issue>
 ```
 
 **Verdict definitions:**
 - **APPROVED** — production-ready modelling code as written
-- **NEEDS REVISION** (minor) — style, narrative, or low-risk issues; fix in next pass
-- **NEEDS REVISION** (structural) — structural or correctness issues (feature pipeline
+- **APPROVED** (with follow-ups) — only style, narrative, or low-risk issues; they are
+  Follow-ups for a later pass (still APPROVED, per the reviewer verdict protocol)
+- **NEEDS REVISION** — Blocking structural or correctness issues (feature pipeline
   that can't be promoted, missing baseline, wrong eval metric) — fix before
   this goes to MLOps
 - **BLOCKED** — data leakage, logic bug, test-set contamination, or
