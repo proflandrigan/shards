@@ -6,9 +6,10 @@ type: reference
 
 # Goal Mode = the `plan` gate policy
 
-The gate-free AR Phase 2 loop runs under the `plan` gate policy. (Experiment
-mode has no Phase 2 gates at all: its Phase 1 gate agrees the plan and the
-stopping point, and Phase 2 runs to it; see each `experiment.md`.)
+The gate-free AR Phase 2 loop runs under the `plan` gate policy. (The attended
+style of the iterate mode, `[EX]`, has no Phase 2 gates at all: its Phase 1 gate
+agrees the plan and the stopping point, and Phase 2 runs to it; see
+`modes/iterate.md`.)
 
 - At the pre-loop gate (the agent's own Phase 1 gate), present the plan and
   the budget (iterations, cost ceiling, metric floor, target). If the user

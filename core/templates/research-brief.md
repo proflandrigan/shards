@@ -1,11 +1,12 @@
-<!-- Produced by: [AR] Autonomous Research mode -- core/protocols/autonomous_research.md Section A.3. Written to <project_dir>/experiments/research_brief.md; it is the steering document re-read every iteration. -->
+<!-- Produced by: the iterate mode ([IT], [EX] attended, [AR] unattended) -- core/protocols/autonomous_research.md Section A.3. Written to <project_dir>/experiments/research_brief.md; it is the steering document re-read every iteration. -->
 # Research Brief: {{PROJECT_NAME}}
 
 - **Agent:** {{AGENT_NAME}}
 - **Date:** {{DATE}}
+- **Style:** {{STYLE}}
 - **Preset:** {{PRESET}}
 
-<!-- Preset: interactive | overnight | custom (record overrides) -->
+<!-- Style: attended | unattended. Preset: attended | interactive | overnight | custom (record overrides) -->
 
 ---
 
@@ -64,6 +65,18 @@ Anything not listed as mutable is immutable by default.
   - {{IMMUTABLE_SCOPE}}
 - **Holdout (sealed, immutable, off-limits):**
   - {{HOLDOUT_PATHS}}
+
+---
+
+## Plan
+
+<!-- Attended runs only (write "none" for unattended): the approved iterations in order, then the stopping rule (run all planned | stop at the first that reaches the target).
+1. <name> — hypothesis: <...>; intervention: <...>; metric it should move: <...>; risk: <Low|Medium|High> — <why>
+-->
+
+{{PLAN}}
+
+- **Stopping rule:** {{STOPPING_RULE}}
 
 ---
 

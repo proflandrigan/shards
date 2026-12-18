@@ -50,7 +50,7 @@ File-content shapes are those the renderers read today (`packages/studio/js/pane
 
 Moved from `core/protocols/autonomous_research.md` (F.4/F.5), since it is renderer guidance, not agent instruction.
 
-`experiments/results.json` carries `mode: "experiment"` (or no `mode` in older runs) for `[EX]` runs and `mode: "autonomous-research"` for `[AR]` runs. Studio's experiment-dashboard renderer must detect `mode` and either render an AR view or fall back to the experiment view. An AR view should show:
+`experiments/results.json` in older `[EX]` runs carries `mode: "experiment"` (or no `mode`). Every run of the iterate loop carries `mode: "autonomous-research"` and `style: "attended" | "unattended"`. Studio's experiment-dashboard renderer must detect `mode` and either render an AR view or fall back to the experiment view; it may use `style`. An AR view should show:
 
 - the iteration budget (`iterationBudget`; fall back to it where `plannedCount` is absent);
 - per-iteration auto-decision colours (green, red, yellow) in the outcome column;

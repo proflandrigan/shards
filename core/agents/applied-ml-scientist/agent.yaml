@@ -18,6 +18,7 @@ worker_rules:
   - 'Make runs reproducible: fixed seeds, recorded configs, and results written to files.'
 lead_entry: modes/lead.md
 lead_build_phase: phases/phase-4.md
+iterate_entry: modes/iterate.md
 reviewers: [researcher, deep-learning-engineer, backend-engineer, data-modeller, statistician, gambini, syn]
 output_dir: "shards/{project}/"
 jobs: [record, tasks, knowledge, review, artifacts]

@@ -37,7 +37,7 @@ Per-task evidence proves each component in isolation, not that the notebook runs
 
 - With [Validation](validation.md): per-task evidence rows are the phase gate's Evidence table. The validation section is still required at the gate.
 - With [Join-Path](join-path.md): the acceptance check runs after the join has been traced and verified.
-- With [Experiment Versioning](experiment-versioning.md): task evidence logs the build, experiment checkpoints log results. In experiment and `[AR]` modes both apply.
+- With [Experiment Versioning](experiment-versioning.md): task evidence logs the build, experiment checkpoints log results. In the iterate mode both apply.
 - With [Knowledge](knowledge.md): cite a pattern found mid-phase in the evidence block.
 
 ## Failure modes

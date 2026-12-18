@@ -1,6 +1,6 @@
 # Autonomous research runtime (`ar_*` tools)
 
-Issue #91, H1 to H5. The runtime owns the `[AR]` loop's bookkeeping: it runs the eval command, parses the metric, classifies each iteration, keeps or reverts the mutable scope and journals every iteration in git. The agent proposes hypotheses and edits mutable files. It never reports a metric and never runs git to keep or revert. The protocol is in [`core/protocols/autonomous_research.md`](../core/protocols/autonomous_research.md). The manual path there is a fallback for hosts without the runtime.
+Issue #91, H1 to H5. The runtime owns the iterate loop's bookkeeping (`[IT]`; attended `[EX]` and unattended `[AR]` runs): it runs the eval command, parses the metric, classifies each iteration, keeps or reverts the mutable scope and journals every iteration in git. The agent proposes hypotheses and edits mutable files. It never reports a metric and never runs git to keep or revert. The protocol is in [`core/protocols/autonomous_research.md`](../core/protocols/autonomous_research.md). Without the runtime only the attended style runs, on its record-only path.
 
 Code: `runtime/research/index.js`, tools `runtime/tools/ar_start.js`, `ar_iterate.js`, `ar_status.js`, `ar_defer.js`, `ar_end.js`, CLI `cli/commands/research.js`. Tests: `test/ar-tools.test.js` (including branch runs), `test/ar-lease-enforcement.test.js` (lease, worktree scope, git guard), `test/tasks-verify.test.js` (AR iteration cards), `test/gates-policy.test.js` (`requires_human`, plan budget).
 
@@ -236,7 +236,7 @@ During the run, decisions that need a human go to `ar_defer`, not to gates. The 
 
 Fan-out explores 2 to 4 approach families in parallel when the approach space itself is unclear. The user confirms it (with the plan) at the Phase 1 gate; it is decided at AR session start only, never mid-loop. The initiator launches one branch lead per family. A reverted iteration is a normal outcome, not a failed task. When every branch has ended, `ar_status` gives a leaderboard of the branch refs and the Syn Arbiter compares them, using the refs and their trailers rather than prose reports. The user picks the winner at the human gate (see [Promotion](#promotion)). Each branch's worktree is removed when the branch ends.
 
-An AR fan-out runs one **branch run** per approach family. All branch runs share one `run_id`; each has its own `branch` name. The protocol (`autonomous_research.md` §H) puts each branch under a lead → worker model, like Syn's PM mode:
+An AR fan-out runs one **branch run** per approach family. All branch runs share one `run_id`; each has its own `branch` name. The protocol (`ar_fanout.md` §H) puts each branch under a lead → worker model, like Syn's PM mode:
 
 ```
 initiator (Syn or the specialist) — every user gate
@@ -259,7 +259,7 @@ Selection: `ar_iterate`, `ar_defer` and `ar_end` need `branch` when several bran
 
 Guard: writes inside `.shards/worktrees/` must match a branch's prefixed mutable scope; the `.shards/` state allowance does not cover them, and the main tree's mutable paths are not writable while branch runs are active. `git worktree add/remove/move/prune/repair` is denied to agents; the runtime runs git itself. A plan approval for the run id covers the largest branch budget.
 
-Plain `branch-dir` remains only as the `no-vcs` fallback for git-less projects (manual path).
+Plain `branch-dir` remains only as the `no-vcs` fallback for git-less projects (the record-only path).
 
 ## Promotion
 

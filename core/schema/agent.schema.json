@@ -67,6 +67,7 @@
     },
     "review_mode": { "enum": ["custom"], "description": "Set to custom when the agent keeps its own modes/review.md instead of rendering it from the shared core/modes/review.md and review_checklist.md." },
     "advise_mode": { "enum": ["custom"], "description": "Set to custom when the agent keeps its own modes/advise.md instead of rendering it from the shared core/modes/advise.md and advise_focus.md." },
+    "iterate_entry": { "const": "modes/iterate.md", "description": "Set when the agent runs the shared experiment / autonomous-research loop: modes/iterate.md renders from core/modes/iterate.md and the agent's iterate_focus.md." },
     "reviewers": {
       "type": "array",
       "uniqueItems": true,

@@ -1,6 +1,6 @@
 # Experiment Versioning
 
-Experiment mode (`[EX]` on ML Engineer, AI Engineer and Data Scientist) runs fixed-N experiments with versioned checkpoints. Unlike [Autonomous Research](autonomous-research.md), it is human-planned: you decide what to try, and the specialist runs each variant and records results. The same checkpoint protocol is used by the AR loop.
+The attended style of the iterate mode (`[EX]`, now on ML Engineer, AI Engineer, Data Scientist, Applied ML Scientist and Deep Learning Engineer) runs a short, human-approved plan of iterations with versioned checkpoints. Unlike the unattended style (`[AR]`), you approve the plan up front, and the specialist runs each variant and records results. Versioned checkpoints apply on the record-only path (no git runtime); when the runtime runs the loop, it journals each run itself. See [Autonomous Research](autonomous-research.md).
 
 ## Detection
 
@@ -24,7 +24,7 @@ If a git or dvc command fails, the specialist warns, records the failure in the 
 |---|---|
 | `experiments/results.json` | Top-level `versioningMode`, and per experiment a `checkpoint` object with `type`, `tag` and `commit`. |
 | `experiments/experiment_<N>_<name>.md` | The per-experiment result file. |
-| `experiments/experiment_summary.md` | Phase 3 summary. With versioning on it ends with a Versioning section: mode, checkpoints created, failures, tag prefix, and the commands to restore (file-level: `git checkout exp/<project_name>/<N>-<name> -- <paths>`) or list tags. |
+| `experiments/research_summary.md` | Phase 3 summary. With versioning on it ends with a Versioning section: mode, checkpoints created, failures, tag prefix, and the commands to restore (file-level: `git checkout exp/<project_name>/<N>-<name> -- <paths>`) or list tags. |
 
 ## Parallel branches
 

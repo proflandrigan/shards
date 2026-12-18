@@ -34,6 +34,9 @@ describe('core references', () => {
           cands.push(path.join(a, r));
           if (!r.includes('/')) cands.push(path.join(path.dirname(f), r));
         }
+        // Shared mode entries (modes/worker.md, modes/iterate.md, ...) are rendered per agent from core/modes/ by the build.
+        const shared = /(?:^|\/)modes\/([A-Za-z0-9_.-]+\.md)$/.exec(r);
+        if (shared) cands.push(path.join(CORE, 'modes', shared[1]));
         if (!cands.some((c) => fs.existsSync(c))) bad.push(`${where}: ${ref}`);
       }
     });

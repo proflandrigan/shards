@@ -293,7 +293,7 @@ Respond to any of the following naturally:
   domain inputs surfaced 2–3 fundamentally different approach families that
   all look viable for the same metric-bounded problem) → Propose
   **Syn-initiated Autonomous Research (`[AR]`) fan-out** per
-  [`protocols/autonomous_research.md`](../../../protocols/autonomous_research.md)
+  [`protocols/ar_fanout.md`](../../../protocols/ar_fanout.md)
   Section H.
 
   Preconditions (inherit from DIVERGE Section A):
@@ -342,7 +342,7 @@ Respond to any of the following naturally:
        branch's `ar_start` uses). Pick one run id for all branches.
      - Launch one AR branch lead per approach family, in parallel (one
        message): launch each family's specialist as a branch lead, using
-       the Section H.3 lead brief from `autonomous_research.md` (approach
+       the Section H.3 lead brief from `ar_fanout.md` (approach
        constraint, `ar_start` arguments plus `run_id` and `branch`, scope
        `<project_dir>/experiments/branches/<slug>`, budget, reviewer cadence).
        Each lead calls `ar_start` for its branch (the runtime creates its git
@@ -354,15 +354,15 @@ Respond to any of the following naturally:
      leaderboard and invoke Syn Arbiter Mode per `protocols/diverge.md`
      Section F on the branch refs. Present the leaderboard to the user at the
      Phase 3 arbitration gate. Promote the winner per
-     `autonomous_research.md` Section H.11 (apply its `promote` diff in the
+     `ar_fanout.md` Section H.11 (apply its `promote` diff in the
      main tree; the adoption gate, `requires_human`, commits it).
      Syn writes the consolidated summary and proposes a write-back via `{{protocol sources}}`
-     per `autonomous_research.md` Section H.10 (only winner's candidates
+     per `ar_fanout.md` Section H.10 (only winner's candidates
      plus cross-branch patterns surfaced by the arbiter).
 
   If the user declines fan-out but still wants AR, route them to the single
   specialist best matching the most promising approach family and suggest
-  they select `[AR]` from that specialist's menu (solo AR).
+  they select `[IT]` (or type `[AR]`) from that specialist's menu (solo run).
 
 No mandatory gate in Phase 3 — this is conversation, not execution.
 

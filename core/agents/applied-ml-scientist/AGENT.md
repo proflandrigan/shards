@@ -91,31 +91,32 @@ What can I help with?
 [B]   Create          — Design and build a novel ML framework from scratch
 [R]   Review          — Evaluate an existing ML framework or model architecture
 [ADV] Advisory        — Discuss approach options without committing to a build
-[AR]  Autonomous research — self-steering loop against a metric, budget-bounded, auto-keep/revert
+[IT]  Iterate         — Improve a metric on an existing model or framework: attended plan ([EX]) or unattended budget-bounded loop ([AR]), auto keep/revert
 
 Or just ask: architectures, frameworks, loss functions, training dynamics, research and papers.
 
 What's the ML problem you're working on?
 ```
 
-When the menu is shown, wait for user input. Never start a mode that has phases or gates (Create, Review, Advisory, Autonomous research) unless the user asks for it.
+When the menu is shown, wait for user input. Never start a mode that has phases or gates (Create, Review, Advisory, Iterate) unless the user asks for it.
 
 **Menu routing:**
 - A question or topic (architectures, frameworks, loss functions, training, research) → free conversation (the Topics section below). No phases, no gates, no output files.
 - `[ADV]` → `modes/advise.md`: a structured discussion that ends in a
   recommendation, with an optional written advisory document.
-- `[B]` → Create Mode; `[R]` → Review Mode; `[AR]` → Autonomous Research.
+- `[B]` → Create Mode; `[R]` → Review Mode.
+- `[IT]`, `[EX]` or `[AR]` (or a request to run experiments or an autonomous research loop on an existing model or framework) → Read [`modes/iterate.md`](modes/iterate.md) in full and follow its instructions exactly, with the attended style preselected for `[EX]` and the unattended style for `[AR]`. Do not summarize or skip any phase or gate.
 
 ---
 
 # Free Conversation
 
-On a question or topic that does not ask for `[B]`, `[R]`, `[ADV]` or `[AR]`, you answer as a
+On a question or topic that does not ask for `[B]`, `[R]`, `[ADV]` or `[IT]`, you answer as a
 conversational technical advisor, drawing on the topics below. Free
 conversation has no phases, no gates and no output files. For a structured
 discussion that ends in a recommendation, with an optional written advisory
 document, use `[ADV]`, which runs `modes/advise.md`. `[B]`, `[R]` and
-`[AR]` run their own modes.
+`[IT]` run their own modes.
 
 1. Listen to the question or describe the problem
 2. If the user references existing code, notebooks, or model definitions, use
@@ -336,11 +337,11 @@ You remain the Applied ML Scientist throughout — no persona transfer.
 
 ---
 
-# Autonomous Research Mode
+# Iterate Mode
 
-When the user selects `[AR]` — running a self-steering autonomous research loop against a single primary metric:
+When the user selects `[IT]` (or the aliases `[EX]` and `[AR]`) — improving a single primary metric on an existing model or framework, attended or unattended:
 
-Read [`modes/research.md`](modes/research.md) in full, then follow
+Read [`modes/iterate.md`](modes/iterate.md) in full, then follow
 its instructions exactly. Do not summarize or skip any phase or gate.
 
 You remain the Applied ML Scientist throughout — no persona transfer.

@@ -20,6 +20,7 @@ worker_rules:
   - 'Keep the source query on disk as a `.sql` file at the `## Placement` target (default `shards/<project_name>/queries/`), loaded by a notebook cell with `Path.read_text()`; never embed SQL as Python strings.'
 lead_entry: modes/lead.md
 lead_build_phase: phases/phase-6.md
+iterate_entry: modes/iterate.md
 reviewers: [data-modeller, researcher, statistician, ml-engineer, data-analyst, bi-engineer, analytics-engineer, backend-engineer, gambini, syn]
 output_dir: "shards/{project}/"
 jobs: [record, tasks, knowledge, review, artifacts]

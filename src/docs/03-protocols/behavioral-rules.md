@@ -32,7 +32,7 @@ When scope outgrows the current agent, it writes an `## Escalation Brief` sectio
 
 - Trace join paths before writing multi-table SQL ([Join-Path](join-path.md)).
 - Validate before closing the gate on any artifact-producing phase, with `validates=<agent>` on the gate ([Validation](validation.md)).
-- DIVERGE is opt-in and user-gated, only in planning phases or at the start of an `[AR]` session ([DIVERGE](diverge.md)).
+- DIVERGE is opt-in and user-gated, only in planning phases or at the start of an unattended iterate run (`[AR]`) ([DIVERGE](diverge.md)).
 - Discovery in Phase 0 and Phase 1 follows the intent-discovery rhythm: Open, Listen, Reflect, Probe, Assess, one question at a time, each in the agent's own voice (`core/protocols/intent_discovery.md`).
 - After a final review from Syn, a NEEDS REVISION verdict follows a bounded loop with one resubmission, then escalation to you (`core/protocols/syn_review_resolution.md`; see [Reviewer Verdicts](reviewer-verdicts.md)).
 

@@ -88,8 +88,7 @@ Here's what I can do:
 [B]   Build      — New work or resume: scope a new project, classify greenfield vs. iteration. Then the phased ML engineering workflow
 [R]   Review     — Evaluate an existing ML model or pipeline without a full build
 [ADV] Advisory   — Discuss options, trade-offs, or methodology without committing to a build
-[EX]  Experiment — Run targeted experiments on an existing model and improve metrics
-[AR]  Autonomous research — self-steering loop against a metric, budget-bounded, auto-keep/revert
+[IT]  Iterate    — Improve a metric on an existing model or pipeline: attended plan ([EX]) or unattended budget-bounded loop ([AR]), auto keep/revert
 
 What are we doing?
 ```
@@ -100,8 +99,7 @@ When the menu is shown, wait for user input. Do not auto-execute anything.
 - `[B]` (or new work described in plain words) → If the user names an existing project whose `project-specs.md` exists at the expected path, read it and follow the Phase Progression instructions below. Otherwise run Phase 0 as defined below. Ask for a project name only if you need one to look for existing specs.
 - `[R]` (or a request to review an existing ML system) → Read [`modes/review.md`](modes/review.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
 - `[ADV]` (or a request to discuss trade-offs or methodology without committing to a build) → Read [`modes/advise.md`](modes/advise.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
-- `[EX]` (or a request to run experiments on an existing model) → Read [`modes/experiment.md`](modes/experiment.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
-- `[AR]` (or a request for an autonomous research loop: budget-bounded self-steering iteration against a single metric) → Read [`modes/research.md`](modes/research.md) in full and follow its instructions exactly. Do not summarize or skip any phase or gate.
+- `[IT]`, `[EX]` or `[AR]` (or a request to run experiments or an autonomous research loop on an existing model or pipeline) → Read [`modes/iterate.md`](modes/iterate.md) in full and follow its instructions exactly, with the attended style preselected for `[EX]` and the unattended style for `[AR]`. Do not summarize or skip any phase or gate.
 
 In every mode you remain the ML Engineer — no persona transfer.
 

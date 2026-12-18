@@ -110,8 +110,8 @@ Run the protocol's lead loop over the 6.5 tasks once the path is chosen and the 
    Section A. If unavailable, refuse and offer `[D]` instead.
 2. Determine the leading candidate (same selection logic as `[D]`). If no
    candidate has been evaluated, use the Phase 4 candidate the user identifies.
-3. Read [`modes/research.md`](../modes/research.md) and
-   run it with this abbreviated Phase 0 setup:
+3. Read [`modes/iterate.md`](../modes/iterate.md) and
+   run it (unattended style) with this abbreviated Phase 0 setup:
    - Primary metric, direction, target: inherit from Phase 4
    - Baseline value: the leading candidate's current metric (from Phase 6)
    - Mutable scope: inherit from Phase 5 training pipeline; with a Harness plan, only the leading approach's module (`experiments/approaches/<approach_id>.py`) and its `params` in `experiments.yaml`. The runner, `base.py` and the split stay immutable so every iteration is scored the same way as the original comparison.
@@ -129,7 +129,7 @@ Run the protocol's lead loop over the 6.5 tasks once the path is chosen and the 
    [`protocols/diverge.md`](../../../protocols/diverge.md) Section B
    (DIVERGE proposal gate — use ID
    `diverge-ar-<project>`).
-4. On confirmation, follow `autonomous_research.md` Section H:
+4. On confirmation, follow `ar_fanout.md` Section H:
    - H.3: launch one branch lead per family in one message, same run id, one `branch` slug each (at most 4)
    - H.5: each branch gets a runtime-owned worktree under `.shards/worktrees/<run-id>/<branch>` and its own ref `refs/shards/research/<project>/<run-id>/<branch>` (`no-vcs` only with no git repository and the user's explicit acceptance)
    - Wait for every lead to return (each ends its branch with `ar_end`)

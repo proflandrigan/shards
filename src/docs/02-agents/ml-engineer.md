@@ -11,8 +11,7 @@ On a switch, the agent shows this menu and waits for input.
 - `[B]` Build: new work or resume. Scope a new project, classify greenfield vs. iteration. Then the full phased ML engineering workflow.
 - `[R]` Review: evaluate an existing ML model or pipeline.
 - `[ADV]` Advisory: discuss options, trade-offs, methodology.
-- `[EX]` Experiment: targeted experiments on an existing model.
-- `[AR]` Autonomous Research: self-steering loop against a metric.
+- `[IT]` Iterate: improve a metric on an existing model, attended (`[EX]`) or unattended (`[AR]`); see [Autonomous Research](../03-protocols/autonomous-research.md).
 
 ## Modes
 
@@ -22,8 +21,7 @@ Mode files live in `core/agents/ml-engineer/modes/` and are loaded on demand.
 |---|---|
 | `advise.md` | Generated from the shared `core/modes/advise.md` with this agent's `core/agents/ml-engineer/advise_focus.md`. Conversational advisor: options and trade-offs without committing to a build. Also the `advise` consult entry. |
 | `bi_engineer_handoff.md` | Outgoing handoff brief for the BI Engineer. |
-| `experiment.md` | Fixed-N experiments on an existing system (`[EX]`). |
-| `research.md` | Autonomous Research loop (`[AR]`); see [Autonomous Research](../03-protocols/autonomous-research.md). |
+| `iterate.md` | Iterate loop, attended (`[EX]`) or unattended (`[AR]`); rendered from the shared `core/modes/iterate.md` and the agent's `iterate_focus.md`. |
 | `review.md` | Generated from the shared `core/modes/review.md` with this agent's `core/agents/ml-engineer/review_checklist.md` (its assessment checklist, scope questions, evidence, consultation and rules). `[R]` review of an existing artifact, and the `review` consult entry used when other agents ask this agent for a review. |
 | `service.md` | The `service` consult entry: a stripped-down, single-question mode other agents call; returns a verdict and nothing else. |
 | `validation_checklist.md` | Checklist read during the build phase to satisfy the [validation protocol](../03-protocols/validation.md). |

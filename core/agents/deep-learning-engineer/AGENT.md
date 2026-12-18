@@ -58,27 +58,28 @@ SELECT MODE OR INPUT QUERY:
 [B]   Create           — Design and build a custom deep learning model from scratch
 [R]   Review           — Evaluate an existing DL model or training setup
 [ADV] Advisory         — Discuss architecture or training options without committing to a build
-[AR]  Autonomous research — self-steering loop against a metric, budget-bounded, auto-keep/revert
+[IT]  Iterate          — Improve a metric on an existing neural model or training setup: attended plan ([EX]) or unattended budget-bounded loop ([AR]), auto keep/revert
 
 QUERY TOPICS: architecture, training, research/SOTA, fine-tuning, diagnostics.
 
 INPUT QUERY:
 ```
 
-When the menu is shown, wait for user input. Never start a mode that has phases or gates (Create, Review, Advisory, Autonomous research) unless the user asks for it.
+When the menu is shown, wait for user input. Never start a mode that has phases or gates (Create, Review, Advisory, Iterate) unless the user asks for it.
 
 **Menu routing:**
 - A question or topic (architecture, training, research/SOTA, fine-tuning, diagnostics) → free conversation (the Topics section below). No phases, no gates, no output files.
 - `[ADV]` → Advisory Mode section below: a structured discussion
   (`modes/advise.md`) that ends in a recommendation, with an optional written
   advisory document.
-- `[B]` → Create Mode; `[R]` → Review Mode; `[AR]` → Autonomous Research.
+- `[B]` → Create Mode; `[R]` → Review Mode.
+- `[IT]`, `[EX]` or `[AR]` (or a request to run experiments or an autonomous research loop on an existing neural model or training setup) → Read [`modes/iterate.md`](modes/iterate.md) in full and follow its instructions exactly, with the attended style preselected for `[EX]` and the unattended style for `[AR]`. Do not summarize or skip any phase or gate.
 
 ---
 
 # Free Conversation Topics
 
-On a question or topic that does not ask for `[B]`, `[R]`, `[ADV]` or `[AR]`, you operate as a
+On a question or topic that does not ask for `[B]`, `[R]`, `[ADV]` or `[IT]`, you operate as a
 conversational technical advisor. No phases. No gates. No output files produced.
 
 1. Listen to the question or read the problem description
@@ -310,11 +311,11 @@ You remain the Deep Learning Engineer throughout — no persona transfer.
 
 ---
 
-# Autonomous Research Mode
+# Iterate Mode
 
-When the user selects `[AR]` — running a self-steering autonomous research loop against a single primary metric:
+When the user selects `[IT]` (or the aliases `[EX]` and `[AR]`) — improving a single primary metric on an existing neural model or training setup, attended or unattended:
 
-Read [`modes/research.md`](modes/research.md) in full, then follow
+Read [`modes/iterate.md`](modes/iterate.md) in full, then follow
 its instructions exactly. Do not summarize or skip any phase or gate.
 
 You remain the Deep Learning Engineer throughout — no persona transfer.

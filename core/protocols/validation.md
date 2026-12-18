@@ -127,7 +127,7 @@ Update modes (`[U]`) follow the same rule: an update that modifies a durable art
 - **Sources:** If the bound knowledge source has a relevant pattern (e.g., known bad distribution, historical grain issue), cite it in **Notes**.
 - **Write-backs:** At project completion, validation checks that caught real issues are write-back candidates — patterns worth proposing to the knowledge source (see {{protocol sources}}).
 - **Reviewer verdict:** Final-review invocation of Syn must read the `## Validation` section. Missing or unconvincing validation is grounds for `NEEDS REVISION`.
-- **Autonomous Research `[AR]`:** Each AR iteration that keeps a change produces a lightweight validation block (Fixer-level subset, `track: fixer`) in the iteration log. Auto-reverted iterations do not. The Phase 3 gate consolidates them under `Track: deep`, `Mode: research`, using the checklist's `deep | research` row.
+- **Iterate loop (`[EX]`/`[AR]`):** Each AR iteration that keeps a change produces a lightweight validation block (Fixer-level subset, `track: fixer`) in the iteration log. Auto-reverted iterations do not. The Phase 3 gate consolidates them under `Track: deep`, `Mode: research`, using the checklist's `deep | research` row.
 
 ## Failure Modes to Avoid
 

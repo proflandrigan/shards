@@ -95,21 +95,22 @@ Every specialist keeps its bookkeeping in `shards/<project_name>/` (MLOps: `shar
 Derive the specialist from the user's intent description. Use the routing
 descriptions above for disambiguation — do not walk them as a decision tree.
 
-**Note on `[AR]` (Autonomous Research) routing:**
-If the user's request is shaped like "improve metric X on system Y — try
-things, I don't care how, just push the number" **and** the specialist
-identified above has an `[AR]` mode (ML Engineer, AI Engineer, Data Scientist,
-Applied ML Scientist, Deep Learning Engineer), route them there and suggest
-they select `[AR]` from the specialist's menu. AR is the right mode when:
-- There is a clear primary metric
-- There is a budget (iterations, tokens, or dollars) acceptable to the user
-- The user doesn't want to pre-plan 3-5 specific experiments (`[EX]`) but
-  instead wants budget-bounded self-steering iteration
-- The user is comfortable with auto-keep/revert at each iteration
+**Note on iterate (`[IT]`) routing:**
+The ML Engineer, AI Engineer, Data Scientist, Applied ML Scientist and Deep
+Learning Engineer each have one iterate mode, `[IT]`, with two styles. Route
+to the specialist and suggest they select `[IT]` from its menu (or type `[EX]`
+or `[AR]`):
+- **Attended (`[EX]`):** the user has specific experiments to try. The plan of
+  iterations is agreed at one gate, then run.
+- **Unattended (`[AR]`):** the user has a clear primary metric and a budget
+  (iterations, tokens, or dollars) and wants it pushed: "improve metric X on
+  system Y, try things, I don't care how". The loop is budget-bounded and
+  self-steering, with auto-keep/revert at each iteration.
 
 For broad requests like "improve metric X, try everything, across approach
-families" — consider proposing **Syn-initiated `[AR]` fan-out**: Syn spawns
-multiple specialists in parallel, each running its own `[AR]` loop on a
+families" — consider proposing **Syn-initiated `[AR]` fan-out**
+([`protocols/ar_fanout.md`](../../protocols/ar_fanout.md)): Syn spawns
+multiple specialists in parallel, each running its own unattended loop on a
 distinct approach family, and Syn arbitrates. Reference
 [`modes/brainstorm.md`](modes/brainstorm.md) Phase 3 for the detailed
 fan-out flow (also triggered from Brainstorm Mode when multiple viable

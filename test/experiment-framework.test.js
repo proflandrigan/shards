@@ -65,17 +65,12 @@ describe('experiment framework protocol (multi-approach planning)', () => {
     expect(c).toContain('[N] New approach');
   });
 
-  it('experiment modes point at an existing harness', () => {
-    for (const agent of ['data-scientist', 'ml-engineer', 'ai-engineer']) {
-      expect(read(`agents/${agent}/modes/experiment.md`), agent).toContain(MACRO);
-    }
-  });
-
-  it('AR modes point at an existing harness', () => {
-    for (const agent of ['data-scientist', 'ml-engineer', 'ai-engineer']) {
-      const c = read(`agents/${agent}/modes/research.md`);
-      expect(c, agent).toContain(MACRO);
-      expect(c, agent).toContain('leaderboard.csv');
+  it('the shared iterate mode points at an existing harness', () => {
+    const c = read('modes/iterate.md');
+    expect(c).toContain(MACRO);
+    expect(c).toContain('leaderboard.csv');
+    for (const agent of ['data-scientist', 'ml-engineer', 'ai-engineer', 'applied-ml-scientist', 'deep-learning-engineer']) {
+      expect(fs.existsSync(path.join(CORE, 'agents', agent, 'iterate_focus.md')), agent).toBe(true);
     }
   });
 

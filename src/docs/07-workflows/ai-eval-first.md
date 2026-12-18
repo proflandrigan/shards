@@ -34,9 +34,9 @@ Consults run as subagents in `consult` mode: the Researcher reviews metric rigor
 
 For iterative prompt design, choose `[PL]` from the AI Engineer's menu. It scans the project's `prompts/` files and their metadata headers, lets you edit and evaluate prompt variants against the eval dataset and versions them. The mode file (`core/agents/ai-engineer/modes/prompt_lab.md`) is still written around a browser panel; check [Studio](../04-studio/overview.md) for what the current panel supports before relying on the side-by-side view.
 
-## AR mode (`[AR]`)
+## Iterate mode (`[IT]`)
 
-A budget-bounded autonomous loop. The AI Engineer proposes hypotheses, re-runs the eval and auto-keeps or auto-reverts based on metric direction. You can steer mid-loop by editing the research brief. See [Autonomous Research](../03-protocols/autonomous-research.md).
+Once an eval exists, `[IT]` improves the metric against it. Attended (`[EX]`): you approve a short plan of iterations (default 3) and the reviewer sees every iteration. Unattended (`[AR]`): a budget-bounded loop where the AI Engineer proposes hypotheses, re-runs the eval and keeps or reverts based on metric direction; human decisions are deferred. You can steer mid-loop by editing the research brief. See [Autonomous Research](../03-protocols/autonomous-research.md).
 
 ## DIVERGE
 

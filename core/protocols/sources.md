@@ -8,11 +8,11 @@ type: reference
 
 Prior knowledge (data quirks, patterns, infrastructure behavior) lives in whatever source the `knowledge` job is bound to in `shards.config.yaml` (default git binding: `docs/` and the git log). Shards keeps no store of its own. Everything retrieved is a **hint to verify**, never a fact to rely on.
 
-**Scope:** Build mode (Phase 0 through final) and Autonomous Research (`[AR]`) setup. Skip in Review, Advise, Service, Explain, Experiment and Prompt Lab modes. Syn handoff sessions still run it.
+**Scope:** Build mode (Phase 0 through final) and the iterate mode's setup (`[IT]`, `[EX]`, `[AR]`). Skip in Review, Advise, Service, Explain and Prompt Lab modes. Syn handoff sessions still run it.
 
 ## 1. Before Phase 1 (non-blocking)
 
-After Phase 0 is confirmed, extract 3-5 domain keywords from the Phase 0 answers (business area, entities, systems, technique). For `[AR]` also add the primary metric, the dataset or domain, and the approach family (gradient boosting, transformer, prompt chain, ...), because prior runs may have found saturation points, leaky features or dead ends.
+After Phase 0 is confirmed, extract 3-5 domain keywords from the Phase 0 answers (business area, entities, systems, technique). For the iterate mode also add the primary metric, the dataset or domain, and the approach family (gradient boosting, transformer, prompt chain, ...), because prior runs may have found saturation points, leaky features or dead ends.
 
 Run one search per keyword set. {{knowledge.search query="<keywords>"}}
 
