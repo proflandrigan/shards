@@ -48,8 +48,9 @@ against grain, keys and relationships and surfaces issues, without editing.
 
 Brief: the project-specs path, the files changed, each changed model's stated
 grain and the joins touched; ask for each issue with file, line and the change
-to make. Apply {{protocol reviewer_verdict}}: for NEEDS REVISION or BLOCKED
-findings, the reviewed tasks are already done and cannot be re-dispatched, so add review-fix tasks through {{protocol plan_drift}}, with no gate: call `tasks_set` with the full manifest, the existing tasks unchanged plus the new fix tasks (one per affected component, with a new `phase` value of their own, for your own workers, acceptance = the original check plus the finding resolved, `depends_on` the finished task it fixes, since both own the same files; finished tasks stay done and their evidence rows stay in `## Validation`), dispatch the fix tasks and verify each with `task_verify`. Do this before the gate.
+to make. Apply {{protocol reviewer_verdict}}: for NEEDS REVISION or BLOCKED,
+triage the findings per {{protocol finding_triage}} (Follow-ups go to `## Follow-ups`
+and get no fix task); for the Must fix now findings, the reviewed tasks are already done and cannot be re-dispatched, so add review-fix tasks through {{protocol plan_drift}}, with no gate: call `tasks_set` with the full manifest, the existing tasks unchanged plus the new fix tasks (one per affected component, with a new `phase` value of their own, for your own workers, acceptance = the original check plus the finding resolved, `depends_on` the finished task it fixes, since both own the same files; finished tasks stay done and their evidence rows stay in `## Validation`), dispatch the fix tasks and verify each with `task_verify`. Do this before the gate.
 
 **Write-back proposal.** Before closing, propose reusable knowledge to write back through the knowledge job.
 {{protocol sources}} (write-back step) and follow it. Present candidates to the user; write only after the gate or explicit user confirmation, summaries only (never raw query results).

@@ -6,13 +6,13 @@ type: reference
 
 This protocol is the single home for what a specialist does after its final-review consultation of Syn returns. Phase files invoke the consult and then point here; they do not restate these steps. The verdict words come from {{protocol reviewer_verdict}}.
 
-Syn's final review is the last check before execution, so it is stricter than the general tier table: **NEEDS REVISION and BLOCKED from Syn both mean fix and resubmit.** Neither is a caveat to record and move past. APPROVED means continue.
+Syn's final review is the last check before execution, so it is stricter than the general tier table: **NEEDS REVISION and BLOCKED from Syn both mean fix and resubmit the blocking findings only.** Neither is a caveat to record and move past. Non-blocking notes go to `## Follow-ups` per {{protocol finding_triage}} and do not trigger a resubmit. APPROVED (including APPROVED with follow-ups) means continue, after recording the follow-ups. If Syn's **Scope check** lists OVERBUILT items, name them to the user at the next gate and drop them from the plan (or revert them, if built), recording each under `## Follow-ups`, unless the user keeps them.
 
 ## NEEDS REVISION or BLOCKED loop
 
-1. Address the specific issues Syn flagged.
+1. Triage Syn's notes per {{protocol finding_triage}}. Fix the Must fix now items; write the rest to `## Follow-ups`.
 2. Update `project-specs.md` with the changes.
-3. Re-gate with the user: "Syn flagged [N] issues. Here's what I changed: [summary]. Confirm to resubmit?"
+3. Re-gate with the user: "Syn flagged [N] issues: [F] fixed now, [U] follow-ups, [R] rejected. Here's what I changed: [summary]. Confirm to resubmit?"
 4. Resubmit to Syn ONCE more.
 
 ## If Syn returns NEEDS REVISION or BLOCKED a second time

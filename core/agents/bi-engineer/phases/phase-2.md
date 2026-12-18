@@ -52,7 +52,7 @@ Keep the review brief and actionable.
 ```
 
 Present both the Data Analyst's and Analytics Engineer's findings to the user.
-Address any concerns raised before finalizing the design.
+Before finalizing the design, triage their findings per {{protocol finding_triage}}: address the Must fix now ones and record the Follow-ups under `## Follow-ups`.
 
 ### Decompose the plan into tasks
 

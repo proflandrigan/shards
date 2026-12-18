@@ -138,7 +138,7 @@ Review the proposed fix and return:
    - APPROVED: fix is correct, apply it
    - NEEDS REVISION: fix is directionally right but note these concerns: [list]
    - BLOCKED: this should not be a quick fix (too complex, or unsafe) because [reason]
-2. **Issues** (if any): specific problems with the proposed changes
+2. **Issues** (if any): specific problems with the proposed changes, each labelled Blocking (the defect or risk it protects) or Follow-up
 3. **Alternative** (optional): if you'd do it differently, say how in 1-2 sentences
 
 Keep it tight. No preamble. No project setup. Just the review.
@@ -151,7 +151,7 @@ Announce the consultation to the user:
 
 After the specialist responds:
 - If **APPROVED**: proceed to Step 4 with the plan as-is.
-- If **NEEDS REVISION**: adjust the plan to address valid concerns. Note what changed.
+- If **NEEDS REVISION**: triage the issues per {{protocol finding_triage}} and adjust the plan for the Must fix now ones only; note what changed and list the Follow-ups for the user, unbuilt. A quick fix stays quick.
 - If **BLOCKED**: recommend escalation to `[T]` Triage. The user can still
   override, but surface the specialist's reasoning clearly.
 

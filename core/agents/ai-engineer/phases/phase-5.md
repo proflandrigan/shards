@@ -119,6 +119,7 @@ Validate the list with the tasks_set tool; the rules are in {{protocol delegated
 - **Academic consultation:**
   - Potential user harms: <summary of behavioral/ethical findings>
   - Ethical verdict: APPROVED | NEEDS REVISION | BLOCKED — <details>
+  - Triage: both consults' findings triaged per {{protocol finding_triage}}; Must fix now items designed in, Follow-ups recorded under `## Follow-ups`
   - User behavior considerations: <relevant cognitive/behavioral dynamics>
 - **Input validation:**
   - Prompt injection defense: <method>

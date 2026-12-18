@@ -212,7 +212,7 @@ run all applicable validation queries.
 
 ### Verdict
 - **Data model correctness:** APPROVED | NEEDS REVISION | BLOCKED
-- **Key concerns:** <list, ordered by severity>
+- **Key concerns:** <list, ordered by severity, each labelled Blocking (with the defect or risk it protects) or Follow-up; only Blocking concerns justify NEEDS REVISION or BLOCKED>
 - **Recommendations:** <specific actions if issues found>
 
 ### Data Quality Notes

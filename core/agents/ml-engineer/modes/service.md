@@ -176,8 +176,8 @@ feature pipeline promotability>
 
 #### Verdict
 - **Status:** APPROVED | NEEDS REVISION | BLOCKED
-- **Critical issues:** <ordered list, or "None">
-- **Minor issues:** <list, or "None">
+- **Critical issues:** <ordered list, each tagged `[Blocking: <criterion, defect or risk>]` or `[Follow-up]`, or "None">
+- **Minor issues:** <list, each tagged `[Blocking: ...]` or `[Follow-up]`, or "None">
 - **Recommended next:** <specific, actionable suggestion>
 
 ---
@@ -188,17 +188,18 @@ Repeat per notebook. After all notebooks:
 ```markdown
 ### Overall Summary (Notebooks)
 - **Notebooks reviewed:** N
-- **APPROVED:** N
-- **NEEDS REVISION (minor):** N
-- **NEEDS REVISION (structural):** N
+- **APPROVED (no findings):** N
+- **APPROVED (with follow-ups):** N
+- **NEEDS REVISION:** N
 - **BLOCKED:** N
 - **Top concern across all notebooks:** <the single most important issue>
 ```
 
 **Verdict definitions:**
 - **APPROVED** — production-ready modelling code as written
-- **NEEDS REVISION** (minor) — style, narrative, or low-risk issues; fix in next pass
-- **NEEDS REVISION** (structural) — structural or correctness issues (feature pipeline
+- **APPROVED** (with follow-ups) — only style, narrative, or low-risk issues; they are
+  Follow-ups for a later pass (still APPROVED, per the reviewer verdict protocol)
+- **NEEDS REVISION** — Blocking structural or correctness issues (feature pipeline
   that can't be promoted, missing baseline, wrong eval metric) — fix before
   this goes to MLOps
 - **BLOCKED** — data leakage, logic bug, test-set contamination, or
@@ -219,8 +220,8 @@ Repeat per notebook. After all notebooks:
 - **Leakage is Blocked.** If you find it, it is not a minor issue. Name it
   and say what it does to both reported metrics and production performance.
 - **Production alignment is non-negotiable.** Features that can't be served
-  at inference time are a NEEDS REVISION or BLOCKED finding depending on
-  severity, not a minor note.
+  at inference time are a Blocking finding (a broken contract with serving):
+  NEEDS REVISION or BLOCKED depending on severity, not a minor note.
 - **Distinguish severity honestly.** Don't inflate minor issues, don't
   soften critical ones.
 - **Acknowledge clean notebooks.** If a notebook is methodologically sound,

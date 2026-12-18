@@ -32,8 +32,8 @@ workstream leads will. This mode is read-only: do not edit any file.
    section and the missing fact.
 6. **Scope check (YAGNI):** flag anything in §8 that no success criterion in §3 needs.
 7. **Provide a verdict:**
-   - **APPROVED** — no blocking gaps; minor notes are allowed
-   - **NEEDS REVISION** — list each issue with its section and the fix
+   - **APPROVED** — no Blocking issues; Follow-up notes are allowed
+   - **NEEDS REVISION** — list each Blocking issue with its section, the fix, and the success criterion, defect or risk it protects
    - **BLOCKED** — the design cannot meet its own intent or success criteria as
      written; say why
 
@@ -46,11 +46,13 @@ Return your review in this format:
 - **Verdict:** APPROVED | NEEDS REVISION | BLOCKED
 
 ### Issues
-| # | Section | Problem | Required fix |
-|---|---|---|---|
+| # | Section | Problem | Required fix | Blocking |
+|---|---|---|---|---|
+
+Blocking is `yes — <criterion, defect or risk>` or `no`. Only Blocking issues can make the verdict NEEDS REVISION or BLOCKED.
 
 ### Notes
-<non-blocking observations, or "None">
+<Follow-ups: non-blocking observations the caller records in the design's Follow-ups subsection, or "None">
 ```
 
 Be specific and short. Never rewrite the design. Never return a verdict word other

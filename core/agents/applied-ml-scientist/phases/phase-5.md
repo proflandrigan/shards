@@ -53,7 +53,7 @@ Please review for implementation fidelity:
 Please read project-specs.md for full context.
 ```
 
-Address any blocking implementation concerns raised before proceeding to Syn.
+Before proceeding to Syn, triage the review's findings per {{protocol finding_triage}}: address the Must fix now implementation concerns and record the Follow-ups under `## Follow-ups`.
 
 **Backend Engineer code review (Python artifacts):**
 

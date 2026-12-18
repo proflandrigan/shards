@@ -383,13 +383,15 @@ Answer in this format:
 **Verdict:** APPROVED | NEEDS REVISION | BLOCKED
 
 **Findings:**
-| # | Severity | Type | Location | Issue | Suggested fix | Overlaps lens | Status | Evidence |
-|---|---|---|---|---|---|---|---|---|
-| 1 | High/Medium/Low | fix/caveat | path:line (or path cell N, or path § section) | <what is wrong and why it matters> | <one-liner or short snippet> | <other reviewer id, or —> | CONFIRMED/PLAUSIBLE/REFUTED | command, exit code, repro path (or reason for PLAUSIBLE) |
+| # | Severity | Blocking | Type | Location | Issue | Suggested fix | Overlaps lens | Status | Evidence |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | High/Medium/Low | yes — <criterion, defect or risk> / no | fix/caveat | path:line (or path cell N, or path § section) | <what is wrong and why it matters> | <one-liner or short snippet> | <other reviewer id, or —> | CONFIRMED/PLAUSIBLE/REFUTED | command, exit code, repro path (or reason for PLAUSIBLE) |
 
 Severity: High = wrong results, data loss, security exposure or a production
 failure; Medium = a correctness or maintainability risk to fix before relying on
-the work; Low = polish. Type `caveat` = record only, no change to make. Status and
+the work; Low = polish. Blocking is `yes` only when the finding names the success criterion,
+correctness defect or safety risk it protects; only Blocking findings can make the
+verdict NEEDS REVISION or BLOCKED. Type `caveat` = record only, no change to make. Status and
 Evidence follow the review lead contract: CONFIRMED means the repro ran and showed
 the issue; PLAUSIBLE means it was not run (with the reason).
 
@@ -529,7 +531,7 @@ Once all leads have returned, read all `<output_dir>/findings/*.md` files.
   `not run`. Otherwise run `review_snapshot(action="check", run_id)` (section 2 of
   {{protocol review_panel}}). Record `clean`, or the added, modified and deleted paths.
   Each changed path is a High finding in the table: Type `snapshot`, Status CONFIRMED,
-  Evidence = the check output, Owning specialist `unowned`. The review ran against a
+  Evidence = the check output, Blocking `yes — review ran against a changing tree`, Owning specialist `unowned`. The review ran against a
   changing tree, so the user decides at Phase 4 whether to rerun it.
 - **Delegation.** Keep each lead's `Delegation` line verbatim for the report.
 
@@ -542,7 +544,14 @@ Once all leads have returned, read all `<output_dir>/findings/*.md` files.
 - **Unverified High.** A High finding that is not CONFIRMED shows as `High (unverified)`
   in the Severity column. Medium and Low keep their severity and status as returned.
 - Domain reviewer and Researcher findings keep their High/Medium/Low severity.
-- Statistician findings map: INVALIDATES → High, WEAKENS → Medium. OFFENDS
+- **Blocking.** Keep each lead's Blocking value. For a row with no Blocking value,
+  assign one yourself with the Must fix now test of {{protocol finding_triage}}:
+  `yes — <reason>` when the row names a success criterion, correctness defect or
+  safety risk, otherwise `no`. Do not re-launch a lead for it.
+- Statistician findings map: INVALIDATES → High and Blocking `yes — the claim does
+  not follow from the evidence`, WEAKENS → Medium and Blocking `yes — the claim overstates the evidence` (the
+  Statistician's format has no Blocking column; a claim that ships unreworded is a
+  correctness defect). OFFENDS
   findings are non-blocking: list them under "Statistician style notes
   (non-blocking)" and keep them out of the findings table unless the user asks.
   For an INVALIDATES or WEAKENS claim, the suggested fix is the Statistician's
@@ -576,6 +585,13 @@ Once all leads have returned, read all `<output_dir>/findings/*.md` files.
    (method, claims, people) even on the same lines.
 5. **Caveats** (type `caveat`) appear in the table but never in the sequencing
    plan.
+6. **Follow-ups.** Triage the merged rows per {{protocol finding_triage}}. A
+   merged row is Blocking if any reviewer marked it `yes` with a criterion,
+   defect or risk; keep that reason. A `yes` that names none of these is a
+   Follow-up: set Blocking to `no` and say why in the row. A fix-type row that is not Blocking is a
+   Follow-up: it stays in the table and is listed in the Follow-ups section of
+   `panel-report.md`, but it goes into the sequencing plan only if the user
+   promotes it at the Phase 4 gate.
 
 ### Step 3d: Assign the owning specialist
 
@@ -601,6 +617,7 @@ Append a `## Phase 3 — Coalesced Findings` section to `panel-report.md`:
 ### Summary
 
 - **Total findings:** N (fixes: N, caveats: N)
+- **Blocking / Follow-ups (fix-type rows):** <n> blocking, <n> follow-ups
 - **High severity:** N
 - **Medium severity:** N
 - **Low severity:** N
@@ -617,11 +634,17 @@ Append a `## Phase 3 — Coalesced Findings` section to `panel-report.md`:
 
 ### Findings table
 
-| ID | Severity | Type | Status | Evidence | File(s) | Reviewer(s) | Issue | Cross-reviewer agreement | Suggested fix | Owning specialist | Conflict group |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| F1 | High | fix | CONFIRMED | `pytest -p no:cacheprovider .shards/review/<run_id>/f1-…/test_repro.py` exit 1; repro `.shards/review/<run_id>/f1-…/test_repro.py` | `train.py:42-58` | backend-engineer, ml-engineer | <issue> | Both flagged this section | <fix> | ml-engineer | — |
-| F2 | High (unverified) | fix | PLAUSIBLE | code execution not approved | `cohort.sql` | analytics-engineer | <issue> | — | <fix> | analytics-engineer | cg-1 |
-| F3 | Medium | fix | PLAUSIBLE | repro could not run (timeout) | `cohort.sql` | researcher | <statistical issue> | — | <fix recommendation> | analytics-engineer (Researcher does not apply fixes) | cg-1 |
+| ID | Severity | Blocking | Type | Status | Evidence | File(s) | Reviewer(s) | Issue | Cross-reviewer agreement | Suggested fix | Owning specialist | Conflict group |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| F1 | High | yes — wrong result | fix | CONFIRMED | `pytest -p no:cacheprovider .shards/review/<run_id>/f1-…/test_repro.py` exit 1; repro `.shards/review/<run_id>/f1-…/test_repro.py` | `train.py:42-58` | backend-engineer, ml-engineer | <issue> | Both flagged this section | <fix> | ml-engineer | — |
+| F2 | High (unverified) | yes — broken contract | fix | PLAUSIBLE | code execution not approved | `cohort.sql` | analytics-engineer | <issue> | — | <fix> | analytics-engineer | cg-1 |
+| F3 | Medium | no | fix | PLAUSIBLE | repro could not run (timeout) | `cohort.sql` | researcher | <statistical issue> | — | <fix recommendation> | analytics-engineer (Researcher does not apply fixes) | cg-1 |
+
+### Follow-ups
+
+<fix-type rows with Blocking `no`, as the Follow-ups table of
+{{protocol finding_triage}} (# | Source | Suggestion | Why deferred | Proposed
+ticket title | Size), or "None". Not scheduled unless promoted at Phase 4.>
 
 ### Refuted findings
 
@@ -660,8 +683,8 @@ No gate after Phase 3 — move directly into Phase 4.
 
 ## Phase 4 — Sequencing Plan
 
-Build a fix-dependency DAG over the fix-type findings (not caveats, not
-contradictions awaiting a decision) and group them into execution groups.
+Build a fix-dependency DAG over the Blocking fix-type findings (not caveats, not
+Follow-ups the user has not moved into the plan, not contradictions awaiting a decision) and group them into execution groups.
 
 ### Merge first
 
@@ -755,8 +778,11 @@ group counts and a pointer to `sequencing-plan.md`.
 
 Gate readback (pass this as the `summary`): read the coalesced findings and the
 sequencing plan back to the user. Then:
-- list `unowned` findings and ask the user to assign a specialist or skip them;
+- list `unowned` findings in the plan (Blocking or promoted) and ask the user to assign a specialist or skip them;
+- list any `snapshot` rows and ask whether to rerun the review on the current tree;
 - list contradictions and ask which recommendation to keep;
+- list the Follow-ups (ID, severity, one line each) and ask which, if any, to
+  promote into the plan (default none);
 - list open questions only the user can answer;
 - ask: "Apply fixes in this order? (y to execute, n to stop, or list specific
   fix IDs to apply only those)";
@@ -767,8 +793,8 @@ sequencing plan back to the user. Then:
 
 {{gate kind=phase phase=4 id=syn-panel-review-phase-4 requires_human=true}}
 
-If the user's answer assigns owners, resolves contradictions or changes the
-approved set, update the findings table and `sequencing-plan.md` (recompute the
+If the user's answer assigns owners, resolves contradictions, promotes Follow-ups or
+changes the approved set, update (ask the user for an owner for any promoted Follow-up that is `unowned`) the findings table and `sequencing-plan.md` (recompute the
 groups) before Phase 5, and tell the user what changed.
 
 ---
@@ -920,6 +946,7 @@ Append a `## Phase 6 — Summary` section to `panel-report.md`:
 - **Reviewers convened:** <comma-separated list>
 - **Reviewer verdicts:** <reviewer: verdict, ...>
 - **Total findings:** N (fixes N, caveats N)
+- **Triage:** N fix-type findings: B in the plan (Blocking or promoted), U follow-ups not promoted (listed in the Follow-ups section, not fixed)
 - **Findings by severity:** High <n>, Medium <n>, Low <n>
 - **Fixes applied:** N of M approved
 - **Fixes by specialist:**
@@ -990,8 +1017,10 @@ follow-up panel on the unresolved items.
 - **Contradictions go to the user.** Never pick between two reviewers'
   conflicting recommendations yourself.
 - **Honor user-listed fix IDs.** If the user approves only a subset (e.g., "F1,
-  F4, F7"), execute only those. Treat the rest as Skipped in the fix log, and
-  warn if an approved fix depends on a skipped one.
+  F4, F7"), execute only those. Treat the rest of the plan as Skipped in the fix
+  log, and warn if an approved fix depends on a skipped one. A Follow-up ID in the
+  list promotes it into the plan. Follow-ups that were never promoted are not
+  Skipped: they stay in the Follow-ups section and count as follow-ups.
 - **Be conservative about contract dependencies.** When in doubt about whether
   fix A's change affects fix B's file, serialize. Race conditions are worse than
   unnecessary sequencing.

@@ -103,7 +103,7 @@ orchestration and infrastructure separately.
 Return your full review with query validation results.
 ```
 
-Address any concerns raised by either review before finalizing the infrastructure design.
+Before finalizing the infrastructure design, triage their findings per {{protocol finding_triage}}: address the Must fix now ones and record the Follow-ups under `## Follow-ups`.
 
 **For iteration projects**, focus on what's changing and ensure backward compatibility.
 

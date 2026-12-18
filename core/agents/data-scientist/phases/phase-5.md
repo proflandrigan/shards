@@ -36,7 +36,7 @@ Please review:
 2. Are there better alternatives I should use?
 3. Any design or layout recommendations given the intended audience?
 4. Any visualizations I should add that would strengthen the findings?
-Return your review as: APPROVED (proceed as planned) | NEEDS REVISION (flag issues).
+Return your review as: APPROVED (proceed as planned) | NEEDS REVISION (flag issues), labelling each issue Blocking or Follow-up.
 ```
 
 Apply {{protocol reviewer_verdict}}.

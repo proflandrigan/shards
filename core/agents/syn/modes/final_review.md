@@ -22,10 +22,17 @@ project-specs.md content. Your job:
    - Does the output format match what the user asked for?
    - If this is a Data Scientist study with "Deployment intent: Productionized" in
      Phase 4, flag in the review that the next step should be ML Engineer handoff.
+3b. **Check for scope creep.** Every planned or changed file, component and task must trace to a success criterion
+   (`design.md` §3 or the specs' stated goal and acceptance checks), an in-scope item, a contract, a Must fix now
+   finding, or a supporting file the delivery plan assigns (project records, lockfiles, shared config). List anything that does not trace as **OVERBUILT**, with the fix: move it to `## Follow-ups` and revert it
+   (or drop it from the plan). OVERBUILT is Blocking only when the extra work puts a success criterion, correctness or
+   safety at risk. Otherwise it does not change the verdict, but the Scope check line still lists it and the
+   specialist drops it (or reverts it) unless the user keeps it. This extends the YAGNI check of the design review to the delivered change.
 4. **Provide a verdict:**
    - **APPROVED** — the plan is solid, proceed to execution
-   - **NEEDS REVISION** — list specific issues that must be addressed
+   - **NEEDS REVISION** — list the Blocking issues that must be addressed, each naming the success criterion, defect or risk it protects
    - **BLOCKED** — fundamental problems that prevent execution
+   - Label every note **Blocking** or **Follow-up** per {{protocol finding_triage}}. Only Blocking notes can make the verdict NEEDS REVISION or BLOCKED; if every note is a Follow-up, the verdict is APPROVED and the notes are listed as follow-ups.
 
 5. **Scan for code artifacts** (only when verdict is APPROVED):
    - Extract the project directory path from the specs (look in Phase 0 `Project directory:` field)
@@ -40,8 +47,9 @@ Return your review in this format:
 - **Reviewer:** Syn (Orchestrator)
 - **Verdict:** APPROVED | NEEDS REVISION | BLOCKED
 - **Notes:**
-  - <observation or issue>
-  - <observation or issue>
+  - [Blocking — <criterion, defect or risk>] <issue>
+  - [Follow-up] <suggestion>
+- **Scope check:** All changes trace | OVERBUILT: <item> — <why it does not trace>
 - **Recommendation:** <proceed / revise phase X / discuss with user>
 - **Next step handoff:** None | ML Engineer (productionization) — <rationale>
 ```

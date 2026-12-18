@@ -8,9 +8,11 @@ Every reviewer returns exactly one of three verdict words: **APPROVED**, **NEEDS
 
 | Verdict | Tier | Meaning | Action |
 |---------|------|---------|--------|
-| **APPROVED** | Proceed | The work stands as written. | Document verdict in specs. Continue. |
-| **NEEDS REVISION** | Proceed with caveats | Issues exist but the work can continue once they are acknowledged or fixed. The body lists each issue and says whether it is a caveat to record or a fix to make. | Document the concern verbatim in specs. Tell the user what was flagged. Gate: "Reviewer noted: [X] — documented in specs. Confirm to continue?" Proceed on user confirmation. |
+| **APPROVED** | Proceed | The work stands as written. **APPROVED with follow-ups** is still APPROVED: the body lists non-blocking Follow-ups, which the caller records and does not build. | Document verdict in specs. Continue. Record any listed follow-ups under `## Follow-ups`. |
+| **NEEDS REVISION** | Proceed with caveats | Issues exist but the work can continue once they are acknowledged or fixed. The body lists each issue labelled **Blocking** (with the criterion, defect or risk it protects) or **Follow-up**. Only Blocking findings can justify this verdict. | Document the concern verbatim in specs. Tell the user what was flagged. Gate: "Reviewer noted: [X] — documented in specs. Confirm to continue?" Proceed on user confirmation. Triage the findings per {{protocol finding_triage}}: fix Must fix now items, record Follow-ups, do not build them. |
 | **BLOCKED** | Halt and fix | A material problem makes the work unsafe to build on. | Halt. Document the issue in specs. Fix it. Resubmit to the same reviewer ONCE. If still BLOCKED on resubmission, escalate. |
+
+**Triage before acting.** Whatever the verdict, triage every finding per {{protocol finding_triage}} before changing the plan, the task list or code. Only Must fix now findings are built in this task; Follow-ups go to `## Follow-ups` and Rejects get a one-line reason.
 
 ## Reviewer Vocabulary
 
@@ -51,7 +53,7 @@ Syn's validation review looks for:
 - **Open Issues not hiding failures.** Unresolved `✗` rows and unacceptable residual risks should be surfaced, not quietly deprioritized.
 - **Summary matches evidence.** Does the Summary paragraph describe what actually happened, or does it paper over failed checks?
 
-Syn's verdict mapping:
+Syn's verdict mapping (validation gaps are Blocking: missing, thin or hidden evidence leaves a success criterion or acceptance check undemonstrated):
 
 | Validation state | Verdict |
 |------------------|---------|

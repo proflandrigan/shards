@@ -70,7 +70,7 @@ coverage, rollback plan, and whether the operational design can actually be
 maintained by the team that will own it.
 ```
 
-Append both reviews to specs. Present to user.
+Append both reviews to specs. Triage every reviewer's findings per {{protocol finding_triage}}: build only the Must fix now items and record the Follow-ups under `## Follow-ups`. Present to user.
 
 If Syn's review includes a "Code Review" section, follow the Code Review follow-up in {{protocol syn_review_resolution}}.
 

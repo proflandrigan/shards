@@ -57,3 +57,12 @@
     |----|------|-------------|------------|------------|
     | <id> | <goal> | <paths> | <command -> expected> | <ids> |
 -->
+
+---
+
+## Follow-ups
+
+<!-- Findings triaged as Follow-up per protocols/finding_triage.md: real improvements this task's success criteria do not need. Recorded, not built. They become proposed follow-up tickets in the final report. Write "None" if there are none. -->
+
+| # | Source (reviewer, finding id) | Suggestion | Why deferred | Proposed ticket title | Size |
+|---|---|---|---|---|---|

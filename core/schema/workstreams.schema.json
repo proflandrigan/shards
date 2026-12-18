@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://shards.dev/schema/workstreams.schema.json",
+  "title": "Shards PM workstreams.json",
+  "description": "Syn PM mode project state (core/agents/syn/modes/pm.md, workstreams.json Schema). Permissive except for the optional delivery block.",
+  "type": "object",
+  "required": ["project", "type", "status", "workstreams"],
+  "properties": {
+    "project": { "type": "string", "minLength": 1 },
+    "created": { "type": "string" },
+    "type": { "const": "pm" },
+    "design": { "type": "string" },
+    "status": { "enum": ["design", "planning", "executing", "integration_review", "complete"] },
+    "execution_groups": { "type": "array" },
+    "workstreams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "specialist"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "specialist": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strategy"],
+      "properties": {
+        "strategy": { "enum": ["single", "stacked"] },
+        "prs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "base", "workstreams", "acceptance"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+              "base": { "type": "string", "minLength": 1 },
+              "workstreams": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+              "acceptance": { "type": "string", "minLength": 1 },
+              "depends_on": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      },
+      "if": { "properties": { "strategy": { "const": "stacked" } } },
+      "then": { "required": ["strategy", "prs"], "properties": { "prs": { "minItems": 2 } } },
+      "else": { "properties": { "prs": { "maxItems": 1 } } }
+    }
+  }
+}

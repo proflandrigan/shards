@@ -87,16 +87,17 @@ Append all reviews to project-specs.md under a combined `Code Review` heading.
 
 **After appending the reviews, branch on the worst verdict across all reviewers:**
 
-- **APPROVED** → proceed directly to Syn review.
+- **APPROVED** → record any listed Follow-ups under `## Follow-ups`, then proceed directly to Syn review.
 - **NEEDS REVISION** → tell the user: "Reviewer(s) flagged structural
-  issues. Fixing before Syn review." Address every listed issue in the
-  project files. Update project-specs.md. Re-gate: "Reviewer issues resolved:
+  issues. Fixing before Syn review." Triage the findings per {{protocol finding_triage}}:
+  address every Must fix now issue in the project files and record the
+  Follow-ups under `## Follow-ups` without building them. Update project-specs.md. Re-gate: "Reviewer issues resolved:
   [summary]. Confirm to proceed to Syn?" Then proceed to Syn.
 - **BLOCKED** → tell the user: "Reviewer has blocked this. Fixing critical
   issues before continuing." Address every critical issue. Update
   project-specs.md. Resubmit once and escalate a second BLOCKED per
   {{protocol reviewer_verdict}}. If the second verdict is APPROVED or
-  NEEDS REVISION, or the user overrides, proceed to Syn.
+  NEEDS REVISION, or the user overrides, proceed to Syn. Triage the findings of both reviews per {{protocol finding_triage}} and record the Follow-ups under `## Follow-ups`.
 
 **Statistician claim review (findings and report):**
 

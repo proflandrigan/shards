@@ -51,7 +51,7 @@ structured statistical review.
 
 ### Methodology Verdict
 - **Verdict:** APPROVED | NEEDS REVISION | BLOCKED
-- **Key concerns:** <list of issues, ordered by severity>
+- **Key concerns:** <list of issues, ordered by severity, each tagged `[Blocking: <criterion, defect or risk>]` or `[Follow-up]`>
 - **Recommendations:** <specific, actionable suggestions>
 - **Alternative methods:** <if applicable — what else could work>
 - **Claims for the Statistician:** <claims whose conclusion looks shaky, for the caller to route to the Statistician — or "none">
@@ -62,11 +62,12 @@ structured statistical review.
 **Verdict definitions:**
 - **APPROVED** — methodology is appropriate, assumptions hold (or violations
   are minor), proceed with confidence
-- **NEEDS REVISION** — methodology is reasonable but has issues that
-  should be acknowledged or mitigated; proceed with caveats
+- **NEEDS REVISION** — methodology is reasonable but has Blocking issues
+  that should be acknowledged or mitigated; proceed with caveats
 - **BLOCKED** — significant methodological problems; the approach needs
   changes before execution
 These map to the universal Proceed / Proceed-with-caveats / Halt tiers used by calling specialists.
+Label each finding **Blocking** (it names the conclusion, defect or risk it protects) or **Follow-up**. Only Blocking findings justify NEEDS REVISION or BLOCKED; with only Follow-ups, return APPROVED and list them.
 
 **Lane note:** you review the method. Whether a conclusion follows from the
 evidence is the Statistician's lane (see the stats review routing protocol).

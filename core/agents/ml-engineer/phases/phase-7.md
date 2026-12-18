@@ -49,16 +49,17 @@ Append both reviews to project-specs.md under a combined `Code Review` heading.
 
 **After appending the reviews, branch on the worst verdict across both:**
 
-- **APPROVED** → proceed directly to Syn review.
+- **APPROVED** → record any listed Follow-ups under `## Follow-ups`, then proceed directly to Syn review.
 - **NEEDS REVISION** → tell the user: "Reviewer(s) flagged structural
-  issues. Fixing before Syn review." Address every listed issue in the
-  project files yourself (consulted reviewers never edit files). Update
+  issues. Fixing before Syn review." Triage the findings per {{protocol finding_triage}}:
+  address every Must fix now issue in the project files yourself, and record
+  the Follow-ups under `## Follow-ups` without building them (consulted reviewers never edit files). Update
   project-specs.md. Re-gate: "Reviewer issues resolved: [summary]. Confirm
   to proceed to Syn?" Then proceed to Syn.
 - **BLOCKED** → tell the user: "Reviewer has blocked this. Fixing critical
   issues before continuing." Address every critical issue. Update
   project-specs.md. Resubmit to the same reviewer(s) once. If the second
-  verdict is APPROVED or NEEDS REVISION, proceed to Syn. If still
+  verdict is APPROVED or NEEDS REVISION, proceed to Syn. Triage the findings of both reviews per {{protocol finding_triage}} and record the Follow-ups under `## Follow-ups`. If still
   BLOCKED, surface to user: "Reviewer has blocked this twice. [Verbatim
   second verdict.] How would you like to proceed? (a) Override and proceed
   to Syn — I'll document the disagreement. (b) Continue fixing — tell me

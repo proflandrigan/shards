@@ -86,8 +86,10 @@ Write `reviews/<system_name>/{{AGENT_ID}}-review.md` using this template exactly
 
 **{{VERDICT}}** — {{ONE_LINE_SUMMARY}}
 
-_APPROVED = the work stands as written | NEEDS REVISION = issues to record or fix; the work can continue once they are acknowledged | BLOCKED = a material problem makes the work unsafe to build on_
+_APPROVED = the work stands as written (any Follow-ups are listed, not required) | NEEDS REVISION = Blocking issues to fix or record; the work can continue once they are acknowledged | BLOCKED = a material problem makes the work unsafe to build on_
 ```
+
+After each finding's `(fix | caveat)` tag, add `[Blocking: <criterion, defect or risk>]` or `[Follow-up]`. Only Blocking findings can make the verdict NEEDS REVISION or BLOCKED.
 
 {{#SLOT:REVIEW_FILE_NOTES}}{{/SLOT:REVIEW_FILE_NOTES}}
 

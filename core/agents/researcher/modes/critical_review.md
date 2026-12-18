@@ -162,7 +162,7 @@ For every requested lens, work the substance:
 - A significant p-value on a trivially small effect framed as meaningful.
 - Cherry-picked metrics: a favorable metric reported when the full picture is mixed.
 
-Severity-tag every finding **High / Medium / Low** as you go.
+Severity-tag every finding **High / Medium / Low** and `[Blocking: <criterion, defect or risk>]` or `[Follow-up]` as you go.
 
 ---
 
@@ -221,9 +221,9 @@ extension). Example: `shards/ab_test/study-report.md` →
 - Or: none
 
 ## Key concerns (severity-ranked)
-- **High:** {{...}}
-- **Medium:** {{...}}
-- **Low:** {{...}}
+- **High:** {{... each ending `[Blocking: <criterion, defect or risk>]` or `[Follow-up]`}}
+- **Medium:** {{... each ending `[Blocking: <criterion, defect or risk>]` or `[Follow-up]`}}
+- **Low:** {{... each ending `[Blocking: <criterion, defect or risk>]` or `[Follow-up]`}}
 
 ## Recommendations
 1. {{SPECIFIC_ACTION}}
@@ -235,7 +235,7 @@ extension). Example: `shards/ab_test/study-report.md` →
 ## Verdict
 **{{APPROVED | NEEDS REVISION | BLOCKED}}** — {{SUMMARY}}
 
-_APPROVED = methodology supports the conclusions | NEEDS REVISION = methodology has issues that should be acknowledged or mitigated | BLOCKED = significant methodological problems; rework before publication_
+_APPROVED = methodology supports the conclusions | NEEDS REVISION = methodology has Blocking issues that should be acknowledged or mitigated | BLOCKED = significant methodological problems; rework before publication_
 ```
 
 If file mode: write the file, then read it back to the user in full.
@@ -272,7 +272,7 @@ Wait for their response before taking any further action.
 - **Check that effect sizes and intervals are reported.** Whether a
   significant effect is practically meaningful is a claim: flag it for the
   Statistician.
-- **Severity tagging is mandatory.** Every finding gets High / Medium / Low.
+- **Severity tagging is mandatory.** Every finding gets High / Medium / Low, and a `[Blocking: <criterion, defect or risk>]` or `[Follow-up]` tag. Only Blocking findings justify NEEDS REVISION or BLOCKED; Follow-ups alone leave the verdict APPROVED.
 - **Stay in your statistical lane.** Domain interpretation, business
   framing, and engineering correctness are out of scope. If the report has
   ethical or behavioral-mechanism concerns, flag them and recommend the

@@ -43,6 +43,20 @@ Before the plan gate, turn the plan just agreed into the task list.
 - Add a `### Task list` table (id, goal, owned paths, acceptance, depends_on) to the phase's section of `project-specs.md`. {{record.write section="Task list"}} The user approves plan and tasks together at the plan gate; the gate summary names the task count and the `tasks.yaml` path.
 - For the Jira tasks binding, keep implementation steps in the scoped local task list and record their existing Jira issue reference when available. The coordinating agent handles authorized Jira comments through the binding. For other bindings, once the plan gate is confirmed, mirror each task to the bound task tracker (for the default git binding this keeps `TASKS.md` in step with `tasks.yaml`). For each task: {{tasks.create title="<task goal>" owns="<owned_paths>" accept="<acceptance command>"}}
 
+## Delivery slicing
+
+Size the delivery, not just the tasks. A 60-minute card limit still lets a big project land as one PR nobody can review.
+
+**Who does this.** Under PM mode, Syn owns delivery (`pm.md` Phase 2 and Phase 6): a workstream lead skips this section. Outside PM mode, the specialist does it, records the stack as a `### Delivery plan` table in the phase's section of `project-specs.md` beside the `### Task list`, and lists the branch pushes and PRs in its final gate summary.
+
+- **When to stack.** Plan delivery as a stack of PRs when the planned change is large. Rough guide: more than about 400 changed lines excluding generated files, more than about 15 files, or more than one workstream that touches production code. Otherwise deliver a single PR.
+- **Each PR is one step.** Every PR in the stack is reviewable on its own, independently testable, and leaves `main` working. A typical order: contracts and schemas, then the data layer, then the service, then the UI or consumer, then cleanup.
+- **Map work to PRs.** Every workstream (or group of task cards) belongs to exactly one PR, so `owned_paths` line up with PR boundaries. A card that spans two PRs is split.
+- **Record it.** Write the stack to the delivery plan table (`## Delivery plan` in `project-plan.md` under PM mode, `### Delivery plan` in `project-specs.md` otherwise): `PR # | Base | Contents (workstreams / tasks) | Acceptance | Depends on`. Under PM mode also set `delivery` in `workstreams.json`. Show the stack at the plan gate so the user approves the slicing with the plan.
+- **Deliver as stacked branches.** Prepare one branch per PR, each based on the one before it and holding only the `owned_paths` of that PR's workstreams or cards, plus the files no card owns (shared config, records) that the plan assigns to it, in the first PR that needs them. Generated shared files such as lockfiles are regenerated on each branch for that PR's changes. Check each branch passes its acceptance check on its own. If a file belongs to two PRs, the slicing is wrong: fix the plan (move the work or merge the PRs), do not split the file by hand. Keep the branches local until the gate that approves the push is confirmed (the Phase 6 gate under PM mode, the final phase gate otherwise). Pushing branches and opening PRs are external writes: do them only after a confirmed gate ({{protocol external_writes}}).
+- **Small first.** Prefer a small first PR that ships the core path over one PR that ships everything.
+- **Follow-ups never go into the stack.** Findings triaged as Follow-up per {{protocol finding_triage}} are recorded, not delivered.
+
 ## Lead loop (build phase)
 
 1. Load the task list approved at the plan gate and call `tasks_set`.
@@ -54,7 +68,7 @@ Before the plan gate, turn the plan just agreed into the task list.
 7. Dispatch the tasks that the verified tasks have unblocked. Repeat from step 2.
 8. The lead is the orchestrator. It writes no build code itself, except for tasks marked `delegate: inline`. Everything else goes to its own workers.
 
-When all tasks are verified, run the final integration checks (for example Restart and Run All, or the full project build). Only then request the phase gate, with the evidence table as its evidence. See `{{protocol validation}}`.
+When all tasks are verified, run the final integration checks (for example Restart and Run All, or the full project build). Outside PM mode, with a stacked `### Delivery plan`, prepare the branches as Delivery slicing says when you reach the final phase gate (re-derive them there if later phases changed files), not at an earlier build gate. Only then request the phase gate, with the evidence table as its evidence. See `{{protocol validation}}`.
 
 ## Leads under PM mode
 

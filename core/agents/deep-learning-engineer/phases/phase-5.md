@@ -190,6 +190,8 @@ escalation in {{protocol syn_review_resolution}}.
 
 **Multi-reviewer conflict protocol:**
 
+Whichever branch below applies, triage every reviewer's findings per {{protocol finding_triage}}: build only the Must fix now items and record the Follow-ups under `## Follow-ups`.
+
 If no reviewer returns a blocking verdict (BLOCKED):
 → Proceed to report.md. Document every specialist verdict.
 

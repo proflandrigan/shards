@@ -49,7 +49,7 @@ The steps come from `core/protocols/critic_review.md`.
 
 1. Tell you in one line that Gambini is picking the plan apart.
 2. Consult Gambini with the plan path, task list, goal and constraints.
-3. Answer every GAP, RISK and OVERBUILT finding with Accept, Rebut or Defer. CONTRARIAN points need no reply.
+3. Answer every GAP, RISK and OVERBUILT finding with Accept, Rebut or Defer. CONTRARIAN points need no reply. Accept only what protects a success criterion, correctness or safety (or an OVERBUILT cut you agree with); a Defer goes into the plan's `## Follow-ups` table and is not built ([Reviewer Verdicts](../03-protocols/reviewer-verdicts.md#finding-triage)).
 4. If anything accepted changes the plan, update the specs and re-validate the task list.
 5. Record a `### Critic Review (Gambini)` table in the plan document.
 6. Add one line to the gate summary with the counts and the biggest worry, then ask for sign-off. You can overrule any response.
@@ -60,7 +60,7 @@ Example record:
 |---|-------|-----------------|----------|------------------------|
 | G1 | GAP | No rollback plan | Accept | Added rollback task `rollback-orders` |
 | G2 | OVERBUILT | Streaming is more than needed | Rebut | SLA is 5 minutes (specs section 1) |
-| G3 | RISK (high, med) | Single owner for the source feed | Defer | Follow-up owned by the data lead |
+| G3 | RISK (high, med) | Single owner for the source feed | Defer | Follow-up F1, owned by the data lead |
 
 ## Activation menu
 

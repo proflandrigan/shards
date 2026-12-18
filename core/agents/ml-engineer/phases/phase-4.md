@@ -94,7 +94,7 @@ Decide which reviewers apply, tell the user in one line who you are consulting a
   Lens: (1) do the features match how the business understands the problem; (2) valid but hard to explain to [end users]; (3) obvious business-meaningful features missing; (4) features that could undermine trust if surfaced via SHAP or feature importance.
 - **Statistician (if stats review routing in Step 2 said both).** Run its consult on the decision rule here, with entry `advise`, as the protocol directs.
 
-When all are back, revise the draft for any NEEDS REVISION or BLOCKED finding (resubmit to that reviewer only), then document.
+When all are back, triage the findings per {{protocol finding_triage}} and revise the draft for the Must fix now findings of any NEEDS REVISION or BLOCKED review, recording the Follow-ups under `## Follow-ups` (resubmit to that reviewer only), then document.
 
 ### Document Phase 4
 

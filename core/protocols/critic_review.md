@@ -36,10 +36,12 @@ Before the user signs off on a plan, Gambini attacks it: the why, the how, the g
 3. For every GAP, RISK and OVERBUILT finding (G-ids), respond with exactly one of:
    - **Accept** — change the plan or task list now, and say what changed.
    - **Rebut** — explain in one or two sentences why the plan is right as written, with evidence.
-   - **Defer** — keep the plan as is, record it as a known risk or follow-up, with an owner.
+   - **Defer** — keep the plan as is and record it as a Follow-up (a known risk too) in the `## Follow-ups` table, naming the owner in its Why deferred cell, per {{protocol finding_triage}}. Do not build it.
+
+   Accept only what passes the Must fix now test in {{protocol finding_triage}}: the finding names a success criterion, correctness defect or safety risk. A GAP or RISK that names none of these is a Defer. An OVERBUILT finding you agree with is an Accept that removes scope.
 
    CONTRARIAN points (C-ids) need no response; respond only if one changed your mind. Do not argue with Gambini or consult it again: one round only.
-4. If you accepted any finding that changes the plan or the task list, update `project-specs.md` (or `project-plan.md`) and re-validate the task list (the tasks_set tool, or `workstreams.json` in PM mode) before the gate.
+4. If you accepted any finding that changes the plan or the task list, update `project-specs.md` (or `project-plan.md`) and re-validate the task list (the tasks_set tool, or `workstreams.json` and its Delivery plan in PM mode) before the gate.
 5. Record the exchange in the plan document under the current phase (template below).
 6. Add one line to the gate `summary`: "Gambini raised N points: A accepted, R rebutted, D deferred. Biggest worry: <G-id, one sentence>." Then ask for sign-off as usual. The user can overrule any response. If you propose a DIVERGE fork after the critique, put this line in the DIVERGE Proposal Gate summary too, so the user sees the critique before choosing to fork.
 
@@ -53,7 +55,7 @@ Before the user signs off on a plan, Gambini attacks it: the why, the how, the g
 |---|-------|-----------------|----------|------------------------|
 | G1 | GAP | ... | Accept | Added rollback task `rollback-orders` |
 | G2 | OVERBUILT | ... | Rebut | Streaming is required: SLA is 5 minutes (specs §1) |
-| G3 | RISK (high, med) | ... | Defer | Follow-up owned by <name/role> |
+| G3 | RISK (high, med) | ... | Defer | Follow-up F1, owned by <name/role> |
 
 - **Contrarian points:** <C-ids, or "none"> (no response required)
 ```

@@ -8,11 +8,15 @@ Every reviewer (Syn, Researcher, Data Modeller, Backend Engineer, MLOps Engineer
 
 | Verdict | Tier | Caller action |
 |---|---|---|
-| **APPROVED** | Proceed | Record the verdict in the specs and continue. |
-| **NEEDS REVISION** | Proceed with caveats | Record the concern verbatim, tell you what was flagged, and continue once you confirm or the fix is made. |
+| **APPROVED** | Proceed | Record the verdict in the specs and continue. **APPROVED with follow-ups** is still APPROVED: the follow-ups are recorded, not built. |
+| **NEEDS REVISION** | Proceed with caveats | Record the concern verbatim, tell you what was flagged, and continue once you confirm or the fix is made. Only a Blocking finding can justify this verdict. |
 | **BLOCKED** | Halt and fix | Halt, document, fix, and resubmit to the same reviewer once. |
 
 If a reviewer returns an unknown word, the specialist records it verbatim, treats it as the closest tier (asking you if ambiguous) and notes the deviation.
+
+## Finding triage
+
+Reviewers label each finding **Blocking** (it names the success criterion, correctness defect or safety risk it protects) or **Follow-up** (a real improvement the task does not need). Before changing anything, the caller puts every finding in one bucket, per `core/protocols/finding_triage.md`: **Must fix now** (fixed in this task), **Follow-up** (written to the `## Follow-ups` table and proposed as a follow-up ticket at the end, not built) or **Reject** (a one-line reason). A finding that names no criterion, defect or risk is a Follow-up. Gate summaries state the counts: "N findings: F fixed now, U follow-ups, R rejected." You can move any finding between buckets at the next gate.
 
 ## Escalation
 
@@ -22,13 +26,13 @@ If a reviewer returns an unknown word, the specialist records it verbatim, treat
 
 ## Syn's final review
 
-Specialists consult Syn (`final_review`) before closing a build. Syn must read the `## Validation` section for the semantic check that the runtime cannot do: evidence not assertion, coverage matching the declared Track and Mode, honest downstream impact, open issues not hiding failures, and a summary that matches the evidence. A structurally complete but semantically empty section returns NEEDS REVISION. Syn's final review is stricter than the table above: NEEDS REVISION from Syn means fix and resubmit, not proceed with caveats. After the verdict, the specialist follows the shared resolution steps in `core/protocols/syn_review_resolution.md`: address the flagged issues, re-gate with you, resubmit once, and on a second NEEDS REVISION or BLOCKED offer you the override, revise or stop choice. If Syn's review lists code artifacts, the specialist offers you a code-review pass.
+Specialists consult Syn (`final_review`) before closing a build. Syn must read the `## Validation` section for the semantic check that the runtime cannot do: evidence not assertion, coverage matching the declared Track and Mode, honest downstream impact, open issues not hiding failures, and a summary that matches the evidence. A structurally complete but semantically empty section returns NEEDS REVISION. Syn's final review is stricter than the table above: NEEDS REVISION from Syn means fix and resubmit, not proceed with caveats. After the verdict, the specialist follows the shared resolution steps in `core/protocols/syn_review_resolution.md`: triage the notes, fix the blocking ones (the rest go to `## Follow-ups`), re-gate with you, resubmit once, and on a second NEEDS REVISION or BLOCKED offer you the override, revise or stop choice. If Syn's review lists code artifacts, the specialist offers you a code-review pass.
 
 `final_review` is refused while any gate is pending or suspended (see [Gate Pattern](gate-pattern.md)).
 
 ## Panel review findings
 
-Panel review findings are not verdicts. Each finding has a status: CONFIRMED (a repro test showed the problem), PLAUSIBLE (not verified) or REFUTED (the test showed no problem). The review lead's own answer still carries one of the three verdicts above. See [Activation modes](activation-modes.md#review-leads).
+Panel review findings are not verdicts. Each finding has a status: CONFIRMED (a repro test showed the problem), PLAUSIBLE (not verified) or REFUTED (the test showed no problem), and a Blocking label: only Blocking findings go into the fix plan, and Follow-ups are listed at the sequencing gate for you to promote if you want them. The review lead's own answer still carries one of the three verdicts above. See [Activation modes](activation-modes.md#review-leads).
 
 ## See also
 
