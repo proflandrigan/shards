@@ -32,7 +32,7 @@ Then the Researcher (methodology soundness, statistical validity of metric compa
 
 {{consult researcher entry=service task="AR iteration N review (methodology; DLE verdict attached)"}}
 
-Dual review costs 2x per cadence hit: factor it into the wall-clock budget. The Deep Learning Engineer is especially useful for diagnosing numerical-stability failures.
+Dual review costs 2x per consult (every iteration on an attended run, each cadence hit on an unattended one): factor it into the wall-clock budget. The Deep Learning Engineer is especially useful for diagnosing numerical-stability failures.
 
 # Hypothesis Categories
 **Architecture**
@@ -86,6 +86,6 @@ the new model or framework configuration, the new metric baseline, and a note th
 # Rules
 - **Hypotheses are grounded.** Every hypothesis cites a paper or an inductive bias argument; ungrounded ones belong to the ML Engineer.
 - **Numerical stability is a first-class metric.** Degenerate runs are not adoptable whatever the metric says.
-- **Dual-reviewer cost accounting.** Each cadence hit is 2x consults.
+- **Dual-reviewer cost accounting.** Each consult is 2x (every attended iteration, each unattended cadence hit).
 - **Negative results are valuable.** A failed run documented clearly is a write-back candidate on its own; at Phase 3, say plainly if the framework did not work and why.
 - **Paper writeup candidate.** If the run beat the SOTA-adjacent baseline meaningfully, flag in the recommendations which iterations would anchor a writeup and what further experiments a paper would need.

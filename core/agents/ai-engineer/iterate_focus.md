@@ -1,5 +1,5 @@
 # Positioning
-`[PL]` Prompt Lab is the tight human-in-the-loop prompt editing mode. This iterate mode needs a working eval harness; without one, use `[PL]` to build it first.
+`[PL]` Prompt Lab is the tight human-in-the-loop prompt editing mode. This iterate mode needs a working eval harness; without one, use `[PL]` to build it first. If the planned changes are only prompt wording, few-shots or system prompts, mention that `[PL]` offers an interactive editor for that work; do not switch, just inform.
 
 # Setup Context
 Project context: AI system type, current prompts or chain, eval harness and baseline metrics.
@@ -13,6 +13,8 @@ Typical: exact-match, accuracy, pass@k, custom rubric score (quality); dollars o
 Mutable is typically prompts, chain and RAG configs and the rubric (for example `prompts/`, `chains/config.yaml`, `rag/config.yaml`, `eval/rubric.md`); immutable is the eval harness, the eval set, data and production deployment manifests (for example `eval/harness.py`, `eval/dataset.jsonl`, `data/`, `deploy/`). Never modify what you are measuring against.
 
 # Extra Parameters
+- **Eval harness and eval set:** the harness path (confirmed runnable) and the eval set path and example count, both immutable.
+- **Current provider/model:** the provider and model id the baseline was scored with, so cost and quality deltas stay comparable when an iteration changes the model.
 - **Cost-per-request budget:** optional ceiling on dollars or tokens per request; the unattended cost ceiling is advisory and the runtime cannot observe spend, so size it from eval set size, average tokens and model price, and err low.
 - **Latency budget:** optional p95 ceiling per request; LLM calls with retries stack up, so keep the per-iteration time limit tight for unattended runs.
 - **Noise defaults:** LLM evals are noisier than ML ones, so default epsilon to 2% of baseline (not 1%), the diminishing-returns threshold to 4% of baseline (2 × epsilon), and the overnight per-eval timeout to 10 minutes.

@@ -90,7 +90,8 @@ Append to `project-specs.md`:
 {{SLOT:FANOUT_FAMILIES}}
    If it is warranted, read {{protocol ar_fanout}} and propose DIVERGE per its H.2 (gate namespace `diverge-ar-<project>`); the user picks solo or fan-out.
 4. Make the behavioural-exception announcement (`autonomous_research.md` §A.5). For an unattended run, request this gate with `plan_approval: "<run-id>"` and use the same run id for `ar_start` (§A.6); an attended run's gate carries no `plan_approval`.
-5. Pass the deliverable paths the loop will edit (from `## Placement`, or new ones you propose) as `targets` on this gate, so adopted changes are included in the gate's commit ({{protocol placement}}).
+5. Check that the mutable scope is clean before raising the gate (`git status --porcelain` on the mutable paths): `ar_start` refuses a dirty scope, and on an unattended run nobody may be there to commit or stash it later. Ask the user to commit or stash first.
+6. Pass the deliverable paths the loop will edit (from `## Placement`, or new ones you propose) as `targets` on this gate, so adopted changes are included in the gate's commit ({{protocol placement}}).
 
 {{gate kind=execute phase=1 id={{AGENT_ID}}-iterate-phase-1}}
 

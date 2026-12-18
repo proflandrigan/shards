@@ -13,7 +13,9 @@ Typical depends on task: top-1, top-5 accuracy or F1 (classification), mAP or Io
 Mutable is typically model code (`model.py`, `layers/`, `blocks/`), training code (`train.py`, optimizer and LR schedule config), the loss function and hyperparameter configs; immutable is typically data directories and the dataloader (unless the hypothesis is explicitly about augmentation and scoped mutable), the eval harness and metric implementations, and dataset splits (train/val/test indices).
 
 # Extra Parameters
+- **Task, data modality and starting architecture:** the task (classification, detection, segmentation, generation, ...), the modality, a one-line summary of the current architecture, and the confirmed baseline forward pass with its shapes.
 - **Hardware:** GPU type, count and VRAM. The per-iteration VRAM and throughput numbers and the Phase 3 hardware feasibility read compare against it.
+- **Brief Objective:** the brief's Objective states the tensor shape flow through the current architecture, the specific component or training-protocol element the run explores, and the hardware constraints (VRAM, throughput or latency target).
 
 # Fanout Families
    - Different architecture backbone (ResNet vs ViT vs ConvNeXt for vision; Transformer vs Mamba vs hybrid for sequences)
@@ -32,7 +34,7 @@ Then the Researcher (methodology, statistical validity of metric comparisons), w
 
 {{consult researcher entry=service task="AR iteration N review (methodology; AMLS verdict attached)"}}
 
-Dual review costs 2x per cadence hit: factor it into the wall-clock budget.
+Dual review costs 2x per consult (every iteration on an attended run, each cadence hit on an unattended one): factor it into the wall-clock budget.
 
 # Hypothesis Categories
 **Architecture components**
@@ -95,6 +97,6 @@ the new architecture spec, hyperparameters, training protocol and convergence re
 - **Tensor shapes first.** Every architecture-touching iteration verifies forward-pass shapes before eval.
 - **Quantify everything.** Not "faster": "12.1ms to 8.2ms on A100".
 - **Numerical stability is a first-class metric.** NaN or Inf loss: revert, then halt (attended) or defer as a floor breach (unattended).
-- **Dual-reviewer cost accounting.** Each cadence hit is 2x consults.
+- **Dual-reviewer cost accounting.** Each consult is 2x (every attended iteration, each unattended cadence hit).
 - **Hardware budget tracked in secondary metrics.**
 - **Phase 3 summary adds accounting.** Include training wall-clock accounting (GPU time spent, throughput, per iteration) and a hardware feasibility read: which iterations fit the production hardware budget, which do not and why.

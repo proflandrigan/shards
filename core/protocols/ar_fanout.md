@@ -102,8 +102,9 @@ e.g. "tree-based methods only; no neural networks; no linear models">
 **Scope (task_* calls):** <project_dir>/experiments/branches/<branch-slug>
 **Iteration budget:** <N>   **Minutes:** <M or none>   **Reviewer cadence:** <K>
 **ar_start arguments:** project, brief_path, mutable, immutable, eval
-(command, metric_regex|json_path, direction, timeout_s, repeats), budget,
-epsilon — copied verbatim from the research brief; add run_id=<run-id>,
+(command, metric_regex|json_path, direction, timeout_s, repeats, and proxy,
+full_every, fixed_budget_s when set), holdout and holdout_paths when set,
+budget, epsilon, convergence — copied verbatim from the research brief; add run_id=<run-id>,
 branch=<branch-slug>.
 **Steering:** global <project_dir>/experiments/research_brief.md; this branch
 <project_dir>/experiments/branches/<branch-slug>/research_brief.md (optional)
@@ -130,6 +131,7 @@ iteration's implementation delegated:
 3. Register the iteration card: `tasks_set` with `scope` (the first card),
    then `tasks_set` with `append: true` for each later card. The card:
    - `id: iter-<N>`, `goal`: the hypothesis, `plan_ref`: the brief section
+   - `inputs`: read-only context (the brief, `results.json`), `size`: minutes, 1 to 60
    - `owned_paths`: the mutable scope inside the worktree
      (`<work_root>/<mutable path>`, e.g.
      `.shards/worktrees/<run-id>/<branch-slug>/src/model`)
