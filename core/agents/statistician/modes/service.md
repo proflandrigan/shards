@@ -129,7 +129,7 @@ report paths, eval outputs) and, optionally, data-modeller context.
 
 ### Verdict
 - **Verdict:** APPROVED | NEEDS REVISION | BLOCKED
-- **Blocking findings:** <S-ids labelled INVALIDATES, or "none">
+- **Blocking findings:** <S-ids labelled INVALIDATES or WEAKENS (both are Blocking; OFFENDS is a Follow-up), or "none">
 - **Plain-language summary:** <1-2 sentences for a non-technical reader>
 ```
 

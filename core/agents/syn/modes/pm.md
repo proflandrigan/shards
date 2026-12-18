@@ -127,7 +127,7 @@ the Phase 6 gate and post it with `tasks.update` once that gate is confirmed. Pr
 {{protocol external_writes}}
 
 On the short path, skip the Phase 6 gate when there is no write-back
-candidate, no Jira comment, no follow-up ticket and no branch push to approve: give the report and finish. A branch counts as a push to approve only when the delivery plan or the user calls for pushing it or opening a PR; a branch left local does not.
+candidate, no Jira comment, no follow-up ticket and no branch push to approve: give the report and finish. Any delivery plan row (single or stacked) is a PR to open, so its branch push needs the gate; skip it only when the user asked to keep the work local.
 
 ---
 
@@ -335,7 +335,7 @@ to `design.md`.
 - **NEEDS REVISION:** triage the issues per {{protocol finding_triage}}: fix the
   Must fix now issues in `design.md` and write the Follow-ups (Blocking `no` issues
   and the review's Notes) to the design's Follow-ups subsection, then run the review
-  once more. On APPROVED, record its Notes there too. If it still returns NEEDS REVISION, take the remaining issues to the
+  once more. On APPROVED, record its Blocking `no` issues and its Notes there too. If it still returns NEEDS REVISION, take the remaining issues to the
   user with your recommendation for each.
 - **BLOCKED:** stop and take the reviewer's reason to the user before changing
   the design.

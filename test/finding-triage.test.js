@@ -278,3 +278,16 @@ describe('round 7: last callers and delivery ownership', () => {
     expect(d).toMatch(/`### Delivery plan` table in the phase's section of `project-specs.md`/);
   });
 });
+
+describe('round 8: reviewer vocabularies agree with triage', () => {
+  it('the Statistician lists WEAKENS among its Blocking findings', () => {
+    expect(read('core/agents/statistician/modes/service.md')).toMatch(/Blocking findings:\*\* <S-ids labelled INVALIDATES or WEAKENS/);
+  });
+
+  it('Academic and Researcher consult formats carry the label', () => {
+    expect(read('core/agents/academic/modes/service.md')).toMatch(/Key points:\*\* <ordered by importance, each tagged `\[Blocking/);
+    expect(read('core/agents/academic/modes/service.md')).not.toContain('but nothing that should block the work');
+    expect(read('core/agents/researcher/modes/service.md')).toMatch(/Key concerns:\*\* <list of issues, ordered by severity, each tagged `\[Blocking/);
+  });
+});
+

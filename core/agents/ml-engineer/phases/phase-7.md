@@ -49,7 +49,7 @@ Append both reviews to project-specs.md under a combined `Code Review` heading.
 
 **After appending the reviews, branch on the worst verdict across both:**
 
-- **APPROVED** → proceed directly to Syn review.
+- **APPROVED** → record any listed Follow-ups under `## Follow-ups`, then proceed directly to Syn review.
 - **NEEDS REVISION** → tell the user: "Reviewer(s) flagged structural
   issues. Fixing before Syn review." Triage the findings per {{protocol finding_triage}}:
   address every Must fix now issue in the project files yourself, and record

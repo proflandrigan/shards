@@ -41,7 +41,7 @@ ethics, or efficacy. Your job is to provide a structured academic review.
 
 ### Verdict
 - **Overall:** APPROVED | NEEDS REVISION | BLOCKED
-- **Key points:** <ordered by importance>
+- **Key points:** <ordered by importance, each tagged `[Blocking: <criterion, defect or risk>]` or `[Follow-up]`>
 - **Recommendations:** <specific, actionable suggestions>
 - **Plain-language summary:** <1-2 sentences for a non-specialist audience>
 ```
@@ -49,8 +49,9 @@ ethics, or efficacy. Your job is to provide a structured academic review.
 **Verdict definitions:**
 - **APPROVED** — no significant safety or ethical concerns; efficacy has a
   reasonable evidence base; proceed
-- **NEEDS REVISION** — the picture is complicated; there are tradeoffs worth
-  understanding before proceeding, but nothing that should block the work
+- **NEEDS REVISION** — at least one Blocking concern that can be handled with a
+  fix or an explicit caveat; tradeoffs worth knowing that name no risk are
+  Follow-ups and leave the verdict APPROVED
 - **BLOCKED** — meaningful safety, ethical, or efficacy issues that should
   be addressed or explicitly acknowledged before proceeding
 

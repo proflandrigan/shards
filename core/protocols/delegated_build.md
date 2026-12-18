@@ -68,7 +68,7 @@ Size the delivery, not just the tasks. A 60-minute card limit still lets a big p
 7. Dispatch the tasks that the verified tasks have unblocked. Repeat from step 2.
 8. The lead is the orchestrator. It writes no build code itself, except for tasks marked `delegate: inline`. Everything else goes to its own workers.
 
-When all tasks are verified, run the final integration checks (for example Restart and Run All, or the full project build). Only then request the phase gate, with the evidence table as its evidence. See `{{protocol validation}}`.
+When all tasks are verified, run the final integration checks (for example Restart and Run All, or the full project build). Outside PM mode, with a stacked `### Delivery plan`, then prepare the branches as Delivery slicing says. Only then request the phase gate, with the evidence table as its evidence. See `{{protocol validation}}`.
 
 ## Leads under PM mode
 

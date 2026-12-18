@@ -51,7 +51,7 @@ structured statistical review.
 
 ### Methodology Verdict
 - **Verdict:** APPROVED | NEEDS REVISION | BLOCKED
-- **Key concerns:** <list of issues, ordered by severity>
+- **Key concerns:** <list of issues, ordered by severity, each tagged `[Blocking: <criterion, defect or risk>]` or `[Follow-up]`>
 - **Recommendations:** <specific, actionable suggestions>
 - **Alternative methods:** <if applicable — what else could work>
 - **Claims for the Statistician:** <claims whose conclusion looks shaky, for the caller to route to the Statistician — or "none">
