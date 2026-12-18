@@ -238,7 +238,7 @@ default and the only strategy with the runtime):
 cannot run, and only after the user accepts that reverts are not git-backed.
 Each branch lead uses `<project_dir>/.shards/branches/<branch-slug>/`
 as its working copy, runs the attended record-only path of `autonomous_research.md` (no runtime), reverts
-by restoring its own saved copy of the last kept files, and records
+with that path's snapshots inside its working copy, and records
 `gitStrategy: "no-vcs"` in `results.json.branchContext`. Promotion copies the
 winner's files (H.11).
 
