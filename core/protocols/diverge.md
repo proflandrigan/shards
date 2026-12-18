@@ -190,8 +190,7 @@ the chosen strategy in each branch's prompt.
 - **`branch-dir` (default):** the branch writes only inside its own directory
   `<project_dir>/.shards/branches/<branch-slug>/` (or its leased slice paths)
   and makes **no git commits, tags or branch switches**. Lineage lives in the
-  per-iteration markdown and `results.json`. The solo-AR Section B checkpoint
-  calls are skipped inside a branch. Promotion (Section G) copies the winner's
+  per-iteration markdown and `results.json`. Promotion (Section G) copies the winner's
   files into the main project directory, and the runtime commits them at the
   next confirmed gate under `git.commit` and `git.denylist`.
 

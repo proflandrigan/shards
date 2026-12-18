@@ -71,6 +71,7 @@ Append to `project-specs.md`:
 - **Metric floor:** <value or "none">   **Cost ceiling (advisory):** <value or "none">
 - **Mutable scope:** <list>   **Immutable scope:** <list>
 - **Versioning:** <git | dvc | none (record-only)>   **Experiments directory:** <path>/experiments/
+- <one line per agent-specific parameter confirmed above, if any>
 
 ### Sources
 - **Sources checked:** <knowledge source(s) searched> | N/A — no knowledge source reachable
@@ -88,7 +89,7 @@ Append to `project-specs.md`:
 3. **Unattended:** consider fan-out. Propose it only when two or three viable, fundamentally different approach families exist, none is clearly superior, and the user accepts K times the budget (`protocols/diverge.md` Section A). Typical families:
 {{SLOT:FANOUT_FAMILIES}}
    If it is warranted, read {{protocol ar_fanout}} and propose DIVERGE per its H.2 (gate namespace `diverge-ar-<project>`); the user picks solo or fan-out.
-4. Make the behavioural-exception announcement (`autonomous_research.md` §A.5) and, for an unattended run, offer the `plan` gate policy (§A.6): if the user chooses it, add `plan_approval: "<run-id>"` to this gate.
+4. Make the behavioural-exception announcement (`autonomous_research.md` §A.5). For an unattended run, request this gate with `plan_approval: "<run-id>"` and use the same run id for `ar_start` (§A.6); an attended run's gate carries no `plan_approval`.
 5. Pass the deliverable paths the loop will edit (from `## Placement`, or new ones you propose) as `targets` on this gate, so adopted changes are included in the gate's commit ({{protocol placement}}).
 
 {{gate kind=execute phase=1 id={{AGENT_ID}}-iterate-phase-1}}

@@ -8,6 +8,9 @@ Typical: AUC, log-loss, RMSE, MAE, F1, R-squared, lift@k, or effect-size magnitu
 # Scope Examples
 Mutable is typically notebooks, queries, feature engineering code and model config (for a causal study, the model specification rather than query logic); immutable is typically raw data, the eval harness and the study spec itself (`project-specs.md`), plus any variable used as an outcome or treatment in a causal study.
 
+# Extra Parameters
+- **Study type:** predictive modeling, causal study, EDA-driven exploration or other. Ask if `project-specs.md` does not say; the causal checks below apply only to a causal study.
+
 # Fanout Families
    - Tree-based (gradient boosting family)
    - Linear (regularized regression, logistic, GLM)

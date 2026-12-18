@@ -201,8 +201,9 @@ If versioning mode is `none`, set the entire `checkpoint` object to:
 
 ## Section E — Summary Enhancement
 
-In Phase 3, after writing `<output_dir>/experiments/experiment_summary.md`, append this
-section if versioning mode is not `none`:
+In Phase 3, after writing the experiment summary, append this section if versioning
+mode is not `none` and checkpoints were taken. (The iterate mode takes none, so it
+skips this section; its summary says where each iteration can be restored from.)
 
 ```markdown
 ## Versioning

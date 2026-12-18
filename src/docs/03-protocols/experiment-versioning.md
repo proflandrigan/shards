@@ -1,6 +1,6 @@
 # Experiment Versioning
 
-The attended style of the iterate mode (`[EX]`, now on ML Engineer, AI Engineer, Data Scientist, Applied ML Scientist and Deep Learning Engineer) runs a short, human-approved plan of iterations with versioned checkpoints. Unlike the unattended style (`[AR]`), you approve the plan up front, and the specialist runs each variant and records results. Versioned checkpoints apply on the record-only path (no git runtime); when the runtime runs the loop, it journals each run itself. See [Autonomous Research](autonomous-research.md).
+This protocol detects how a project is versioned (dvc, git or none) and defines versioned experiment checkpoints. The iterate mode (`[IT]`, typed `[EX]` or `[AR]`, on ML Engineer, AI Engineer, Data Scientist, Applied ML Scientist and Deep Learning Engineer) uses only the detection step and takes no checkpoints: when the runtime runs the loop it journals every iteration on its research ref, and the record-only path (no runtime) keeps per-iteration snapshots under `experiments/snapshots/`. See [Autonomous Research](autonomous-research.md).
 
 ## Detection
 
@@ -30,18 +30,18 @@ If a git or dvc command fails, the specialist warns, records the failure in the 
 
 When DIVERGE branches or AR fan-out run in parallel they share one repository, so each branch picks a git strategy at spawn time: `branch-dir` (its own folder and no git operations, the default), `worktree` (its own git worktree, only if you opt in), or `no-vcs`. See [DIVERGE](diverge.md).
 
-## Experiment versus AR
+## Attended versus unattended iterate
 
-| | Experiment mode | Autonomous Research |
+| | Attended (`[EX]`) | Unattended (`[AR]`) |
 |---|---|---|
-| Planning | Human-planned (you list variants) | Specialist adapts hypotheses |
-| Stop condition | N runs complete | Budget or convergence |
-| Decision-making | Reported to you for decision | Auto-keep or revert |
-| Steering | Per-run conversation | `research_brief.md` |
+| Planning | Human-planned (you approve the iterations at Phase 1) | Specialist adapts hypotheses |
+| Stop condition | Plan complete, or first to reach the target | Budget or convergence |
+| Decision-making | Runtime keeps or reverts; blocking decisions wait for you | Runtime keeps or reverts; human decisions deferred to Phase 3 |
+| Steering | `research_brief.md` | `research_brief.md` |
 
 ## Relation to build evidence
 
-Experiment checkpoints log results. Task evidence logs the build (see [Incremental Testing](incremental-testing.md)). In experiment and AR modes both apply.
+Experiment checkpoints log results. Task evidence logs the build (see [Incremental Testing](incremental-testing.md)). In the iterate mode the runtime's journal (or the record-only snapshots) takes the place of checkpoints.
 
 ## See also
 

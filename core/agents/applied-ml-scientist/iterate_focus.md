@@ -12,6 +12,9 @@ Typical depends on study type: linear probe accuracy or downstream transfer (rep
 # Scope Examples
 Mutable is typically model code, losses and training config (for example `model/`, `layers/`, `losses/`, `train/config.yaml`), plus optimizer, schedule or augmentation configs when they are hypothesis variables; immutable is typically data directories, dataloader code (unless scoped mutable for the hypothesis), the eval harness and metric implementation, and foundational library code (you are implementing a framework, not rewriting PyTorch). Research iterations are expensive: err low on the budget, enforce the per-iteration time limit, set a metric floor, and tune epsilon up (2-5% is often right for noisy early prototypes).
 
+# Extra Parameters
+- **Research type and literature context:** what kind of study this is (representation quality, generation, calibration, robustness, compute efficiency, standard supervised) and the papers it builds on. The brief's Objective states the inductive bias argument (what structural property of the data the approach encodes), the literature grounding, and the specific research question the budget is spent answering.
+
 # Fanout Families
    - Different inductive bias (convolution vs attention vs graph vs recurrent, for data that admits multiple framings)
    - Different loss family (reconstruction vs contrastive vs predictive)

@@ -98,10 +98,10 @@ On an attended run, add: "I run the approved plan to its stopping rule without a
 
 ### A.6 Unattended runs: the `plan` gate policy
 
-{{protocol goal_mode}} At the Phase 1 gate, offer an unattended Phase 2 and present the plan and budget (primary metric, direction, target, iteration budget, wall-clock minutes, metric floor). The Phase 1 gate **is** the plan approval; never raise a second one.
+{{protocol goal_mode}} The style is chosen at Phase 0. For an unattended run, present the plan and budget at the Phase 1 gate (primary metric, direction, target, iteration budget, wall-clock minutes, metric floor). The Phase 1 gate **is** the plan approval; never raise a second one.
 
-- **Unattended chosen:** request the Phase 1 gate with `plan_approval: "<run-id>"` (for example `<project>-ar-<UTC yyyymmddThhmm>`; letters, digits, `.`, `_`, `-`), then STOP and wait. Never confirm it yourself; relay the user's verbatim reply with `gate_confirm`, or let them answer `gate_advance`'s permission prompt.
-- **Otherwise:** request the same gate without `plan_approval`.
+- **Unattended:** request the Phase 1 gate with `plan_approval: "<run-id>"` (for example `<project>-ar-<UTC yyyymmddThhmm>`; letters, digits, `.`, `_`, `-`), then STOP and wait. Never confirm it yourself; relay the user's verbatim reply with `gate_confirm`, or let them answer `gate_advance`'s permission prompt.
+- **Attended:** request the same gate without `plan_approval`.
 
 Use the same run id for `plan_approval` and `ar_start`'s `run_id`: the runtime then sizes the plan's notice budget to the AR budget. A plan approval covers one run; a new run raises a new Phase 1 gate with a new run id.
 
@@ -113,14 +113,14 @@ Phase 2 never calls `gate_request` per iteration under any policy: per-iteration
 
 ## Section B — The loop
 
-Start with `ar_start`: project dir, brief path, mutable and immutable lists, the eval spec (`command`, `metric_regex` or `json_path`, `direction`, `timeout_s`, `repeats`; optional `proxy`, `full_every`, `fixed_budget_s`), optional `holdout` and `holdout_paths`, the budget (`iterations`, `minutes`), `epsilon` and the run id. If it refuses a dirty mutable scope, ask the user to commit or stash. Then, for iteration N:
+Start with `ar_start`: project dir, brief path, mutable and immutable lists, the eval spec (`command`, `metric_regex` or `json_path`, `direction`, `timeout_s`, `repeats`; optional `proxy`, `full_every`, `fixed_budget_s`), optional `holdout` and `holdout_paths`, the budget (`iterations`, `minutes`), `epsilon`, `convergence` (`plateau_window` W; `diminishing_returns_pct`, the minimum `bestSoFar` gain over the last 2W iterations in % of baseline, default 2 × `epsilon_abs`) and the run id. If it refuses a dirty mutable scope, ask the user to commit or stash. Then, for iteration N:
 
 1. **B.1 Steering.** Re-read `research_brief.md`. Fold new Steering Notes into the next hypothesis. A `STOP`, `HALT` or `stop the loop` directive ends the loop now: `ar_end("user-interrupt")`, then Phase 3. A `PAUSE` ends it on an attended run and is deferred (§B.14) on an unattended one if the user marked it "defer".
 2. **B.2 Windowed history.** For N ≤ 10 read all of `results.json`. For N > 10 read `experiments/history_summary.md` (iterations 1..S, S the largest multiple of 10 below N) plus the raw entries S+1..N-1. At N = 11, 21, 31 ... rewrite the summary to cover 1..N-1 (families tried, what worked, what didn't, the metric trajectory).
 3. **B.3 Hypothesis.** One specific, testable change; never bundle. Attended: the next plan item (a reviewer redirect may replace it; record that). Unattended: synthesize from Steering Notes, recent results, reviewer redirects and the agent's hypothesis categories. Record `hypothesisSource`: `plan`, `adaptive`, `steering` or `reviewer-suggested`.
 4. **B.4 Announce.** `[AR] Iteration N: <one-line hypothesis>`.
 5. **B.5 Implement** inside the mutable scope only, minimal and isolated, no drive-by cleanups. Prefer `Edit` / `Write` / notebook edits over file-modifying shell commands, which the lease cannot pre-check.
-6. **B.6 Score.** `ar_iterate(hypothesis, source)`; pass `full=true` to force a full eval (a proxy below the metric floor, or the last iteration, so no proxy-kept change reaches Phase 3 unverified: `ar_status` lists them as `proxy.unverified_kept`). Read `{decision, before, after, kept, converged, stop_reason}`; the runtime has already kept or reverted and journaled.
+6. **B.6 Score.** `ar_iterate(hypothesis, source)`, where `source` is `adaptive`, `steering` or `reviewer-suggested` (the runtime has no `plan` value: pass `steering` for a plan item, whose plan the user approved, and keep `plan` in the records); pass `full=true` to force a full eval (a proxy below the metric floor, or the last iteration, so no proxy-kept change reaches Phase 3 unverified: `ar_status` lists them as `proxy.unverified_kept`). Read `{decision, before, after, kept, converged, stop_reason}`; the runtime has already kept or reverted and journaled.
 7. **B.8 Record.** Write `experiments/experiment_<N>_<name>.md` from {{template ar-iteration}}, append the entry to `results.json`, append the Research Log line, and print the inline echo. Fill the iteration's domain checks from the iterate mode when they apply. A domain check that fails (for example a change that cannot be served) makes the iteration not adoptable whatever the metric did: record it, and on a kept iteration ask the reviewer at once, even off cadence (a consult is not a gate), and on an unattended run also `ar_defer(kind="other")` it.
 8. **B.9 Validation.** A kept iteration adds a Fixer-level `validation` block to its `results.json` entry per {{protocol validation}}, using the Fixer subset of the agent's `validation_checklist.md`: the headline metric, at most one smoke check, one sentence. Nothing goes to `project-specs.md` until Phase 3. The runtime does not check this; discipline is yours.
 9. **B.10 Reviewer** when Section D says so.
@@ -194,7 +194,7 @@ Be concise.
 
 ## Section E — Stopping
 
-The runtime returns the stop reason for the budget, the wall clock, `tamper`, `error-limit`, `timeout-limit`, plateau and diminishing returns. Plateau and diminishing returns wait for an activation floor of `max(10, 20% of budget)` iterations, because early REDs on a hard problem are normal; they measure `bestSoFar` across all iterations. The rest are yours, ended with `ar_end(reason)`:
+The runtime returns the stop reason for the budget, the wall clock, `tamper`, `error-limit`, `timeout-limit`, plateau and diminishing returns. Plateau and diminishing returns wait for an activation floor of `max(10, 20% of budget)` iterations, because early REDs on a hard problem are normal. Plateau fires when none of the last W iterations is a GREEN that still stands (unwound GREENs do not count); diminishing returns fires when `bestSoFar` gained less than the threshold over the last 2W iterations. The rest are yours, ended with `ar_end(reason)`:
 
 - **E.4 Cost ceiling** — advisory only (§G.5); stop with `cost-ceiling` only if the user asked and the host gives real usage numbers.
 - **E.5 Consecutive failures** — `consecutiveRegressions` reaches the limit (default 3): consult the reviewer first (a subagent call, not a gate); a redirect continues the loop, otherwise stop with `consecutive-failures`.

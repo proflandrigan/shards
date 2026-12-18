@@ -84,6 +84,8 @@ describe('shared iterate mode', () => {
       const gen = a.generated['modes/iterate.md'];
       expect(gen, a.id).not.toMatch(/\{\{(#|\/)?SLOT:|\{\{AGENT_/);
       for (const n of [0, 1, 3]) expect(gen, a.id).toContain(`id=${a.id}-iterate-phase-${n}`);
+      expect(gen, a.id).not.toContain(`${a.id}-iterate-phase-2`);
+      expect(gen, a.id).toMatch(/`\[EX\]` starts this mode with the attended style preselected and `\[AR\]` with the unattended style/);
       expect(gen).toContain('{{consult ');
       expect(a.files).not.toContain('modes/research.md');
       expect(a.files).not.toContain('modes/experiment.md');

@@ -158,8 +158,8 @@ Rules:
   approach, sorted by the primary metric, with the decision-rule winner marked.
 - **Filenames do not collide with the iterate mode.** The iterate mode
   (`modes/iterate.md`, attended and unattended styles) writes
-  `experiments/results.json`, `experiment_plan.md`, `experiment_<N>_<name>.md`,
-  `research_brief.md` and `history_summary.md`; the harness never writes those
+  `experiments/results.json`, `experiment_<N>_<name>.md`, `research_brief.md`,
+  `history_summary.md`, `research_summary.md` and `research_recommendations.md`; the harness never writes those
   names.
 
 ## Section C — Interfaces

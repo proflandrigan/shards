@@ -12,6 +12,9 @@ Typical depends on task: top-1, top-5 accuracy or F1 (classification), mAP or Io
 # Scope Examples
 Mutable is typically model code (`model.py`, `layers/`, `blocks/`), training code (`train.py`, optimizer and LR schedule config), the loss function and hyperparameter configs; immutable is typically data directories and the dataloader (unless the hypothesis is explicitly about augmentation and scoped mutable), the eval harness and metric implementations, and dataset splits (train/val/test indices).
 
+# Extra Parameters
+- **Hardware:** GPU type, count and VRAM. The per-iteration VRAM and throughput numbers and the Phase 3 hardware feasibility read compare against it.
+
 # Fanout Families
    - Different architecture backbone (ResNet vs ViT vs ConvNeXt for vision; Transformer vs Mamba vs hybrid for sequences)
    - Different training objective (supervised vs self-supervised pretext)

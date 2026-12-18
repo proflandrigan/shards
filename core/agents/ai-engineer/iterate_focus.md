@@ -15,6 +15,7 @@ Mutable is typically prompts, chain and RAG configs and the rubric (for example 
 # Extra Parameters
 - **Cost-per-request budget:** optional ceiling on dollars or tokens per request; the unattended cost ceiling is advisory and the runtime cannot observe spend, so size it from eval set size, average tokens and model price, and err low.
 - **Latency budget:** optional p95 ceiling per request; LLM calls with retries stack up, so keep the per-iteration time limit tight for unattended runs.
+- **Noise defaults:** LLM evals are noisier than ML ones, so default epsilon to 2% of baseline (not 1%), the diminishing-returns threshold to 4% of baseline (2 × epsilon), and the overnight per-eval timeout to 10 minutes.
 - **Safety / hallucination floor:** for factuality tasks, a separate floor (faithfulness, grounded-answer or hallucination rate) tighter than the primary metric floor; see Domain checks.
 
 # Fanout Families
