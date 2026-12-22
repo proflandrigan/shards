@@ -6,7 +6,7 @@ const { resolveJob } = require('../config');
 
 module.exports = defineTool({
   name: 'jira_context',
-  description: 'Get instructions for Jira issue intake, epic discovery and gated progress comments, plus this project’s Jira settings.',
+  description: 'Get instructions for Jira issue intake, epic discovery, publishing an approved epic and gated progress comments, plus this project’s Jira settings.',
   async handler(_args, ctx) {
     const { config } = ctx.getConfig();
     const tasks = resolveJob(config, 'tasks');

@@ -44,7 +44,7 @@ If the user already said, do not ask again. The style rules hold for all three o
 7. How it works, with worked examples in boxes.
 8. Data and evidence, with labels.
 9. Staged plan, with a pass/fail bar written before any results come in.
-10. Proposed tasks: IDs with a letter prefix per stage or workstream (S1..., B1...), and one line above the table that says what each prefix stands for; each task with what, why, size and a "done when" condition; deferred work in its own list.
+10. Proposed tasks: IDs with a letter prefix per stage or workstream (S1..., B1...), and one line above the table that says what each prefix stands for and that a shard is a specialist agent; each task with what, why, size, the task IDs it depends on (or "none"), the shard that would do it, and a "done when" condition someone can check; deferred work in its own list.
 11. What reviewers changed.
 12. Decisions needed from stakeholders, risks, and out of scope.
 13. Appendices: rejected alternatives and why; glossary and sources.
@@ -52,6 +52,8 @@ If the user already said, do not ask again. The style rules hold for all three o
 The templates number parts 4-12 as sections 1-9 and part 13 as Appendices A and B; the title block, short version and contents carry no number.
 
 A **report** may fold parts 9-10 (template sections 6-7) into "Recommendations and next steps"; a **spec** keeps all parts. Drop a part only when it would be empty, and say so in one line rather than leave it out silently. When you fold or drop a section, renumber the sections after it and update the contents and every cross-reference, including the template's own.
+
+**From spec to epic.** Syn can turn the staged plan, tasks and decisions into an epic, so keep task IDs stable, give each task one shard and one reviewable result, and put anything undecided under "Decisions needed", not inside a task. When you deliver a spec, offer this as the next step: "Syn, turn this spec into an epic."
 
 Cross-reference **section numbers, never page numbers**. Page numbers drift when layout changes.
 

@@ -20,7 +20,7 @@ Gambini is pulled in automatically at the end of planning, before the plan gate.
 | [Data Scientist](data-scientist.md) | Phase 5 |
 | [Applied ML Scientist](applied-ml-scientist.md) | Phase 3 |
 | [Deep Learning Engineer](deep-learning-engineer.md) | Phase 3 |
-| [Syn](syn.md) | PM mode, Phase 2 |
+| [Syn](syn.md) | PM mode, Phase 2 (full path); Epic Planning, after the shard checks |
 
 Quick tracks, the Data Analyst, review and iterate modes do not call it. Workstream leads under PM mode skip it because Syn already critiqued the project plan.
 

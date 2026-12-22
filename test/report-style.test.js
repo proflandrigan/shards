@@ -113,8 +113,15 @@ describe('stakeholder report style', () => {
     for (const col of ['Value', 'Size']) expect(html).toContain(`<th class="num">${col}</th>`);
     for (const ph of ['VALUE', 'S1_SIZE', 'B1_SIZE']) expect(html).toContain(`<td class="num">{{${ph}}}</td>`);
     const md = read(MD);
-    expect(md).toContain('| ID | What | Why | Size | Done when |\n|---|---|---|---:|---|');
+    expect(md).toContain('| ID | What | Why | Size | Depends on | Shard | Done when |\n|---|---|---|---:|---|---|---|');
     expect(md).toContain('| Measure | Value | Label | Source |\n|---|---:|---|---|');
+  });
+
+  it('the task table carries what epic planning needs: dependencies, shard and a checkable result', () => {
+    expect(read(HTML)).toContain('<th>Depends on</th><th>Shard</th><th>Done when</th>');
+    const s = read(PROTOCOL);
+    expect(s).toContain('**From spec to epic.**');
+    expect(s).toMatch(/task IDs it depends on/);
   });
 
   it('the HTML template is black and white only', () => {

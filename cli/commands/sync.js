@@ -5,7 +5,7 @@
 const path = require('path');
 
 function usage() {
-  return 'Usage: shards sync --status [--json] [--all] [--root <dir>]\n  Lists queued (pending) and stuck external copies per gate and target. --all also lists completed copies.';
+  return 'Usage: shards sync --status [--json] [--all] [--root <dir>]\n  Lists queued (pending) and stuck external copies per gate and target. --all also lists completed and dropped copies.';
 }
 
 function parse(argv) {
@@ -22,7 +22,7 @@ function parse(argv) {
   return o;
 }
 
-const LABEL = { queued: 'pending', stuck: 'stuck', done: 'done' };
+const LABEL = { queued: 'pending', stuck: 'stuck', done: 'done', dropped: 'dropped' };
 
 function run(argv) {
   let o;
@@ -34,13 +34,13 @@ function run(argv) {
   }
   const root = path.resolve(o.root || process.env.SHARDS_PROJECT_ROOT || process.cwd());
   const all = require('../../runtime/copies').listAll(root);
-  const rows = (o.all ? all : all.filter((r) => r.status !== 'done'))
-    .map((r) => ({ session: r.session, gate: r.gate_id, target: r.target, status: LABEL[r.status] || r.status, attempts: r.attempts, last_error: r.last_error, updated_at: r.updated_at }));
+  const rows = (o.all ? all : all.filter(require('../../runtime/copies').isOpen))
+    .map((r) => ({ session: r.session, gate: r.gate_id, target: r.target, ...(r.scope ? { scope: r.scope } : {}), status: LABEL[r.status] || r.status, attempts: r.attempts, last_error: r.last_error, updated_at: r.updated_at }));
   const summary = { pending: rows.filter((r) => r.status === 'pending').length, stuck: rows.filter((r) => r.status === 'stuck').length };
   if (o.json) { console.log(JSON.stringify({ copies: rows, summary }, null, 2)); return 0; }
   if (!rows.length) { console.log('external copy queue: empty'); return 0; }
   for (const r of rows) {
-    console.log(`gate ${r.gate}  target ${r.target}  ${r.status}  attempts ${r.attempts}/${require('../../runtime/copies').MAX_ATTEMPTS}  session ${r.session}${r.last_error ? `  last error: ${r.last_error}` : ''}`);
+    console.log(`gate ${r.gate}  target ${r.target}  ${r.scope ? `scope ${r.scope}  ` : ''}${r.status}  attempts ${r.attempts}/${require('../../runtime/copies').MAX_ATTEMPTS}  session ${r.session}${r.last_error ? `  last error: ${r.last_error}` : ''}`);
   }
   console.log(`\n${summary.pending} pending, ${summary.stuck} stuck`);
   if (summary.stuck) console.log('stuck copies are not retried automatically: fix the target, then redo the copy through its binding.');

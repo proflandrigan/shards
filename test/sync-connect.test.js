@@ -48,6 +48,18 @@ describe('shards sync --status', () => {
     sync.run(['--status', '--all', '--root', tmp]);
     expect(out()).toMatch(/gate g3\s+target confluence\s+done/);
   });
+  it('hides dropped copies unless --all, and shows the scope', async () => {
+    await seed('s1', 'g1', 'jira', 1);
+    await copies.report({ root: tmp, sessionKey: 's1' }, { gate_id: 'g1', target: 'jira', ok: false, dropped: true });
+    await copies.report({ root: tmp, sessionKey: 's1' }, { gate_id: 'g1', target: 'jira:T1', scope: 'plan-a', ok: false });
+    sync.run(['--status', '--root', tmp]);
+    expect(out()).toMatch(/target jira:T1\s+scope plan-a\s+pending/);
+    expect(out()).toMatch(/1 pending, 0 stuck/);
+    expect(out()).not.toMatch(/dropped/);
+    logs.length = 0;
+    sync.run(['--status', '--all', '--root', tmp]);
+    expect(out()).toMatch(/target jira\s+dropped/);
+  });
   it('--json output', async () => {
     await seed('s1', 'g1', 'confluence', 1);
     sync.run(['--status', '--json', '--root', tmp]);

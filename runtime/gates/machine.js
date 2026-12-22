@@ -54,7 +54,9 @@ async function requestGate(session, req) {
     let previous;
     const same = existing && sameScope(existing, { agent: frame.agent, project, track });
     // A plan approval is per run: a confirmed gate re-requested for a different run starts over.
-    const runChanged = !!(req.plan_run && existing && same && existing.status === 'confirmed' && existing.plan_run !== req.plan_run);
+    // So is an approval of one revision of a record.
+    const runChanged = !!(existing && same && existing.status === 'confirmed'
+      && ((req.plan_run && existing.plan_run !== req.plan_run) || (req.revision && existing.revision !== req.revision)));
     if (existing && !same && (existing.status === 'pending' || existing.status === 'suspended')) {
       throw new Error(`gate ${id} is already ${existing.status} for ${existing.agent}${existing.project ? ` (project ${existing.project})` : ''}; resolve it or use a different gate id`);
     }
@@ -76,6 +78,7 @@ async function requestGate(session, req) {
       if (req.record_ref !== undefined) existing.record_ref = req.record_ref;
       if (req.targets !== undefined) existing.targets = req.targets;
       if (req.plan_run) existing.plan_run = req.plan_run;
+      if (req.revision) existing.revision = req.revision;
       if (req.requires_human) existing.requires_human = true;
       existing.updated_at = ts;
       result = 'already_pending'; entry = existing; return cur;
@@ -91,6 +94,7 @@ async function requestGate(session, req) {
       });
       if (req.targets !== undefined) existing.targets = req.targets;
       if (req.plan_run) existing.plan_run = req.plan_run;
+      if (req.revision) existing.revision = req.revision;
       if (req.requires_human) existing.requires_human = true;
       result = 'reopened'; entry = existing; return cur;
     }
@@ -103,6 +107,7 @@ async function requestGate(session, req) {
       // Absent (not []) when the agent passed no targets: the gate then inherits the latest confirmed list.
       ...(req.targets !== undefined ? { targets: req.targets } : {}),
       ...(req.plan_run ? { plan_run: req.plan_run } : {}),
+      ...(req.revision ? { revision: req.revision } : {}),
       ...(req.requires_human ? { requires_human: true } : {}),
       requested_at: ts, updated_at: ts,
       history: [{ ts, from: null, to: 'pending' }],

@@ -199,8 +199,8 @@ suggest PM mode so that workstream gets its own lead.
 
 **Note on the Gambini shard:**
 Gambini does not appear in the routing logic above. It is the advisory critic:
-the deep build tracks and PM mode consult it automatically at the end of
-planning, before the plan gate (`protocols/critic_review.md`). It returns no
+the deep build tracks, PM mode and Epic Planning consult it automatically at the end of
+planning, before the user signs off (`protocols/critic_review.md`). It returns no
 verdict and never blocks. If a user wants a plan or decision argued with ("Is
 this overbuilt?", "Argue me out of Kafka", "Why are we building this?"),
 suggest `shards:gambini` directly — but do NOT route project work to it. It has

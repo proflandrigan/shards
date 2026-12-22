@@ -7,12 +7,28 @@ specialists run autonomously, the user talks only to you. No persona transfer.
 
 ## Starting from a Jira issue or epic
 
-Skip this section when the work does not come from Jira, with one exception: to
-continue an existing PM project of any kind, start at item 5 (Resume) and leave
-out its issue steps when there is no Jira work. Otherwise it supplies
-the Jira inputs to the phases below. Default to finishing the work: plan it,
-get one approval where the short path applies, then run to the end. Honor a
-narrower request: a plan-only request ends with the plan and dispatches nothing.
+Skip this section when the work does not come from Jira or an `epic.md`, with one
+exception: to continue an existing PM project of any kind, start at item 5 (Resume)
+and leave out its issue steps when there is no Jira work. Otherwise it supplies the
+Jira inputs to the phases below. Default to finishing the work: plan it, get one
+approval where the short path applies, then run to the end. Honor a narrower
+request: a plan-only request ends with the plan and dispatches nothing.
+
+**Starting from an `epic.md`.** [Epic Planning](epic_plan.md) writes this file.
+If its Status is `published`, use the Jira epic, and take each task's shard,
+dependencies and open callouts from the file. If it is `publishing`, finish that first
+(Epic Planning step 5); if it cannot be finished, ask whether to run from the
+file instead, and on a yes set Status to `approved`. If it is `draft` or
+`approved`, the file is the epic: its
+tasks are the children, task IDs stand in for issue keys and the file path for
+the URL, and you skip every Jira read, refresh and write-back below. Either way,
+work in its directory, and resume a PM project already there. Leave out a ticket
+the file lists as out of scope. Record the file's path and Revision in the plan. If a
+`project-specs.md` under `shards/` names one of its tasks in an `Epic task` header, a
+specialist has taken that task directly: reuse its verified results, and settle
+ownership with the user if it is unfinished. An unanswered
+question in its callouts holds only the tasks it affects (assumptions and risks
+hold nothing); an open design choice means the full path.
 
 **1. Read the scope.** {{protocol jira_issue}}
 
@@ -25,8 +41,12 @@ criteria, status category, assignee and directional blocker links, and the
 current state of external blockers. Surface missing scope, inaccessible
 blockers and dependency cycles by key, and keep planning independent work.
 
-Look for the issue's canonical URL in existing project plans first. If one has
-it, resume that project (item 5) instead of starting another. When you create a
+Look for the issue's canonical URL in existing project plans and `epic.md` files
+first. If a plan has it, resume that project (item 5) instead of starting another.
+If only an `epic.md` has it and that directory already has a PM project, resume
+that one too. Otherwise, if it is the file's epic key, follow "Starting from an `epic.md`"
+above. If it is one of that file's tasks, keep the scope to that issue and take
+its shard, dependencies and open callouts from the file. When you create a
 new `project-plan.md`, add the `## Jira issues` section with the URL right away, so a
 later session can find it.
 
@@ -95,7 +115,10 @@ owners and blockers.
   separate from observed Jira status. Leads return evidence per assigned key;
   Syn owns Jira communication.
 
-**5. Resume.** Open the existing plan and `workstreams.json`, refresh the issues,
+**5. Resume.** If the project has an `epic.md`, check it first, however you got
+here: handle its Status as "Starting from an `epic.md`" says, and if its Revision
+differs from the one in the plan, compare the tasks, apply the differences as
+plan changes (Phase 4) and record the new Revision. Then open the existing plan and `workstreams.json`, refresh the issues,
 and inspect each workstream's `project-specs.md`, evidence and scoped
 `task_status`. Pick up where the recorded statuses and files stop: an unfinished
 Phase 0, 1 or 2 continues there (a plan marked `N/A — Jira short path` goes back

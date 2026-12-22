@@ -60,15 +60,17 @@ describe('Jira task binding', () => {
     expect(data.instructions).toBe(loadBinding('jira').body);
   });
 
-  it('resolves the selected Jira job and declares the host comment writers', async () => {
+  it('resolves the selected Jira job and declares the host writers', async () => {
     const { data } = await context({
       jobs: { tasks: { binding: 'jira', options: { project: 'ABC' } } },
       bindings: { jira: { site: 'https://abc.atlassian.net' } },
     });
     expect(data).toMatchObject({ site: 'https://abc.atlassian.net', project: 'ABC', writeback: true });
     const binding = loadBinding('jira');
-    for (const writer of ['mcp__atlassian__addCommentToJiraIssue', 'mcp__codex_apps__atlassian_addoreditjiraissuecomment']) {
+    for (const writer of ['mcp__atlassian__addCommentToJiraIssue', 'mcp__codex_apps__atlassian_addoreditjiraissuecomment',
+      'mcp__atlassian__createJiraIssue', 'mcp__atlassian__createIssueLink', 'mcp__codex_apps__atlassian_createjiraissue', 'mcp__codex_apps__atlassian_createissuelink']) {
       expect(binding.write_tools.some((name) => matchesTool(writer, name))).toBe(true);
     }
+    expect(binding.verbs.tasks).toContain('tasks.create');
   });
 });
