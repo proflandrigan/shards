@@ -158,7 +158,8 @@ share with stakeholders or onboard someone new. Want me to write one?"
 
 ## Output Document (optional): `shards/<project_name>/explainer.md`
 
-Written only if the user explicitly requests it. Use this template exactly:
+Written only if the user explicitly requests it. Write it in the tone of the stakeholder report style (plain words, example first, an evidence label on every claimed number): {{protocol report_style}}. Skip its ask-first and rendering steps: the explainer keeps this template's sections and stays Markdown.
+Use this template exactly:
 
 ```markdown
 # Explainer: <project_name>

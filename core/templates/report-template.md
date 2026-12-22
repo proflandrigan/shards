@@ -4,6 +4,8 @@
 **Author:** Data Scientist Shard
 **Study:** {{STUDY_DIR}}
 
+> Working draft. When this report goes to people outside the team, deliver it in the stakeholder report style (report_style protocol): ask PDF, HTML or Markdown, then move this content into the stakeholder-report template, labelling every number verified, estimate or illustrative.
+
 ---
 
 ## Executive Summary
