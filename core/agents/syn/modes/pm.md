@@ -15,10 +15,11 @@ approval where the short path applies, then run to the end. Honor a narrower
 request: a plan-only request ends with the plan and dispatches nothing.
 
 **Starting from an `epic.md`.** [Epic Planning](epic_plan.md) writes this file.
-If its Status is `published`, use the Jira epic, and take each task's shard and
-the open callouts from the file. If it is `publishing`, finish that first
+If its Status is `published`, use the Jira epic, and take each task's shard,
+dependencies and open callouts from the file. If it is `publishing`, finish that first
 (Epic Planning step 5); if it cannot be finished, ask whether to run from the
-file instead. If it was never published, or the user chose that, the file is the epic: its
+file instead, and on a yes set Status to `approved`. If it is `draft` or
+`approved`, the file is the epic: its
 tasks are the children, task IDs stand in for issue keys and the file path for
 the URL, and you skip every Jira read, refresh and write-back below. Either way,
 work in its directory, and resume a PM project already there. An unanswered
@@ -38,7 +39,9 @@ blockers and dependency cycles by key, and keep planning independent work.
 
 Look for the issue's canonical URL in existing project plans and `epic.md` files
 first. If a plan has it, resume that project (item 5) instead of starting another.
-If only an `epic.md` has it, follow "Starting from an `epic.md`" above. When you create a
+If only an `epic.md` has it, as its epic key, follow "Starting from an `epic.md`"
+above. If it is one of that file's tasks, keep the scope to that issue and take
+its shard, dependencies and open callouts from the file. When you create a
 new `project-plan.md`, add the `## Jira issues` section with the URL right away, so a
 later session can find it.
 
