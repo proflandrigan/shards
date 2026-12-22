@@ -68,14 +68,14 @@ A table may label a whole column or the table caption instead of each cell. An u
 | Output | How |
 |--------|-----|
 | PDF | {{template stakeholder-report.html}}. Print it with headless Chrome (section 6), run the QA checklist. |
-| HTML | Deliver the same filled HTML file; its `@media screen` rules give a centred single column in a browser. |
+| HTML | Deliver the same filled HTML file; its `@media screen` rules give a centred single column in a browser. Page numbers mean nothing there, so remove them (and the dotted leaders) from the contents. |
 | Markdown | {{template stakeholder-report.md}}. Keep the same sections and numbering. Boxes become blockquotes headed **Example** or **Key point**; tags become bold inline labels like **verified**; the flow diagram becomes a numbered list or a fenced text diagram. |
 
 ### Layout rules (PDF and HTML)
 
 - Page 6.6 x 8.8 in (3:4); fits e-ink and laptops.
 - Black and white only. No colour or grey shading carries meaning.
-- Emphasis comes from borders: solid box `.box` for key points, heavier left rule `.box.key` for the main takeaway, dashed box `.ex` for EXAMPLE blocks, inverted tag `.tag.inv` for labels.
+- Emphasis comes from borders: solid box `.box` for key points, heavier left rule `.box.key` for the main takeaway, dashed box `.ex` for EXAMPLE blocks, inverted tag `.tag.inv` for the verified label, outlined `.tag` for estimate and illustrative.
 - Fonts: serif body (Charter or Georgia, 11pt, line height about 1.4); Helvetica for headings, table headers and labels.
 - Tables use black rules only, right-aligned numbers, and rows never split across pages.
 - Force page breaks only before major sections (`section.pb`).
