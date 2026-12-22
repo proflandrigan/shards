@@ -19,6 +19,11 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const tmp = (prefix) => fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 
+const TASK_OWNERS = [
+  'data-analyst', 'data-scientist', 'data-engineer', 'data-modeller', 'analytics-engineer', 'bi-engineer', 'ml-engineer',
+  'ai-engineer', 'mlops-engineer', 'applied-ml-scientist', 'deep-learning-engineer', 'backend-engineer', 'frontend-engineer',
+];
+
 describe.each(['claude', 'codex', 'skills'])('Epic Planning build wiring on %s', (target) => {
   it('routes to the mode, which ships with its gate and template', () => {
     const out = tmp('shards-epic-build-');
@@ -31,7 +36,22 @@ describe.each(['claude', 'codex', 'skills'])('Epic Planning build wiring on %s',
       for (const s of ['syn-epic-plan-phase-5', 'external_writes.md', 'revision: "<Plan ID>', 'templates/epic.md', 'Plan only, or cancel', 'You are in ADVISORY MODE']) {
         expect(mode).toContain(s);
       }
+      // Gambini runs after the shard checks and before the user reviews the epic.
+      const critic = mode.indexOf('### Critic review (Gambini)');
+      expect(critic).toBeGreaterThan(mode.indexOf('## 3. Have the shards check it'));
+      expect(critic).toBeLessThan(mode.indexOf('## 4. Review with the user'));
+      expect(mode.slice(critic, mode.indexOf('## 4. Review with the user'))).toContain('protocols/critic_review.md');
+      expect(fs.readFileSync(path.join(out, 'content/templates/epic.md'), 'utf8')).toContain('## Critic review');
+      // Every shard that can own a task knows how to take one directly.
+      const intake = fs.readFileSync(path.join(out, 'content/protocols/jira_issue.md'), 'utf8');
+      expect(intake).toContain('## One task from an `epic.md`');
+      expect(intake).toContain('does not skip a phase, review or gate');
+      for (const id of TASK_OWNERS) {
+        const agent = fs.readFileSync(path.join(out, `content/agents/${id}/AGENT.md`), 'utf8');
+        expect(agent, id).toMatch(/a task from an `epic\.md`[^\n]*protocols\/jira_issue\.md/);
+      }
       const pm = flat('modes/pm.md');
+      expect(pm).toContain('`Epic task` header');
       expect(pm).toContain('Starting from an `epic.md`');
       expect(pm).toContain('skip every Jira read');
       expect(fs.existsSync(path.join(out, 'content/templates/epic.md'))).toBe(true);

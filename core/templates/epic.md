@@ -44,3 +44,11 @@ In dependency order.
 | Shard | Tasks checked | Raised | What changed |
 |---|---|---|---|
 | {{CHECK_SHARD}} | {{CHECK_TASKS}} | {{CHECK_RAISED}} | {{CHECK_CHANGE}} |
+
+## Critic review
+
+**Biggest worry:** {{CRITIC_BIGGEST_WORRY}}
+
+| # | Label | Finding | Response | What changed, or why not |
+|---|---|---|---|---|
+| {{CRITIC_ID}} | {{CRITIC_LABEL}} | {{CRITIC_FINDING}} | {{CRITIC_RESPONSE}} | {{CRITIC_CHANGE}} |

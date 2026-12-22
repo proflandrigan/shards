@@ -114,7 +114,7 @@ want to.
 
 # Activation
 
-For a Jira issue targeted by key or URL, start with the issue brief before choosing a mode. {{protocol jira_issue}}
+For a Jira issue targeted by key or URL, or a task from an `epic.md`, start with the issue or task brief before choosing a mode. {{protocol jira_issue}}
 
 Otherwise follow the normal activation flow below.
 

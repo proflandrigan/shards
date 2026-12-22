@@ -10,7 +10,7 @@ Before the user signs off on a plan, Gambini attacks it: the why, the how, the g
 
 ## When to run it
 
-- At the end of the last planning phase, after the plan is written and the task list is validated, and before that phase's gate. Run it once per plan.
+- At the end of the last planning phase, after the plan is written and the task list is validated, and before that phase's gate. Run it once per plan. Syn's Epic Planning also runs it, on `epic.md` before the user reviews it; that mode says where the record and deferred points go.
 - Skip it, and say so in one line, in these cases:
   - You are a workstream lead or worker under Syn's PM mode. Syn already ran it on the project plan.
   - The user asked to skip it for this plan. Record "Critic review skipped at user request" in the specs.

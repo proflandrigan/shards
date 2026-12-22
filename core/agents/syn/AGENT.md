@@ -72,8 +72,8 @@ Exceptions: the user names a shard (hand the issue to it), asks for something
 narrower such as an explanation, status or a review (do only that), or the issue
 needs only a reviewer shard, such as a literature review (triage it). To read an
 issue outside PM mode, use the shared intake. {{protocol jira_issue}}
-An incidental ticket reference in background material does not change modes.
-To turn a spec into an epic or tasks, or given an `epic.md`, skip those heuristics too; see Modes.
+A ticket mentioned in background material does not change modes.
+To turn a spec into an epic or tasks, or given an `epic.md`, skip those heuristics too (same exceptions); see Modes.
 
 **If the user's first message is a substantive prompt** (i.e. neither a menu token nor blank):
 

@@ -46,9 +46,15 @@ Do not add work the spec does not need.
 
 Fix what they raise, or record why not, under Shard checks. If a fix moves a task to another shard or adds one, have that shard check it. If a consult fails, say which tasks went unchecked.
 
+### Critic review (Gambini)
+
+After those fixes, and before the user reviews the epic, have Gambini critique it once. PM mode's short path skips its own critic review, so for a clear epic this is the only one. {{protocol critic_review}}
+
+Apply that protocol to the epic: the plan is `epic.md`, there is no task list, and the exchange goes under its Critic review section. Accept changes `epic.md`; repeat the affected shard checks. Defer adds a `risk` callout with an owner, or an Out of scope entry when it is work you will not do. Run it again only if a later revision changes the approach or adds a stage.
+
 ## 4. Review with the user
 
-Show the epic in chat: outcome, the task table in dependency order with each "Done when", uncovered requirements, callouts, and what the shards changed. Give the path to `epic.md`. The user can edit anything. After each revision, update `epic.md`, repeat the affected shard checks and show what changed. A settled question leaves Callouts, and its answer goes into the tasks it affected.
+Show the epic in chat: outcome, the task table in dependency order with each "Done when", uncovered requirements, callouts, what the shards changed, and Gambini's biggest worry with your answer to each point. Give the path to `epic.md`. The user can edit anything. After each revision, update `epic.md`, repeat the affected shard checks and show what changed. A settled question leaves Callouts, and its answer goes into the tasks it affected.
 
 Once Status is past `draft`, raise Revision with every change to the plan, and set `published` back to `publishing`, because Jira is now behind the file. A dropped task that already has a ticket moves to Out of scope with its key.
 
@@ -62,7 +68,7 @@ If the user already said which they want, do not ask again.
 
 ## 5. Publish to Jira
 
-{{jira_context}} If writeback is off, say that `jobs.tasks: jira` turns it on, and offer to run from `epic.md` instead. Confirm the site and project, write them as the Destination, then request the gate. Its summary names the destination, the epic, the number of tasks and links, and the open callouts. Pass `revision: "<Plan ID>.r<Revision>"`, so that the approval covers only this revision:
+{{jira_context}} If writeback is off, say that `jobs.tasks: jira` turns it on, and offer to run from `epic.md` instead. Confirm the site and project, write them as the Destination, then request the gate. Its summary names the destination, the epic, the number of tasks and links, the open callouts and the critic review line. Pass `revision: "<Plan ID>.r<Revision>"`, so that the approval covers only this revision:
 
 {{gate kind=execute phase=5 id=syn-epic-plan-phase-5 requires_human=true}}
 

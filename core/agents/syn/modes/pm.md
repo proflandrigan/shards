@@ -23,7 +23,10 @@ file instead, and on a yes set Status to `approved`. If it is `draft` or
 tasks are the children, task IDs stand in for issue keys and the file path for
 the URL, and you skip every Jira read, refresh and write-back below. Either way,
 work in its directory, and resume a PM project already there. Leave out a ticket
-the file lists as out of scope. Record the file's path and Revision in the plan. An unanswered
+the file lists as out of scope. Record the file's path and Revision in the plan. If a
+`project-specs.md` under `shards/` names one of its tasks in an `Epic task` header, a
+specialist has taken that task directly: reuse its verified results, and settle
+ownership with the user if it is unfinished. An unanswered
 question in its callouts holds only the tasks it affects (assumptions and risks
 hold nothing); an open design choice means the full path.
 
