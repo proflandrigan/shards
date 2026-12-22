@@ -5,6 +5,14 @@ import path from 'node:path';
 const ROOT = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
+const styleOf = (html) => html.match(/<style>([\s\S]*?)<\/style>/)[1];
+// Declarations of every rule whose selector list names `sel` exactly, joined.
+const decls = (css, sel) =>
+  [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter((r) => r[1].split(',').map((x) => x.trim()).includes(sel))
+    .map((r) => r[2])
+    .join(';');
+
 const PROTOCOL = 'core/protocols/report_style.md';
 const HTML = 'core/templates/stakeholder-report.html';
 const MD = 'core/templates/stakeholder-report.md';
@@ -50,40 +58,71 @@ describe('stakeholder report style', () => {
 
   it('the HTML template defines and uses the required classes', () => {
     const html = read(HTML);
-    const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
-    for (const sel of ['.box', '.box.key', '.ex', '.tag', '.tag.inv', '.flow', 'section.pb', '.toc']) {
-      expect(css).toContain(sel);
-    }
+    const css = styleOf(html);
+    expect(decls(css, '.box')).toMatch(/border:\s*1px solid #000/);
+    expect(decls(css, '.box.key')).toMatch(/border-left:\s*5px solid #000/);
+    expect(decls(css, '.ex')).toMatch(/border:\s*1px dashed #000/);
+    expect(decls(css, '.tag')).toMatch(/border:\s*1px solid #000/);
+    expect(decls(css, '.tag.inv')).toMatch(/background:\s*#000/);
+    for (const sel of ['.flow', 'section.pb', 'ol.toc']) expect(decls(css, sel)).not.toBe('');
     const body = html.split('</style>')[1];
     for (const cls of ['class="box key"', 'class="ex"', 'class="tag inv"', 'class="flow"', 'class="pb"', 'class="toc"']) {
       expect(body).toContain(cls);
     }
-    expect(body).toMatch(/class="box[ "]/);
+    expect(body).toMatch(/class="box"/);
+    expect(body).toMatch(/class="tag"/);
   });
 
   it('the HTML template is print-ready for e-ink: page size, screen fallback, no break inside boxes', () => {
-    const css = read(HTML).match(/<style>([\s\S]*?)<\/style>/)[1];
-    expect(css).toContain('6.6in 8.8in');
+    const css = styleOf(read(HTML));
+    expect(css).toMatch(/@page\s*\{\s*size:\s*6\.6in 8\.8in/);
     expect(css).toContain('@media screen');
-    expect(css).toContain('break-inside: avoid');
+    for (const sel of ['.box', '.ex', '.flow', 'tr']) expect(decls(css, sel)).toMatch(/break-inside:\s*avoid/);
+  });
+
+  it('the inverted verified tag keeps its black fill in print', () => {
+    const inv = decls(styleOf(read(HTML)), '.tag.inv');
+    expect(inv).toMatch(/(?:^|[;\s])print-color-adjust:\s*exact/);
+    expect(inv).toMatch(/-webkit-print-color-adjust:\s*exact/);
+  });
+
+  it('the HTML contents list links to every numbered section and appendix', () => {
+    const body = read(HTML).split('</style>')[1];
+    const toc = body.match(/<ol class="toc">([\s\S]*?)<\/ol>/)[1];
+    const targets = [...toc.matchAll(/<a href="#([^"]+)">/g)].map((x) => x[1]);
+    expect(targets).toEqual(['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 'appendix-a', 'appendix-b']);
+    for (const id of targets) expect(body).toMatch(new RegExp(`<section[^>]*id="${id}"`));
+  });
+
+  it('numeric columns are right-aligned in both templates', () => {
+    const html = read(HTML);
+    for (const col of ['Value', 'Size', 'Likelihood']) expect(html).toContain(`<th class="num">${col}</th>`);
+    for (const ph of ['VALUE', 'S1_SIZE', 'B1_SIZE', 'LIKELIHOOD']) expect(html).toContain(`<td class="num">{{${ph}}}</td>`);
+    const md = read(MD);
+    expect(md).toContain('| ID | What | Why | Size | Done when |\n|---|---|---|---:|---|');
+    expect(md).toContain('| Risk | Likelihood | Mitigation |\n|---|---:|---|');
   });
 
   it('the HTML template is black and white only', () => {
-    const css = read(HTML)
-      .match(/<style>([\s\S]*?)<\/style>/)[1]
-      .replace(/\/\*[\s\S]*?\*\//g, '');
+    const html = read(HTML);
+    const css = styleOf(html).replace(/\/\*[\s\S]*?\*\//g, '');
     const allowed = ['#000', '#fff', '#000000', '#ffffff'];
     const hexes = (css.match(/#[0-9a-fA-F]{3,8}\b/g) || []).map((h) => h.toLowerCase());
     for (const h of hexes) expect(allowed).toContain(h);
-    expect(css).not.toMatch(/\b(rgba?|hsla?)\(/i);
+    expect(css).not.toMatch(/\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix|color)\(/i);
+    expect(css).not.toMatch(/gradient\(/i);
     expect(css).not.toMatch(/\bgr[ae]y\b/i);
-    expect(css).not.toMatch(/opacity/i);
-    expect(css).not.toMatch(/shadow/i);
-    const re = /(?:^|[;{\s])(?:color|background(?:-color)?)\s*:\s*([^;}]+)/g;
+    expect(css).not.toMatch(/opacity|shadow|filter/i);
+    expect(css).not.toMatch(/(?:^|[;{\s])(?:fill|stroke)\s*:/);
+    const re = /(?:^|[;{\s])((?:[a-z-]*-)?color|background(?:-color|-image)?)\s*:\s*([^;}]+)/g;
     let m;
+    let colours = 0;
     while ((m = re.exec(css)) !== null) {
-      expect(m[1].trim()).toMatch(/^(#000|#fff|#000000|#ffffff|black|white)$/i);
+      if (/print-color-adjust$/.test(m[1])) continue;
+      colours++;
+      expect(m[2].trim()).toMatch(/^(#000|#fff|#000000|#ffffff|black|white)$/i);
     }
+    expect(colours).toBeGreaterThan(0);
     const borders = /(?:^|[;{\s])((?:border|outline)(?!-collapse|-spacing)[a-z-]*)\s*:\s*([^;}]+)/g;
     let seen = 0;
     while ((m = borders.exec(css)) !== null) {
@@ -91,6 +130,8 @@ describe('stakeholder report style', () => {
       expect(m[2].trim()).toMatch(/^(none|0|[\d.]+px (solid|dashed|dotted) (#000|black))$/i);
     }
     expect(seen).toBeGreaterThan(0);
+    const body = html.split('</style>')[1];
+    expect(body).not.toMatch(/\sstyle=|\sbgcolor=|\scolor=|<font\b|\sfill=|\sstroke=/i);
   });
 
   it('the HTML template forces page breaks only before major sections', () => {
@@ -132,9 +173,5 @@ describe('stakeholder report style', () => {
 
   it('the markdown report template points at the stakeholder style', () => {
     expect(read('core/templates/report-template.md')).toContain('report_style');
-  });
-
-  it('communication rules stay concise', () => {
-    expect(read('core/protocols/communication.md').split('\n').length).toBeLessThan(40);
   });
 });

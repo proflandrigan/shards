@@ -42,7 +42,7 @@ If the user already said, do not ask again. The style rules hold for all three o
 7. How it works, with worked examples in boxes.
 8. Data and evidence, with labels.
 9. Staged plan, with a pass/fail bar written before any results come in.
-10. Proposed tasks: IDs (S1..., B1...), each with what, why, size and a "done when" condition; deferred work in its own list.
+10. Proposed tasks: IDs with a letter prefix per stage or workstream (S1..., B1...), and one line above the table that says what each prefix stands for; each task with what, why, size and a "done when" condition; deferred work in its own list.
 11. What reviewers changed.
 12. Decisions needed from stakeholders, risks, and out of scope.
 13. Appendices: rejected alternatives and why; glossary and sources.
@@ -77,7 +77,7 @@ A table may label a whole column or the table caption instead of each cell. An u
 - Black and white only. No colour or grey shading carries meaning.
 - Emphasis comes from borders: solid box `.box` for key points, heavier left rule `.box.key` for the main takeaway, dashed box `.ex` for EXAMPLE blocks, inverted tag `.tag.inv` for the verified label, outlined `.tag` for estimate and illustrative.
 - Fonts: serif body (Charter or Georgia, 11pt, line height about 1.4); Helvetica for headings, table headers and labels.
-- Tables use black rules only, right-aligned numbers, and rows never split across pages.
+- Tables use black rules only and rows never split across pages. Right-align numbers: give every numeric column `class="num"` (the template marks Value, Size and Likelihood); drop it from a column you fill with words.
 - Force page breaks only before major sections (`section.pb`): the template breaks before the contents, section 1 and Appendix A. Short sections run on; never give a one-paragraph section its own page.
 - Boxes, examples and `.flow` diagrams use `break-inside: avoid`.
 - PDF only: page numbers in the footer and a bookmark outline. HTML has neither.
