@@ -22,7 +22,10 @@ file instead, and on a yes set Status to `approved`. If it is `draft` or
 `approved`, the file is the epic: its
 tasks are the children, task IDs stand in for issue keys and the file path for
 the URL, and you skip every Jira read, refresh and write-back below. Either way,
-work in its directory, and resume a PM project already there. An unanswered
+work in its directory, and resume a PM project already there. Leave out a ticket
+the file lists as out of scope. Record the file's path and Revision in the plan;
+if the Revision has changed when you resume, compare the tasks and apply the
+differences as plan changes (Phase 4) before starting more work. An unanswered
 question in its callouts holds only the tasks it affects (assumptions and risks
 hold nothing); an open design choice means the full path.
 

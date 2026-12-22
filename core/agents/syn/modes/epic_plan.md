@@ -50,6 +50,8 @@ Fix what they raise, or record why not, under Shard checks. If a fix moves a tas
 
 Show the epic in chat: outcome, the task table in dependency order with each "Done when", uncovered requirements, callouts, and what the shards changed. Give the path to `epic.md`. The user can edit anything. After each revision, update `epic.md`, repeat the affected shard checks and show what changed. A settled question leaves Callouts, and its answer goes into the tasks it affected.
 
+Once Status is past `draft`, raise Revision with every change to the plan, and set `published` back to `publishing`, because Jira is now behind the file. A dropped task that already has a ticket moves to Out of scope with its key.
+
 Then finish in one of these ways:
 
 - **Plan only, or cancel.** Stop. `epic.md` stays and nothing is written to Jira.
@@ -60,7 +62,7 @@ If the user already said which they want, do not ask again.
 
 ## 5. Publish to Jira
 
-{{jira_context}} If writeback is off, say that `jobs.tasks: jira` turns it on, and offer to run from `epic.md` instead. Confirm the site and project, write them as the Destination, then request the gate. Its summary names the destination, the epic, the number of tasks and links, and the open callouts. Pass `plan_approval: "<Plan ID>.r<Revision>"`, so that the approval covers only this revision:
+{{jira_context}} If writeback is off, say that `jobs.tasks: jira` turns it on, and offer to run from `epic.md` instead. Confirm the site and project, write them as the Destination, then request the gate. Its summary names the destination, the epic, the number of tasks and links, and the open callouts. Pass `revision: "<Plan ID>.r<Revision>"`, so that the approval covers only this revision:
 
 {{gate kind=execute phase=5 id=syn-epic-plan-phase-5 requires_human=true}}
 

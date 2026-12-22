@@ -5,7 +5,7 @@
 const path = require('path');
 
 function usage() {
-  return 'Usage: shards sync --status [--json] [--all] [--root <dir>]\n  Lists queued (pending) and stuck external copies per gate and target. --all also lists completed copies.';
+  return 'Usage: shards sync --status [--json] [--all] [--root <dir>]\n  Lists queued (pending) and stuck external copies per gate and target. --all also lists completed and dropped copies.';
 }
 
 function parse(argv) {

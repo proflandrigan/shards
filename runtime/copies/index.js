@@ -41,7 +41,7 @@ async function closeElsewhere(session, k, status) {
         if (isOpen(e)) { close(e, status); closed.push(e); }
         return cur;
       });
-    } catch (_) { /* unreadable session state: leave it for doctor */ }
+    } catch (_) { /* unreadable session state: its entry stays open */ }
   }
   return closed;
 }

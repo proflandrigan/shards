@@ -28,7 +28,7 @@ describe.each(['claude', 'codex', 'skills'])('Epic Planning build wiring on %s',
       const flat = (rel) => fs.readFileSync(path.join(syn, rel), 'utf8').replace(/\s+/g, ' ');
       expect(flat('AGENT.md')).toContain('modes/epic_plan.md');
       const mode = flat('modes/epic_plan.md');
-      for (const s of ['syn-epic-plan-phase-5', 'external_writes.md', 'plan_approval', 'templates/epic.md', 'Plan only, or cancel', 'You are in ADVISORY MODE']) {
+      for (const s of ['syn-epic-plan-phase-5', 'external_writes.md', 'revision: "<Plan ID>', 'templates/epic.md', 'Plan only, or cancel', 'You are in ADVISORY MODE']) {
         expect(mode).toContain(s);
       }
       const pm = flat('modes/pm.md');
@@ -193,7 +193,7 @@ describe('publishing an approved epic to a mocked Jira', () => {
 
   async function request(env, revision) {
     const r = await env.reg.call('gate_request', {
-      id: GATE, kind: 'execute', phase: 5, requires_human: true, plan_approval: `${PLAN_ID}.r${revision}`,
+      id: GATE, kind: 'execute', phase: 5, requires_human: true, revision: `${PLAN_ID}.r${revision}`,
       summary: 'publish the demo epic', record_ref: 'shards/demo/epic.md',
     }, env.ctx);
     const text = r.content[1].text;
@@ -280,6 +280,18 @@ describe('publishing an approved epic to a mocked Jira', () => {
     const before = jira.writes.length;
     await publish({ jira, plan, ...env });
     expect(jira.writes).toHaveLength(before);
+  });
+
+  it('approving the publish does not relax later gates under the plan policy', async () => {
+    const env = await setup();
+    env.ctx.getConfig = () => ({ config: { gates: { policy: 'plan' } } });
+    await request(env, 1);
+    await decide(env, 'confirmed');
+    const r = await env.reg.call('gate_request', {
+      id: 'syn-pm-phase-6', kind: 'final', phase: 6, summary: 'push and open PRs', record_ref: 'shards/demo/epic.md',
+    }, env.ctx);
+    const text = r.content[1].text;
+    expect(JSON.parse(text.slice(text.lastIndexOf('\n\n{') + 2)).status).toBe('pending');
   });
 
   it('a new revision needs a fresh approval', async () => {

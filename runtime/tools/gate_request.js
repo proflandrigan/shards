@@ -91,7 +91,7 @@ function normPhase(p) { return typeof p === 'string' && /^\d+$/.test(p) ? Number
 
 module.exports = defineTool({
   name: 'gate_request',
-  description: 'Request a gate at the end of a phase. Under the default `advisory` policy most gates are recorded as checkpoint notices and you continue; execute, final, plan-approval and requires_human gates stay pending for a human. Follow the result: on `notice` or `recorded_evidence` continue; on `pending` stop and wait for the user, since you cannot confirm it yourself. With `validates`, the record must contain a complete `## Validation` section. A confirmed gate returns "already confirmed" and is never reopened. Pass `targets` (project-root-relative paths) to record the deliverable locations the user is confirming at this gate; confirmed targets are included in the gate\'s git snapshot. Pass `plan_approval: "<run>"` to make this gate the plan approval for that run under the `plan` gate policy (a new run needs a fresh approval). Pass `requires_human: true` for a gate that must always be confirmed by a human, whatever the gate policy (e.g. adopting autonomous-research results).',
+  description: 'Request a gate at the end of a phase. Under the default `advisory` policy most gates are recorded as checkpoint notices and you continue; execute, final, plan-approval and requires_human gates stay pending for a human. Follow the result: on `notice` or `recorded_evidence` continue; on `pending` stop and wait for the user, since you cannot confirm it yourself. With `validates`, the record must contain a complete `## Validation` section. A confirmed gate returns "already confirmed" and is never reopened. Pass `targets` (project-root-relative paths) to record the deliverable locations the user is confirming at this gate; confirmed targets are included in the gate\'s git snapshot. Pass `plan_approval: "<run>"` to make this gate the plan approval for that run under the `plan` gate policy (a new run needs a fresh approval). Pass `revision: "<id>"` when the approval covers only one revision of the record: a different revision needs a fresh approval, and no other gate is affected. Pass `requires_human: true` for a gate that must always be confirmed by a human, whatever the gate policy (e.g. adopting autonomous-research results).',
   inputSchema: schema,
   async handler(args, ctx) {
     if (!ctx.sessionKey || !ctx.state) throw new Error('gate_request requires a resolved session');
@@ -106,8 +106,8 @@ module.exports = defineTool({
 
     // A confirmed gate only counts for the same agent/project/track (ids like `<agent>-phase-1` repeat).
     const existing = gates.getGate(session, args.id);
-    // A plan approval for a different run is a fresh gate (machine.requestGate archives the old one).
-    const newRun = !!(args.plan_approval && existing && existing.plan_run !== args.plan_approval);
+    // A plan approval for a different run, or an approval of a different revision, is a fresh gate (machine.requestGate archives the old one).
+    const newRun = !!(existing && ((args.plan_approval && existing.plan_run !== args.plan_approval) || (args.revision && existing.revision !== args.revision)));
     if (existing && existing.status === 'confirmed' && gates.sameScope(existing, frame) && !newRun) {
       return both(`${gates.formatConfirmedMessage(existing)}${targets !== undefined ? '\nThe targets you passed were NOT recorded: this gate is already confirmed. Pass the updated list on your next gate.' : ''}`, { result: 'already_confirmed', gate_id: existing.id, kind: existing.kind, phase: existing.phase, status: 'confirmed', commit: existing.commit || null });
     }
@@ -123,6 +123,7 @@ module.exports = defineTool({
       frame, id: args.id, kind: args.kind, phase, summary: args.summary, record_ref: args.record_ref,
       validates: args.validates || null, targets,
       ...(args.plan_approval ? { plan_run: args.plan_approval } : {}),
+      ...(args.revision ? { revision: args.revision } : {}),
       ...(args.requires_human ? { requires_human: true } : {}),
     });
 

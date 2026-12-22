@@ -100,6 +100,7 @@ Input (from `core/schema/gate-request.schema.json`, `additionalProperties: false
 | `record_ref` | yes | string |
 | `validates` | no | string checklist name |
 | `targets` | no | array of 0 to 100 unique strings (1 to 512 characters each), root-relative paths inside the project; `[]` clears the list |
+| `revision` | no | string, up to 128 characters. Ties the approval to one revision of the record: a confirmed gate re-requested with a different value starts over as a fresh pending gate. Unlike `plan_approval` (`docs/config.md`), it does not relax any other gate |
 
 Refusals (tool errors, gate not opened):
 
