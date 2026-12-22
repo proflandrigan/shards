@@ -17,7 +17,8 @@ request: a plan-only request ends with the plan and dispatches nothing.
 **Starting from an `epic.md`.** [Epic Planning](epic_plan.md) writes this file.
 If its Status is `published`, use the Jira epic, and take each task's shard and
 the open callouts from the file. If it is `publishing`, finish that first
-(Epic Planning step 5). If it was never published, the file is the epic: its
+(Epic Planning step 5); if it cannot be finished, ask whether to run from the
+file instead. If it was never published, or the user chose that, the file is the epic: its
 tasks are the children, task IDs stand in for issue keys and the file path for
 the URL, and you skip every Jira read, refresh and write-back below. Either way,
 work in its directory, and resume a PM project already there. An unanswered
@@ -35,8 +36,9 @@ criteria, status category, assignee and directional blocker links, and the
 current state of external blockers. Surface missing scope, inaccessible
 blockers and dependency cycles by key, and keep planning independent work.
 
-Look for the issue's canonical URL in existing project plans first. If one has
-it, resume that project (item 5) instead of starting another. When you create a
+Look for the issue's canonical URL in existing project plans and `epic.md` files
+first. If a plan has it, resume that project (item 5) instead of starting another.
+If only an `epic.md` has it, follow "Starting from an `epic.md`" above. When you create a
 new `project-plan.md`, add the `## Jira issues` section with the URL right away, so a
 later session can find it.
 

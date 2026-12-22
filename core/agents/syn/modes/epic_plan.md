@@ -64,10 +64,10 @@ If the user already said which they want, do not ask again.
 
 {{gate kind=execute phase=5 id=syn-epic-plan-phase-5 requires_human=true}}
 
-If `epic.md` changes after approval, other than Status and keys, raise Revision and request the gate again before any further write. Publishing only creates what is missing, so list any change to an already created ticket or link for the user to make in Jira.
+If `epic.md` changes after approval, other than Status, keys and their URLs, raise Revision and request the gate again before any further write. Publishing only creates what is missing, so list any change to an already created ticket or link for the user to make in Jira.
 
-Once it is confirmed, set Status to `publishing` and follow the binding's `tasks.create`. {{protocol external_writes}} Each ticket carries its goal, scope, "Done when" as acceptance criteria, dependencies, suggested shard, size and spec section, plus any open callout that affects it. When every issue, and every link the connector can create, is read back, set Status to `published`. Report every key and URL, and anything that failed.
+Once it is confirmed, set Status to `publishing` and follow the binding's `tasks.create`. {{protocol external_writes}} Each ticket carries its goal, scope, "Done when" as acceptance criteria, dependencies, suggested shard, size and spec section, plus any open callout that affects it. When every issue, and every link the connector can create, is read back, set Status to `published`. Report every key and URL, and anything that failed. If publishing stops and nothing was created, set Status back to `draft`.
 
 ## 6. Hand off
 
-Start only when the user has said to run it (the choice in step 4 counts); otherwise offer. To run, read [pm.md](pm.md) and begin at "Starting from a Jira issue or epic" with the epic key, or with the path to `epic.md` if it was not published.
+Start only when the user has said to run it (the choice in step 4 counts); otherwise offer. To run, read [pm.md](pm.md) and begin at "Starting from a Jira issue or epic" with the path to `epic.md`, plus the epic key if it was published.

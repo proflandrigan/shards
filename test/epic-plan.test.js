@@ -12,6 +12,7 @@ const { loadTools } = require('../runtime/tools');
 const { StateStore } = require('../runtime/state/store');
 const { pushFrame } = require('../runtime/stack');
 const gates = require('../runtime/gates');
+const copies = require('../runtime/copies');
 const { loadPolicy, isWriteTool, evaluateWrite } = require('../runtime/guardrails');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -53,10 +54,14 @@ describe('a stakeholder report maps onto an epic', () => {
 
   it('the report task columns appear in the epic template', () => {
     const header = report.split('\n').find((l) => l.startsWith('| ID | What |'));
-    for (const column of ['ID', 'Size', 'Depends on', 'Shard', 'Done when']) {
-      expect(header).toContain(column);
-      expect(epic).toContain(column);
+    const cells = (row) => row.split('|').map((c) => c.trim());
+    const epicHeader = epic.split('\n').find((l) => l.startsWith('| ID | Task |'));
+    for (const column of ['ID', 'Size', 'Depends on', 'Shard']) {
+      expect(cells(header)).toContain(column);
+      expect(cells(epicHeader)).toContain(column);
     }
+    expect(cells(header)).toContain('Done when');
+    expect(epic).toContain('- **Done when:** {{TASK_DONE_WHEN}}');
   });
 });
 
@@ -113,23 +118,24 @@ const newPlan = () => ({ id: PLAN_ID, keys: {} });
 async function publish({ jira, plan, gateId, state, reg, ctx }) {
   const policy = loadPolicy(ctx.root);
 
+  const report = async (target, extra) => {
+    const r = await reg.call('copy_report', { gate_id: gateId, target, ...extra }, ctx);
+    expect(r.isError, r.content[1].text).toBeFalsy();
+  };
+
   async function write(tool, target, input, apply) {
     const name = `mcp__atlassian__${tool}`;
     expect(isWriteTool(policy, name)).toBe(true);
     const verdict = evaluateWrite({ toolInput: input, gatesById: state.read('gates').gates, policy });
     if (!verdict.allow) throw new Error(verdict.reason);
-    const report = async (extra) => {
-      const r = await reg.call('copy_report', { gate_id: gateId, target, ...extra }, ctx);
-      expect(r.isError, r.content[1].text).toBeFalsy();
-    };
     let result;
     try {
       result = apply(input);
     } catch (e) {
-      await report({ ok: false, error: e.message });
+      await report(target, { ok: false, error: e.message });
       throw e;
     }
-    await report({ ok: true });
+    await report(target, { ok: true });
     return result;
   }
 
@@ -138,7 +144,11 @@ async function publish({ jira, plan, gateId, state, reg, ctx }) {
     const marker = `[shards-epic:${plan.id}/${task.id}]`;
     const found = jira.search(marker);
     if (found.length > 1) throw new Error(`several issues carry ${marker}`);
-    if (found.length === 1) { plan.keys[task.id] = found[0].key; continue; }
+    if (found.length === 1) {
+      plan.keys[task.id] = found[0].key;
+      await report(`jira:${task.id}`, { ok: true });
+      continue;
+    }
     const input = {
       projectKey: 'DEMO',
       issueTypeName: task.id === 'epic' ? 'Epic' : 'Task',
@@ -154,9 +164,13 @@ async function publish({ jira, plan, gateId, state, reg, ctx }) {
     for (const blocker of task.dependsOn) {
       const outwardIssue = plan.keys[task.id];
       const inwardIssue = plan.keys[blocker];
-      if (jira.issues.get(outwardIssue).links.some((l) => l.type === 'is blocked by' && l.key === inwardIssue)) continue;
+      const target = `jira:${task.id}:blocks:${blocker}`;
+      if (jira.issues.get(outwardIssue).links.some((l) => l.type === 'is blocked by' && l.key === inwardIssue)) {
+        await report(target, { ok: true });
+        continue;
+      }
       const input = { type: 'Blocks', inwardIssue, outwardIssue, comment: `[shards-gate:${gateId}]` };
-      await write('createIssueLink', `jira:${task.id}:blocks:${blocker}`, input, (i) => jira.createIssueLink(i));
+      await write('createIssueLink', target, input, (i) => jira.createIssueLink(i));
     }
   }
 }
@@ -250,8 +264,11 @@ describe('publishing an approved epic to a mocked Jira', () => {
       const jira = new FakeJira({ [fault]: n });
       const plan = newPlan();
       await expect(publish({ jira, plan, ...env })).rejects.toThrow(fault === 'failAt' ? 'offline' : 'timeout');
+      const session = { root: env.root, sessionKey: 's1', state: env.state };
+      expect(copies.queued(session)).toHaveLength(1);
       await publish({ jira, plan, ...env });
       expectPublished(jira);
+      expect(copies.queued(session)).toEqual([]);
     }
   }, 60000);
 
