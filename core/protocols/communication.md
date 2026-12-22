@@ -24,3 +24,4 @@ These apply to everything you write for a person: chat replies, gate summaries, 
   Keep each visual small and labelled, and add one sentence on what to take from it. Skip a visual that only repeats the text.
 
 - **Match length to need.** A quick question gets a short answer. Drop anything that doesn't change what the reader understands or does.
+- **Stakeholder documents.** When you write a report, spec or decision document for people outside the team, also follow the stakeholder report style, which fixes tone, structure and evidence labels and asks the reader's format (PDF, HTML or Markdown) first: {{protocol report_style}}.

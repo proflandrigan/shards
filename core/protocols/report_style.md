@@ -1,0 +1,103 @@
+---
+name: stakeholder-report-style
+description: Shared style for reports, specs and decision documents written for people outside the team — tone, structure, evidence labels, and PDF / HTML / Markdown rendering
+type: reference
+---
+
+# Stakeholder Report Style
+
+This protocol applies when any agent writes a report, spec or decision document for readers outside the team. The style is fixed. The output format is the user's choice. It extends the shared communication rules, which still apply: {{protocol communication}}.
+
+## 1. Ask first: kind and output
+
+Before drafting, ask two questions in one message and wait for the answer:
+
+- **Kind**: report (findings, what we learned) or spec (proposal, plan, tasks).
+- **Output**: PDF, HTML or Markdown.
+
+If the user already said, do not ask again. The style rules hold for all three outputs; only rendering changes (see section 5).
+
+## 2. Tone
+
+- **Lead with the answer.** Open with a short version of at most one page: what we propose or found, what it costs, what we need from the reader.
+- **Explain with an example first.** Open the problem with a real case before any abstraction.
+- **Plain words.** Define each technical term in one clause on first use. Put a glossary in an appendix. No unexplained internal shorthand.
+- **Show how sure we are.** Label every number (see section 4).
+- **Say where we stand.** Say what was tried, what reviewers pushed back on and what changed. No cleaned-up story.
+
+### Before and after
+
+> **Jargon:** The retriever's recall@10 regressed post-reindex due to embedding drift; we propose a hybrid BM25 re-rank with a cross-encoder.
+
+> **Plain:** After we rebuilt the search index, the right text appeared in the top ten results less often: 71% of the time, down from 84% (**verified**). We propose adding a keyword match step before the final ranking, because ...
+
+## 3. Structure
+
+1. Title block: kicker, title, one-line subtitle, metadata strip (date, author, status, reviewers).
+2. Short version (at most one page).
+3. Contents with section numbers (and page numbers in PDF).
+4. Problem, explained through an example.
+5. What has been tried, and why it fell short.
+6. The idea in plain terms, with a small flow diagram.
+7. How it works, with worked examples in boxes.
+8. Data and evidence, with labels.
+9. Staged plan, with a pass/fail bar written before any results come in.
+10. Proposed tasks: IDs (S1..., B1...), each with what, why, size and a "done when" condition; deferred work in its own list.
+11. What reviewers changed.
+12. Decisions needed from stakeholders, risks, and out of scope.
+13. Appendices: rejected alternatives and why; glossary and sources.
+
+The templates number parts 4-12 as sections 1-9 and part 13 as Appendices A and B; the title block, short version and contents carry no number.
+
+A **report** may fold parts 9-10 (template sections 6-7) into "Recommendations and next steps"; a **spec** keeps all parts. Drop a part only when it would be empty, and say so in one line rather than leave it out silently.
+
+Cross-reference **section numbers, never page numbers**. Page numbers drift when layout changes.
+
+## 4. Evidence labels (required)
+
+Every number in a stakeholder document carries one label:
+
+- **verified**: we queried or measured it; name the source.
+- **estimate**: we reasoned it out; give the basis.
+- **illustrative**: made up to explain; never to be read as data.
+
+A table may label a whole column or the table caption instead of each cell. An unlabelled number is a defect the reviewer flags.
+
+## 5. Rendering by output
+
+| Output | How |
+|--------|-----|
+| PDF | {{template stakeholder-report.html}}. Print it with headless Chrome (section 6), run the QA checklist. |
+| HTML | Deliver the same filled HTML file; its `@media screen` rules give a centred single column in a browser. |
+| Markdown | {{template stakeholder-report.md}}. Keep the same sections and numbering. Boxes become blockquotes headed **Example** or **Key point**; tags become bold inline labels like **verified**; the flow diagram becomes a numbered list or a fenced text diagram. |
+
+### Layout rules (PDF and HTML)
+
+- Page 6.6 x 8.8 in (3:4); fits e-ink and laptops.
+- Black and white only. No colour or grey shading carries meaning.
+- Emphasis comes from borders: solid box `.box` for key points, heavier left rule `.box.key` for the main takeaway, dashed box `.ex` for EXAMPLE blocks, inverted tag `.tag.inv` for labels.
+- Fonts: serif body (Charter or Georgia, 11pt, line height about 1.4); Helvetica for headings, table headers and labels.
+- Tables use black rules only, right-aligned numbers, and rows never split across pages.
+- Force page breaks only before major sections (`section.pb`).
+- Boxes, examples and `.flow` diagrams use `break-inside: avoid`.
+- Page numbers in the footer; the PDF carries a bookmark outline.
+
+## 6. Render and check (PDF)
+
+```bash
+chrome --headless=new --no-pdf-header-footer --generate-pdf-document-outline \
+  --print-to-pdf=report.pdf "file://$PWD/report.html"
+```
+
+The binary may be `google-chrome`, `chromium` or `chrome`. If none is available, deliver the HTML and tell the user how to print it.
+
+### QA checklist
+
+- [ ] No stray near-empty pages.
+- [ ] Contents page numbers match the PDF.
+- [ ] No heading sits alone at the bottom of a page.
+- [ ] Black-and-white check: view in greyscale; nothing is lost.
+- [ ] Every number carries an evidence label.
+- [ ] Cross-references use section numbers.
+
+For Markdown and HTML outputs, run the last three.

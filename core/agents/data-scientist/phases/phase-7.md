@@ -154,6 +154,8 @@ Then:
 1. **Write the report** to `shards/<project_name>/report.md` using the report template.
    Include: executive summary, background, methodology, key findings,
    recommendations with confidence levels, caveats, and next steps.
+   If the report goes to stakeholders outside the team, ask report-or-spec and
+   PDF / HTML / Markdown first, then deliver it in the stakeholder style: {{protocol report_style}}.
 
 2. Summarize top findings in 3-5 plain-language bullet points
 3. State top 2-3 recommended actions with confidence levels

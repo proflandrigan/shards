@@ -38,6 +38,8 @@ Summarize:
 3. Any caveats or limitations
 4. Suggested follow-ups (if any)
 
+If the user wants a write-up for stakeholders outside the team, ask report-or-spec and PDF / HTML / Markdown first, then write it in the stakeholder style: {{protocol report_style}}.
+
 **Write-back proposal.** Before closing, propose reusable knowledge to write back through the knowledge job.
 {{protocol sources}} (write-back step) and follow it. Present candidates to the user; write only after the gate or explicit user confirmation, summaries only (never raw query results).
 

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+@page { size: 6.6in 8.8in; margin: 0.6in 0.55in 0.7in; @bottom-center { content: counter(page); font: 9pt Helvetica, Arial, sans-serif; } }
+body { font-family: Charter, "Bitstream Charter", Georgia, serif; font-size: 11pt; line-height: 1.4; color: #000; background: #fff; }
+h1, h2, h3, th, .tag, .kicker, .meta, .toc { font-family: Helvetica, Arial, sans-serif; }
+h1, h2, h3 { break-after: avoid; }
+p { orphans: 3; widows: 3; }
+section.pb { break-before: page; }
+
+header { margin-bottom: 1.2em; }
+.kicker { font-size: 9pt; font-variant: small-caps; text-transform: uppercase; letter-spacing: .1em; }
+h1.title { font-size: 24pt; line-height: 1.15; margin: .2em 0; }
+.subtitle { font-size: 13pt; margin: 0 0 .8em; }
+.meta { display: flex; flex-wrap: wrap; gap: 1em; font-size: 9pt; border-top: 1px solid #000; border-bottom: 1px solid #000; padding: .4em 0; }
+
+.box { border: 1px solid #000; padding: .5em .7em; margin: .8em 0; break-inside: avoid; }
+.box.key { border: 1px solid #000; border-left: 5px solid #000; }
+.ex { border: 1px dashed #000; padding: .5em .7em; margin: .8em 0; break-inside: avoid; }
+.ex::before { content: "EXAMPLE"; display: block; font: bold 8pt Helvetica, Arial, sans-serif; letter-spacing: .08em; margin-bottom: .3em; }
+.tag { font: bold 8pt Helvetica, Arial, sans-serif; border: 1px solid #000; padding: 0 .3em; text-transform: uppercase; letter-spacing: .05em; }
+.tag.inv { background: #000; color: #fff; }
+
+.flow { display: flex; align-items: center; gap: .4em; break-inside: avoid; margin: .8em 0; }
+.flow > div { border: 1px solid #000; padding: .3em .5em; font: 9pt Helvetica, Arial, sans-serif; }
+.flow > .arrow { border: none; }
+
+table { border-collapse: collapse; width: 100%; margin: .8em 0; font-size: 10pt; }
+th, td { border-top: 1px solid #000; border-bottom: 1px solid #000; padding: .25em .4em; text-align: left; vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr { break-inside: avoid; }
+thead { display: table-header-group; }
+
+ol.toc { list-style: none; padding: 0; }
+.toc li { display: flex; }
+.toc .dots { flex: 1; border-bottom: 1px dotted #000; margin: 0 .3em .3em; }
+
+@media screen {
+  body { max-width: 6.6in; margin: 2em auto; padding: 0 1em; }
+  section.pb { margin-top: 3em; border-top: 1px solid #000; padding-top: 1em; }
+}
+</style>
+</head>
+<body>
+<!-- Fill every {{...}} placeholder. Follow content/protocols/report_style.md.
+     Label every number verified / estimate / illustrative.
+     Cross-reference section numbers, never page numbers.
+     Print with the command in report_style.md section 6.
+     Delete sections that do not apply only as that protocol allows. -->
+
+<header>
+  <div class="kicker">{{KICKER}}</div>
+  <h1 class="title">{{TITLE}}</h1>
+  <p class="subtitle">{{SUBTITLE}}</p>
+  <div class="meta">
+    <span>Date: {{DATE}}</span>
+    <span>Author: {{AUTHOR}}</span>
+    <span>Status: {{STATUS}}</span>
+    <span>Reviewers: {{REVIEWERS}}</span>
+  </div>
+</header>
+
+<section id="short">
+  <h2>The short version</h2>
+  <div class="box key">
+    <p><strong>What we propose / found.</strong> {{SHORT_ANSWER}}</p>
+    <p><strong>What it costs.</strong> {{SHORT_COST}}</p>
+    <p><strong>What we need from you.</strong> {{SHORT_ASK}}</p>
+  </div>
+</section>
+
+<section class="pb" id="contents">
+  <h2>Contents</h2>
+  <ol class="toc">
+    <li><span>1&nbsp; The problem</span><span class="dots"></span><span>{{PAGE}}</span></li>
+    <li><span>2&nbsp; What has been tried</span><span class="dots"></span><span>{{PAGE}}</span></li>
+    <li><span>3&nbsp; The idea</span><span class="dots"></span><span>{{PAGE}}</span></li>
+    <li><span>4&nbsp; How it works</span><span class="dots"></span><span>{{PAGE}}</span></li>
+    <li><span>5&nbsp; Data and evidence</span><span class="dots"></span><span>{{PAGE}}</span></li>
+    <li><span>6&nbsp; Staged plan</span><span class="dots"></span><span>{{PAGE}}</span></li>
+    <li><span>7&nbsp; Proposed tasks</span><span class="dots"></span><span>{{PAGE}}</span></li>
+    <li><span>8&nbsp; What reviewers changed</span><span class="dots"></span><span>{{PAGE}}</span></li>
+    <li><span>9&nbsp; Decisions, risks and out of scope</span><span class="dots"></span><span>{{PAGE}}</span></li>
+    <li><span>A&nbsp; Rejected alternatives</span><span class="dots"></span><span>{{PAGE}}</span></li>
+    <li><span>B&nbsp; Glossary and sources</span><span class="dots"></span><span>{{PAGE}}</span></li>
+  </ol>
+</section>
+
+<section class="pb" id="s1">
+  <h2>1. The problem</h2>
+  <div class="ex">{{PROBLEM_EXAMPLE}}</div>
+  <p>{{PROBLEM_TEXT}}</p>
+</section>
+
+<section class="pb" id="s2">
+  <h2>2. What has been tried</h2>
+  <p>{{TRIED}}</p>
+</section>
+
+<section class="pb" id="s3">
+  <h2>3. The idea</h2>
+  <p>{{IDEA}}</p>
+  <div class="flow">
+    <div>{{STEP_1}}</div>
+    <div class="arrow">→</div>
+    <div>{{STEP_2}}</div>
+    <div class="arrow">→</div>
+    <div>{{STEP_3}}</div>
+  </div>
+</section>
+
+<section class="pb" id="s4">
+  <h2>4. How it works</h2>
+  <p>{{HOW}}</p>
+  <div class="ex">{{WORKED_EXAMPLE}}</div>
+</section>
+
+<section class="pb" id="s5">
+  <h2>5. Data and evidence</h2>
+  <table>
+    <thead><tr><th>Measure</th><th class="num">Value</th><th>Label</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>{{MEASURE}}</td><td class="num">{{VALUE}}</td><td><span class="tag inv">verified</span></td><td>{{SOURCE}}</td></tr>
+    </tbody>
+  </table>
+  <div class="box">
+    <p><span class="tag inv">verified</span> We queried or measured it; the source is named.</p>
+    <p><span class="tag">estimate</span> We reasoned it out; the basis is given.</p>
+    <p><span class="tag">illustrative</span> Made up to explain; never to be read as data.</p>
+  </div>
+</section>
+
+<section class="pb" id="s6">
+  <h2>6. Staged plan</h2>
+  <table>
+    <thead><tr><th>Stage</th><th>What</th><th>Pass/fail bar (written before results)</th></tr></thead>
+    <tbody>
+      <tr><td>{{STAGE}}</td><td>{{STAGE_WHAT}}</td><td>{{STAGE_BAR}}</td></tr>
+    </tbody>
+  </table>
+  <div class="box key">
+    <p>The bars are fixed before any results come in, and are not moved afterwards.</p>
+  </div>
+</section>
+
+<section class="pb" id="s7">
+  <h2>7. Proposed tasks</h2>
+  <p>Sizes are estimates. See section 6 for the stage each task belongs to.</p>
+  <table>
+    <thead><tr><th>ID</th><th>What</th><th>Why</th><th>Size</th><th>Done when</th></tr></thead>
+    <tbody>
+      <tr><td>S1</td><td>{{TASK_WHAT}}</td><td>{{TASK_WHY}}</td><td>{{TASK_SIZE}}</td><td>{{TASK_DONE}}</td></tr>
+      <tr><td>B1</td><td>{{TASK_WHAT}}</td><td>{{TASK_WHY}}</td><td>{{TASK_SIZE}}</td><td>{{TASK_DONE}}</td></tr>
+    </tbody>
+  </table>
+  <h3>Deferred</h3>
+  <ul>
+    <li>{{DEFERRED_ITEM}}</li>
+  </ul>
+</section>
+
+<section class="pb" id="s8">
+  <h2>8. What reviewers changed</h2>
+  <table>
+    <thead><tr><th>Reviewer</th><th>Pushed back on</th><th>What changed</th></tr></thead>
+    <tbody>
+      <tr><td>{{REVIEWER}}</td><td>{{PUSHBACK}}</td><td>{{CHANGE}}</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="pb" id="s9">
+  <h2>9. Decisions, risks and out of scope</h2>
+  <h3>Decisions needed</h3>
+  <ul>
+    <li>{{DECISION}}</li>
+  </ul>
+  <h3>Risks</h3>
+  <table>
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>{{RISK}}</td><td>{{LIKELIHOOD}}</td><td>{{MITIGATION}}</td></tr>
+    </tbody>
+  </table>
+  <h3>Out of scope</h3>
+  <ul>
+    <li>{{OUT_OF_SCOPE_ITEM}}</li>
+  </ul>
+</section>
+
+<section class="pb" id="appendix-a">
+  <h2>Appendix A. Rejected alternatives</h2>
+  <table>
+    <thead><tr><th>Alternative</th><th>Why rejected</th></tr></thead>
+    <tbody>
+      <tr><td>{{ALTERNATIVE}}</td><td>{{REJECTED_BECAUSE}}</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="pb" id="appendix-b">
+  <h2>Appendix B. Glossary and sources</h2>
+  <dl>
+    <dt>{{TERM}}</dt>
+    <dd>{{DEFINITION}}</dd>
+  </dl>
+  <ol>
+    <li>{{SOURCE_ENTRY}}</li>
+  </ol>
+</section>
+
+</body>
+</html>
