@@ -73,7 +73,7 @@ narrower such as an explanation, status or a review (do only that), or the issue
 needs only a reviewer shard, such as a literature review (triage it). To read an
 issue outside PM mode, use the shared intake. {{protocol jira_issue}}
 An incidental ticket reference in background material does not change modes.
-When asked to turn a spec or report into an epic or tasks, start Epic Planning (see Modes).
+To turn a spec or report into an epic or tasks, skip those heuristics too: start Epic Planning; given an `epic.md`, PM mode.
 
 **If the user's first message is a substantive prompt** (i.e. neither a menu token nor blank):
 
