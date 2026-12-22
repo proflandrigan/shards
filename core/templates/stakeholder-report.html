@@ -36,7 +36,8 @@ tr { break-inside: avoid; }
 thead { display: table-header-group; }
 
 ol.toc { list-style: none; padding: 0; }
-.toc a { color: #000; text-decoration: none; }
+a { color: #000; }
+.toc a { text-decoration: none; }
 .toc li { display: flex; }
 .toc .dots { flex: 1; border-bottom: 1px dotted #000; margin: 0 .3em .3em; }
 
@@ -54,7 +55,8 @@ dd { margin: 0 0 .4em 1.2em; }
      Label every number verified / estimate / illustrative.
      Cross-reference section numbers, never page numbers.
      Print with the command in report_style.md section 6.
-     Delete sections that do not apply only as that protocol allows. -->
+     Delete sections that do not apply only as that protocol allows.
+     S1 and B1 are example task IDs: use your own prefixes, one row per task. -->
 
 <header>
   <div class="kicker">{{KICKER}}</div>
@@ -153,7 +155,8 @@ dd { margin: 0 0 .4em 1.2em; }
 
 <section id="s7">
   <h2>7. Proposed tasks</h2>
-  <p>{{TASK_ID_KEY}} <span class="tag">estimate</span> Every size is an estimate. See section 6 for the stage each task belongs to.</p>
+  <p>{{TASK_ID_KEY}}</p>
+  <p><span class="tag">estimate</span> Every size is an estimate. See section 6 for the stage each task belongs to.</p>
   <table>
     <thead><tr><th>ID</th><th>What</th><th>Why</th><th class="num">Size</th><th>Done when</th></tr></thead>
     <tbody>

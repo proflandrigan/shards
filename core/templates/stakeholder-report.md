@@ -1,5 +1,5 @@
 <!--
-Fill every upper-case placeholder in double curly braces. Follow the stakeholder report style protocol (report_style): label every number verified, estimate or illustrative; cross-reference section numbers, never page numbers; a report may fold sections 6-7 into "Recommendations and next steps", a spec keeps all; drop a section only when empty, and say so in one line.
+Fill every upper-case placeholder in double curly braces. Follow the stakeholder report style protocol (report_style): label every number verified, estimate or illustrative; cross-reference section numbers, never page numbers; a report may fold sections 6-7 into "Recommendations and next steps", a spec keeps all; drop a section only when empty, and say so in one line. S1 and B1 are example task IDs: use your own prefixes, one row per task.
 -->
 
 {{KICKER}}
@@ -86,7 +86,9 @@ Fill every upper-case placeholder in double curly braces. Follow the stakeholder
 
 ## 7. Proposed tasks
 
-{{TASK_ID_KEY}} **estimate**: every size is an estimate. See section 6 for the stage each task belongs to.
+{{TASK_ID_KEY}}
+
+**estimate**: every size is an estimate. See section 6 for the stage each task belongs to.
 
 | ID | What | Why | Size | Done when |
 |---|---|---|---:|---|

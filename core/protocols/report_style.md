@@ -17,6 +17,8 @@ Before drafting, ask two questions in one message and wait for the answer:
 
 If the user already said, do not ask again. The style rules hold for all three outputs; only rendering changes (see section 5).
 
+**Where it goes.** Write the document in the project's output directory (`shards/<project_name>/` unless your agent sets another), named for what it is: for example `stakeholder-report.md`, or `stakeholder-spec.html` and its `stakeholder-spec.pdf`. Never overwrite a working draft such as `report.md`. Give the user the path.
+
 ## 2. Tone
 
 - **Lead with the answer.** Open with a short version of at most one page: what we propose or found, what it costs, what we need from the reader.
@@ -29,7 +31,7 @@ If the user already said, do not ask again. The style rules hold for all three o
 
 > **Jargon:** The retriever's recall@10 regressed post-reindex due to embedding drift; we propose a hybrid BM25 re-rank with a cross-encoder.
 
-> **Plain:** After we rebuilt the search index, the right text appeared in the top ten results less often: 71% of the time, down from 84% (**verified**). We propose adding a keyword match step before the final ranking, because ...
+> **Plain:** After we rebuilt the search index, the right text appeared in the top ten results less often: 71% of the time, down from 84% (**verified**, search logs for March). We propose adding a keyword match step before the final ranking, because ...
 
 ## 3. Structure
 
@@ -49,7 +51,7 @@ If the user already said, do not ask again. The style rules hold for all three o
 
 The templates number parts 4-12 as sections 1-9 and part 13 as Appendices A and B; the title block, short version and contents carry no number.
 
-A **report** may fold parts 9-10 (template sections 6-7) into "Recommendations and next steps"; a **spec** keeps all parts. Drop a part only when it would be empty, and say so in one line rather than leave it out silently.
+A **report** may fold parts 9-10 (template sections 6-7) into "Recommendations and next steps"; a **spec** keeps all parts. Drop a part only when it would be empty, and say so in one line rather than leave it out silently. When you fold or drop a section, renumber the sections after it and update the contents and every cross-reference, including the template's own.
 
 Cross-reference **section numbers, never page numbers**. Page numbers drift when layout changes.
 
@@ -62,6 +64,8 @@ Every number in a stakeholder document carries one label:
 - **illustrative**: made up to explain; never to be read as data.
 
 A table may label a whole column or the table caption instead of each cell. An unlabelled number is a defect the reviewer flags.
+
+A number we choose rather than claim (a pass/fail bar, a budget, a deadline, a target) is not evidence and takes none of the three labels; say in words that it is a target or limit we set, as the staged plan's column heading does.
 
 ## 5. Rendering by output
 
@@ -85,13 +89,16 @@ A table may label a whole column or the table caption instead of each cell. An u
 ## 6. Render and check (PDF)
 
 ```bash
+cd shards/<project_name>   # the output directory (section 1)
 chrome --headless=new --no-pdf-header-footer --generate-pdf-document-outline \
-  --print-to-pdf=report.pdf "file://$PWD/report.html"
+  --print-to-pdf=stakeholder-report.pdf "file://$PWD/stakeholder-report.html"
 ```
 
 The binary may be `google-chrome`, `chromium` or `chrome`. Footer page numbers come from the template's `@page` margin box, which needs Chrome 131 or later; on an older build the PDF has no page numbers, so say so and drop them and the dotted leaders from the contents, keeping the section links. If no Chrome is available, deliver the HTML with the contents page numbers and dotted leaders removed, as for HTML output, and tell the user how to print it.
 
-The contents page numbers are filled by hand: print once, read each section's page from the PDF, fill the `{{PAGE}}` slots and print again.
+The contents page numbers are filled by hand: print once, read each section's page from the PDF, fill the `{{PAGE}}` slots and print again. Read the pages with a PDF text tool such as `pdftotext -layout` if one is installed.
+
+Run each check you can. For the black-and-white check without a viewer, confirm that nothing you added (images, charts, links, inline styles) uses colour. Report any item you could not check as unchecked; never tick it unseen.
 
 ### QA checklist
 

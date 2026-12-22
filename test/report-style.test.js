@@ -58,6 +58,14 @@ describe('stakeholder report style', () => {
     expect(s).toContain('### QA checklist');
   });
 
+  it('the protocol says where the document goes and never overwrites the working draft', () => {
+    const s = read(PROTOCOL);
+    expect(s).toContain('**Where it goes.**');
+    expect(s).toContain('shards/<project_name>/');
+    expect(s).toMatch(/Never overwrite a working draft/);
+    expect(s).toMatch(/cd shards\/<project_name>/);
+  });
+
   it('the HTML template defines and uses the required classes', () => {
     const html = read(HTML);
     const css = printCss(styleOf(html));
@@ -69,6 +77,7 @@ describe('stakeholder report style', () => {
     for (const sel of ['.flow', 'ol.toc']) expect(decls(css, sel)).not.toBe('');
     expect(decls(css, 'section.pb')).toMatch(/break-before:\s*page/);
     expect(decls(css, 'td.num')).toMatch(/text-align:\s*right/);
+    expect(decls(css, 'a')).toMatch(/(?:^|;)\s*color:\s*#000/);
     const body = html.split('</style>')[1];
     for (const cls of ['class="box key"', 'class="ex"', 'class="tag inv"', 'class="flow"', 'class="pb"', 'class="toc"']) {
       expect(body).toContain(cls);
@@ -123,7 +132,6 @@ describe('stakeholder report style', () => {
     let m;
     let colours = 0;
     while ((m = re.exec(css)) !== null) {
-      if (/print-color-adjust$/.test(m[1])) continue;
       colours++;
       expect(m[2].trim()).toMatch(/^(#000|#fff|#000000|#ffffff|black|white|none|transparent|inherit|currentcolor)$/i);
     }

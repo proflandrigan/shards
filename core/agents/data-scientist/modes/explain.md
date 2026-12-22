@@ -189,7 +189,7 @@ share with stakeholders. Want me to write one?"
 
 ## Output Document (optional): `shards/<project_name>/explainer.md`
 
-Written only if the user explicitly requests it. Write it in the tone of the stakeholder report style (plain words, example first, an evidence label on every number); keep the template's sections: {{protocol report_style}}.
+Written only if the user explicitly requests it. Write it in the tone of the stakeholder report style (plain words, example first, an evidence label on every number); keep the template's sections and Markdown, so skip the protocol's ask-first and rendering steps: {{protocol report_style}}.
 Use this template exactly:
 
 ```markdown
