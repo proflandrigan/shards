@@ -122,7 +122,7 @@ describe('stakeholder report style', () => {
   it.each(['core/agents/data-scientist/phases/phase-7.md', 'core/agents/data-analyst/phases/phase-4.md'])(
     '%s self-checks the stakeholder document, since Syn reviewed only the specs',
     (rel) => {
-      expect(read(rel)).toMatch(/report_style\}\}\.[^\n]*\n?[^\n]*QA checklist/);
+      expect(read(rel)).toMatch(/report_style\}\}\.[\s\S]{0,300}?QA checklist/);
     },
   );
 

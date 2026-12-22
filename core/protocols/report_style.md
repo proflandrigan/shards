@@ -78,7 +78,7 @@ A table may label a whole column or the table caption instead of each cell. An u
 - Emphasis comes from borders: solid box `.box` for key points, heavier left rule `.box.key` for the main takeaway, dashed box `.ex` for EXAMPLE blocks, inverted tag `.tag.inv` for the verified label, outlined `.tag` for estimate and illustrative.
 - Fonts: serif body (Charter or Georgia, 11pt, line height about 1.4); Helvetica for headings, table headers and labels.
 - Tables use black rules only, right-aligned numbers, and rows never split across pages.
-- Force page breaks only before major sections (`section.pb`): the template breaks before the contents, section 1 and the appendices. Short sections run on; never give a one-paragraph section its own page.
+- Force page breaks only before major sections (`section.pb`): the template breaks before the contents, section 1 and Appendix A. Short sections run on; never give a one-paragraph section its own page.
 - Boxes, examples and `.flow` diagrams use `break-inside: avoid`.
 - Page numbers in the footer; the PDF carries a bookmark outline.
 
