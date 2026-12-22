@@ -78,11 +78,12 @@ function bothBase(text, data) { return { text: `${text}\n\n${JSON.stringify(data
 
 // E6.8: queued external copies ride on every gate_request response so the agent retries them at this gate.
 function copyNote(session) {
+  const c = require('../copies');
   let queue = []; let stuck = [];
-  try { const c = require('../copies'); queue = c.queued(session); stuck = c.stuck(session); } catch (_) { /* best effort */ }
+  try { queue = c.queued(session); stuck = c.stuck(session); } catch (_) { /* best effort */ }
   const lines = [];
-  if (queue.length) lines.push(`Queued external copies to retry now (redo each through its binding, then call copy_report): ${queue.map((q) => `${q.gate_id}->${q.target} (attempt ${q.attempts})`).join(', ')}`);
-  if (stuck.length) lines.push(`Stuck copies (do not retry; tell the user): ${stuck.map((q) => `${q.gate_id}->${q.target}`).join(', ')}`);
+  if (queue.length) lines.push(`Queued external copies to retry now (redo each through its binding, then call copy_report with the [scope] if one is shown): ${queue.map((q) => `${c.label(q)} (attempt ${q.attempts})`).join(', ')}`);
+  if (stuck.length) lines.push(`Stuck copies (do not retry; tell the user): ${stuck.map(c.label).join(', ')}`);
   return { queue, stuck, text: lines.join('\n') };
 }
 

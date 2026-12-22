@@ -119,7 +119,7 @@ async function publish({ jira, plan, gateId, state, reg, ctx }) {
   const policy = loadPolicy(ctx.root);
 
   const report = async (target, extra) => {
-    const r = await reg.call('copy_report', { gate_id: gateId, target, ...extra }, ctx);
+    const r = await reg.call('copy_report', { gate_id: gateId, target, scope: plan.id, ...extra }, ctx);
     expect(r.isError, r.content[1].text).toBeFalsy();
   };
 

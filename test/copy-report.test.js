@@ -74,6 +74,50 @@ describe('copy_report', () => {
     expect(copies.queued({ root, sessionKey: 's1' }).map((q) => `${q.gate_id}|${q.target}`)).toEqual(['g1|confluence', 'g2|confluence']);
     expect(hdr()).toMatch(/q=2\]$/);
   });
+  it('a scope keeps two epics with the same gate and target apart', async () => {
+    await confirm('g1');
+    await report({ gate_id: 'g1', target: 'jira:T1', scope: 'a', ok: false, error: 'x' });
+    await report({ gate_id: 'g1', target: 'jira:T1', scope: 'b', ok: true });
+    expect(copies.queued({ root, sessionKey: 's1' })).toEqual([expect.objectContaining({ target: 'jira:T1', scope: 'a', attempts: 1 })]);
+    const r = await reg.call('gate_request', { id: 'g2', kind: 'phase', phase: 1, summary: 's', record_ref: 'analysis/p/project-specs.md' }, ctx());
+    expect(text(r)).toContain('g1->jira:T1 [a] (attempt 1)');
+  });
+  it('a failure after a completed copy starts a new attempt count', async () => {
+    await confirm('g1');
+    for (let i = 0; i < 4; i++) await report({ gate_id: 'g1', target: 'jira', ok: false });
+    await report({ gate_id: 'g1', target: 'jira', ok: true });
+    expect(data(await report({ gate_id: 'g1', target: 'jira', ok: false }))).toMatchObject({ result: 'queued', attempts: 1 });
+  });
+  it('dropped retires a queued or stuck copy without recording it as done, even while the gate is pending', async () => {
+    await confirm('g1');
+    await report({ gate_id: 'g1', target: 'jira:T7', scope: 'a', ok: false });
+    for (let i = 0; i < 5; i++) await report({ gate_id: 'g1', target: 'jira:T8', ok: false });
+    await confirm('g1', 'pending');
+    expect(data(await report({ gate_id: 'g1', target: 'jira:T7', scope: 'a', ok: false, dropped: true })).result).toBe('dropped');
+    await report({ gate_id: 'g1', target: 'jira:T8', ok: false, dropped: true });
+    expect(hdr()).toMatch(/q=0\]$/);
+    expect(copies.list({ root, sessionKey: 's1' }).map((e) => e.status)).toEqual(['dropped', 'dropped']);
+  });
+  it('dropped is refused with ok=true and when nothing is open', async () => {
+    await confirm('g1');
+    expect(text(await report({ gate_id: 'g1', target: 'jira', ok: true, dropped: true }))).toMatch(/pass ok=false/);
+    await report({ gate_id: 'g1', target: 'jira', ok: true });
+    const r = await report({ gate_id: 'g1', target: 'jira', ok: false, dropped: true });
+    expect(r.isError).toBe(true);
+    expect(text(r)).toMatch(/nothing to drop/);
+  });
+  it('a scoped result closes the entry an earlier session left open; an unscoped one does not', async () => {
+    const old = new StateStore(root, 's0');
+    await old.update('gates', (c) => { c.gates = { g1: { id: 'g1', status: 'confirmed', kind: 'phase', frame: 'f' } }; return c; });
+    const before = { root, sessionKey: 's0' };
+    for (const target of ['jira:T1', 'jira:T2']) await copies.report(before, { gate_id: 'g1', target, scope: 'a', ok: false });
+    await copies.report(before, { gate_id: 'g1', target: 'confluence', ok: false });
+    await confirm('g1');
+    await report({ gate_id: 'g1', target: 'jira:T1', scope: 'a', ok: true });
+    await report({ gate_id: 'g1', target: 'jira:T2', scope: 'a', ok: false, dropped: true });
+    await report({ gate_id: 'g1', target: 'confluence', ok: true });
+    expect(copies.list(before).map((e) => [e.target, e.status])).toEqual([['jira:T1', 'done'], ['jira:T2', 'dropped'], ['confluence', 'queued']]);
+  });
   it('header stays within the token limit with a stuck count', () => {
     const { estimateTokens, HEADER_TOKEN_LIMIT } = require('../runtime/header');
     const h = buildHeader({ version: 123456789, agent: 'x'.repeat(60), phase: 'p'.repeat(60), gate: 'g'.repeat(60), queued: 12, stuck: 3 });

@@ -200,11 +200,12 @@ async function gitChecks(root) {
 
 // E6.8: external copy queue (copy_report). Stuck copies need a human; queued ones retry at the next gate.
 function copyCheck(root) {
+  const copies = require('../../runtime/copies');
   let rows = [];
-  try { rows = require('../../runtime/copies').listAll(root).filter((r) => r.status !== 'done'); } catch (_) { /* no state */ }
+  try { rows = copies.listAll(root).filter(copies.isOpen); } catch (_) { /* no state */ }
   const stuck = rows.filter((r) => r.status === 'stuck');
   const queued = rows.filter((r) => r.status === 'queued');
-  const names = (rs) => rs.map((r) => `${r.gate_id}->${r.target}`).join(', ');
+  const names = (rs) => rs.map(copies.label).join(', ');
   if (stuck.length) return { id: 'copies', status: 'FAIL', message: `${stuck.length} stuck external copy(ies) after 5 attempts: ${names(stuck)}${queued.length ? `; ${queued.length} queued` : ''}`, fix: 'see `shards sync --status`; fix the target (auth, space, project), then re-run the copy through its binding' };
   if (queued.length) return { id: 'copies', status: 'WARN', message: `${queued.length} queued external copy(ies): ${names(queued)}`, fix: 'the agent retries them at the next gate; see `shards sync --status`' };
   return { id: 'copies', status: 'PASS', message: 'no queued or stuck external copies' };
