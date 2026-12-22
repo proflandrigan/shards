@@ -6,7 +6,7 @@ type: reference
 
 # Stakeholder Report Style
 
-This protocol applies when any agent writes a report, spec or decision document for readers outside the team. The style is fixed. The output format is the user's choice. It extends the shared communication rules, which still apply: {{protocol communication}}.
+This protocol applies when any agent writes a report, spec or decision document for readers outside the team. The style is fixed. The output format is the user's choice. It extends the shared communication rules, which still apply.
 
 ## 1. Ask first: kind and output
 
@@ -80,7 +80,7 @@ A table may label a whole column or the table caption instead of each cell. An u
 - Tables use black rules only, right-aligned numbers, and rows never split across pages.
 - Force page breaks only before major sections (`section.pb`): the template breaks before the contents, section 1 and Appendix A. Short sections run on; never give a one-paragraph section its own page.
 - Boxes, examples and `.flow` diagrams use `break-inside: avoid`.
-- Page numbers in the footer; the PDF carries a bookmark outline.
+- PDF only: page numbers in the footer and a bookmark outline. HTML has neither.
 
 ## 6. Render and check (PDF)
 

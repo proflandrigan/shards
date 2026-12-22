@@ -80,7 +80,13 @@ Fill every upper-case placeholder in double curly braces. Follow the stakeholder
 |---|---|---|
 | {{STAGE}} | {{STAGE_WHAT}} | {{STAGE_BAR}} |
 
+> **Key point**
+>
+> The bars are fixed before any results come in, and are not moved afterwards.
+
 ## 7. Proposed tasks
+
+**estimate**: every size is an estimate. See section 6 for the stage each task belongs to.
 
 | ID | What | Why | Size | Done when |
 |---|---|---|---|---|
