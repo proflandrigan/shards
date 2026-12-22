@@ -20,7 +20,7 @@ For any other spec, find the same content wherever it sits, assign IDs (T1, T2, 
 
 ## 2. Draft the epic
 
-Create `shards/<project_name>/` (snake_case; never `brainstorm`, `fixes`, `panels` or `academic_reports`, nor a folder that already holds another spec's `epic.md` or another project's plan or specs) and write `epic.md` there with Status `draft`: {{template epic}}. If the spec came as pasted text or from a URL, save it there as `spec.md`, so the shards and later sessions can read it. Set the Plan ID once, as `<project_name>-<UTC yyyymmddThhmm>`, and Revision to 1.
+For a new epic, create `shards/<project_name>/` (snake_case; never `brainstorm`, `fixes`, `panels` or `academic_reports`, nor a folder that already holds another spec's `epic.md` or any project's plan or specs) and write `epic.md` there with Status `draft`: {{template epic}}. If the spec came as pasted text or from a URL, save it there as `spec.md`, so the shards and later sessions can read it. Set the Plan ID once, as `<project_name>-<UTC yyyymmddThhmm>`, and Revision to 1.
 
 - **Tasks.** One shard, one reviewable result, and a "Done when" that someone can check with a command, a number or a named artifact. Split a task that needs two shards. Dependencies form no cycle. The shard must be able to own a PM workstream.
 - **Coverage.** Every in-scope requirement maps to a task or to an open question.
