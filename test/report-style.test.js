@@ -41,7 +41,8 @@ describe('stakeholder report style', () => {
     const s = read(PROTOCOL);
     expect(s).toContain('## 4. Evidence labels (required)');
     for (const label of ['**verified**', '**estimate**', '**illustrative**']) expect(s).toContain(label);
-    expect(s).toMatch(/Every number/);
+    expect(s).toMatch(/Every number we claim/);
+    expect(s).toMatch(/not evidence and takes none of the three labels/);
   });
 
   it('the protocol has a jargon-versus-plain before/after example', () => {
@@ -63,7 +64,7 @@ describe('stakeholder report style', () => {
     expect(s).toContain('**Where it goes.**');
     expect(s).toContain('shards/<project_name>/');
     expect(s).toMatch(/Never overwrite a working draft/);
-    expect(s).toMatch(/cd shards\/<project_name>/);
+    expect(s).toMatch(/cd <output directory>/);
   });
 
   it('the HTML template defines and uses the required classes', () => {

@@ -24,7 +24,7 @@ If the user already said, do not ask again. The style rules hold for all three o
 - **Lead with the answer.** Open with a short version of at most one page: what we propose or found, what it costs, what we need from the reader.
 - **Explain with an example first.** Open the problem with a real case before any abstraction.
 - **Plain words.** Define each technical term in one clause on first use. Put a glossary in an appendix. No unexplained internal shorthand.
-- **Show how sure we are.** Label every number (see section 4).
+- **Show how sure we are.** Label every number we claim (see section 4).
 - **Say where we stand.** Say what was tried, what reviewers pushed back on and what changed. No cleaned-up story.
 
 ### Before and after
@@ -57,13 +57,13 @@ Cross-reference **section numbers, never page numbers**. Page numbers drift when
 
 ## 4. Evidence labels (required)
 
-Every number in a stakeholder document carries one label:
+Every number we claim in a stakeholder document carries one label:
 
 - **verified**: we queried or measured it; name the source.
 - **estimate**: we reasoned it out; give the basis.
 - **illustrative**: made up to explain; never to be read as data.
 
-A table may label a whole column or the table caption instead of each cell. An unlabelled number is a defect the reviewer flags.
+A table may label a whole column or the table caption instead of each cell. An unlabelled claimed number is a defect the reviewer flags.
 
 A number we choose rather than claim (a pass/fail bar, a budget, a deadline, a target) is not evidence and takes none of the three labels; say in words that it is a target or limit we set, as the staged plan's column heading does.
 
@@ -89,7 +89,7 @@ A number we choose rather than claim (a pass/fail bar, a budget, a deadline, a t
 ## 6. Render and check (PDF)
 
 ```bash
-cd shards/<project_name>   # the output directory (section 1)
+cd <output directory>   # where the document was written (section 1)
 chrome --headless=new --no-pdf-header-footer --generate-pdf-document-outline \
   --print-to-pdf=stakeholder-report.pdf "file://$PWD/stakeholder-report.html"
 ```
@@ -106,7 +106,7 @@ Run each check you can. For the black-and-white check without a viewer, confirm 
 - [ ] Contents page numbers match the PDF.
 - [ ] No heading sits alone at the bottom of a page.
 - [ ] Black-and-white check: view in greyscale; nothing is lost.
-- [ ] Every number carries an evidence label.
+- [ ] Every claimed number carries an evidence label (targets and bars excepted, section 4).
 - [ ] Cross-references use section numbers.
 
 For HTML output, run the last three. For Markdown, run the last two.
