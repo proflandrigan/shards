@@ -23,9 +23,7 @@ file instead, and on a yes set Status to `approved`. If it is `draft` or
 tasks are the children, task IDs stand in for issue keys and the file path for
 the URL, and you skip every Jira read, refresh and write-back below. Either way,
 work in its directory, and resume a PM project already there. Leave out a ticket
-the file lists as out of scope. Record the file's path and Revision in the plan;
-if the Revision has changed when you resume, compare the tasks and apply the
-differences as plan changes (Phase 4) before starting more work. An unanswered
+the file lists as out of scope. Record the file's path and Revision in the plan. An unanswered
 question in its callouts holds only the tasks it affects (assumptions and risks
 hold nothing); an open design choice means the full path.
 
@@ -42,7 +40,8 @@ blockers and dependency cycles by key, and keep planning independent work.
 
 Look for the issue's canonical URL in existing project plans and `epic.md` files
 first. If a plan has it, resume that project (item 5) instead of starting another.
-If only an `epic.md` has it, as its epic key, follow "Starting from an `epic.md`"
+If only an `epic.md` has it and that directory already has a PM project, resume
+that one too. Otherwise, if it is the file's epic key, follow "Starting from an `epic.md`"
 above. If it is one of that file's tasks, keep the scope to that issue and take
 its shard, dependencies and open callouts from the file. When you create a
 new `project-plan.md`, add the `## Jira issues` section with the URL right away, so a
@@ -113,7 +112,10 @@ owners and blockers.
   separate from observed Jira status. Leads return evidence per assigned key;
   Syn owns Jira communication.
 
-**5. Resume.** Open the existing plan and `workstreams.json`, refresh the issues,
+**5. Resume.** If the project has an `epic.md`, check it first, however you got
+here: handle its Status as "Starting from an `epic.md`" says, and if its Revision
+differs from the one in the plan, compare the tasks, apply the differences as
+plan changes (Phase 4) and record the new Revision. Then open the existing plan and `workstreams.json`, refresh the issues,
 and inspect each workstream's `project-specs.md`, evidence and scoped
 `task_status`. Pick up where the recorded statuses and files stop: an unfinished
 Phase 0, 1 or 2 continues there (a plan marked `N/A — Jira short path` goes back
