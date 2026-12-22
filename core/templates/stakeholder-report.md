@@ -60,8 +60,6 @@ Fill every upper-case placeholder in double curly braces. Follow the stakeholder
 
 {{HOW}}
 
-The pass/fail bar for each stage is written before results, see section 6, and the tasks that deliver it are in section 7.
-
 > **Example**
 >
 > {{WORKED_EXAMPLE}}

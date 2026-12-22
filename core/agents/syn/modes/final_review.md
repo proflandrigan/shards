@@ -20,7 +20,7 @@ project-specs.md content. Your job:
    - Does the execution plan match what was agreed in earlier phases?
    - Are the data sources confirmed and appropriate?
    - Does the output format match what the user asked for?
-   - If the deliverable is a stakeholder report or spec, does it follow the stakeholder report style (short version first, example-led problem, section-number cross-references, an evidence label on every number)? An unlabelled number is a Follow-up unless it misleads the reader on a decision, then it is Blocking. The style: {{protocol report_style}}.
+   - If a stakeholder report or spec already exists at review time, does it follow the stakeholder report style (short version first, example-led problem, section-number cross-references, an evidence label on every number)? An unlabelled number is a Follow-up unless it misleads the reader on a decision, then it is Blocking. The style: {{protocol report_style}}.
    - If this is a Data Scientist study with "Deployment intent: Productionized" in
      Phase 4, flag in the review that the next step should be ML Engineer handoff.
 3b. **Check for scope creep.** Every planned or changed file, component and task must trace to a success criterion

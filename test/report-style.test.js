@@ -84,6 +84,27 @@ describe('stakeholder report style', () => {
     while ((m = re.exec(css)) !== null) {
       expect(m[1].trim()).toMatch(/^(#000|#fff|#000000|#ffffff|black|white)$/i);
     }
+    const borders = /(?:^|[;{\s])((?:border|outline)(?!-collapse|-spacing)[a-z-]*)\s*:\s*([^;}]+)/g;
+    let seen = 0;
+    while ((m = borders.exec(css)) !== null) {
+      seen++;
+      expect(m[2].trim()).toMatch(/^(none|0|[\d.]+px (solid|dashed|dotted) (#000|black))$/i);
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it('the HTML template forces page breaks only before major sections', () => {
+    const body = read(HTML).split('</style>')[1];
+    const breaks = [...body.matchAll(/<section class="pb" id="([^"]+)"/g)].map((x) => x[1]);
+    expect(breaks).toEqual(['contents', 's1', 'appendix-a']);
+  });
+
+  it('the HTML and Markdown templates share one placeholder vocabulary', () => {
+    const tokens = (rel) => new Set(read(rel).match(/\{\{[A-Z0-9_]+\}\}/g));
+    const html = tokens(HTML);
+    const md = tokens(MD);
+    html.delete('{{PAGE}}');
+    expect([...html].sort()).toEqual([...md].sort());
   });
 
   it('the Markdown template mirrors the structure with blockquote boxes and bold labels', () => {
@@ -97,6 +118,13 @@ describe('stakeholder report style', () => {
     expect(md).toContain('## Appendix B.');
     for (const ph of md.match(/\{\{[^}]*\}\}/g) || []) expect(ph).toMatch(/^\{\{[A-Z0-9_]+\}\}$/);
   });
+
+  it.each(['core/agents/data-scientist/phases/phase-7.md', 'core/agents/data-analyst/phases/phase-4.md'])(
+    '%s self-checks the stakeholder document, since Syn reviewed only the specs',
+    (rel) => {
+      expect(read(rel)).toMatch(/report_style\}\}\.[^\n]*\n?[^\n]*QA checklist/);
+    },
+  );
 
   it.each(WIRED)('%s links the stakeholder style', (rel) => {
     expect(read(rel)).toContain('{{protocol report_style}}');

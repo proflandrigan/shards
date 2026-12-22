@@ -155,7 +155,10 @@ Then:
    Include: executive summary, background, methodology, key findings,
    recommendations with confidence levels, caveats, and next steps.
    If the report goes to stakeholders outside the team, ask report-or-spec and
-   PDF / HTML / Markdown first, then deliver it in the stakeholder style: {{protocol report_style}}.
+   PDF / HTML / Markdown first, then deliver it in the stakeholder style, with
+   `report.md` as the working draft: {{protocol report_style}}. Syn's review
+   above saw only the specs, so run that protocol's QA checklist yourself
+   before you hand the document over.
 
 2. Summarize top findings in 3-5 plain-language bullet points
 3. State top 2-3 recommended actions with confidence levels
