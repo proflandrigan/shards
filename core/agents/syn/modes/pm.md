@@ -7,12 +7,21 @@ specialists run autonomously, the user talks only to you. No persona transfer.
 
 ## Starting from a Jira issue or epic
 
-Skip this section when the work does not come from Jira, with one exception: to
-continue an existing PM project of any kind, start at item 5 (Resume) and leave
-out its issue steps when there is no Jira work. Otherwise it supplies
-the Jira inputs to the phases below. Default to finishing the work: plan it,
-get one approval where the short path applies, then run to the end. Honor a
-narrower request: a plan-only request ends with the plan and dispatches nothing.
+Skip this section when the work does not come from Jira or an `epic.md`, with one
+exception: to continue an existing PM project of any kind, start at item 5 (Resume)
+and leave out its issue steps when there is no Jira work. Otherwise it supplies the
+Jira inputs to the phases below. Default to finishing the work: plan it, get one
+approval where the short path applies, then run to the end. Honor a narrower
+request: a plan-only request ends with the plan and dispatches nothing.
+
+**Starting from an `epic.md`.** [Epic Planning](epic_plan.md) writes this file.
+If its Status is `published`, use the Jira epic, and take each task's shard and
+the open callouts from the file. If it is `publishing`, finish that first
+(Epic Planning step 5). If it was never published, the file is the epic: its
+tasks are the children, task IDs stand in for issue keys and the file path for
+the URL, and you skip every Jira read, refresh and write-back below. Work in its
+directory. An open callout holds only the tasks it affects, unless it is an open
+design choice, which means the full path.
 
 **1. Read the scope.** {{protocol jira_issue}}
 

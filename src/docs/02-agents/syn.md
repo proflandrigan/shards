@@ -15,7 +15,7 @@ The menu shows four entries:
 - `[G]` **GitHub PR**: triage PR review comments (batch or interactive), approve in chat, and the owning specialists apply the fixes.
 - `[PR]` **Panel Review**: convene a panel of specialists to review a directory, coalesce findings, and plan sequenced fixes.
 
-Otherwise just tell Syn what you need: it does the work directly (a quick fix, a question, hands-on work) or routes it to the right specialist. The letters `[T]` Triage, `[F]` Fix, `[S]` Status, `[D]` Diff and `[FF]` Free Form are not shown but still work when typed.
+Otherwise just tell Syn what you need: it does the work directly (a quick fix, a question, hands-on work) or routes it to the right specialist. The letters `[T]` Triage, `[F]` Fix, `[S]` Status, `[D]` Diff and `[FF]` Free Form are not shown but still work when typed. To plan an epic, say "turn this spec into an epic" and give the path.
 
 `[PR]` reviews a local directory. To walk through GitHub PR review comments, use `[G]`.
 
@@ -28,6 +28,7 @@ Syn's mode files live in `core/agents/syn/modes/`. Three of them are also consul
 | Brainstorm | `brainstorm.md` | `[B]` Multi-agent ideation with parallel specialist fan-out. Writes `shards/brainstorm/brainstorm_<project>.md`. Also reached through the `brainstorm` skill. |
 | Fixer | `fixer.md` | `[F]` Direct fix mode. Syn implements minor fixes without a specialist handoff. |
 | PM | `pm.md` | `[P]` Project Manager. Runs intent discovery against a coverage list (Phase 0), agrees a design with you section by section and has it checked by a clean-context design review before you approve `design.md` (Phase 1), then decomposes it into workstreams with a contract per handoff in `project-plan.md` (Phase 2), with a delivery plan that stacks a large change into several reviewable PRs. Review findings are triaged: only must-fix items are built, and the rest are recorded as follow-ups, checked for scope creep in the integration review (Phase 5) and proposed as follow-up tickets at handoff (Phase 6). Phase 2 consults [Gambini](gambini.md) on the whole plan before sign-off, so workstream leads skip it. Each workstream runs under its specialist, building from its design sections and contracts. A Jira issue or epic starts here by default; clear ones need a single approval. [Working from Jira](../08-bindings/integrations-status.md) |
+| Epic Planning | `epic_plan.md` | Turns a spec or report into `epic.md`: an epic, tasks in dependency order, a coverage table and callouts, checked by the shards that would do the work. You can revise it, stop there, publish it to Jira after approval, or run it in PM mode. [Example](../08-bindings/integrations-status.md#from-a-spec-to-an-epic) |
 | Free Form | `free_form.md` | `[FF]` General assistant mode: no phases or gates, direct work plus spawning shards or any installed agents or skills as subagents. |
 | Panel Review | `panel_review.md` | `[PR]` Multi-specialist review of any directory: one review lead per specialist, whose High findings are checked by verifier subagents (CONFIRMED, PLAUSIBLE or REFUTED; code runs only if you approve it). Findings are coalesced into a prioritized report and a sequencing plan, and approved fixes are applied by the owning specialists as fan-out workers. |
 | PR Review | `pr_review.md` | `[G]` Gathers every review thread, review summary and conversation comment on a GitHub PR and triages them in batch mode (one fix plan that shows each item's comment, code and diff) or interactive mode (item by item). You approve by replying in chat; there are no gates. The owning specialists apply the approved fixes as fan-out workers (no further approvals), Syn verifies them, and the changes stay uncommitted. Also reached through the `review-pr` skill. |
@@ -56,6 +57,7 @@ Syn has no single output directory (`output_dir: null`). It writes to:
 - `shards/fixes/fix_<slug>.md` for a standalone Fixer fix (a fix inside an existing project is appended to its `project-specs.md`).
 - `shards/panels/diff_<project_A>_vs_<project_B>.md` for Diff mode.
 - `shards/<project_name>/` for PM Mode (`design.md`, `project-plan.md` and `workstreams.json`).
+- `shards/<project_name>/epic.md` for Epic Planning.
 - `shards/panels/<dirname>/` for Panel Review (the default; you can override it).
 - `<project_dir>/.shards/branches/` for DIVERGE branches.
 - The target project directory when acting as final reviewer.

@@ -184,7 +184,7 @@ jobs:
   tasks: jira
 ```
 
-The default git tasks job also supports read-only Jira intake. Selecting `jira` enables confirmed-gate progress comments. Set `bindings.jira.site` to a site URL to resolve bare issue keys when multiple sites are connected. The `jira_context` runtime tool returns these settings and the binding instructions. Other jobs inherit their git defaults. Connect the host to Atlassian and give Syn an epic key or browse URL, or give a specialist an individual issue. See [Working from Jira](../src/docs/08-bindings/integrations-status.md).
+The default git tasks job also supports read-only Jira intake. Selecting `jira` enables confirmed-gate progress comments and publishing an approved epic. Set `bindings.jira.site` to a site URL to resolve bare issue keys when multiple sites are connected. The `jira_context` runtime tool returns these settings and the binding instructions. Other jobs inherit their git defaults. Connect the host to Atlassian and give Syn an epic key or browse URL, or give a specialist an individual issue. See [Working from Jira](../src/docs/08-bindings/integrations-status.md).
 
 ## External copies: `copy_report`, `shards sync --status`, `shards connect`
 

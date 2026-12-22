@@ -90,10 +90,10 @@ Fill every upper-case placeholder in double curly braces. Follow the stakeholder
 
 **estimate**: every size is an estimate. See section 6 for the stage each task belongs to.
 
-| ID | What | Why | Size | Done when |
-|---|---|---|---:|---|
-| S1 | {{S1_WHAT}} | {{S1_WHY}} | {{S1_SIZE}} | {{S1_DONE}} |
-| B1 | {{B1_WHAT}} | {{B1_WHY}} | {{B1_SIZE}} | {{B1_DONE}} |
+| ID | What | Why | Size | Depends on | Shard | Done when |
+|---|---|---|---:|---|---|---|
+| S1 | {{S1_WHAT}} | {{S1_WHY}} | {{S1_SIZE}} | {{S1_DEPENDS}} | {{S1_SHARD}} | {{S1_DONE}} |
+| B1 | {{B1_WHAT}} | {{B1_WHY}} | {{B1_SIZE}} | {{B1_DEPENDS}} | {{B1_SHARD}} | {{B1_DONE}} |
 
 ### Deferred
 

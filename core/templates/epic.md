@@ -1,0 +1,46 @@
+# Epic: {{EPIC_TITLE}}
+
+**Status:** {{STATUS}} · **Spec:** {{SPEC_PATH_OR_URL}} · **Plan ID:** {{PLAN_ID}} · **Revision:** {{REVISION}} · **Destination:** {{DESTINATION}} · **Epic key:** {{EPIC_KEY}}
+
+## Outcome
+
+{{OUTCOME}}
+
+**Done when:** {{EPIC_DONE_WHEN}}
+
+**Constraints:** {{CONSTRAINTS}}
+
+**Out of scope and deferred:** {{OUT_OF_SCOPE}}
+
+## Tasks
+
+In dependency order.
+
+| ID | Task | Stage | Shard | Depends on | Size | Key |
+|---|---|---|---|---|---|---|
+| {{TASK_ID}} | {{TASK_TITLE}} | {{TASK_STAGE}} | {{TASK_SHARD}} | {{TASK_DEPENDS}} | {{TASK_SIZE}} | {{TASK_KEY}} |
+
+### {{TASK_ID}}. {{TASK_TITLE}}
+
+- **Goal:** {{TASK_GOAL}}
+- **Scope:** {{TASK_SCOPE}}
+- **Done when:** {{TASK_DONE_WHEN}}
+- **Spec:** {{TASK_SPEC_SECTION}}
+
+## Coverage
+
+| Requirement | Spec section | Task or question |
+|---|---|---|
+| {{REQUIREMENT}} | {{REQUIREMENT_SECTION}} | {{COVERED_BY}} |
+
+## Callouts
+
+| ID | Kind | Callout | Affects | Owner |
+|---|---|---|---|---|
+| Q1 | {{CALLOUT_KIND}} | {{CALLOUT}} | {{CALLOUT_TASKS}} | {{CALLOUT_OWNER}} |
+
+## Shard checks
+
+| Shard | Tasks checked | Raised | What changed |
+|---|---|---|---|
+| {{CHECK_SHARD}} | {{CHECK_TASKS}} | {{CHECK_RAISED}} | {{CHECK_CHANGE}} |
