@@ -77,7 +77,7 @@ A table may label a whole column or the table caption instead of each cell. An u
 - Black and white only. No colour or grey shading carries meaning.
 - Emphasis comes from borders: solid box `.box` for key points, heavier left rule `.box.key` for the main takeaway, dashed box `.ex` for EXAMPLE blocks, inverted tag `.tag.inv` for the verified label, outlined `.tag` for estimate and illustrative.
 - Fonts: serif body (Charter or Georgia, 11pt, line height about 1.4); Helvetica for headings, table headers and labels.
-- Tables use black rules only and rows never split across pages. Right-align numbers: give every numeric column `class="num"` (the template marks Value, Size and Likelihood); drop it from a column you fill with words.
+- Tables use black rules only and rows never split across pages. Right-align numbers: give every numeric column `class="num"` (the template marks Value and Size); drop it from a column you fill with words.
 - Force page breaks only before major sections (`section.pb`): the template breaks before the contents, section 1 and Appendix A. Short sections run on; never give a one-paragraph section its own page.
 - Boxes, examples and `.flow` diagrams use `break-inside: avoid`.
 - PDF only: page numbers in the footer and a bookmark outline. HTML has neither.
@@ -89,7 +89,7 @@ chrome --headless=new --no-pdf-header-footer --generate-pdf-document-outline \
   --print-to-pdf=report.pdf "file://$PWD/report.html"
 ```
 
-The binary may be `google-chrome`, `chromium` or `chrome`. Footer page numbers come from the template's `@page` margin box, which needs Chrome 131 or later; on an older build the PDF has no page numbers, so say so and drop them from the contents. If no Chrome is available, deliver the HTML and tell the user how to print it.
+The binary may be `google-chrome`, `chromium` or `chrome`. Footer page numbers come from the template's `@page` margin box, which needs Chrome 131 or later; on an older build the PDF has no page numbers, so say so and drop them and the dotted leaders from the contents, keeping the section links. If no Chrome is available, deliver the HTML with the contents page numbers and dotted leaders removed, as for HTML output, and tell the user how to print it.
 
 The contents page numbers are filled by hand: print once, read each section's page from the PDF, fill the `{{PAGE}}` slots and print again.
 

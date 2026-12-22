@@ -112,7 +112,7 @@ Fill every upper-case placeholder in double curly braces. Follow the stakeholder
 ### Risks
 
 | Risk | Likelihood | Mitigation |
-|---|---:|---|
+|---|---|---|
 | {{RISK}} | {{LIKELIHOOD}} | {{MITIGATION}} |
 
 ### Out of scope

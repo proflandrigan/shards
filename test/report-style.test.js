@@ -5,7 +5,9 @@ import path from 'node:path';
 const ROOT = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
-const styleOf = (html) => html.match(/<style>([\s\S]*?)<\/style>/)[1];
+const styleOf = (html) => html.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, '');
+// The print rules: the style block without @media screen, whose rules apply only on screen.
+const printCss = (css) => css.replace(/@media screen\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
 // Declarations of every rule whose selector list names `sel` exactly, joined.
 const decls = (css, sel) =>
   [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
@@ -58,13 +60,15 @@ describe('stakeholder report style', () => {
 
   it('the HTML template defines and uses the required classes', () => {
     const html = read(HTML);
-    const css = styleOf(html);
+    const css = printCss(styleOf(html));
     expect(decls(css, '.box')).toMatch(/border:\s*1px solid #000/);
     expect(decls(css, '.box.key')).toMatch(/border-left:\s*5px solid #000/);
     expect(decls(css, '.ex')).toMatch(/border:\s*1px dashed #000/);
     expect(decls(css, '.tag')).toMatch(/border:\s*1px solid #000/);
     expect(decls(css, '.tag.inv')).toMatch(/background:\s*#000/);
-    for (const sel of ['.flow', 'section.pb', 'ol.toc']) expect(decls(css, sel)).not.toBe('');
+    for (const sel of ['.flow', 'ol.toc']) expect(decls(css, sel)).not.toBe('');
+    expect(decls(css, 'section.pb')).toMatch(/break-before:\s*page/);
+    expect(decls(css, 'td.num')).toMatch(/text-align:\s*right/);
     const body = html.split('</style>')[1];
     for (const cls of ['class="box key"', 'class="ex"', 'class="tag inv"', 'class="flow"', 'class="pb"', 'class="toc"']) {
       expect(body).toContain(cls);
@@ -74,14 +78,14 @@ describe('stakeholder report style', () => {
   });
 
   it('the HTML template is print-ready for e-ink: page size, screen fallback, no break inside boxes', () => {
-    const css = styleOf(read(HTML));
+    const css = printCss(styleOf(read(HTML)));
     expect(css).toMatch(/@page\s*\{\s*size:\s*6\.6in 8\.8in/);
-    expect(css).toContain('@media screen');
+    expect(styleOf(read(HTML))).toContain('@media screen');
     for (const sel of ['.box', '.ex', '.flow', 'tr']) expect(decls(css, sel)).toMatch(/break-inside:\s*avoid/);
   });
 
   it('the inverted verified tag keeps its black fill in print', () => {
-    const inv = decls(styleOf(read(HTML)), '.tag.inv');
+    const inv = decls(printCss(styleOf(read(HTML))), '.tag.inv');
     expect(inv).toMatch(/(?:^|[;\s])print-color-adjust:\s*exact/);
     expect(inv).toMatch(/-webkit-print-color-adjust:\s*exact/);
   });
@@ -96,16 +100,17 @@ describe('stakeholder report style', () => {
 
   it('numeric columns are right-aligned in both templates', () => {
     const html = read(HTML);
-    for (const col of ['Value', 'Size', 'Likelihood']) expect(html).toContain(`<th class="num">${col}</th>`);
-    for (const ph of ['VALUE', 'S1_SIZE', 'B1_SIZE', 'LIKELIHOOD']) expect(html).toContain(`<td class="num">{{${ph}}}</td>`);
+    for (const col of ['Value', 'Size']) expect(html).toContain(`<th class="num">${col}</th>`);
+    for (const ph of ['VALUE', 'S1_SIZE', 'B1_SIZE']) expect(html).toContain(`<td class="num">{{${ph}}}</td>`);
     const md = read(MD);
     expect(md).toContain('| ID | What | Why | Size | Done when |\n|---|---|---|---:|---|');
-    expect(md).toContain('| Risk | Likelihood | Mitigation |\n|---|---:|---|');
+    expect(md).toContain('| Measure | Value | Label | Source |\n|---|---:|---|---|');
   });
 
   it('the HTML template is black and white only', () => {
     const html = read(HTML);
-    const css = styleOf(html).replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(html.match(/<style\b/g)).toHaveLength(1);
+    const css = styleOf(html);
     const allowed = ['#000', '#fff', '#000000', '#ffffff'];
     const hexes = (css.match(/#[0-9a-fA-F]{3,8}\b/g) || []).map((h) => h.toLowerCase());
     for (const h of hexes) expect(allowed).toContain(h);
@@ -120,7 +125,7 @@ describe('stakeholder report style', () => {
     while ((m = re.exec(css)) !== null) {
       if (/print-color-adjust$/.test(m[1])) continue;
       colours++;
-      expect(m[2].trim()).toMatch(/^(#000|#fff|#000000|#ffffff|black|white)$/i);
+      expect(m[2].trim()).toMatch(/^(#000|#fff|#000000|#ffffff|black|white|none|transparent|inherit|currentcolor)$/i);
     }
     expect(colours).toBeGreaterThan(0);
     const borders = /(?:^|[;{\s])((?:border|outline)(?!-collapse|-spacing)[a-z-]*)\s*:\s*([^;}]+)/g;
