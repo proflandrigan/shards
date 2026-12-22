@@ -48,7 +48,7 @@ Fix what they raise, or record why not, under Shard checks. If a fix moves a tas
 
 ## 4. Review with the user
 
-Show the epic in chat: outcome, the task table in dependency order with each "Done when", uncovered requirements, callouts, and what the shards changed. Give the path to `epic.md`. The user can edit anything. After each revision, update `epic.md`, repeat the affected shard checks and show what changed.
+Show the epic in chat: outcome, the task table in dependency order with each "Done when", uncovered requirements, callouts, and what the shards changed. Give the path to `epic.md`. The user can edit anything. After each revision, update `epic.md`, repeat the affected shard checks and show what changed. A settled question leaves Callouts, and its answer goes into the tasks it affected.
 
 Then finish in one of these ways:
 
@@ -64,10 +64,10 @@ If the user already said which they want, do not ask again.
 
 {{gate kind=execute phase=5 id=syn-epic-plan-phase-5 requires_human=true}}
 
-If `epic.md` changes after approval, other than Status and keys, raise Revision and request the gate again before any further write.
+If `epic.md` changes after approval, other than Status and keys, raise Revision and request the gate again before any further write. Publishing only creates what is missing, so list any change to an already created ticket or link for the user to make in Jira.
 
-Once it is confirmed, set Status to `publishing` and follow the binding's `tasks.create`. {{protocol external_writes}} Each ticket carries its goal, scope, "Done when" as acceptance criteria, dependencies, suggested shard, size and spec section, plus any open callout that affects it. When every issue and link is read back, set Status to `published`. Report every key and URL, and anything that failed.
+Once it is confirmed, set Status to `publishing` and follow the binding's `tasks.create`. {{protocol external_writes}} Each ticket carries its goal, scope, "Done when" as acceptance criteria, dependencies, suggested shard, size and spec section, plus any open callout that affects it. When every issue, and every link the connector can create, is read back, set Status to `published`. Report every key and URL, and anything that failed.
 
 ## 6. Hand off
 
-Offer to run the epic, and start only when the user says so: read [pm.md](pm.md) and begin at "Starting from a Jira issue or epic" with the epic key, or with the path to `epic.md` if it was not published.
+Start only when the user has said to run it (the choice in step 4 counts); otherwise offer. To run, read [pm.md](pm.md) and begin at "Starting from a Jira issue or epic" with the epic key, or with the path to `epic.md` if it was not published.

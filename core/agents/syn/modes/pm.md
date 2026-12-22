@@ -19,9 +19,10 @@ If its Status is `published`, use the Jira epic, and take each task's shard and
 the open callouts from the file. If it is `publishing`, finish that first
 (Epic Planning step 5). If it was never published, the file is the epic: its
 tasks are the children, task IDs stand in for issue keys and the file path for
-the URL, and you skip every Jira read, refresh and write-back below. Work in its
-directory. An open callout holds only the tasks it affects, unless it is an open
-design choice, which means the full path.
+the URL, and you skip every Jira read, refresh and write-back below. Either way,
+work in its directory, and resume a PM project already there. An unanswered
+question in its callouts holds only the tasks it affects (assumptions and risks
+hold nothing); an open design choice means the full path.
 
 **1. Read the scope.** {{protocol jira_issue}}
 
