@@ -14,7 +14,7 @@ Every project records where its work stops, as `**Outcome:** Spec | Build` in th
 - **Build:** the user asks for the result: build, implement, fix, analyze, or a question to answer. Do not ask a clear build request about its outcome.
 - **Unclear:** ask once, with your other Phase 0 questions: "Do you want a spec to review, or should I build it too?"
 
-**Existing project:** a new request sets the Outcome again (add the line if it is missing) and Status to `In Progress`. A request only to continue keeps what is recorded. A request to build a spec whose Status is `Spec complete` goes to "Build it later" instead.
+**Existing project:** a new request sets the Outcome again (add the line if it is missing) and Status to `In Progress`. A request only to continue keeps what is recorded. A request to build a spec whose Status is `Spec complete` goes to "Build it later" instead, and a request to change that spec goes to "Revise it".
 
 The user can change it at any time. Update the header when they do.
 
@@ -29,6 +29,10 @@ The user can change it at any time. Update the header when they do.
    - **Build it:** now or in a later session.
 
 `project-specs.md` is the spec. Write a separate stakeholder document only if the user asks for one: {{protocol report_style}}
+
+## Revise it
+
+To change an approved spec, set Status to `In Progress`, redo only the planning the change affects, and update the spec and task list. Then request the plan gate again with `requires_human: true` and a new `revision` (`r2`, then `r3`). Without a new `revision` the earlier approval still counts and the user is never asked.
 
 ## Build it later
 

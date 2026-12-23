@@ -35,6 +35,10 @@ After approval the agent gives you the path to the spec and offers three options
 - **Turn it into an epic:** give the spec's path to Syn's [Epic Planning](../02-agents/syn.md#modes).
 - **Build it:** now or in a later session.
 
+## Change an approved spec
+
+Ask for the change. The agent redoes only the planning it affects and asks you to approve the revised spec again.
+
 ## Build it later
 
 Ask clearly for the build. Approving the spec or saying "looks good" is not enough. The agent sets the outcome to `Build`, keeps the approved plan, checks what has changed since approval and starts the build phase.

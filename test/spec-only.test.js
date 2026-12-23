@@ -101,6 +101,13 @@ describe.each(['claude', 'codex', 'skills'])('spec-only outcome build wiring on 
     expect(text.slice(from, text.indexOf('If arriving via Syn handoff'))).toContain('spec_only');
   });
 
+  it('a mart intake carries the outcome to the Analytics Engineer', () => {
+    for (const id of ['data-analyst', 'bi-engineer']) {
+      expect(content(`agents/${id}/phases/phase-1.md`), id).toContain('- Outcome: <Spec | Build');
+    }
+    expect(flatten(content('agents/analytics-engineer/phases_deep/phase-1.md'))).toContain("if the intake's Outcome is `Spec`");
+  });
+
   it('a later build waits for the user and Syn does not triage an approved spec again', () => {
     const protocol = flatten(content('protocols/spec_only.md'));
     const later = protocol.slice(protocol.indexOf('## Build it later'));
@@ -111,6 +118,7 @@ describe.each(['claude', 'codex', 'skills'])('spec-only outcome build wiring on 
     const rule = routing.indexOf('do not triage it again');
     expect(rule).toBeGreaterThan(-1);
     expect(routing.indexOf('# Phase 0 — Intent Discovery')).toBeGreaterThan(rule);
+    expect(flatten(content('agents/syn/AGENT.md'))).toContain('follow "Building an approved spec" in [routing.md]');
     expect(content('agents/syn/modes/pr_review.md')).toContain('**Plan-only.**');
   });
 
@@ -199,6 +207,24 @@ describe('spec-only gates at runtime', () => {
     const r = await request('s1', { id: 'data-analyst-phase-2', phase: 2 });
     expect(r.isError).toBeFalsy();
     expect(gates.getGate(sess('s1'), 'data-analyst-phase-2').status).not.toBe('pending');
+  });
+
+  it('a revised spec needs a fresh approval, and only a new revision asks for it', async () => {
+    const protocol = source('core/protocols/spec_only.md');
+    expect(protocol.slice(protocol.indexOf('## Revise it'), protocol.indexOf('## Build it later'))).toContain('a new `revision`');
+
+    const id = 'data-scientist-phase-5';
+    await push('s3', 'data-scientist');
+    await request('s3', { id, phase: 5, requires_human: true });
+    await gates.confirmGate(sess('s3'), id, { decision: 'confirmed', proof: { tier: 'test' } }, DEPS);
+
+    const same = await request('s3', { id, phase: 5, requires_human: true });
+    expect(same.content.map((c) => c.text).join('\n')).toContain('already_confirmed');
+    expect(gates.getGate(sess('s3'), id).status).toBe('confirmed');
+
+    await request('s3', { id, phase: 5, requires_human: true, revision: 'r2' });
+    expect(gates.getGate(sess('s3'), id).status).toBe('pending');
+    expect((await load('s3', { agent: 'data-scientist', n: 6 })).isError).toBe(true);
   });
 
   it('a later session builds after confirming the plan gate again, with no earlier phase loaded', async () => {
