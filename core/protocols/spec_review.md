@@ -91,7 +91,7 @@ Otherwise the spec stays pending: write `Ready for approval: No`, tell the user 
 
 Add one line to the gate `summary`: "Implementation review: APPROVED (revision vN)", next to Gambini's line.
 
-When the gate is confirmed, re-read the spec and task list before you set any status, load the next phase or propose a fork. An edit made since the reviewed revision that changes more than wording, by the user or by you, is not approved yet: recheck it as step 3 says, then request the gate again with a new `revision` (without one, the earlier approval still counts).
+When the gate is confirmed, re-read the spec and task list before you set any status, load the next phase or propose a fork. An edit to its content since the reviewed revision that changes more than wording, by the user or by you, is not approved yet: recheck it as step 3 says, then request the gate again with a new `revision` (`r2`, then `r3`), and record it as `**Revision:**` in the document's header. A `revision` that was used before, or none, leaves the earlier approval standing and the user is never asked. What you write to keep records is not content: the review records, follow-ups, the approval log, and the status, date, verdict and revision fields.
 
 ## After approval
 

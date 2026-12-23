@@ -22,7 +22,7 @@ The user can change it at any time. Update the header when they do.
 
 1. Run the track's planning phases as written, with their consults, task list and final spec review (both reviewers, `protocols/spec_review.md`). Do not write deliverables, dispatch tasks, create tasks in an external tracker, or propose a DIVERGE fork. `tasks_set` still validates the task list, and with the git binding it writes the local `TASKS.md` checklist.
 2. At the plan gate, say in the summary that approval covers the spec only and nothing will be built. The gate must wait for the user: pass `requires_human: true`.
-3. Once it is confirmed, the review record says `Ready for approval: Yes` and nothing but wording was edited since the reviewed revision, set the header's Status to `Spec complete` and stop. Load no build phase, whatever the phase file says next.
+3. Once it is confirmed, the review record says `Ready for approval: Yes` and its content has no unreviewed edit (`protocols/spec_review.md` says what counts), set the header's Status to `Spec complete` and stop. Load no build phase, whatever the phase file says next.
 4. Give the path to the spec and offer the next steps without starting any:
    - **Stop here.**
    - **Turn it into an epic:** Syn's Epic Planning takes the spec's path.

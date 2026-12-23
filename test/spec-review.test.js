@@ -215,12 +215,19 @@ describe('final spec review in the sources', () => {
   it('an edit made after the review is not approved by confirming the gate', () => {
     const review = read('protocols/spec_review.md');
     expect(review).toContain('When the gate is confirmed, re-read the spec and task list before you set any status, load the next phase or propose a fork.');
-    expect(review).toContain('request the gate again with a new `revision`');
+    expect(review).toContain('request the gate again with a new `revision` (`r2`, then `r3`), and record it as `**Revision:**`');
+    expect(review).toContain('What you write to keep records is not content');
     const only = read('protocols/spec_only.md');
-    expect(only).toContain('the review record says `Ready for approval: Yes` and nothing but wording was edited since the reviewed revision, set');
+    expect(only).toContain('the review record says `Ready for approval: Yes` and its content has no unreviewed edit (`protocols/spec_review.md` says what counts), set');
     expect(only).toContain('Check what changed since the reviewed revision');
     expect(only).toContain('run or finish the final spec review first');
     expect(only).toContain('correct the spec and recheck only the affected sections');
+  });
+
+  it('an unanswered question holds the work it names when workstreams are scheduled', () => {
+    const scheduling = slice(read('agents/syn/modes/pm.md'), '**1. Scheduling.**', '**2. Small workstreams');
+    expect(scheduling).toContain('an open question in `design.md` §11 that is still unanswered');
+    expect(scheduling).toContain('holds that work, and only that work');
   });
 
   it('only the reviewer clears a contested Blocking finding', () => {
