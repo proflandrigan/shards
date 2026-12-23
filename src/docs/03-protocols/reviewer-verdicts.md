@@ -9,7 +9,7 @@ Every reviewer (Syn, Researcher, Data Modeller, Backend Engineer, MLOps Engineer
 | Verdict | Tier | Caller action |
 |---|---|---|
 | **APPROVED** | Proceed | Record the verdict in the specs and continue. **APPROVED with follow-ups** is still APPROVED: the follow-ups are recorded, not built. |
-| **NEEDS REVISION** | Proceed with caveats | Record the concern verbatim, tell you what was flagged, and continue once you confirm or the fix is made. Only a Blocking finding can justify this verdict. |
+| **NEEDS REVISION** | Proceed with caveats | Record the concern verbatim, tell you what was flagged, and continue once you confirm or the fix is made. Only a Blocking finding can justify this verdict. In the [final spec review](#final-spec-review) it means fix and recheck, never proceed with caveats. |
 | **BLOCKED** | Halt and fix | Halt, document, fix, and resubmit to the same reviewer once. |
 
 If a reviewer returns an unknown word, the specialist records it verbatim, treats it as the closest tier (asking you if ambiguous) and notes the deviation.
@@ -20,7 +20,7 @@ Reviewers label each finding **Blocking** (it names the success criterion, corre
 
 ## Escalation
 
-- **Resubmission cap.** A specialist never resubmits to the same reviewer more than once per phase. A second BLOCKED verdict goes to you with the reviewer's concern verbatim, a one-line summary of the current plan, and three options: (a) override and proceed (the disagreement is documented), (b) revise further, or (c) stop the project.
+- **Resubmission cap.** A specialist never resubmits to the same reviewer more than once per phase. A second BLOCKED verdict goes to you with the reviewer's concern verbatim, a one-line summary of the current plan, and three options: (a) override and proceed (the disagreement is documented), (b) revise further, or (c) stop the project. The [final spec review](#final-spec-review) differs: option (a) does not apply, and a later material edit gets its own targeted recheck.
 - **Resolution is recorded** in the specs as `Approved`, `Approved on resubmit`, `User override`, or `Project stopped`.
 - **Conflicting reviewers.** When two reviewers in one phase return conflicting tiers, the specialist presents both verbatim and asks you which way to go. It does not resolve the conflict unilaterally.
 

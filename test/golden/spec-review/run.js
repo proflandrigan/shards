@@ -15,10 +15,11 @@ const PARALLEL = 4;
 
 function promptFor(c, pluginDir) {
   // A file the spec only proposes to create is not a source.
-  const cited = (cases.specText(c).match(/(?:src|schema)\/\w+\.(?:py|sql)|warehouse:\/\/[\w./]+/g) || [])
+  const cited = (cases.specText(c).match(/(?:src|schema|models)\/\w+\.(?:py|sql|yml)|dbt_project\.yml|warehouse:\/\/[\w./]+/g) || [])
     .filter((p) => p.startsWith('warehouse:') || fs.existsSync(path.join(__dirname, 'base', p)));
   const lines = [
     `Entry review: read ${pluginDir}/content/agents/data-engineer/modes/review.md first.`,
+    `In the files you read there, \${CLAUDE_PLUGIN_ROOT} means ${pluginDir}.`,
     '',
     'SPEC REVIEW',
     `Spec: ${cases.SPEC}, ${cases.TASKS}`,
@@ -32,7 +33,7 @@ function promptFor(c, pluginDir) {
 }
 
 const argsFor = (c, pluginDir) => ['-p', promptFor(c, pluginDir), '--add-dir', pluginDir,
-  '--output-format', 'stream-json', '--verbose', '--allowedTools', 'Read,Grep,Glob'];
+  '--output-format', 'stream-json', '--verbose', '--strict-mcp-config', '--tools', 'Read,Grep,Glob', '--allowedTools', 'Read,Grep,Glob'];
 
 function parseArgs(argv) {
   const o = { ids: [], pluginDir: path.join(REPO, 'adapters/claude-code'), timeoutMs: 300000 };

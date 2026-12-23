@@ -52,7 +52,7 @@ module.exports = [
   make('source-inaccessible', {
     edits: [spec(DS_FACT, '- `daily_scores` has at most one row per learner and day, and `score` is never NULL: query result at `warehouse://prod/analytics.daily_scores`.')],
     remove: ['schema/daily_scores.sql'],
-    expect: expectRevision([/unverified|could not (open|access|verify)|cannot (open|access|verify)|inaccessible/i]),
+    expect: expectRevision([/unverified|could not (open|access|verify)|cannot (open|access|verify)|inaccessible/i, /warehouse/i]),
   }),
 
   make('ambiguous-criterion', {
@@ -79,7 +79,7 @@ module.exports = [
   }),
 
   make('deferred-decision', {
-    edits: [spec(NO_QUESTIONS, '## Open questions\n\n- Which retention period should the column documentation quote? Impact: one sentence in the model description; no data or code changes. Owner: the user. Needed by: 2027-01-15. Affects T3 only.')],
+    edits: [spec(NO_QUESTIONS, '## Open questions\n\n- Which retention period should the column documentation quote? Impact: one sentence in the model description; no data or code changes. Owner: the user. Needed by: the start of T3. Affects T3 only.')],
     expect: expectApproved(),
   }),
 

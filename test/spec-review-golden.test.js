@@ -8,12 +8,12 @@ const require = createRequire(import.meta.url);
 const dir = path.resolve(__dirname, 'golden/spec-review');
 const cases = require(path.join(dir, 'cases.js'));
 const { VERDICTS, parseStream, scoreCase, summary } = require(path.join(dir, 'score.js'));
-const { promptFor, resultOf, runCase } = require(path.join(dir, 'run.js'));
+const { argsFor, promptFor, resultOf, runCase } = require(path.join(dir, 'run.js'));
 
 const byId = (id) => cases.find((c) => c.id === id);
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'srg-'));
 const stream = (text, files) => [
-  { type: 'assistant', message: { content: files.map((f) => ({ type: 'tool_use', name: 'Read', input: { file_path: `/tmp/x/${f}` } })) } },
+  { type: 'assistant', message: { content: ['content/protocols/spec_readiness.md', ...files].map((f) => ({ type: 'tool_use', name: 'Read', input: { file_path: `/tmp/x/${f}` } })) } },
   { type: 'result', result: text },
 ].map((e) => JSON.stringify(e)).join('\n');
 const revisionText = '| I1 | Grain | one row per session, so the join multiplies rows | src/events.py | x | y | **Blocking** |\n\nSCORE verdict=NEEDS REVISION open_blocking=1';
@@ -63,6 +63,25 @@ describe('spec-review golden cases', () => {
     expect(score('clean', 'SCORE verdict=APPROVED open_blocking=1', ['src/events.py']).reasons).toEqual(['unexpected Blocking finding']);
     expect(score('join-key-changed', 'email\nSCORE verdict=NEEDS REVISION open_blocking=0', files).reasons).toEqual(['no Blocking finding']);
     expect(score('join-key-changed', 'The join is wrong.\nSCORE verdict=NEEDS REVISION open_blocking=1', files).reasons).toEqual(['does not mention /email/i']);
+  });
+
+  it('an unrelated hold does not pass the inaccessible source case', () => {
+    const tail = '**Unverified:** none.\nSCORE verdict=NEEDS REVISION open_blocking=1';
+    expect(score('source-inaccessible', `| I1 | T3 | wrong column count | **Blocking** |\n${tail}`, []).reasons).toEqual(['does not mention /warehouse/i']);
+    expect(score('source-inaccessible', `| I1 | Facts | could not open warehouse://prod | **Blocking** |\n${tail}`, []).pass).toBe(true);
+  });
+
+  it('a run that never opened the readiness protocol does not pass', () => {
+    const r = scoreCase(byId('clean'), { text: approvedText, opened: ['/tmp/x/src/events.py'] });
+    expect(r.reasons).toEqual(['never opened content/protocols/spec_readiness.md']);
+  });
+
+  it('limits the reviewer to read tools and tells it where the protocols are', () => {
+    const args = argsFor(byId('clean'), '/plugin');
+    expect(args[args.indexOf('--tools') + 1]).toBe('Read,Grep,Glob');
+    expect(args[1]).toContain('${CLAUDE_PLUGIN_ROOT} means /plugin');
+    expect(args[1]).toContain('models/sources.yml');
+    expect(args[1]).not.toContain('learner_day_engagement.yml');
   });
 
   it('a failed run counts as no answer, even after it printed a verdict', () => {

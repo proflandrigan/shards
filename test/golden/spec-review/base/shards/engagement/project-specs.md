@@ -47,7 +47,7 @@ Made by the user on 2026-12-20.
 - Days with a score but no event are left out: the table describes engagement.
 - A learner-day without a score is kept, with `score` NULL. No default is filled in.
 - `day` is used as stored; no timezone conversion.
-- The `analytics` profile and the host that runs cron (clock in UTC) already exist and are maintained by the Data Engineer.
+- The `analytics` profile and the host that runs cron (clock in UTC) already exist and are maintained by the Data Engineer, who installs files from `ops/` there after merge. Installing the cron file is not part of this work.
 
 ## Proposed behavior
 
@@ -93,7 +93,7 @@ A failed model or test makes `dbt build` exit non-zero, and cron mails the outpu
 
 | id | goal | owned paths | acceptance | depends_on |
 |----|------|-------------|------------|------------|
-| T1 | Model and schedule | `models/learner_day_engagement.sql`, `ops/learner_day_engagement.cron` | `dbt run --select learner_day_engagement && grep -q "^0 6 " ops/learner_day_engagement.cron` -> exit 0 | - |
+| T1 | Model and schedule | `models/learner_day_engagement.sql`, `ops/learner_day_engagement.cron` | `dbt run --select learner_day_engagement && grep -q "^0 6 \* \* \* .*dbt build --select learner_day_engagement" ops/learner_day_engagement.cron` -> exit 0 | - |
 | T2 | Data tests | `tests/assert_learner_day_unique.sql`, `tests/assert_reconciles.sql` | `dbt test --select learner_day_engagement` -> exit 0, 2 tests run | T1 |
 | T3 | Docs for the model and its 4 columns | `models/learner_day_engagement.yml` | `test "$(grep -c "description:" models/learner_day_engagement.yml)" -eq 5` -> exit 0 | T1 |
 

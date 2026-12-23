@@ -126,6 +126,7 @@ describe.each(['claude', 'codex', 'skills'])('final spec review build wiring on 
       const head = text.slice(0, checklist);
       expect(head, id).toContain('SPEC REVIEW');
       expect(head, id).toContain('spec_readiness');
+      expect(head, id).toContain("by its verdict rule, not the checklist's severity and verdict rule");
     }
     expect(content('agents/syn/modes/design_review.md')).toContain('spec_readiness');
   });

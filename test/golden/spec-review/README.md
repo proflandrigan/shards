@@ -1,8 +1,8 @@
 # Spec review golden cases
 
 Measures whether the **implementation reviewer** of a finished spec (Data Engineer, review entry,
-`SPEC REVIEW` brief) reaches the right verdict on eight small cases, names the defect and opens the
-source that shows it. Only the implementation reviewer is scored; Gambini is not.
+`SPEC REVIEW` brief) reaches the right verdict on eight small cases, names the defect, and opens
+both the readiness protocol and the source that shows the defect. Only the implementation reviewer is scored; Gambini is not.
 
 Files: `base/` (a small project whose spec is correct), `cases.js` (edits per case), `score.js`,
 `run.js`. The offline test is `test/spec-review-golden.test.js`.

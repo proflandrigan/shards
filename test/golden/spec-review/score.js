@@ -32,6 +32,9 @@ function scoreLine(text) {
   return m ? { verdict: m[1], blocking: Number(m[2]) } : { verdict: null, blocking: null };
 }
 
+// Without this file the run did not exercise the instructions under test.
+const PROTOCOL = 'content/protocols/spec_readiness.md';
+
 const matches = (opened, want) => opened.some((p) => {
   const q = p.replace(/\\/g, '/');
   return q === want || q.endsWith('/' + want);
@@ -47,8 +50,9 @@ function scoreCase(c, { text, opened }) {
   if (!want.blocking && blocking > 0) reasons.push('unexpected Blocking finding');
   for (const re of want.mustMention) if (!re.test(text)) reasons.push(`does not mention ${re}`);
   if (opened === null) {
-    if (want.mustOpen.length || want.mustNotOpen.length) notes.push('opened files not measured');
+    notes.push('opened files not measured');
   } else {
+    if (!matches(opened, PROTOCOL)) reasons.push(`never opened ${PROTOCOL}`);
     for (const entry of want.mustOpen) {
       const any = [].concat(entry);
       if (!any.some((f) => matches(opened, f))) reasons.push(`never opened ${any.join(' or ')}`);
