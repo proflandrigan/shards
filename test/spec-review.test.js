@@ -110,7 +110,7 @@ describe.each(['claude', 'codex', 'skills'])('final spec review build wiring on 
     const pm = content('agents/syn/modes/pm.md');
     expect(pm).toContain('If `design.md` has no such record');
     expect(pm).toContain('correct any recorded evidence it makes wrong in `design.md` and the plan and have the affected sections rechecked');
-    expect(pm).toContain('only after every later-build check at the end of Phase 2: statuses, edits since approval, drift, and the final spec review unless the plan\'s record says `Ready for approval: Yes` for the current revision');
+    expect(pm).toContain('only after every later-build check at the end of Phase 2: statuses, edits since the reviewed revision, drift, and the final spec review unless the plan\'s record says `Ready for approval: Yes` for the current revision');
   });
 
   it('a recheck is bounded and can settle a rejected finding', () => {
@@ -129,7 +129,7 @@ describe.each(['claude', 'codex', 'skills'])('final spec review build wiring on 
 
   it('a later build checks the spec itself for edits, and an empty review record is not a finding', () => {
     expect(content('protocols/spec_only.md')).toContain('get it reviewed and approved as "Revise it" says before you build');
-    expect(content('agents/syn/modes/pm.md')).toContain('edits since approval that no review covers and that change more than wording');
+    expect(content('agents/syn/modes/pm.md')).toContain('edits since the reviewed revision that no review covers and that change more than wording');
     expect(content('agents/syn/modes/design_review.md')).toContain('they are filled in after your answer');
   });
 
@@ -188,8 +188,10 @@ describe('final spec review in the sources', () => {
       const consult = section.indexOf('{{consult syn entry=design_review');
       expect(consult, id).toBeGreaterThan(review);
       expect(section.indexOf(`id=${id}`), id).toBeGreaterThan(consult);
+      expect(section.slice(0, section.indexOf(`id=${id}`)), id).toMatch(/Request (?:it|the gate below) only when the review record says `Ready for approval: Yes`/);
     }
-    expect(slice(pm, '**Short path**', '**Full path**')).toContain('Do not skip the final spec review');
+    expect(slice(pm, '**Short path**', '**Full path**')).toMatch(/Do not skip the final spec review.*with both reviewers reading `design.md` and `project-plan.md` as one revision/);
+    expect(slice(pm, '**Short path**', '**Full path**')).toContain('Copy each open question callout from `epic.md`');
     expect(slice(pm, '### Step 3 — Write and self-check', '### Step 4 — ')).toContain('Never pick one silently');
     expect(pm).not.toContain('pick one reading and write it');
     expect(slice(pm, '## Phase 2 — ', '## Phase 3 — ')).toContain('Name in both briefs, with the path to `design.md`, every section of it changed since that review, by decomposition or by a hand edit');
@@ -208,6 +210,30 @@ describe('final spec review in the sources', () => {
     expect(later).toContain('If the spec has no review record that says `Ready for approval: Yes` for the current revision');
     expect(later).toContain('get the changed spec approved as "Revise it" says before you build');
     expect(read('agents/syn/modes/pm.md')).toContain('If the plan has no final spec review record that says `Ready for approval: Yes` for the current revision, run or finish that review first');
+  });
+
+  it('an edit made after the review is not approved by confirming the gate', () => {
+    const review = read('protocols/spec_review.md');
+    expect(review).toContain('When the gate is confirmed, re-read the spec and task list before you set any status, load the next phase or propose a fork.');
+    expect(review).toContain('request the gate again with a new `revision`');
+    const only = read('protocols/spec_only.md');
+    expect(only).toContain('the review record says `Ready for approval: Yes` and nothing but wording was edited since the reviewed revision, set');
+    expect(only).toContain('Check what changed since the reviewed revision');
+    expect(only).toContain('run or finish the final spec review first');
+    expect(only).toContain('correct the spec and recheck only the affected sections');
+  });
+
+  it('only the reviewer clears a contested Blocking finding', () => {
+    expect(read('protocols/spec_review.md')).toContain('Only the reviewer can withdraw or relabel a Blocking finding.');
+  });
+
+  it('a fork at the plan gate offers only approaches the reviewers saw', () => {
+    for (const id of ['applied-ml-scientist', 'deep-learning-engineer']) {
+      const text = read(`agents/${id}/phases/phase-3.md`);
+      const rule = text.indexOf('The reviewed revision must describe the approach of every branch');
+      expect(rule, id).toBeGreaterThan(-1);
+      expect(text.indexOf('{{protocol diverge}}'), id).toBeGreaterThan(rule);
+    }
   });
 
   it('the verdict protocol does not let a spec proceed with caveats', () => {

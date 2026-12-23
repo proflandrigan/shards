@@ -145,7 +145,7 @@ capture the essential properties needed to test the hypothesis?>
 
 Request the gate below only when the review record says `Ready for approval: Yes`, whatever `gates.policy` is.
 
-**DIVERGE check:** If you identified 2-3 mutually exclusive framework architectures or methodological approaches that are genuinely equally viable, you MAY propose a DIVERGE fork. {{protocol diverge}} and follow its DIVERGE Proposal Gate. If confirmed, branches execute autonomously through the remaining phases. After convergence and promotion, resume at Phase 4. If declined or not applicable, continue normally.
+**DIVERGE check:** If you identified 2-3 mutually exclusive framework architectures or methodological approaches that are genuinely equally viable, you MAY propose a DIVERGE fork. The reviewed revision must describe the approach of every branch: if it covers only one, add the others and have both reviewers recheck them before you propose the fork. {{protocol diverge}} and follow its DIVERGE Proposal Gate. If confirmed, branches execute autonomously through the remaining phases. After convergence and promotion, resume at Phase 4. If declined or not applicable, continue normally.
 
 **If the Outcome is `Spec`** (header of `project-specs.md`), this gate ends the work: {{protocol spec_only}}
 

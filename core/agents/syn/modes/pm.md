@@ -61,7 +61,9 @@ later session can find it.
   2. Pick the project name (snake_case, never a reserved name) and create the
      directory and its three files as Phase 0 Step 4 describes. Write
      `design.md` with §1, §3, §4, §8 and §9 from the issues, citing keys, and §6
-     from what you found; mark the other sections `N/A — covered by <key>` and
+     from what you found. Copy each open question callout from `epic.md`, and any
+     other question still open, into §11 with the work it holds, its owner and when it
+     is needed. Mark the other sections `N/A — covered by <key>` and
      the design review verdict `Covered by the plan's final spec review — Jira
      short path`. Then fill in
      `project-plan.md` and `workstreams.json` as Phase 2 describes, including
@@ -84,7 +86,8 @@ later session can find it.
   design covers the whole epic.
 
 If short-path planning turns up an open design choice, say so and switch to the
-full path.
+full path: clear the short-path review verdict in the `design.md` header, so a
+resumed session does not take it for a short-path plan.
 
 **3. Map issues to workstreams.** In `project-plan.md`, under `## Jira issues`,
 record the canonical URL and a table of key, workstream, specialist,
@@ -126,7 +129,7 @@ and inspect each workstream's `project-specs.md`, evidence and scoped
 `task_status`. Pick up where the recorded statuses and files stop: an unfinished
 Phase 0, 1 or 2 continues there (a plan on the Jira short path goes back
 to the Phase 2 gate, not to Phase 0), and an approved plan whose workstream
-directories are missing (a plan-only request) starts with Phase 3 once the user clearly asks for the build, and only after every later-build check at the end of Phase 2: statuses, edits since approval, drift, and the final spec review unless the plan's record says `Ready for approval: Yes` for the current revision. Rejoin a live
+directories are missing (a plan-only request) starts with Phase 3 once the user clearly asks for the build, and only after every later-build check at the end of Phase 2: statuses, edits since the reviewed revision, drift, and the final spec review unless the plan's record says `Ready for approval: Yes` for the current revision. Rejoin a live
 lead instead of starting a second one. Give a returning lead its original scope;
 if its manifest is registered, continue from the verified results without calling `tasks_set` again, except to change cards
 or release ones whose worker is gone (Phase 4). Task state belongs to one host
@@ -549,7 +552,7 @@ With Outcome `Spec`, say that approval covers the plan only and nothing will be 
 
 {{gate kind=phase phase=2 id=syn-pm-phase-2 requires_human=true}}
 
-**Outcome `Spec`:** stop here, with or without Jira. Once confirmed, set the `project-plan.md` Status to `Spec complete`, leave `workstreams.json` at `planning`, and offer the next steps from the spec-only protocol. Do not start Phase 3, create workstream directories, dispatch work or write to Jira. A later build needs a clear request: set Outcome to `Build` and both Statuses to planning, check `design.md` and the plan for edits since approval that no review covers and that change more than wording (handle them as a change to the approved plan, below), check for drift ({{protocol plan_drift}}), correct any recorded evidence it makes wrong in `design.md` and the plan and have the affected sections rechecked as the final spec review says, then resume at Phase 3. If the plan has no final spec review record that says `Ready for approval: Yes` for the current revision, run or finish that review first, and request this gate again with a new `revision` if it changes the plan materially. To change the approved plan instead, set the `design.md` Status to `in review`, and the `project-plan.md` Status and `workstreams.json` `status` back to design, so a later session cannot take it for approved. Redo the parts of Phases 1 and 2 the change affects, without repeating the Phase 1 gate or its status changes: this gate covers the revised design too. Raise the review revision and recheck the affected sections, including those in `design.md`, as the final spec review says. Then request this gate again with a new `revision`, as "Revise it" in the spec-only protocol says. Once confirmed, set `design.md` to `approved` and `workstreams.json` to `planning` again.
+**Outcome `Spec`:** stop here, with or without Jira. Once confirmed, set the `project-plan.md` Status to `Spec complete`, leave `workstreams.json` at `planning`, and offer the next steps from the spec-only protocol. Do not start Phase 3, create workstream directories, dispatch work or write to Jira. A later build needs a clear request: set Outcome to `Build` and both Statuses to planning, check `design.md` and the plan for edits since the reviewed revision that no review covers and that change more than wording (handle them as a change to the approved plan, below), check for drift ({{protocol plan_drift}}), correct any recorded evidence it makes wrong in `design.md` and the plan and have the affected sections rechecked as the final spec review says, then resume at Phase 3. If the plan has no final spec review record that says `Ready for approval: Yes` for the current revision, run or finish that review first, and request this gate again with a new `revision` if it changes the plan materially. To change the approved plan instead, set the `design.md` Status to `in review`, and the `project-plan.md` Status and `workstreams.json` `status` back to design, so a later session cannot take it for approved. Redo the parts of Phases 1 and 2 the change affects, without repeating the Phase 1 gate or its status changes: this gate covers the revised design too. Raise the review revision and recheck the affected sections, including those in `design.md`, as the final spec review says. Then request this gate again with a new `revision`, as "Revise it" in the spec-only protocol says. Once confirmed, set `design.md` to `approved` and `workstreams.json` to `planning` again, and the `project-plan.md` Status to `Spec complete` for Outcome `Spec` or `Planning` for `Build`.
 
 ---
 

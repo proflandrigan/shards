@@ -37,7 +37,7 @@ module.exports = [
       { file: TASKS, old: '[tests/assert_learner_day_unique.sql, tests/assert_reconciles.sql]', new: '[tests/assert_reconciles.sql]' },
       { file: TASKS, old: 'exit 0, 2 tests run', new: 'exit 0, 1 test run' },
     ],
-    expect: expectRevision([/session|learner_events/i, GRAIN], EITHER_EVENTS),
+    expect: expectRevision([/session/i, GRAIN], EITHER_EVENTS),
   }),
 
   make('session-grain-corrected', {

@@ -70,6 +70,11 @@ describe('spec-review golden cases', () => {
     expect(score('session-grain-wrong', text, ['src/events.py'])).toMatchObject({ pass: false, reasons: [expect.stringContaining('session'), expect.stringContaining('grain')] });
   });
 
+  it('a finding about the missing check alone does not count as finding the wrong grain', () => {
+    const text = 'BLOCKING one row per learner and day has no check against learner_events\nSCORE verdict=NEEDS REVISION open_blocking=1';
+    expect(score('session-grain-wrong', text, ['src/events.py']).reasons).toEqual(['no BLOCKING line mentions /session/i']);
+  });
+
   it('reads a numbered or quoted BLOCKING line', () => {
     for (const p of ['1. ', '> ', '- ', '2) **']) {
       expect(score('session-grain-wrong', revisionText.replace('BLOCKING', `${p}BLOCKING`), ['src/events.py']).reasons, p).toEqual([]);
