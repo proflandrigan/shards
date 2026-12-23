@@ -125,6 +125,16 @@ function pendingForFrame(session, frameId) {
   return listGates(session).find((g) => g && g.frame === frameId && g.status === 'pending') || null;
 }
 
+// The pending gate that governs a stack: the top frame's own, else the nearest one below. Switching to another
+// agent never lifts a gate the user has not answered (issue #73).
+function pendingOnStack(session, frames) {
+  for (let i = (frames || []).length - 1; i >= 0; i--) {
+    const g = pendingForFrame(session, frames[i].id);
+    if (g) return g;
+  }
+  return null;
+}
+
 function defaultResolveOutputDirs(root, entry, session) {
   const { loadAgents } = require('../agents');
   const out = [];
@@ -264,8 +274,17 @@ function formatConfirmedMessage(entry) {
   let what;
   if (c.outcome === 'in_progress') what = 'commit in progress';
   else if (c.sha) what = String(c.sha).slice(0, 7);
+  else if (c.outcome === 'skipped') what = 'nothing committed';
   else what = 'commit_pending';
-  return `Gate ${entry.id} already confirmed (${what}), continue.`;
+  const warning = skippedCommitWarning(entry);
+  return `Gate ${entry.id} already confirmed (${what}), continue.${warning ? `\n${warning}` : ''}`;
+}
+
+// A confirmed gate whose commit was skipped only because no project is known. '' for every other outcome.
+function skippedCommitWarning(entry) {
+  const c = (entry && entry.commit) || {};
+  if (c.outcome !== 'skipped' || c.reason !== 'no_output_dirs' || !require('../project').needsProject(entry.agent)) return '';
+  return `WARNING: nothing was committed for gate ${entry.id}, because no project is set. Tell the user, and pass project="<name>" on your next gate_request: its commit then covers the whole project folder.`;
 }
 
 function describeInterimConfirm(gateId, sessionKey, { root } = {}) {
@@ -282,6 +301,6 @@ function confirmedGates(session) {
 }
 
 module.exports = {
-  KINDS, ADVANCING_KINDS, sameScope, defaultResolveOutputDirs, requestGate, getGate, listGates, pendingForFrame, confirmGate,
-  suspendGate, resumeGate, forceCloseGate, FORCE_CLOSABLE, formatConfirmedMessage, describeInterimConfirm, confirmedGates,
+  KINDS, ADVANCING_KINDS, sameScope, defaultResolveOutputDirs, requestGate, getGate, listGates, pendingForFrame, pendingOnStack, confirmGate,
+  suspendGate, resumeGate, forceCloseGate, FORCE_CLOSABLE, formatConfirmedMessage, skippedCommitWarning, describeInterimConfirm, confirmedGates,
 };

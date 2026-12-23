@@ -5,7 +5,7 @@ const { defineTool } = require('../registry');
 const { coreDir, loadAgents, readPersonaSummary } = require('../agents');
 const { pushFrame, stackNames, fmtStack } = require('../stack');
 
-const PROJECT_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const { PROJECT_RE } = require('../project');
 
 module.exports = defineTool({
   name: 'activate',

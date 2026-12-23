@@ -121,7 +121,7 @@ A fan-out is one `fanout`-owned lease over N worker slices, opened by the lead (
 
 `fanout_start` refusals. Each is a thrown error and no lease is opened:
 
-- The top frame of the session has a pending gate: `fanout_start refused: the active frame has a pending gate (<id>)`. The check uses `pendingForFrame`, which matches a gate of any kind.
+- Any frame on the session's stack has a pending gate: `fanout_start refused: the active frame has a pending gate (<id>)`, or `<agent>, below the active frame, has ...`. The check uses `pendingOnStack`, which matches a gate of any kind.
 - A gate owned by any frame on the stack is suspended: `fanout_start refused: a gate is suspended (<ids>)`. Resume and resolve it, or force-close it, first (S5F).
 - Unknown agent, or the agent's `activation` does not include `fanout_worker` (`fix`) or `consult` or `fanout_worker` (`review`).
 - `purpose` is not `fix` or `review`; `run_id` is missing for `review` or given for `fix`; or a review slice breaks the rules in section 3.2 (path outside `.shards/review/<run_id>/`, more than 4 slices in the call, or more than 16 for the run).
@@ -150,7 +150,7 @@ PreToolUse write rules (`hooks/lib/enforce.js`). They apply to non-gate tools. W
 
 1. Bound caller (`agent_id` bound to a slice of an active lease). Writes must resolve inside one of that slice's paths. Other writes are denied, and the reason lists the allowed paths. A write whose target cannot be determined is denied. Bound callers (fan-out workers and review verifiers) are exempt from the pending-gate check in rule 3 (policy: ADR 0011). Their exec calls (tests, scripts) are not checked against the slice, so rule 1 limits only write tools and detected shell writes.
 2. `fanout_claim` binds (above). This runs even when a gate is pending.
-3. Unbound caller (no `agent_id` bound to a lease: the lead or an unleased subagent). (a) If the top frame has a pending gate, every write or exec call is denied. (b) Otherwise a write whose target is inside, or contains, an active fan-out slice path is denied (`do not edit it from the lead`). Review slices do not count here, so the lead may write inside `.shards/review/`.
+3. Unbound caller (no `agent_id` bound to a lease: the lead or an unleased subagent). (a) If any frame on the stack has a pending gate, every write or exec call is denied. (b) Otherwise a write whose target is inside, or contains, an active fan-out slice path is denied (`do not edit it from the lead`). Review slices do not count here, so the lead may write inside `.shards/review/`.
 
 Any caller, ahead of rules 1 and 3: while a gate is pending or suspended, a Bash call that runs the operator confirm or force-close (`runtime/gates/confirm-cli.js <id>`, `shards gates confirm|force-close`) is denied. Those commands are the user's; without this an agent could confirm a pending gate itself.
 

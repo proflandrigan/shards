@@ -2,6 +2,8 @@
 
 Status: Accepted (2026-11-16)
 
+Amended 2026-12-23 (#73): a pending gate blocks while its frame is anywhere on the stack, not only on top. Before, switching to another agent lifted the block.
+
 ## Context
 
 While a gate is pending the PreToolUse hook denies write and exec tools (`hooks/lib/enforce.js`). Fan-out workers must keep working during that time, because the lead may be waiting on the user while workers run. The open question (Stage 5 follow-up) was whether subagents that are not fan-out workers should be exempt too.

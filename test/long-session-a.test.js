@@ -504,6 +504,7 @@ describe('5. frame suspend / resume and nested frames', () => {
     await humanConfirm(child, 'child ok');
     expect(status(child)).toBe('confirmed'); expect(status(p2)).toBe('pending');
     expect(JSON.stringify(st.read('confirm').marks[p2])).toBe(mark); // child confirm did not touch parent mark
+    expect(denied(await pre('Write', W('child')))).toBe(true); // the parent's gate still blocks (#73)
     expect((await call('return', {})).isError).toBeFalsy();
     expect(frames().map((f) => f.agent)).toEqual(['syn', 'data-analyst']);
     expect(denied(await pre('Write', W('n')))).toBe(true);

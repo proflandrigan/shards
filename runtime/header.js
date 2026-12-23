@@ -48,6 +48,12 @@ function headerInfoFromStore(store) {
       const gates = store.read('gates').gates || {};
       const pending = Object.entries(gates).find(([, g]) => g && g.status === 'pending' && (g.frame === undefined || g.frame === top.id || g.agent === top.agent));
       if (pending) info.gate = pending[1].id || pending[0];
+      else {
+        // A gate still pending lower on the stack keeps blocking writes, so show it.
+        const ids = new Set(frames.map((f) => f.id));
+        const below = Object.values(gates).find((g) => g && g.status === 'pending' && ids.has(g.frame));
+        if (below) info.gate = below.id;
+      }
     }
   } catch (_) { /* ignore */ }
   try { const c = require('./copies').counts(store); info.queued = c.queued; info.stuck = c.stuck; } catch (_) { /* ignore */ }

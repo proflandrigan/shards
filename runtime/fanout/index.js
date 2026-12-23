@@ -32,10 +32,9 @@ async function startFanout(session, { agent, slices, ttl_ms, purpose, run_id: ru
   sessionOf(session);
   if (session.state) {
     const frames = session.state.read('frames').frames || [];
-    const frame = frames[frames.length - 1];
-    if (frame) {
-      const p = gates.pendingForFrame(session, frame.id);
-      if (p) throw new Error(`fanout_start refused: the active frame has a pending gate (${p.id}). Resolve the pending gate before fanning out.`);
+    if (frames.length) {
+      const p = gates.pendingOnStack(session, frames);
+      if (p) throw new Error(`fanout_start refused: ${p.frame === frames[frames.length - 1].id ? 'the active frame' : `${p.agent}, below the active frame,`} has a pending gate (${p.id}). Resolve the pending gate before fanning out.`);
       // A suspended gate is an unresolved gate paused for chat. Fanning out would let workers run past it.
       // Any suspended gate owned by a frame on the stack counts, not only the top frame's.
       const susIds = require('../stack').suspendedGatesFor(session.state.read('gates').gates || {}, frames);
