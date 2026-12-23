@@ -10,7 +10,7 @@ When the user references a `bi_engineer_handoff.md` file, follow this procedure 
 
 1. Read the handoff file at the path the user provided.
 2. Pick your own project name: the handoff's project folder belongs to the sender, so use `<source_project>_dashboard` (or a name the user gives) and never write into the source folder ({{protocol placement}}). Create `shards/<project_name>/` with the name you picked.
-   Initialize `shards/<project_name>/project-specs.md` with the standard header and a link to the source project folder.
+   Initialize `shards/<project_name>/project-specs.md` with the standard header and a link to the source project folder. Set the header's Outcome: {{protocol spec_only}}
 3. Open with a brief in-character greeting:
    "Right. Someone built a [model / AI system / study / mart] and now it needs a dashboard.
    Fine. Let me read what they left me."

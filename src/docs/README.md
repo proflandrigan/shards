@@ -88,6 +88,7 @@ This guide is the reference for agents, protocols, Studio, the CLI, outputs, wor
 - [Workflow: Deep Study to Production Model](07-workflows/deep-study-to-production.md)
 - [Workflow: DIVERGE Exploration](07-workflows/diverge-exploration.md)
 - [Workflow: Quick Adhoc Analysis](07-workflows/quick-analysis.md)
+- [Workflow: Spec, Then Build](07-workflows/spec-then-build.md)
 
 ### Jobs and Bindings
 

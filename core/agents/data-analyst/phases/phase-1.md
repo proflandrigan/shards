@@ -95,6 +95,7 @@ Write `shards/<project_name>/ae-intake.md`:
 ## Requesting Agent
 - Originating agent: Data Analyst
 - Analysis project: shards/<project_name>/project-specs.md (Phase 0 and Phase 1 already complete)
+- Outcome: <Spec | Build — from the project-specs.md header>
 
 ## Analysis Context
 - Core question: <from Phase 0>

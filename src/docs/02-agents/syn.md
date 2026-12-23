@@ -43,7 +43,7 @@ Reference material comes through the `knowledge` job rather than a Syn mode; see
 
 ## Phases
 
-Syn has no phases of its own. It runs a **Phase 0 Triage** that selects a specialist, creates the project directory and the `project-specs.md` scaffold, and confirms the triage at a `gate_request` gate. It then switches the session to the specialist with `activate(agent="<specialist>", mode="switch")`. All later phases belong to that specialist, and `return` pops back to Syn.
+Syn has no phases of its own. It runs a **Phase 0 Triage** that selects a specialist, creates the project directory and the `project-specs.md` scaffold, and confirms the triage at a `gate_request` gate. Triage also records whether the work ends with a spec or a build; see [Spec, Then Build](../07-workflows/spec-then-build.md). It then switches the session to the specialist with `activate(agent="<specialist>", mode="switch")`. All later phases belong to that specialist, and `return` pops back to Syn.
 
 ## Consulted by
 

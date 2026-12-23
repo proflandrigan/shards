@@ -88,6 +88,7 @@ Write `shards/<project_name>/ae-intake.md`:
 ## Requesting Agent
 - Originating agent: BI Engineer
 - Dashboard project: shards/<project_name>/project-specs.md (Phase 0 already complete)
+- Outcome: <Spec | Build — from the project-specs.md header>
 
 ## What the Dashboard Needs
 - Dashboard objective: <from BI Phase 0 — what to visualize>

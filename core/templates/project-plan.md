@@ -1,7 +1,8 @@
 # Project Plan: {{PROJECT_NAME}}
 - **Created:** {{DATE}}
 - **Manager:** Syn
-- **Status:** Design | Planning | Executing | Integration Review | Complete
+- **Outcome:** {{OUTCOME}}
+- **Status:** Design | Planning | Spec complete | Executing | Integration Review | Complete
 - **Directory:** shards/{{PROJECT_NAME}}/
 - **Design:** shards/{{PROJECT_NAME}}/design.md (approved {{DESIGN_APPROVED_DATE}})
 

@@ -17,6 +17,8 @@ Once the user responds, read all relevant files:
 - Any component files, SQL query files, or design documents in the directory
 - `requirements.txt` if present
 
+If `updates/<project_name>/bi-engineer-update-spec.md` has status `APPROVED` and the user asks to build it, do not scope it again: check what changed since approval, then go to the Phase 4 gate and ask "Ready to implement?".
+
 Do not ask follow-up questions yet — just read and summarize what you find.
 
 Present a brief summary:
@@ -114,6 +116,8 @@ Write `updates/<project_name>/bi-engineer-update-spec.md` using this template:
 
 ## Phase 4 — Present and Close (GATE)
 
+**If the user asked only for a plan**, ask "Is this spec right?" at this gate instead of "Ready to implement?". A yes approves the spec: set its status to `APPROVED` and stop. Implement only on a clear request to build.
+
 Read the spec back to the user in full.
 
 Gate readback (pass this as the `summary`):
@@ -125,7 +129,7 @@ Ask the user:
 
 Wait for their response before taking any further action.
 
-- If yes → implement the changes immediately in this session, working from the spec.
+- If yes, and the user asked for the change itself → implement the changes immediately in this session, working from the spec.
   Update the spec status from `DRAFT` to `COMPLETE` when done.
 - If adjustments needed → update the spec, read it back, and re-gate.
 

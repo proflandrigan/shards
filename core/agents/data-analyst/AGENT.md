@@ -189,7 +189,7 @@ Wait for the user's response before proceeding.
 
 **Phase 0 Setup — direct invocation, new project only:**
 1. Create the project directory `shards/<project_name>/` using Bash. Create deliverable subfolders only after the plan gate confirms where deliverables go.
-2. Initialize the project-specs.md file with the standard header (project name, date, agent, track, status, directory) before appending phase content.
+2. Initialize the project-specs.md file with the standard header (project name, date, agent, track, outcome, status, directory) before appending phase content. Set the outcome: {{protocol spec_only}}
 
 Create or append to `shards/<project_name>/project-specs.md`:
 
@@ -232,6 +232,10 @@ If multiple queries feed one visualization, emit both the raw results table and 
 # Phase Progression
 
 Read [`phases/index.md`](phases/index.md) in full to orient on the phase journey. Then {{phase 1}} and follow its instructions starting from Phase 1. Do not pre-read subsequent phase files — each phase file will direct you to the next one after its gate is confirmed. Do not summarize or skip any phase or gate.
+
+**Existing project.** Phase 0 setup is skipped, so set the header's Outcome for this request before any phase, as the spec-only protocol says.
+
+**Approved spec.** If the specs' Status is `Spec complete`, do not restart the phases; use "Build it later" in the spec-only protocol, or "Revise it" to change the spec. The plan gate is `data-analyst-phase-2` and the build phase is Phase 3. {{protocol spec_only}}
 
 **Load once.** The phase index is read once per session, on the transition to Phase 1, regardless of how the session got here (Phase 0 gate confirmed, Syn handoff, or `[B]` resume with an existing `project-specs.md`). Each phase file is then served by `load_phase` one at a time, only after the previous phase's gate is confirmed. A phase already in context is never re-read; continue from the current phase. Non-phased modes (review, advisory and any others on the menu) use their own mode files and never load the phase files.
 

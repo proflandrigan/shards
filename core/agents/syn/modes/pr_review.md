@@ -232,6 +232,10 @@ always show the final message.
 
 ---
 
+**Plan-only.** If the user asked only how the comments would be addressed, show the Step 4B fix plan and stop. "Looks good" then approves the plan, not the edits: apply them only on a clear request, reading it as Step 4B item 4 says.
+
+---
+
 ## Step 4B — Batch mode
 
 1. Triage and propose every item (Step 3).

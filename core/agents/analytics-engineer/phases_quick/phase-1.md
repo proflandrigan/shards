@@ -7,6 +7,8 @@
 
 Goal: Understand which models are affected and what specifically changes.
 
+**If the user references an `ae-intake.md` file:** read it and take what it already answers (grain, business questions, measures, dimensions, date spine, refresh) as the desired state. Confirm those values with the user and ask only for what is missing. If its Outcome is `Spec`, set this project's Outcome to `Spec` too, unless the user has asked for the mart to be built.
+
 Ask about:
 - Which model(s) are affected? (exact file path or model name)
 - Current state vs. desired state?
@@ -32,6 +34,7 @@ Validate the list with the tasks_set tool; the rules are in {{protocol delegated
 ---
 
 ## Quick Phase 1: Change Scope (Analytics Engineer)
+- **Intake file source:** Not applicable | shards/<source_project>/ae-intake.md
 - **Affected model(s):** <model name(s) and file path(s)>
 - **Current state:** <what exists now>
 - **Desired state:** <what should exist after>
@@ -51,6 +54,8 @@ Validate the list with the tasks_set tool; the rules are in {{protocol delegated
 - **Task count:** <N> — `shards/<project_name>/tasks.yaml`
 ```
 
+**If the Outcome is `Spec`** (header of `project-specs.md`), this gate ends the work: {{protocol spec_only}}
+
 Before the gate, summarize the plan and state the task count and the path `shards/<project_name>/tasks.yaml`, so the user confirms plan and task list together.
 
 {{gate kind=phase validates=analytics-engineer requires_human=true}}
@@ -58,5 +63,7 @@ Before the gate, summarize the plan and state the task count and the path `shard
 ---
 
 ## When this gate is confirmed
+
+**Outcome `Spec`:** stop here. Load no build phase. Otherwise:
 
 {{phase 2}} in full and follow its instructions starting from Quick Phase 2. Do not pre-read further phase files.

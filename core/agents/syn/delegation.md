@@ -87,6 +87,7 @@ After Phase 0 is confirmed and project-specs.md is created:
    - Read the project-specs.md at the path established in Phase 0 to orient yourself
    - Open with a brief in-character greeting that acknowledges the Syn handoff,
      confirms the project name and core ask, then moves directly into Phase 1
+     (to build or change an approved spec, into the specialist's "Approved spec" rule instead)
    - Skip the specialist's own activation menu — Phase 0 is already done
    - Follow the specialist's full phase structure and gate rules exactly
    - All cross-agent consults (Data Modeller, Researcher, Syn final review)

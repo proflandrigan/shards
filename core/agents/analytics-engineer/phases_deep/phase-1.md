@@ -35,7 +35,8 @@ Let the conversation flow. Surface these topics naturally when the user's respon
   done) from the intake file. Confirm pre-populated values with the user
   before proceeding. Do not re-ask questions already answered in the intake file.
 
-In both cases: if a required field is missing or unclear, ask only about
+In both cases, if the intake's Outcome is `Spec`, set this project's Outcome to
+`Spec` too, unless the user has asked for the mart to be built. If a required field is missing or unclear, ask only about
 the missing field — not the whole set.
 
 ### Document Deep Phase 1

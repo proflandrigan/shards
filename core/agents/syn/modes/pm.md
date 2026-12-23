@@ -12,7 +12,7 @@ exception: to continue an existing PM project of any kind, start at item 5 (Resu
 and leave out its issue steps when there is no Jira work. Otherwise it supplies the
 Jira inputs to the phases below. Default to finishing the work: plan it, get one
 approval where the short path applies, then run to the end. Honor a narrower
-request: a plan-only request ends with the plan and dispatches nothing.
+request: a plan-only request has Outcome `Spec` and ends at the Phase 2 gate.
 
 **Starting from an `epic.md`.** [Epic Planning](epic_plan.md) writes this file.
 If its Status is `published`, use the Jira epic, and take each task's shard,
@@ -74,7 +74,8 @@ later session can find it.
      is confirmed, set the `design.md` Status to `approved`, fill
      `{{DESIGN_APPROVED_DATE}}` in `project-plan.md` and set both the plan's
      Status and the `workstreams.json` `status` to planning (`Planning` and
-     `planning`), then go on to Phase 3.
+     `planning`), then go on to Phase 3. With Outcome `Spec`, leave out the Phase 5
+     question and, once confirmed, stop as the Phase 2 gate section says.
 - **Full path**, when the goal or criteria are unclear or a design choice is
   open. Run Phases 0 to 2 as written. An issue field can answer a Phase 0
   coverage item, with its key as the source; ask only about what is left. The
@@ -123,7 +124,7 @@ and inspect each workstream's `project-specs.md`, evidence and scoped
 `task_status`. Pick up where the recorded statuses and files stop: an unfinished
 Phase 0, 1 or 2 continues there (a plan marked `N/A — Jira short path` goes back
 to the Phase 2 gate, not to Phase 0), and an approved plan whose workstream
-directories are missing (a plan-only request) starts with Phase 3. Rejoin a live
+directories are missing (a plan-only request) starts with Phase 3 once the user clearly asks for the build. Rejoin a live
 lead instead of starting a second one. Give a returning lead its original scope;
 if its manifest is registered, continue from the verified results without calling `tasks_set` again, except to change cards
 or release ones whose worker is gone (Phase 4). Task state belongs to one host
@@ -250,7 +251,7 @@ Create `shards/<project_name>/` (never a reserved name, see below) and:
    Set Status to `draft`. Leave §7–§9 and §13 for Phase 1.
 2. Write `project-plan.md` from the template at `templates/project-plan.md`.
    Fill `{{PROJECT_NAME}}`, `{{DATE}}` and `{{PROJECT_SCOPE}}` (one paragraph
-   pointing at `design.md`). Set Status to `Design`. Leave the other
+   pointing at `design.md`). Set Status to `Design`. Set `{{OUTCOME}}` to Spec or Build: {{protocol spec_only}} Leave the other
    placeholders for later phases.
 3. Create `workstreams.json` with the schema below, `status` set to `design`
    and empty `execution_groups` and `workstreams`. It marks the directory as a
@@ -521,8 +522,11 @@ Present the full plan to the user: workstreams with their design sections,
 the contracts, the dependency graph and execution groups, the delivery plan (single PR or the PR stack), the coverage check
 result, specialist feasibility feedback, and Gambini's critique with your
 response to each point, and the triage count ("N findings: F fixed now, U follow-ups, R rejected"). Do not proceed until the user explicitly confirms.
+With Outcome `Spec`, say that approval covers the plan only and nothing will be built.
 
 {{gate kind=phase phase=2 id=syn-pm-phase-2 requires_human=true}}
+
+**Outcome `Spec`:** stop here, with or without Jira. Once confirmed, set the `project-plan.md` Status to `Spec complete`, leave `workstreams.json` at `planning`, and offer the next steps from the spec-only protocol. Do not start Phase 3, create workstream directories, dispatch work or write to Jira. A later build needs a clear request: set Outcome to `Build` and both Statuses to planning, check for drift ({{protocol plan_drift}}), then resume at Phase 3. To change the approved plan instead, set the `design.md` Status to `in review`, and the `project-plan.md` Status and `workstreams.json` `status` back to design, so a later session cannot take it for approved. Redo the parts of Phases 1 and 2 the change affects, without repeating the Phase 1 gate or its status changes: this gate covers the revised design too. Then request this gate again with a new `revision`, as "Revise it" in the spec-only protocol says. Once confirmed, set `design.md` to `approved` and `workstreams.json` to `planning` again.
 
 ---
 

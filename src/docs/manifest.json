@@ -256,6 +256,10 @@
         {
           "title": "Workflow: Quick Adhoc Analysis",
           "path": "07-workflows/quick-analysis.md"
+        },
+        {
+          "title": "Workflow: Spec, Then Build",
+          "path": "07-workflows/spec-then-build.md"
         }
       ]
     },

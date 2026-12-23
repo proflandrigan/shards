@@ -15,7 +15,7 @@ Before drafting, ask two questions in one message and wait for the answer:
 - **Kind**: report (findings, what we learned) or spec (proposal, plan, tasks).
 - **Output**: PDF, HTML or Markdown.
 
-If the user already said, do not ask again. The style rules hold for all three outputs; only rendering changes (see section 5).
+If the user already said, do not ask again. In a project whose Outcome is `Spec`, the kind is spec: ask only for the output. The style rules hold for all three outputs; only rendering changes (see section 5).
 
 **Where it goes.** Write the document in the project's output directory (`shards/<project_name>/` unless your agent sets another), named for what it is: for example `stakeholder-report.md`, or `stakeholder-spec.html` and its `stakeholder-spec.pdf`. Never overwrite a working draft such as `report.md`. Give the user the path.
 

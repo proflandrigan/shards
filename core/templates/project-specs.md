@@ -3,6 +3,7 @@
 - **Initiated by:** {{INITIATING_AGENT}}
 - **Assigned to:** {{SPECIALIST_AGENT}}
 - **Track:** {{TRACK}}
+- **Outcome:** {{OUTCOME}}
 - **Status:** In Progress
 - **Directory:** {{PROJECT_DIR}}
 - **Dependencies:** {{DEPENDENCIES}}

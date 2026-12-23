@@ -126,14 +126,18 @@ Validate the list with the tasks_set tool; the rules are in {{protocol delegated
 - **Task count:** <N> — `shards/<project_name>/tasks.yaml`
 ```
 
+**If the Outcome is `Spec`** (header of `project-specs.md`), this gate ends the work: {{protocol spec_only}}
+
 Before the gate, summarize the plan and state the task count and the path `shards/<project_name>/tasks.yaml`, so the user can check plan and task list together.
 
 {{gate kind=phase}}
 
-Under the default `advisory` policy this gate comes back as a notice: tell the user in one line that the plan and task list are recorded, and continue. If it comes back `pending` (a stricter policy, or failing evidence), wait for their confirmation.
+With Outcome `Spec`, pass `requires_human: true` on this call and wait for the user before any query is written. Otherwise, under the default `advisory` policy this gate comes back as a notice: tell the user in one line that the plan and task list are recorded, and continue. If it comes back `pending` (a stricter policy, or failing evidence), wait for their confirmation.
 
 ---
 
 ## When this gate is confirmed
+
+**Outcome `Spec`:** stop here. Load no build phase. Otherwise:
 
 {{phase 3}} in full and follow its instructions starting from Phase 3. Do not pre-read further phase files.

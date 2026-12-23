@@ -73,6 +73,7 @@ the summary rather than guessing.
 
 {{gate kind=phase phase=3 id=backend-engineer-clean-phase-3 requires_human=true}}
 If the user modifies the scope or removes items, update the plan and confirm again.
+If the user asked only for a plan, confirming approves the plan only: stop and change no file.
 
 ---
 
