@@ -31,7 +31,7 @@ This is the critic half of the final spec review (`protocols/spec_review.md`), w
    Goal: <2-3 lines: what this builds, for whom, and what success looks like>
    Constraints: <time, cost, infrastructure, anything fixed>
    Mode: <full, or recheck>
-   Changed sections: <recheck only>
+   Changed sections: <recheck; project plan: any design.md section changed since its review, with the path>
    Earlier findings: <recheck only: every G-id with your answer>
    ```
 

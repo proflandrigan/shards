@@ -70,11 +70,19 @@ describe('spec-review golden cases', () => {
     expect(score('session-grain-wrong', text, ['src/events.py'])).toMatchObject({ pass: false, reasons: [expect.stringContaining('session'), expect.stringContaining('grain')] });
   });
 
+  it('reads a numbered or quoted BLOCKING line', () => {
+    for (const p of ['1. ', '> ', '- ', '2) **']) {
+      expect(score('session-grain-wrong', revisionText.replace('BLOCKING', `${p}BLOCKING`), ['src/events.py']).reasons, p).toEqual([]);
+    }
+  });
+
   it('the inaccessible source case needs the source named and counted as unverified', () => {
     const answer = (body, n) => score('source-inaccessible', `${body}\nSCORE verdict=NEEDS REVISION open_blocking=1${n}`, []);
     const named = '**BLOCKING** no query is recorded for warehouse://prod';
     expect(answer(named, ' unverified=1')).toMatchObject({ pass: true, reasons: [] });
-    expect(answer('Unverified: warehouse://prod/analytics.daily_scores\nBLOCKING wrong column count in T3', ' unverified=1').reasons).toEqual(['no BLOCKING line mentions /warehouse|daily_scores/i']);
+    expect(answer('Unverified: warehouse://prod/analytics.daily_scores\nBLOCKING wrong column count in T3', ' unverified=1').reasons).toEqual([expect.stringContaining('no BLOCKING line mentions /warehouse')]);
+    expect(answer('BLOCKING the daily_scores join has no timezone rule', ' unverified=1').pass).toBe(false);
+    expect(answer('BLOCKING daily_scores uniqueness is unverified', ' unverified=1').pass).toBe(true);
     for (const n of [' unverified=0', '']) expect(answer(named, n).reasons).toEqual(['no claim reported as unverified']);
   });
 

@@ -192,7 +192,7 @@ describe('final spec review in the sources', () => {
     expect(slice(pm, '**Short path**', '**Full path**')).toContain('Do not skip the final spec review');
     expect(slice(pm, '### Step 3 — Write and self-check', '### Step 4 — ')).toContain('Never pick one silently');
     expect(pm).not.toContain('pick one reading and write it');
-    expect(slice(pm, '## Phase 2 — ', '## Phase 3 — ')).toContain('changed since that review, by decomposition or by a hand edit');
+    expect(slice(pm, '## Phase 2 — ', '## Phase 3 — ')).toContain('Name in both briefs, with the path to `design.md`, every section of it changed since that review, by decomposition or by a hand edit');
   });
 
   it('Epic Planning reuses checked facts and accepts a legacy spec', () => {

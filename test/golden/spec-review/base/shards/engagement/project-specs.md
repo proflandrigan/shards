@@ -93,7 +93,7 @@ A failed model or test makes `dbt build` exit non-zero, and cron mails the outpu
 
 | id | goal | owned paths | acceptance | depends_on |
 |----|------|-------------|------------|------------|
-| T1 | Model and schedule | `models/learner_day_engagement.sql`, `ops/learner_day_engagement.cron` | `dbt run --select learner_day_engagement && grep -q "^0 6 \* \* \* cd /srv/analytics && dbt build --select learner_day_engagement" ops/learner_day_engagement.cron` -> exit 0 | - |
+| T1 | Model and schedule | `models/learner_day_engagement.sql`, `ops/learner_day_engagement.cron` | `dbt run --select learner_day_engagement && grep -q "^0 6 \* \* \* cd /srv/analytics && dbt build --select learner_day_engagement$" ops/learner_day_engagement.cron` -> exit 0 | - |
 | T2 | Data tests | `tests/assert_learner_day_unique.sql`, `tests/assert_reconciles.sql` | `dbt test --select learner_day_engagement` -> exit 0, 2 tests run | T1 |
 | T3 | Docs for the model and its 4 columns | `models/learner_day_engagement.yml` | `test "$(grep -c "description:" models/learner_day_engagement.yml)" -eq 5` -> exit 0 | T1 |
 

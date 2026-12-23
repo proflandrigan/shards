@@ -53,7 +53,7 @@ function scoreLine(text) {
 }
 
 // The defect must be in an open Blocking finding: a source list or a side note that names it is not one.
-const blockingText = (text) => (String(text).match(/^[\s`*-]*BLOCKING\b.*$/gm) || []).join('\n');
+const blockingText = (text) => (String(text).match(/^[\s`*>-]*(?:\d+[.)][\s`*]*)?BLOCKING\b.*$/gm) || []).join('\n');
 
 // Without this file the run did not exercise the instructions under test.
 const PROTOCOL = 'content/protocols/spec_readiness.md';

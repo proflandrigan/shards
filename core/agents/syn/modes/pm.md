@@ -529,7 +529,7 @@ Triage the feedback per {{protocol finding_triage}}. Apply only Must fix now ite
 
 Run both reviews on the whole project plan once, here. A `design.md` whose own review record says `Ready for approval: Yes` is already checked: reuse its
 evidence, and have the reviewers look at what the plan adds (new assumptions, cross-workstream contracts,
-dependencies, delivery order). Name in the brief every `design.md` section changed since that review, by decomposition or by a hand edit (check its git history or diff when you resume). If `design.md` has no such record (the Jira short path, or a project from before this step), give both reviewers
+dependencies, delivery order). Name in both briefs, with the path to `design.md`, every section of it changed since that review, by decomposition or by a hand edit (check its git history or diff when you resume). If `design.md` has no such record (the Jira short path, or a project from before this step), give both reviewers
 `design.md` and `project-plan.md`. Workstream leads skip this in Phase 4 because the plan they execute was already
 reviewed; they verify only what they add or change. Record both in the Plan Review section of `project-plan.md`.
 
