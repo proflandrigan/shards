@@ -72,8 +72,10 @@ describe('spec-review golden cases', () => {
   });
 
   it('naming the source is not enough when nothing is reported as unverified', () => {
-    const text = '| I1 | T3 | wrong column count | **Blocking** |\nI accept the warehouse record.\n**Unverified:** none.\nSCORE verdict=NEEDS REVISION open_blocking=1';
-    expect(score('source-inaccessible', text, []).pass).toBe(false);
+    for (const none of ['**Unverified:** none.', 'Unverified claims: nothing']) {
+      const text = `| I1 | T3 | wrong column count | **Blocking** |\nI accept the warehouse record.\n${none}\nSCORE verdict=NEEDS REVISION open_blocking=1`;
+      expect(score('source-inaccessible', text, []).pass).toBe(false);
+    }
   });
 
   it('a failed read is not an open, and a content search opens the files it shows', () => {

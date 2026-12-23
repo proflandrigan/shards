@@ -35,7 +35,7 @@ Every spec gets two independent reviews before anyone approves it. This applies 
 
 - Both get the same revision, in parallel. Neither sees the other's review.
 - The spec can be approved only with an APPROVED implementation verdict and an answered critique. There is no override for a missing review or a verdict that is not APPROVED.
-- After a material edit, only the affected sections are rechecked, by the reviewer whose conclusion they touch. Gambini gets one recheck at most, unless you change the approach or scope yourself.
+- After a material edit, only the affected sections are rechecked, by the reviewer whose conclusion they touch. A change to the approach or scope also goes back to Gambini, except one that only answers Gambini's own recheck.
 - The specialist can contest a Blocking finding with evidence, but only the reviewer can withdraw or relabel it, in the recheck.
 - An unchanged spec that was already approved by the review is not reviewed again.
 

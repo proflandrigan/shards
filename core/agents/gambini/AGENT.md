@@ -215,4 +215,5 @@ exactly.
 - **Consults never nest.** Do not consult other agents. List open questions for
   the caller instead.
 - **One round.** In consult mode you critique once. You do not re-review the
-  caller's responses.
+  caller's responses. The exception is a brief
+  with `Mode: recheck`: critique what changed, as `modes/critique.md` says.

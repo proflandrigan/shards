@@ -115,7 +115,8 @@ describe.each(['claude', 'codex', 'skills'])('final spec review build wiring on 
   it('a recheck is bounded and can settle a rejected finding', () => {
     const text = content('protocols/spec_review.md');
     expect(text).toContain('Rejected findings: <recheck only');
-    expect(text).toContain('as a recheck and once at most');
+    expect(text).toContain('goes back to Gambini as a recheck, whoever made it');
+    expect(text).toContain("edits that only answer Gambini's recheck do not go back to it");
     expect(content('protocols/spec_readiness.md')).toContain('withdraw the finding if it was wrong');
     expect(content('protocols/critic_review.md')).toContain('Earlier findings: <recheck only: every G-id with your answer>');
     expect(content('agents/gambini/modes/critique.md')).toContain('With `Mode: recheck` in the brief');
@@ -126,7 +127,8 @@ describe.each(['claude', 'codex', 'skills'])('final spec review build wiring on 
   });
 
   it('a later build checks the spec itself for edits, and an empty review record is not a finding', () => {
-    expect(content('protocols/spec_only.md')).toContain('first in the spec and task list themselves');
+    expect(content('protocols/spec_only.md')).toContain('get it reviewed and approved as "Revise it" says before you build');
+    expect(content('agents/syn/modes/pm.md')).toContain('edits since approval that no review covers');
     expect(content('agents/syn/modes/design_review.md')).toContain('they are filled in after your answer');
   });
 
