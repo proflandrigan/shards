@@ -207,7 +207,7 @@ Follow the discovery rhythm for BI Engineer in [`protocols/intent_discovery.md`]
 
 As you listen, specifically surface:
 - **Track:** Quick means a single chart or single-view page. Deep means a full dashboard with multiple panels, filters, and interactivity.
-- **Build mode:** Determine from data availability — "Does the data for this dashboard already exist?" Build mode (data exists, produce code) or Spec mode (no data, produce design spec).
+- **Build mode:** Determine from data availability — "Does the data for this dashboard already exist?" Build mode (data exists, produce code) or Spec mode (no data, produce design spec). Build mode sets what Phase 3 produces; Outcome sets whether Phase 3 runs at all.
 - **Where the work lands:** existing code, files or modules this builds on, and where the user wants the result. Feeds the `## Placement` proposal in planning ({{protocol placement}}).
 
 After 2-3 exchanges, determine track and build mode. State routing decision and get confirmation.

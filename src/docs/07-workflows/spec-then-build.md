@@ -39,7 +39,7 @@ After approval the agent gives you the path to the spec and offers three options
 
 Ask clearly for the build. Approving the spec or saying "looks good" is not enough. The agent sets the outcome to `Build`, keeps the approved plan, checks what has changed since approval and starts the build phase.
 
-In a new session, it asks you to confirm the plan gate once more before the build phase loads.
+For a specialist in a new session, it may ask you to confirm the plan gate once more before the build phase loads. PM mode resumes at Phase 3.
 
 Build requests that did not ask for a spec are unchanged.
 

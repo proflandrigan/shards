@@ -89,6 +89,7 @@ deviations.
 
 {{gate kind=phase phase=3 id=frontend-engineer-polish-phase-3 requires_human=true}}
 If the user edits or drops proposals, update the list and confirm again. Apply nothing that was not approved.
+If the user asked only for a plan, confirming approves the plan only: stop and change no file.
 
 ---
 

@@ -74,7 +74,8 @@ later session can find it.
      is confirmed, set the `design.md` Status to `approved`, fill
      `{{DESIGN_APPROVED_DATE}}` in `project-plan.md` and set both the plan's
      Status and the `workstreams.json` `status` to planning (`Planning` and
-     `planning`), then go on to Phase 3 (with Outcome `Spec`, stop instead, and leave out the Phase 5 question).
+     `planning`), then go on to Phase 3. With Outcome `Spec`, leave out the Phase 5
+     question and, once confirmed, stop as the Phase 2 gate section says.
 - **Full path**, when the goal or criteria are unclear or a design choice is
   open. Run Phases 0 to 2 as written. An issue field can answer a Phase 0
   coverage item, with its key as the source; ask only about what is left. The
@@ -525,7 +526,7 @@ With Outcome `Spec`, say that approval covers the plan only and nothing will be 
 
 {{gate kind=phase phase=2 id=syn-pm-phase-2 requires_human=true}}
 
-**Outcome `Spec`:** stop here, with or without Jira. Once confirmed, set the `project-plan.md` Status to `Spec complete`, leave `workstreams.json` at `planning`, and offer the next steps from the spec-only protocol. Do not start Phase 3, create workstream directories, dispatch work or write to Jira. A later build sets Outcome to `Build` and both Statuses to planning, then resumes at Phase 3.
+**Outcome `Spec`:** stop here, with or without Jira. Once confirmed, set the `project-plan.md` Status to `Spec complete`, leave `workstreams.json` at `planning`, and offer the next steps from the spec-only protocol. Do not start Phase 3, create workstream directories, dispatch work or write to Jira. A later build needs a clear request: set Outcome to `Build` and both Statuses to planning, check for drift ({{protocol plan_drift}}), then resume at Phase 3.
 
 ---
 

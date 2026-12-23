@@ -32,6 +32,6 @@ The user can change it at any time. Update the header when they do.
 
 Start only on a clear request to build. Approval of the spec, "looks good" or "thanks" is not one. If the reply that approves the spec also asks for the build, that counts.
 
-1. Set Outcome to `Build` and Status to `In Progress`. Keep the approved plan: do not repeat discovery or planning.
+1. Set Outcome to `Build` and Status to `In Progress`. Keep the approved plan: do not repeat discovery or planning. In PM mode, follow its Phase 2 gate section for the statuses and where to resume, in place of this step and step 3.
 2. Check what changed since approval in the files and data the plan relies on. Handle differences per {{protocol plan_drift}}.
 3. Load the build phase. If `load_phase` refuses because the plan was approved in another session, request the plan gate again with the recorded plan, its targets and "build from the approved spec" as the summary, then load the phase once the user confirms.
