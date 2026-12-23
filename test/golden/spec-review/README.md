@@ -26,7 +26,7 @@ only Read, Grep and Glob allowed. Failed cases keep their temp dir with `stream.
 
 The prompt is the brief a caller sends plus one request: a line `BLOCKING [[<spec text>]] <what is wrong>` for each open
 Blocking finding, then a last line `SCORE verdict=... open_blocking=... unverified=...`. The verdict and both counts are read
-from the last line only. A defect counts as found when a `BLOCKING` line quotes the faulty passage; the wording of the
+from the last line only. A defect counts as found when a `BLOCKING` line quotes the faulty passage, in words the correct spec does not also hold; the wording of the
 explanation is not scored, so read it yourself when it matters.
 
 **One run is a sample, not a pass rate.** Repeat it before drawing any conclusion.

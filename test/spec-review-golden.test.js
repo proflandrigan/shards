@@ -73,7 +73,19 @@ describe('spec-review golden cases', () => {
     }
     expect(run('session-grain-wrong', 'BLOCKING [[learner_events has one row ... no duplicate learner-days]] wrong')).toEqual([]);
     expect(run('session-grain-wrong', 'Sources: [[learner_events has one row per learner per day]]\nBLOCKING [[runs daily at 06:00 UTC]] session grain, one row per day')).toEqual(miss);
-    expect(run('session-grain-wrong', 'BLOCKING [[day]] too short to tell')).toEqual(miss);
+    for (const [id, shared] of [
+      ['session-grain-wrong', 'emit_session_event'],
+      ['source-inaccessible', 'daily_scores'],
+      ['ambiguous-criterion', 'the learning team'],
+      ['join-key-changed', 'First aggregate events to learner-day'],
+    ]) expect(run(id, `BLOCKING [[${shared}]] also in the correct spec`), id).toContain(miss[0]);
+    for (const [id, part] of [
+      ['session-grain-wrong', 'directly on'],
+      ['source-inaccessible', 'never NULL'],
+      ['ambiguous-criterion', 'active'],
+      ['join-key-changed', 'to that result on `(email, day)`'],
+    ]) expect(run(id, `BLOCKING [[${part}]] short`), id).not.toContain(miss[0]);
+    expect(run('session-grain-wrong', `BLOCKING [[Join: ${byId('session-grain-wrong').expect.mustQuote[1]} And more.]] longer than the passage`)).toEqual([]);
     expect(run('ambiguous-criterion', 'BLOCKING [[The learning team has used "active" for a learner with any session]] two meanings')).toEqual([]);
   });
 

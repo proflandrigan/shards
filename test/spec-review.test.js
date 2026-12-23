@@ -228,6 +228,9 @@ describe('final spec review in the sources', () => {
     const scheduling = slice(read('agents/syn/modes/pm.md'), '**1. Scheduling.**', '**2. Small workstreams');
     expect(scheduling).toContain('Work is not ready while a question it depends on is open');
     expect(scheduling).toContain('hold the entire workstream: mark it `blocked`');
+    expect(scheduling).toContain('A question needed only in a later phase holds nothing yet.');
+    expect(scheduling).toContain('in the `project-specs.md` of each workstream it affects');
+    expect(read('protocols/delegated_build.md')).toContain('A task that an open question in the spec names is not ready until that question is answered');
   });
 
   it('keeps the rules that decide a verdict or a hold', () => {

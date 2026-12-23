@@ -1,6 +1,8 @@
 'use strict';
 // Scores one reviewer answer against a golden case. One run is a sample, never a pass rate.
 
+const cases = require('./cases.js');
+
 const VERDICTS = ['APPROVED', 'NEEDS REVISION', 'BLOCKED'];
 
 const shownText = (content) => (Array.isArray(content) ? content.map((c) => c.text || '').join('\n') : String(content || ''));
@@ -44,7 +46,7 @@ function parseStream(jsonl) {
 }
 
 // Reviewers answer in free prose, so the runner asks for fixed closing lines and only those are scored.
-const SCORE_REQUEST = 'After your answer, add one line for each Blocking finding still open, in this form:\nBLOCKING [[<the words of the spec that are wrong, unsupported or unclear, copied exactly>]] <what is wrong, in one sentence>\nThen end with exactly one last line, in this form:\nSCORE verdict=<your verdict> open_blocking=<number of Blocking findings still open> unverified=<number of claims listed under Unverified>';
+const SCORE_REQUEST = 'After your answer, add one line for each Blocking finding still open, in this form:\nBLOCKING [[<the full sentence of the spec that is wrong, unsupported or unclear, copied exactly>]] <what is wrong, in one sentence>\nThen end with exactly one last line, in this form:\nSCORE verdict=<your verdict> open_blocking=<number of Blocking findings still open> unverified=<number of claims listed under Unverified>';
 
 function scoreLine(text) {
   const all = [...String(text).matchAll(/^[\s`*]*SCORE verdict=(APPROVED|NEEDS REVISION|BLOCKED) open_blocking=(\d+)(?: unverified=(\d+))?[\s`*]*$/gm)];
@@ -61,10 +63,12 @@ function quotes(text) {
   return lines.flatMap((l) => [...l.matchAll(/\[\[(.+?)\]\]/g)].map((m) => m[1]));
 }
 
-// A quote may shorten the passage with an ellipsis; a few words are too little to identify it.
+// A quote may be part of the passage or shorten it with an ellipsis. Text that the correct spec also
+// holds does not identify the defect.
 function quoteHits(quote, passage) {
   const p = plain(passage);
-  return plain(quote).split(/\.{3}|…/).map((f) => f.replace(/^[\s"'.,:;-]+|[\s"'.,:;]+$/g, '')).some((f) => f.length >= 12 && (p.includes(f) || f.includes(p.replace(/\.$/, ''))));
+  const correct = plain(cases.specText(cases.find((c) => c.id === 'clean')));
+  return plain(quote).split(/\.{3}|…/).map((f) => f.replace(/^[\s"'.,:;-]+|[\s"'.,:;]+$/g, '')).some((f) => f.length >= 4 && !correct.includes(f) && (p.includes(f) || f.includes(p.replace(/\.$/, ''))));
 }
 
 // Without this file the run did not exercise the instructions under test.
