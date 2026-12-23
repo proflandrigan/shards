@@ -79,6 +79,7 @@ describe('spec-review golden cases', () => {
       ['ambiguous-criterion', 'the learning team'],
       ['join-key-changed', 'First aggregate events to learner-day'],
     ]) expect(run(id, `BLOCKING [[${shared}]] also in the correct spec`), id).toContain(miss[0]);
+    expect(run('session-grain-wrong', 'BLOCKING [[500]] too short to tell')).toEqual(miss);
     for (const [id, part] of [
       ['session-grain-wrong', 'directly on'],
       ['source-inaccessible', 'never NULL'],
