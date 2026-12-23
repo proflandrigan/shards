@@ -15,7 +15,7 @@ The agent records `**Outcome:** Spec | Build` in the `project-specs.md` header (
 
 ## What runs and where it stops
 
-The planning phases run as usual, with their consults and task list. Deep and single-track plans and PM mode also get their usual critic review. No deliverables are written and no tasks are dispatched. With the default git binding, validating the task list still writes the local `TASKS.md` checklist. The plan gate waits for you, and approving it approves the spec only. The status then becomes `Spec complete`.
+The planning phases run as usual, with their consults and task list. Every plan on every track gets both reviews of the [final spec review](../03-protocols/reviewer-verdicts.md#final-spec-review). No deliverables are written and no tasks are dispatched. With the default git binding, validating the task list still writes the local `TASKS.md` checklist. The plan gate waits for you, and approving it approves the spec only. The status then becomes `Spec complete`.
 
 | Path | Stops at |
 |---|---|
@@ -25,7 +25,7 @@ The planning phases run as usual, with their consults and task list. Deep and si
 | Quick fix, GitHub PR comments or an iterate plan | After the plan is shown. No fix is applied and no loop runs |
 | PM mode | The Phase 2 gate. No workstreams start and nothing is written to Jira |
 
-Agents follow this through their instructions. The runtime makes the plan gate wait, but it does not itself refuse a build phase because the outcome is `Spec`.
+Agents follow this through their instructions. The runtime makes the plan gate wait, but it does not itself refuse a gate because a review is missing, or a build phase because the outcome is `Spec`.
 
 ## Next steps
 
@@ -37,11 +37,11 @@ After approval the agent gives you the path to the spec and offers three options
 
 ## Change an approved spec
 
-Ask for the change. The agent redoes only the planning it affects and asks you to approve the revised spec again.
+Ask for the change. The agent redoes only the planning it affects, has the affected sections rechecked and asks you to approve the revised spec again.
 
 ## Build it later
 
-Ask clearly for the build. Approving the spec or saying "looks good" is not enough. The agent sets the outcome to `Build`, keeps the approved plan, checks what has changed since approval and starts the build phase.
+Ask clearly for the build. Approving the spec or saying "looks good" is not enough. The agent sets the outcome to `Build`, keeps the approved plan, checks what has changed since approval and starts the build phase. An unchanged spec that was already reviewed is not reviewed again. Sections corrected because something changed are rechecked. An older spec with no review record is reviewed once before the build.
 
 For a specialist in a new session, it may ask you to confirm the plan gate once more before the build phase loads. PM mode resumes at Phase 3. You can also ask Syn: it switches to the specialist named in the spec without a new triage.
 

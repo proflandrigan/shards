@@ -2,7 +2,7 @@
 
 Every reviewer (Syn, Researcher, Data Modeller, Backend Engineer, MLOps Engineer, Applied ML Scientist and the rest) returns exactly one of three verdict words. No reviewer defines its own vocabulary. Nuance goes in the body of the review, not the verdict word.
 
-**Exception: Gambini.** The critic returns an advisory critique with no verdict word and never blocks. The specialist answers each point (accept, rebut or defer) and you decide at the plan gate. See [Gambini](../02-agents/gambini.md).
+**Exception: Gambini.** The critic returns an advisory critique with no verdict word, and its opinion never blocks. The specialist answers each point (accept, rebut or defer) and you decide at the plan gate. A missing or unanswered critique keeps a spec pending (see [Final spec review](#final-spec-review)). See [Gambini](../02-agents/gambini.md).
 
 ## The three tiers
 
@@ -24,6 +24,20 @@ Reviewers label each finding **Blocking** (it names the success criterion, corre
 - **Resolution is recorded** in the specs as `Approved`, `Approved on resubmit`, `User override`, or `Project stopped`.
 - **Conflicting reviewers.** When two reviewers in one phase return conflicting tiers, the specialist presents both verbatim and asks you which way to go. It does not resolve the conflict unilaterally.
 
+## Final spec review
+
+Every spec gets two independent reviews before anyone approves it. This applies to every track, both outcomes, a one-task fix and every `gates.policy`.
+
+| Role | Who | Question | Returns |
+|---|---|---|---|
+| Implementation reviewer | A fresh instance of the implementing specialist, or Syn's design review for a cross-shard design | Can a competent agent build from this document, and are its facts true? | APPROVED, NEEDS REVISION or BLOCKED |
+| Gambini | The critic | Does this solve the problem, and is there a simpler way? | An advisory critique, no verdict |
+
+- Both get the same revision, in parallel. Neither sees the other's review.
+- The spec can be approved only with an APPROVED implementation verdict and an answered critique. There is no override for a missing review or a verdict that is not APPROVED.
+- After a material edit, only the affected sections are rechecked, by the reviewer whose conclusion they touch.
+- An unchanged spec that was already approved by the review is not reviewed again.
+
 ## Syn's final review
 
 Specialists consult Syn (`final_review`) before closing a build. Syn must read the `## Validation` section for the semantic check that the runtime cannot do: evidence not assertion, coverage matching the declared Track and Mode, honest downstream impact, open issues not hiding failures, and a summary that matches the evidence. A structurally complete but semantically empty section returns NEEDS REVISION. Syn's final review is stricter than the table above: NEEDS REVISION from Syn means fix and resubmit, not proceed with caveats. After the verdict, the specialist follows the shared resolution steps in `core/protocols/syn_review_resolution.md`: triage the notes, fix the blocking ones (the rest go to `## Follow-ups`), re-gate with you, resubmit once, and on a second NEEDS REVISION or BLOCKED offer you the override, revise or stop choice. If Syn's review lists code artifacts, the specialist offers you a code-review pass.
@@ -39,4 +53,4 @@ Panel review findings are not verdicts. Each finding has a status: CONFIRMED (a 
 - [The Gate Pattern](gate-pattern.md)
 - [Validation](validation.md)
 - [Behavioral Rules](behavioral-rules.md)
-- Source: `core/protocols/reviewer_verdict.md`, `core/protocols/syn_review_resolution.md`
+- Source: `core/protocols/reviewer_verdict.md`, `core/protocols/syn_review_resolution.md`, `core/protocols/spec_review.md`, `core/protocols/spec_readiness.md`

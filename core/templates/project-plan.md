@@ -62,7 +62,7 @@
 
 ## Plan Review
 
-<!-- Specialist advisory pre-check results and the Gambini critique with Syn's Accept / Rebut / Defer response to each point. -->
+<!-- Specialist advisory pre-check results, then the final spec review: the implementation review record (protocols/spec_review.md) and the Gambini critique with Syn's Accept / Rebut / Defer response to each point. Both cover the same revision, and the Phase 2 gate needs "Ready for approval: Yes". -->
 
 {{PLAN_REVIEW}}
 

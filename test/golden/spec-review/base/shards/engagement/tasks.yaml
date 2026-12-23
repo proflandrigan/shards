@@ -1,0 +1,22 @@
+tasks:
+  - id: T1
+    goal: Model and schedule
+    owned_paths: [models/learner_day_engagement.sql, ops/learner_day_engagement.cron]
+    acceptance:
+      command: dbt run --select learner_day_engagement && grep -q "^0 6 " ops/learner_day_engagement.cron
+      expected: exit 0
+    depends_on: []
+  - id: T2
+    goal: Data tests
+    owned_paths: [tests/assert_learner_day_unique.sql, tests/assert_reconciles.sql]
+    acceptance:
+      command: dbt test --select learner_day_engagement
+      expected: exit 0, 2 tests run
+    depends_on: [T1]
+  - id: T3
+    goal: Docs for the model and its 4 columns
+    owned_paths: [models/learner_day_engagement.yml]
+    acceptance:
+      command: test "$(grep -c "description:" models/learner_day_engagement.yml)" -eq 5
+      expected: exit 0
+    depends_on: [T1]

@@ -18,6 +18,7 @@ For the lead. Workers never change the plan; they report deviations. A deviation
 
 1. **Decide.** Accept the result (verify the task as usual), re-dispatch the task, or change the plan.
 2. **To change the plan,** update `project-specs.md`, then call `tasks_set` with the full revised manifest. Tasks whose card did not change keep their state (done stays done). A changed task, and finished tasks that depend on it, go back to pending. To redo a finished task, change its card and say in `goal` what must change; to fix part of its output, add a new task that depends on it. Give added tasks a new `phase` value: a phase with a `delegate: inline` card may hold only 2 tasks, and `tasks_set` refuses a third.
+   A drifted fact also reopens the evidence recorded for it: correct the claim and its source, and leave the rest of the reviewed spec alone.
 3. **Log it.** Add one row to the `## Plan changes` table in `project-specs.md` (create the table if it is missing): date, what changed, why, tasks affected.
 4. **Say so.** Mention each plan change in your next report or gate summary, so the user sees it.
 

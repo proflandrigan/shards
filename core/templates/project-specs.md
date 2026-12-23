@@ -57,6 +57,17 @@
     | id | goal | owned paths | acceptance | depends_on |
     |----|------|-------------|------------|------------|
     | <id> | <goal> | <paths> | <command -> expected> | <ids> |
+
+  Evidence (every planning phase): name a precise source beside each
+  current-state claim the plan depends on (path and symbol, schema constraint,
+  or query result with scope and date). Keep observed facts, agreed decisions
+  and proposed behavior apart. Give each open question its impact, owner and
+  when it is needed.
+
+  Final spec review (before the plan gate): the implementation review record and
+  Gambini's exchange, both for the same revision. The spec stays pending until
+  the record says "Ready for approval: Yes". See:
+    [`protocols/spec_review.md`](../protocols/spec_review.md)
 -->
 
 ---

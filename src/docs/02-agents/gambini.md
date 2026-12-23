@@ -2,17 +2,18 @@
 
 > Moody. Argumentative. Occasionally right, which annoys everyone.
 
-Gambini is the advisory critic. It reads a finished plan before you sign off and asks whether it should be built at all, and whether it should be built this way. It looks for gaps, risks and over-engineering, and it always names a simpler option. It never blocks and writes no files. Role: reviewer.
+Gambini is the advisory critic. It reads a finished plan before you sign off and asks whether it should be built at all, and whether it should be built this way. It looks for gaps, risks and over-engineering, and it always names a simpler option. Its opinion never blocks, but a missing or unanswered critique keeps a spec pending. It writes no files. Role: reviewer.
 
 ## Where it shows up
 
-Gambini is pulled in automatically at the end of planning, before the plan gate.
+Gambini is pulled in automatically at the end of planning, before the plan gate, as one of the two roles in the [final spec review](../03-protocols/reviewer-verdicts.md#final-spec-review).
 
 | Agent | Phase |
 |---|---|
-| [Data Engineer](data-engineer.md) | Deep phase 5 |
-| [Data Modeller](data-modeller.md) | Deep phase 5 |
-| [Analytics Engineer](analytics-engineer.md) | Deep phase 6 |
+| [Data Engineer](data-engineer.md) | Deep phase 5; Quick Phase 1 |
+| [Data Modeller](data-modeller.md) | Deep phase 5; Quick Phase 1 |
+| [Analytics Engineer](analytics-engineer.md) | Deep phase 6; Quick Phase 1 |
+| [Data Analyst](data-analyst.md) | Phase 2 |
 | [BI Engineer](bi-engineer.md) | Phase 2 |
 | [ML Engineer](ml-engineer.md) | Phase 5 |
 | [AI Engineer](ai-engineer.md) | Phase 5 |
@@ -20,15 +21,15 @@ Gambini is pulled in automatically at the end of planning, before the plan gate.
 | [Data Scientist](data-scientist.md) | Phase 5 |
 | [Applied ML Scientist](applied-ml-scientist.md) | Phase 3 |
 | [Deep Learning Engineer](deep-learning-engineer.md) | Phase 3 |
-| [Syn](syn.md) | PM mode, Phase 2 (full path); Epic Planning, after the shard checks |
+| [Syn](syn.md) | PM mode Phase 1 (`design.md`) and Phase 2 (`project-plan.md`), one combined review on the Jira short path; Epic Planning, after the shard checks |
 
-Quick tracks, the Data Analyst, review and iterate modes do not call it. Workstream leads under PM mode skip it because Syn already critiqued the project plan.
+Review, update and iterate modes do not call it. Workstream leads under PM mode skip it because Syn already critiqued the project plan.
 
 ## Consulted by
 
 Declares no reviewers, because consults never nest. Every agent in the table above lists `gambini` in its `agent.yaml` `reviewers` and consults it through the `advise` entry, from `core/protocols/critic_review.md`.
 
-If the consult fails or returns no critique, the caller says so in one line in the gate summary and asks for sign-off as usual; the critique never blocks.
+If the consult fails or returns no critique, the caller says so in one line and records it, then retries once. If it still fails, the spec stays pending and no plan gate is requested.
 
 ## What it returns
 
@@ -48,9 +49,9 @@ No verdict word. It is the documented exception to [Reviewer Verdicts](../03-pro
 The steps come from `core/protocols/critic_review.md`.
 
 1. Tell you in one line that Gambini is picking the plan apart.
-2. Consult Gambini with the plan path, task list, goal and constraints.
+2. Consult Gambini with the plan path, revision, task list, goal and constraints. The implementation reviewer gets the same revision in parallel, and neither sees the other's review.
 3. Answer every GAP, RISK and OVERBUILT finding with Accept, Rebut or Defer. CONTRARIAN points need no reply. Accept only what protects a success criterion, correctness or safety (or an OVERBUILT cut you agree with); a Defer goes into the plan's `## Follow-ups` table and is not built ([Reviewer Verdicts](../03-protocols/reviewer-verdicts.md#finding-triage)).
-4. If anything accepted changes the plan, update the specs and re-validate the task list.
+4. If anything accepted changes the plan, update the specs and re-validate the task list. An accepted change is rechecked only where it matters: the affected sections, by the reviewer whose conclusion they touch.
 5. Record a `### Critic Review (Gambini)` table in the plan document.
 6. Add one line to the gate summary with the counts and the biggest worry, then ask for sign-off. You can overrule any response.
 

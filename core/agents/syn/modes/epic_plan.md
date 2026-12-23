@@ -18,6 +18,8 @@ A spec in the stakeholder report style maps straight across. Match sections by t
 
 For any other spec, find the same content wherever it sits, assign IDs (T1, T2, ...), and group the tasks into stages that each end in a milestone someone can review. Ask only about gaps that would change the plan, all in one message. Record smaller gaps as callouts.
 
+**Reuse what was checked.** If the spec has a final spec review record ending in `Ready for approval: Yes`, and has not changed since, take its evidence as given. Recheck a premise only if its source changed or something contradicts it. A legacy spec with no record, or one with an unsupported premise, is still usable: before you split the work that rests on such a premise, look for its evidence, read-only. If you cannot find it, add an open question callout that names the premise, the missing evidence and the affected tasks. It holds only those tasks.
+
 ## 2. Draft the epic
 
 For a new epic, create `shards/<project_name>/` (snake_case; never `brainstorm`, `fixes`, `panels` or `academic_reports`, nor a folder that already holds another spec's `epic.md` or any project's plan or specs) and write `epic.md` there with Status `draft`: {{template epic}}. If the spec came as pasted text or from a URL, save it there as `spec.md`, so the shards and later sessions can read it. Set the Plan ID once, as `<project_name>-<UTC yyyymmddThhmm>`, and Revision to 1.
@@ -48,7 +50,7 @@ Fix what they raise, or record why not, under Shard checks. If a fix moves a tas
 
 ### Critic review (Gambini)
 
-After those fixes, and before the user reviews the epic, have Gambini critique it once. PM mode's short path skips its own critic review, so for a clear epic this is the only one. {{protocol critic_review}}
+After those fixes, and before the user reviews the epic, have Gambini critique it once. This checks the epic, not the spec it came from. A PM run started from this epic still does its own final spec review. {{protocol critic_review}}
 
 Apply that protocol to the epic: the plan is `epic.md`, there is no task list, and the exchange goes under its Critic review section. Accept changes `epic.md`; repeat the affected shard checks. Defer adds a `risk` callout with an owner, or an Out of scope entry when it is work you will not do. Run it again only if a later revision changes the approach or adds a stage.
 

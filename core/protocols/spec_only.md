@@ -20,9 +20,9 @@ The user can change it at any time. Update the header when they do.
 
 ## When the Outcome is Spec
 
-1. Run the track's planning phases as written, with their consults, task list and critic review. Do not write deliverables, dispatch tasks, create tasks in an external tracker, or propose a DIVERGE fork. `tasks_set` still validates the task list, and with the git binding it writes the local `TASKS.md` checklist.
+1. Run the track's planning phases as written, with their consults, task list and final spec review (both reviewers, `protocols/spec_review.md`). Do not write deliverables, dispatch tasks, create tasks in an external tracker, or propose a DIVERGE fork. `tasks_set` still validates the task list, and with the git binding it writes the local `TASKS.md` checklist.
 2. At the plan gate, say in the summary that approval covers the spec only and nothing will be built. The gate must wait for the user: pass `requires_human: true`.
-3. Once it is confirmed, set the header's Status to `Spec complete` and stop. Load no build phase, whatever the phase file says next.
+3. Once it is confirmed, and the review record says `Ready for approval: Yes`, set the header's Status to `Spec complete` and stop. Load no build phase, whatever the phase file says next.
 4. Give the path to the spec and offer the next steps without starting any:
    - **Stop here.**
    - **Turn it into an epic:** Syn's Epic Planning takes the spec's path.
@@ -32,12 +32,12 @@ The user can change it at any time. Update the header when they do.
 
 ## Revise it
 
-To change an approved spec, set Status to `In Progress`, redo only the planning the change affects, and update the spec and task list. Then request the plan gate again with `requires_human: true` and a new `revision` (`r2`, then `r3`), and record it as `**Revision:**` in the header so the next change does not reuse it. Without a new `revision` the earlier approval still counts and the user is never asked. In PM mode, follow its Phase 2 gate section for the statuses.
+To change an approved spec, set Status to `In Progress`, redo only the planning the change affects, and update the spec and task list. Raise the review revision and recheck the affected sections, as the final spec review says. Then request the plan gate again with `requires_human: true` and a new `revision` (`r2`, then `r3`), and record it as `**Revision:**` in the header so the next change does not reuse it. Without a new `revision` the earlier approval still counts and the user is never asked. In PM mode, follow its Phase 2 gate section for the statuses.
 
 ## Build it later
 
 Start only on a clear request to build. Approval of the spec, "looks good" or "thanks" is not one. If the reply that approves the spec also asks for the build, that counts.
 
-1. Set Outcome to `Build` and Status to `In Progress`. Keep the approved plan: do not repeat discovery or planning. In PM mode, follow its Phase 2 gate section for the statuses and where to resume, in place of this step and step 3.
-2. Check what changed since approval in the files and data the plan relies on. Handle differences per {{protocol plan_drift}}.
+1. Set Outcome to `Build` and Status to `In Progress`. Keep the approved plan: do not repeat discovery, planning or the final spec review of an unchanged spec. If the spec has no review record (it predates this step), run the final spec review once first. In PM mode, follow its Phase 2 gate section for the statuses and where to resume, in place of this step and step 3.
+2. Check what changed since approval in the files and data the plan relies on. Handle differences per {{protocol plan_drift}}. Where a difference makes recorded evidence wrong, correct the spec and recheck only the affected sections.
 3. Load the build phase. If `load_phase` refuses because the plan was approved in another session, request the plan gate again with the recorded plan, its targets and "build from the approved spec" as the summary, and `requires_human: true`, then load the phase once the user confirms.

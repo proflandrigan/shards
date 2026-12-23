@@ -53,13 +53,17 @@ describe('PM mode intent discovery and design phase', () => {
     expect(p1).toContain('one section at a time');
     expect(p1).toContain('{{consult syn entry=design_review');
     expect(p1).toContain('requires_human=true');
+    const review = p1.indexOf('{{protocol spec_review}}');
+    expect(review).toBeGreaterThan(-1);
+    expect(p1.indexOf('id=syn-pm-phase-1')).toBeGreaterThan(review);
     expect(p1).not.toContain('{{lead ');
   });
 
-  it('Phase 2 writes contracts and runs the critic', () => {
+  it('Phase 2 writes contracts and runs both reviewers', () => {
     const p2 = slice(pm, '## Phase 2', '## Phase 3');
     expect(p2).toContain('### Contracts');
-    expect(p2).toContain('{{protocol critic_review}}');
+    expect(p2).toContain('{{protocol spec_review}}');
+    expect(p2).toContain('{{consult syn entry=design_review');
     expect(p2).toContain('requires_human=true');
   });
 
