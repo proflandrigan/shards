@@ -3,7 +3,7 @@ tasks:
     goal: Model and schedule
     owned_paths: [models/learner_day_engagement.sql, ops/learner_day_engagement.cron]
     acceptance:
-      command: dbt run --select learner_day_engagement && grep -q "^0 6 \* \* \* .*dbt build --select learner_day_engagement" ops/learner_day_engagement.cron
+      command: dbt run --select learner_day_engagement && grep -q "^0 6 \* \* \* cd /srv/analytics && dbt build --select learner_day_engagement" ops/learner_day_engagement.cron
       expected: exit 0
     depends_on: []
   - id: T2

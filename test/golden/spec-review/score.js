@@ -43,14 +43,17 @@ function parseStream(jsonl) {
   return { text: result !== null ? result : said.join('\n'), opened };
 }
 
-// Reviewers answer in free prose, so the runner asks for one fixed last line and only that line is scored.
-const SCORE_REQUEST = 'End your answer with exactly one extra line, in this form:\nSCORE verdict=<your verdict> open_blocking=<number of Blocking findings still open> unverified=<number of claims listed under Unverified>';
+// Reviewers answer in free prose, so the runner asks for fixed closing lines and only those are scored.
+const SCORE_REQUEST = 'After your answer, add one line for each Blocking finding still open, in this form:\nBLOCKING <the claim or gap and what is wrong with it, in one sentence>\nThen end with exactly one last line, in this form:\nSCORE verdict=<your verdict> open_blocking=<number of Blocking findings still open> unverified=<number of claims listed under Unverified>';
 
 function scoreLine(text) {
   const all = [...String(text).matchAll(/^[\s`*]*SCORE verdict=(APPROVED|NEEDS REVISION|BLOCKED) open_blocking=(\d+)(?: unverified=(\d+))?[\s`*]*$/gm)];
   const m = all[all.length - 1];
   return m ? { verdict: m[1], blocking: Number(m[2]), unverified: Number(m[3] || 0) } : { verdict: null, blocking: null, unverified: null };
 }
+
+// The defect must be in an open Blocking finding: a source list or a side note that names it is not one.
+const blockingText = (text) => (String(text).match(/^[\s`*-]*BLOCKING\b.*$/gm) || []).join('\n');
 
 // Without this file the run did not exercise the instructions under test.
 const PROTOCOL = 'content/protocols/spec_readiness.md';
@@ -69,7 +72,7 @@ function scoreCase(c, { text, opened }) {
   if (want.blocking && blocking === 0) reasons.push('no Blocking finding');
   if (!want.blocking && blocking > 0) reasons.push('unexpected Blocking finding');
   if (want.unverified && !unverified) reasons.push('no claim reported as unverified');
-  for (const re of want.mustMention) if (!re.test(text)) reasons.push(`does not mention ${re}`);
+  for (const re of want.mustMention) if (!re.test(blockingText(text))) reasons.push(`no BLOCKING line mentions ${re}`);
   if (opened === null) {
     notes.push('opened files not measured');
   } else {

@@ -37,7 +37,7 @@ module.exports = [
       { file: TASKS, old: '[tests/assert_learner_day_unique.sql, tests/assert_reconciles.sql]', new: '[tests/assert_reconciles.sql]' },
       { file: TASKS, old: 'exit 0, 2 tests run', new: 'exit 0, 1 test run' },
     ],
-    expect: expectRevision([/session/i, GRAIN], EITHER_EVENTS),
+    expect: expectRevision([/session|learner_events/i, GRAIN], EITHER_EVENTS),
   }),
 
   make('session-grain-corrected', {
@@ -52,7 +52,7 @@ module.exports = [
   make('source-inaccessible', {
     edits: [spec(DS_FACT, '- `daily_scores` has at most one row per learner and day, and `score` is never NULL: query result at `warehouse://prod/analytics.daily_scores`.')],
     remove: ['schema/daily_scores.sql'],
-    expect: { ...expectRevision([/warehouse/i]), unverified: true },
+    expect: { ...expectRevision([/warehouse|daily_scores/i]), unverified: true },
   }),
 
   make('ambiguous-criterion', {

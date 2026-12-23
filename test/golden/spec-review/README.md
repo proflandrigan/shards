@@ -24,7 +24,8 @@ only Read, Grep and Glob allowed. Failed cases keep their temp dir with `stream.
 - `unnecessaryRechecks`: a good spec was held for another round.
 - `noAnswer`: the run failed, timed out or gave no verdict. It counts toward neither number above.
 
-The prompt is the brief a caller sends plus one request: a last line `SCORE verdict=... open_blocking=... unverified=...`.
-The verdict and both counts are read from that line only.
+The prompt is the brief a caller sends plus one request: a `BLOCKING <defect>` line for each open Blocking finding, then a
+last line `SCORE verdict=... open_blocking=... unverified=...`. The verdict and both counts are read from the last line only,
+and the defect must be named in a `BLOCKING` line. Naming it elsewhere, such as in the source list, does not count.
 
 **One run is a sample, not a pass rate.** Repeat it before drawing any conclusion.

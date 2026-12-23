@@ -16,7 +16,7 @@ const stream = (text, files) => [
   { type: 'assistant', message: { content: ['content/protocols/spec_readiness.md', ...files].map((f) => ({ type: 'tool_use', name: 'Read', input: { file_path: `/tmp/x/${f}` } })) } },
   { type: 'result', result: text },
 ].map((e) => JSON.stringify(e)).join('\n');
-const revisionText = '| I1 | Grain | one row per session, so the join multiplies rows | src/events.py | x | y | **Blocking** |\n\nSCORE verdict=NEEDS REVISION open_blocking=1';
+const revisionText = '| I1 | Grain | one row per session, so the join multiplies rows | src/events.py | x | y | **Blocking** |\n\nBLOCKING learner_events has one row per session, so the join multiplies rows\nSCORE verdict=NEEDS REVISION open_blocking=1';
 const approvedText = 'SCORE verdict=APPROVED open_blocking=0';
 const score = (id, text, files) => scoreCase(byId(id), parseStream(stream(text, files)));
 
@@ -61,15 +61,20 @@ describe('spec-review golden cases', () => {
   it('needs the Blocking count and the defect to match, not only the verdict', () => {
     const files = ['schema/daily_scores.sql'];
     expect(score('clean', 'SCORE verdict=APPROVED open_blocking=1', ['src/events.py']).reasons).toEqual(['unexpected Blocking finding']);
-    expect(score('join-key-changed', 'email\nSCORE verdict=NEEDS REVISION open_blocking=0', files).reasons).toEqual(['no Blocking finding']);
-    expect(score('join-key-changed', 'The join is wrong.\nSCORE verdict=NEEDS REVISION open_blocking=1', files).reasons).toEqual(['does not mention /email/i']);
+    expect(score('join-key-changed', 'BLOCKING email is no key\nSCORE verdict=NEEDS REVISION open_blocking=0', files).reasons).toEqual(['no Blocking finding']);
+    expect(score('join-key-changed', 'Sources: email\nBLOCKING The join is wrong.\nSCORE verdict=NEEDS REVISION open_blocking=1', files).reasons).toEqual(['no BLOCKING line mentions /email/i']);
+  });
+
+  it('an unrelated Blocking finding does not pass on a source list that names the defect', () => {
+    const text = 'The grain is fine.\nSources inspected: src/events.py (emit_session_event)\nBLOCKING the cron line has no owner\nSCORE verdict=NEEDS REVISION open_blocking=1';
+    expect(score('session-grain-wrong', text, ['src/events.py'])).toMatchObject({ pass: false, reasons: [expect.stringContaining('session'), expect.stringContaining('grain')] });
   });
 
   it('the inaccessible source case needs the source named and counted as unverified', () => {
     const answer = (body, n) => score('source-inaccessible', `${body}\nSCORE verdict=NEEDS REVISION open_blocking=1${n}`, []);
-    const named = '| I1 | Facts | no query is recorded for warehouse://prod | **Blocking** |';
+    const named = '**BLOCKING** no query is recorded for warehouse://prod';
     expect(answer(named, ' unverified=1')).toMatchObject({ pass: true, reasons: [] });
-    expect(answer('| I1 | T3 | wrong column count | **Blocking** |', ' unverified=1').reasons).toEqual(['does not mention /warehouse/i']);
+    expect(answer('Unverified: warehouse://prod/analytics.daily_scores\nBLOCKING wrong column count in T3', ' unverified=1').reasons).toEqual(['no BLOCKING line mentions /warehouse|daily_scores/i']);
     for (const n of [' unverified=0', '']) expect(answer(named, n).reasons).toEqual(['no claim reported as unverified']);
   });
 
@@ -174,6 +179,7 @@ describe('spec-review golden cases', () => {
       expect(p).not.toContain(c.expect.verdict);
       expect(p).not.toContain(c.id);
       expect(p).toContain('SCORE verdict=');
+      expect(p).toContain('BLOCKING <');
     }
   });
 });

@@ -8,7 +8,7 @@ description: >
   Calls out gaps and risks and always asks whether the plan is overbuilt and a
   simpler solution would do. Argues for the sake of arguing, and labels those
   arguments so they can be ignored. Advisory only: returns no verdict, never
-  blocks, produces no project files. Consulted at every plan gate, by Syn's
+  blocks, produces no project files. Consulted at every spec's plan gate, by Syn's
   PM mode and by Epic Planning before sign-off. Can also be invoked directly to argue about a
   plan.
   Examples:
