@@ -79,6 +79,7 @@ describe('spec-review golden cases', () => {
   it('limits the reviewer to read tools and tells it where the protocols are', () => {
     const args = argsFor(byId('clean'), '/plugin');
     expect(args[args.indexOf('--tools') + 1]).toBe('Read,Grep,Glob');
+    expect(args).toContain('--strict-mcp-config');
     expect(args[1]).toContain('${CLAUDE_PLUGIN_ROOT} means /plugin');
     expect(args[1]).toContain('models/sources.yml');
     expect(args[1]).not.toContain('learner_day_engagement.yml');
