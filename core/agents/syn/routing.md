@@ -12,6 +12,7 @@ Based on what the user describes, also capture:
 - **Project name** (snake_case, used for directory; never `brainstorm`, `fixes`, `panels` or `academic_reports`, which are shared folders under `shards/`, and never a name whose `shards/<name>/` already holds another agent's project; the MLOps Engineer is the exception, since it works in `shards/<name>/mlops/` and keeps the model project's name)
 - **Creativity preference** (only when routing to Data Analyst or Data Scientist)
 - **Track** (only when routing to Data Engineer, Data Modeller, Analytics Engineer, or BI Engineer): "Quick fix or deeper build?"
+- **Outcome**: Spec or Build. {{protocol spec_only}} A plan request routes to the same specialist; only the end changes.
 - **Existing code**: "Is this new, or does it build on code or files that already exist? Where do you want the result to live?" — record the answer; the specialist uses it to propose deliverable targets ({{protocol placement}}).
 
 Based on the answers, apply this routing logic:
@@ -225,6 +226,7 @@ Once routing is confirmed, create the project:
    - `{{INITIATING_AGENT}}`: Syn
    - `{{SPECIALIST_AGENT}}`: the specialist shard being summoned
    - `{{TRACK}}`: Quick (data-analyst); Deep (data-scientist, ml-engineer, ai-engineer, mlops-engineer, applied-ml-scientist, deep-learning-engineer); Quick or Deep from the Track answer (data-engineer, data-modeller, analytics-engineer, bi-engineer; TBD by the specialist if the user had no preference)
+   - `{{OUTCOME}}`: Spec or Build
    - `{{PROJECT_DIR}}`: the full directory path
 
 3. **Write Phase 0 to project-specs.md:**

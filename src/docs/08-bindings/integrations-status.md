@@ -13,7 +13,7 @@ Studio runs Claude headlessly. Its built-in permissions cover the Shards runtime
 | “Syn, have the Data Engineer take ML-104” | Syn hands the issue to the Data Engineer instead of running it in PM mode. |
 | “Data Engineer, implement ML-104” | The Data Engineer uses the issue’s acceptance criteria in its usual planning and verification workflow. |
 
-Issues with a clear outcome, checkable acceptance criteria and no open design choice take a short path with a single approval. Others go through the full PM discovery and design phases. A planning-only request ends with the plan. During execution, Shards keeps local evidence for the work. Configure `jobs.tasks: jira` to use the Jira tasks binding for external updates. The host account determines which issues the agent can see and which writes it can perform.
+Issues with a clear outcome, checkable acceptance criteria and no open design choice take a short path with a single approval. Others go through the full PM discovery and design phases. A planning-only request ends with the plan. See [Spec, Then Build](../07-workflows/spec-then-build.md). During execution, Shards keeps local evidence for the work. Configure `jobs.tasks: jira` to use the Jira tasks binding for external updates. The host account determines which issues the agent can see and which writes it can perform.
 
 ## From a spec to an epic
 

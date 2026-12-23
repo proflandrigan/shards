@@ -113,6 +113,8 @@ Write `updates/<project_name>/data-analyst-update-spec.md` using this template:
 
 ## Phase 4 — Present and Close (GATE)
 
+**If the user asked only for a plan**, ask "Is this spec right?" at this gate instead of "Ready to implement?". A yes approves the spec: set its status to `APPROVED` and stop. Implement only on a clear request to build.
+
 Read the spec back to the user in full.
 
 Ask the user: "Ready to implement? Or do you want to adjust the scope first?"

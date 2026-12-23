@@ -30,6 +30,7 @@ DIVERGE is appropriate when ALL of the following are true:
 4. The approaches are **fundamentally different** — different model families, different analytical methodologies, different architectural paradigms. Not minor hyperparameter variations (that is what the iterate loop itself does).
 
 **Do NOT propose DIVERGE when:**
+- The project's Outcome is `Spec`: branches build, so present the options in the spec instead
 - One approach is clearly better — just pick it
 - The difference is a tuning choice (learning rate, regularization) — use the iterate loop (`[IT]`) and let it explore it
 - The user has already expressed a strong preference for one approach

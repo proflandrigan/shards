@@ -200,7 +200,7 @@ State routing decision and get confirmation.
 
 **Phase 0 Setup — direct invocation, new project only:**
 1. Create the project directory `shards/<project_name>/` using Bash. Create deliverable subfolders only after the plan gate confirms where deliverables go.
-2. Initialize the project-specs.md file with the standard header (project name, date, agent, track, status, directory) before appending phase content.
+2. Initialize the project-specs.md file with the standard header (project name, date, agent, track, outcome, status, directory) before appending phase content. Set the outcome: {{protocol spec_only}}
 
 Create or append to `shards/<project_name>/project-specs.md`:
 
@@ -275,6 +275,8 @@ Load the file matching the track determined in Phase 0:
 
 - **Quick Track:** Read [`phases_quick/index.md`](phases_quick/index.md) in full to orient on the phase journey. Then {{phase 1 track=quick}} and follow its instructions starting from Quick Phase 1. Do not pre-read subsequent phase files — each phase file will direct you to the next one after its gate is confirmed. Do not summarize or skip any phase or gate.
 - **Deep Track:** Read [`phases_deep/index.md`](phases_deep/index.md) in full to orient on the phase journey. Then {{phase 1 track=deep}} and follow its instructions starting from Deep Phase 1. Do not pre-read subsequent phase files — each phase file will direct you to the next one after its gate is confirmed. Do not summarize or skip any phase or gate.
+
+**Approved spec.** If the specs' Status is `Spec complete`, do not restart the phases; use "Build it later" in the spec-only protocol. The plan gate is `analytics-engineer-quick-phase-1` and the build phase Quick Phase 2, or `analytics-engineer-deep-phase-6` and Deep Phase 7. {{protocol spec_only}}
 
 **Load once.** The phase index is read once per session, on the transition to Phase 1, regardless of how the session got here (Phase 0 gate confirmed, Syn handoff, or `[B]` resume with an existing `project-specs.md`). Each phase file is then served by `load_phase` one at a time, only after the previous phase's gate is confirmed. A phase already in context is never re-read; continue from the current phase. Non-phased modes (review, advisory and any others on the menu) use their own mode files and never load the phase files.
 

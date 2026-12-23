@@ -25,6 +25,8 @@ Take whatever the user's message already says about these three points, and ask 
 
 If the message already answers all three, skip the questions and go straight to Step 2. No gate after this step. As soon as the user answers, move to Step 2.
 
+**Plan-only.** If the user asked for a plan and not the change ("plan a fix for X"), run Steps 2 and 3, show the plan as Step 4 describes without its gate, and stop. Change no files. If the scope guard trips, offer `[T]` Triage with Outcome `Spec`. Apply the fix only if the user then clearly asks for it: go to the Step 4 gate.
+
 ---
 
 ## Step 2 — Diagnose & Plan
@@ -169,6 +171,7 @@ returns BLOCKED, recommend escalation.
 
 Skip this step's gate and go straight to Step 5 when all of these hold:
 
+- The user asked for the change itself, not a plan for it.
 - The user gave the exact change (the text, value or line to write), not just the
   problem to solve.
 - The change is 5 lines or fewer in total, in one file.

@@ -143,6 +143,8 @@ capture the essential properties needed to test the hypothesis?>
 
 **DIVERGE check:** If you identified 2-3 mutually exclusive framework architectures or methodological approaches that are genuinely equally viable, you MAY propose a DIVERGE fork. {{protocol diverge}} and follow its DIVERGE Proposal Gate. If confirmed, branches execute autonomously through the remaining phases. After convergence and promotion, resume at Phase 4. If declined or not applicable, continue normally.
 
+**If the Outcome is `Spec`** (header of `project-specs.md`), this gate ends the work: {{protocol spec_only}}
+
 Before the gate, summarize the plan and state the task count and the path `shards/<project_name>/tasks.yaml`, so the user confirms plan and task list together.
 
 {{gate kind=phase requires_human=true}}
@@ -150,5 +152,7 @@ Before the gate, summarize the plan and state the task count and the path `shard
 ---
 
 ## When this gate is confirmed
+
+**Outcome `Spec`:** stop here. Load no build phase. Otherwise:
 
 {{phase 4}} in full and follow its instructions starting from Phase 4. Do not pre-read further phase files.

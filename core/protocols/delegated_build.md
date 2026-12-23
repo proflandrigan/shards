@@ -41,7 +41,7 @@ Before the plan gate, turn the plan just agreed into the task list.
 - A task may use `delegate: inline` (the lead does it itself) only when its `phase` value has at most 2 tasks in total, inline or not. Give inline tasks a `phase` of their own.
 - Validate with the `tasks_set` tool. It refuses overlaps, cycles, unknown workers and missing acceptance. Fix every listed problem.
 - Add a `### Task list` table (id, goal, owned paths, acceptance, depends_on) to the phase's section of `project-specs.md`. {{record.write section="Task list"}} The user approves plan and tasks together at the plan gate; the gate summary names the task count and the `tasks.yaml` path.
-- For the Jira tasks binding, keep implementation steps in the scoped local task list and record their existing Jira issue reference when available. The coordinating agent handles authorized Jira comments through the binding. For other bindings, once the plan gate is confirmed, mirror each task to the bound task tracker (for the default git binding this keeps `TASKS.md` in step with `tasks.yaml`). For each task: {{tasks.create title="<task goal>" owns="<owned_paths>" accept="<acceptance command>"}}
+- For the Jira tasks binding, keep implementation steps in the scoped local task list and record their existing Jira issue reference when available. The coordinating agent handles authorized Jira comments through the binding. For other bindings, once the plan gate is confirmed (with Outcome `Spec`, only when a build starts), mirror each task to the bound task tracker (for the default git binding this keeps `TASKS.md` in step with `tasks.yaml`). For each task: {{tasks.create title="<task goal>" owns="<owned_paths>" accept="<acceptance command>"}}
 
 ## Delivery slicing
 

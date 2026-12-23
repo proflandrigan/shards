@@ -49,6 +49,8 @@ Validate the list with the tasks_set tool; the rules are in {{protocol delegated
 - **Task count:** <N> — `shards/<project_name>/tasks.yaml`
 ```
 
+**If the Outcome is `Spec`** (header of `project-specs.md`), this gate ends the work: {{protocol spec_only}}
+
 Before the gate, summarize the plan and state the task count and the path `shards/<project_name>/tasks.yaml`, so the user confirms plan and task list together.
 
 {{gate kind=phase requires_human=true}}
@@ -56,5 +58,7 @@ Before the gate, summarize the plan and state the task count and the path `shard
 ---
 
 ## When this gate is confirmed
+
+**Outcome `Spec`:** stop here. Load no build phase. Otherwise:
 
 {{phase 2}} in full and follow its instructions starting from Quick Phase 2.

@@ -121,6 +121,8 @@ Write `updates/<project_name>/analytics-engineer-update-spec.md` using this temp
 
 ## Phase 4 — Present and Close (GATE)
 
+**If the user asked only for a plan**, ask "Is this spec right?" at this gate instead of "Ready to implement?". A yes approves the spec: set its status to `APPROVED` and stop. Implement only on a clear request to build.
+
 Read the spec back to the user in full, then ask: "Ready to implement? Or do you
 want to adjust the scope first?" Pass the readback and this question as the gate `summary`:
 

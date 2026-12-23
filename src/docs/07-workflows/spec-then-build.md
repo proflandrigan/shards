@@ -1,0 +1,49 @@
+# Workflow: Spec, Then Build
+
+Use this when you want to review a plan before anything is built, or when the plan is all you need.
+
+## How to ask
+
+Ask for a plan, spec, proposal or design doc.
+
+- "Write a spec for a churn model"
+- "Plan a fix for the null emails"
+
+Asking for the result ("build", "implement", "fix", "analyze") works as before. If it is not clear which you want, the agent asks once.
+
+The agent records `**Outcome:** Spec | Build` in the `project-specs.md` header (`project-plan.md` in PM mode). You can change it at any time.
+
+## What runs and where it stops
+
+The planning phases run as usual, with their consults, task list and critic review. No deliverables are written and no tasks are dispatched. The plan gate waits for you, and approving it approves the spec only. The status then becomes `Spec complete`.
+
+| Path | Stops at |
+|---|---|
+| Specialist, deep or single track | The plan gate, before the build phase |
+| Specialist, quick track | The plan gate in Quick Phase 1 |
+| Data Analyst | The Phase 2 gate, before any query is written |
+| Quick fix | After the plan is shown. No files change |
+| PM mode | The Phase 2 gate. No workstreams start and nothing is written to Jira |
+
+Agents follow this through their instructions. The runtime makes the plan gate wait, but it does not itself refuse a build phase because the outcome is `Spec`.
+
+## Next steps
+
+After approval the agent gives you the path to the spec and offers three options. It starts none of them on its own.
+
+- **Stop here.**
+- **Turn it into an epic:** give the spec's path to Syn's [Epic Planning](../02-agents/syn.md#modes).
+- **Build it:** now or in a later session.
+
+## Build it later
+
+Ask clearly for the build. Approving the spec or saying "looks good" is not enough. The agent sets the outcome to `Build`, keeps the approved plan, checks what has changed since approval and starts the build phase.
+
+In a new session, it asks you to confirm the plan gate once more before the build phase loads.
+
+Build requests that did not ask for a spec are unchanged.
+
+## See also
+
+- [The Gate Pattern](../03-protocols/gate-pattern.md)
+- [Syn](../02-agents/syn.md)

@@ -1,0 +1,171 @@
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const { compile } = require('../build/compile.js');
+const { Registry } = require('../runtime/registry');
+const { loadTools } = require('../runtime/tools');
+const { StateStore } = require('../runtime/state/store');
+const { pushFrame } = require('../runtime/stack');
+const gates = require('../runtime/gates');
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const source = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const tmp = (prefix) => fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+const flatten = (text) => text.replace(/\s+/g, ' ');
+
+// [agent, plan phase, build phase, track], from the `**Approved spec.**` lines in each AGENT.md.
+const PLAN_GATES = [
+  ['data-analyst', 2, 3, null],
+  ['data-scientist', 5, 6, null],
+  ['ml-engineer', 5, 6, null],
+  ['ai-engineer', 5, 6, null],
+  ['mlops-engineer', 5, 6, null],
+  ['applied-ml-scientist', 3, 4, null],
+  ['deep-learning-engineer', 3, 4, null],
+  ['bi-engineer', 2, 3, null],
+  ['analytics-engineer', 1, 2, 'quick'],
+  ['analytics-engineer', 6, 7, 'deep'],
+  ['data-engineer', 1, 2, 'quick'],
+  ['data-engineer', 5, 6, 'deep'],
+  ['data-modeller', 1, 2, 'quick'],
+  ['data-modeller', 5, 6, 'deep'],
+].map(([agent, phase, build, track]) => ({
+  agent,
+  phase,
+  build,
+  track,
+  id: `${agent}${track ? `-${track}` : ''}-phase-${phase}`,
+  file: `core/agents/${agent}/${track ? `phases_${track}` : 'phases'}/phase-${phase}.md`,
+}));
+const SPECIALISTS = [...new Set(PLAN_GATES.map((g) => g.agent))];
+
+describe.each(['claude', 'codex', 'skills'])('spec-only outcome build wiring on %s', (target) => {
+  let out;
+  const content = (rel) => fs.readFileSync(path.join(out, 'content', rel), 'utf8');
+
+  beforeAll(() => {
+    out = tmp('shards-spec-build-');
+    expect(compile({ target, outDir: out, bundleDeps: false }).errors).toEqual([]);
+  });
+  afterAll(() => { fs.rmSync(out, { recursive: true, force: true }); });
+
+  it('ships the protocol and records the outcome in both templates', () => {
+    expect(fs.existsSync(path.join(out, 'content/protocols/spec_only.md'))).toBe(true);
+    for (const t of ['project-specs.md', 'project-plan.md']) {
+      expect(content(`templates/${t}`), t).toContain('**Outcome:** {{OUTCOME}}');
+    }
+  });
+
+  it('every specialist sets the outcome and knows its plan gates', () => {
+    for (const id of SPECIALISTS) {
+      const agent = flatten(content(`agents/${id}/AGENT.md`));
+      for (const s of ['outcome, status, directory', 'Set the outcome:', '**Approved spec.**']) expect(agent, id).toContain(s);
+      for (const g of PLAN_GATES.filter((x) => x.agent === id)) expect(agent, id).toContain(g.id);
+    }
+  });
+
+  it('Syn routes a plan request to a spec in triage, Fixer and PM mode', () => {
+    const syn = (rel) => flatten(content(`agents/syn/${rel}`));
+    expect(syn('routing.md')).toContain('{{OUTCOME}}');
+    expect(syn('routing.md')).toContain('protocols/spec_only.md');
+
+    const agent = syn('AGENT.md');
+    const plan = agent.indexOf('plan a fix for X');
+    expect(plan).toBeGreaterThan(-1);
+    expect(agent.indexOf('If the request reads like a quick fix')).toBeGreaterThan(plan);
+
+    const fixer = syn('modes/fixer.md');
+    expect(fixer).toContain('**Plan-only.**');
+    expect(fixer).toContain('Change no files');
+
+    const pm = syn('modes/pm.md');
+    const gate = pm.indexOf('syn-pm-phase-2');
+    const stop = pm.indexOf('**Outcome `Spec`:** stop here, with or without Jira');
+    expect(gate).toBeGreaterThan(-1);
+    expect(stop).toBeGreaterThan(gate);
+    expect(pm.indexOf('## Phase 3 — Workstream Initialization')).toBeGreaterThan(stop);
+  });
+});
+
+describe('plan gates stop a spec before the build phase', () => {
+  it.each(PLAN_GATES)('$id', ({ agent, file, build }) => {
+    const text = source(file);
+    const note = text.indexOf('If the Outcome is `Spec`');
+    const gate = text.indexOf('{{gate kind=phase');
+    expect(note).toBeGreaterThan(-1);
+    expect(gate).toBeGreaterThan(note);
+
+    const confirmed = text.indexOf('## When this gate is confirmed');
+    expect(confirmed).toBeGreaterThan(gate);
+    const after = text.slice(confirmed);
+    const stop = after.indexOf('**Outcome `Spec`:** stop here');
+    expect(stop).toBeGreaterThan(-1);
+    expect(after.indexOf(`{{phase ${build}}}`)).toBeGreaterThan(stop);
+
+    // Data Analyst keeps its advisory gate for builds and asks for a human only on a spec.
+    if (agent === 'data-analyst') expect(text).toContain('With Outcome `Spec`, pass `requires_human: true`');
+    else expect(text.slice(gate).split('\n')[0]).toContain('requires_human=true');
+  });
+});
+
+describe('update modes do not implement a plan request', () => {
+  it.each(['data-analyst', 'analytics-engineer', 'bi-engineer'])('%s', (id) => {
+    const text = source(`core/agents/${id}/modes/update.md`);
+    const plan = text.indexOf('asked only for a plan');
+    expect(plan).toBeGreaterThan(-1);
+    expect(text.indexOf('If yes → implement')).toBeGreaterThan(plan);
+  });
+});
+
+describe('spec-only gates at runtime', () => {
+  const DEPS = { commitGate: async () => ({ outcome: 'committed', sha: 'abcdef1234567' }), replayPending: async () => [], loadConfig: () => ({}), resolveOutputDirs: () => ['x'] };
+  let root; let reg;
+
+  const ctx = (key) => ({ root, sessionKey: key, state: new StateStore(root, key), getConfig: () => ({ config: {} }), gateDeps: DEPS });
+  const sess = (key) => ({ root, sessionKey: key, state: new StateStore(root, key) });
+  const push = (key, agent) => pushFrame(new StateStore(root, key), { agent, project: 'p' });
+  const request = (key, args) => reg.call('gate_request', { kind: 'phase', summary: 's', record_ref: 'project-specs.md', ...args }, ctx(key));
+  const load = (key, args) => reg.call('load_phase', args, ctx(key));
+
+  beforeEach(() => {
+    root = tmp('shards-spec-rt-');
+    fs.writeFileSync(path.join(root, 'project-specs.md'), '# specs\n\n- **Outcome:** Spec\n');
+    reg = new Registry(loadTools());
+  });
+  afterEach(() => { fs.rmSync(root, { recursive: true, force: true }); });
+
+  it('requires_human makes the data-analyst plan gate wait under the default policy', async () => {
+    await push('s1', 'data-analyst');
+    const r = await request('s1', { id: 'data-analyst-phase-2', phase: 2, requires_human: true });
+    expect(r.isError).toBeFalsy();
+    expect(gates.getGate(sess('s1'), 'data-analyst-phase-2').status).toBe('pending');
+    const refused = await load('s1', { agent: 'data-analyst', n: 3 });
+    expect(refused.isError).toBe(true);
+    expect(refused.content[1].text).toContain('load_phase refused: gate data-analyst-phase-2');
+  });
+
+  it('without requires_human the same gate does not wait', async () => {
+    await push('s1', 'data-analyst');
+    const r = await request('s1', { id: 'data-analyst-phase-2', phase: 2 });
+    expect(r.isError).toBeFalsy();
+    expect(gates.getGate(sess('s1'), 'data-analyst-phase-2').status).not.toBe('pending');
+  });
+
+  it('a later session builds after confirming the plan gate again, with no earlier phase loaded', async () => {
+    await push('s2', 'data-engineer');
+    const refused = await load('s2', { agent: 'data-engineer', n: 6, track: 'deep' });
+    expect(refused.isError).toBe(true);
+    expect(refused.content[1].text).toContain('gate data-engineer-deep-phase-5');
+
+    const r = await request('s2', { id: 'data-engineer-deep-phase-5', phase: 5, requires_human: true });
+    expect(r.isError).toBeFalsy();
+    await gates.confirmGate(sess('s2'), 'data-engineer-deep-phase-5', { decision: 'confirmed', proof: { tier: 'test' } }, DEPS);
+    const ok = await load('s2', { agent: 'data-engineer', n: 6, track: 'deep' });
+    expect(ok.isError).toBeFalsy();
+  });
+});

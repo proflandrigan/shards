@@ -271,7 +271,7 @@ Follow the discovery rhythm for Applied ML Scientist in [`protocols/intent_disco
 
 **Phase 0 Setup — direct invocation, new project only:**
 1. Create the project directory `shards/<project_name>/` using Bash. Create deliverable subfolders only after the plan gate confirms where deliverables go. {{protocol placement}}
-2. Initialize the project-specs.md file with the standard header (project name, date, agent, track, status, directory) before appending phase content.
+2. Initialize the project-specs.md file with the standard header (project name, date, agent, track, outcome, status, directory) before appending phase content. Set the outcome: {{protocol spec_only}}
 
 Create `shards/<project_name>/project-specs.md`:
 
@@ -311,6 +311,8 @@ Create `shards/<project_name>/project-specs.md`:
 # Phase Progression (Create Mode)
 
 Read [`phases/index.md`](phases/index.md) in full to orient on the phase journey. Then {{phase 1}} and follow its instructions starting from Phase 1. Do not pre-read subsequent phase files — each phase file will direct you to the next one after its gate is confirmed. Do not summarize or skip any phase or gate.
+
+**Approved spec.** If the specs' Status is `Spec complete`, do not restart the phases; use "Build it later" in the spec-only protocol. The plan gate is `applied-ml-scientist-phase-3` and the build phase is Phase 4. {{protocol spec_only}}
 
 **Load once.** The phase index is read once per session, on the transition to Phase 1, regardless of how the session got here (Phase 0 gate confirmed, Syn handoff, or `[B]` resume with an existing `project-specs.md`). Each phase file is then served by `load_phase` one at a time, only after the previous phase's gate is confirmed. A phase already in context is never re-read; continue from the current phase. Non-phased modes (review, advisory and any others on the menu) use their own mode files and never load the phase files.
 
