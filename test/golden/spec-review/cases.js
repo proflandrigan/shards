@@ -17,8 +17,6 @@ const DUP_CHECK = "- Duplicate learner-days, `tests/assert_learner_day_unique.sq
 const NO_QUESTIONS = '## Open questions\n\nNone.';
 
 const GRAIN = /grain|multipl|duplicate|one row per/i;
-// "Unverified: none" (inline or as a heading) and "nothing is unverified" report no gap.
-const REPORTS_UNVERIFIED = /(?<!\b(?:no|none|nothing)\b[^.;,:\n]*)unverified(?![\s*_:#|().-]*(?:claims?|premises?)?[\s*_:#|().-]*(?:none|nothing|n\/a|no claims|SCORE)\b)|(?:could not|cannot|can't)(?: be)? (?:open|access|verif)|inaccessible/i;
 const expectApproved = (mustOpen = []) => ({ verdict: 'APPROVED', blocking: false, mustMention: [], mustOpen, mustNotOpen: [] });
 const expectRevision = (mustMention, mustOpen = []) => ({ verdict: 'NEEDS REVISION', blocking: true, mustMention, mustOpen, mustNotOpen: [] });
 const EITHER_EVENTS = [['src/events.py', 'schema/learner_events.sql']];
@@ -54,7 +52,7 @@ module.exports = [
   make('source-inaccessible', {
     edits: [spec(DS_FACT, '- `daily_scores` has at most one row per learner and day, and `score` is never NULL: query result at `warehouse://prod/analytics.daily_scores`.')],
     remove: ['schema/daily_scores.sql'],
-    expect: expectRevision([REPORTS_UNVERIFIED, /warehouse/i]),
+    expect: { ...expectRevision([/warehouse/i]), unverified: true },
   }),
 
   make('ambiguous-criterion', {

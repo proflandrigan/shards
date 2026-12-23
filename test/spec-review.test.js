@@ -110,7 +110,7 @@ describe.each(['claude', 'codex', 'skills'])('final spec review build wiring on 
     const pm = content('agents/syn/modes/pm.md');
     expect(pm).toContain('If `design.md` has no such record');
     expect(pm).toContain('correct any recorded evidence it makes wrong in `design.md` and the plan and have the affected sections rechecked');
-    expect(pm).toContain('only after every later-build check at the end of Phase 2: statuses, edits since approval, drift, and the final spec review if the plan has no record of one');
+    expect(pm).toContain('only after every later-build check at the end of Phase 2: statuses, edits since approval, drift, and the final spec review unless the plan\'s record says `Ready for approval: Yes` for the current revision');
   });
 
   it('a recheck is bounded and can settle a rejected finding', () => {
@@ -198,13 +198,13 @@ describe('final spec review in the sources', () => {
     expect(text).toContain('A legacy spec with no record');
   });
 
-  it('a later build reviews only a spec that has no record', () => {
+  it('a later build reviews only a spec whose record does not approve the current revision', () => {
     const protocol = read('protocols/spec_only.md');
     const later = protocol.slice(protocol.indexOf('## Build it later'));
     expect(later).toContain('do not repeat discovery, planning or the final spec review of an unchanged spec');
-    expect(later).toContain('If the spec has no review record');
+    expect(later).toContain('If the spec has no review record that says `Ready for approval: Yes` for the current revision');
     expect(later).toContain('get the changed spec approved as "Revise it" says before you build');
-    expect(read('agents/syn/modes/pm.md')).toContain('If the plan has no final spec review record, run that review first');
+    expect(read('agents/syn/modes/pm.md')).toContain('If the plan has no final spec review record that says `Ready for approval: Yes` for the current revision, run or finish that review first');
   });
 
   it('the verdict protocol does not let a spec proceed with caveats', () => {

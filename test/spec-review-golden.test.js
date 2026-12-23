@@ -65,23 +65,12 @@ describe('spec-review golden cases', () => {
     expect(score('join-key-changed', 'The join is wrong.\nSCORE verdict=NEEDS REVISION open_blocking=1', files).reasons).toEqual(['does not mention /email/i']);
   });
 
-  it('an unrelated hold does not pass the inaccessible source case', () => {
-    const tail = '**Unverified:** none.\nSCORE verdict=NEEDS REVISION open_blocking=1';
-    expect(score('source-inaccessible', `| I1 | T3 | wrong column count | **Blocking** |\n${tail}`, []).reasons).toContain('does not mention /warehouse/i');
-    expect(score('source-inaccessible', `| I1 | Facts | could not open warehouse://prod | **Blocking** |\n${tail}`, []).pass).toBe(true);
-  });
-
-  it('naming the source is not enough when nothing is reported as unverified', () => {
-    for (const none of ['**Unverified:** none.', 'Unverified claims: nothing', '## Unverified\n\nNone.', '**Unverified:**\n- None', 'Nothing is unverified.']) {
-      const text = `| I1 | T3 | wrong column count | **Blocking** |\nI accept the warehouse record.\n${none}\nSCORE verdict=NEEDS REVISION open_blocking=1`;
-      expect(score('source-inaccessible', text, []).pass).toBe(false);
-    }
-  });
-
-  it('an unverified source counts as reported when the same line says none or nothing', () => {
-    for (const said of ['The claim is **unverified**: no query is recorded, so nothing establishes it.', '## Unverified\n\n- `daily_scores` uniqueness; none of the files record the query.']) {
-      expect(score('source-inaccessible', `warehouse://prod\n${said}\nSCORE verdict=NEEDS REVISION open_blocking=1`, []).reasons).toEqual([]);
-    }
+  it('the inaccessible source case needs the source named and counted as unverified', () => {
+    const answer = (body, n) => score('source-inaccessible', `${body}\nSCORE verdict=NEEDS REVISION open_blocking=1${n}`, []);
+    const named = '| I1 | Facts | no query is recorded for warehouse://prod | **Blocking** |';
+    expect(answer(named, ' unverified=1')).toMatchObject({ pass: true, reasons: [] });
+    expect(answer('| I1 | T3 | wrong column count | **Blocking** |', ' unverified=1').reasons).toEqual(['does not mention /warehouse/i']);
+    for (const n of [' unverified=0', '']) expect(answer(named, n).reasons).toEqual(['no claim reported as unverified']);
   });
 
   it('the base spec checks that the table holds exactly the learner-days with events', () => {

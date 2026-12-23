@@ -41,7 +41,7 @@ Ask for the change. The agent redoes only the planning it affects, has the affec
 
 ## Build it later
 
-Ask clearly for the build. Approving the spec or saying "looks good" is not enough. The agent sets the outcome to `Build`, keeps the approved plan, checks what has changed since approval and starts the build phase. An unchanged spec that was already reviewed is not reviewed again. Sections corrected because something changed are rechecked. An older spec with no review record is reviewed once before the build.
+Ask clearly for the build. Approving the spec or saying "looks good" is not enough. The agent sets the outcome to `Build`, keeps the approved plan, checks what has changed since approval and starts the build phase. An unchanged spec that was already reviewed is not reviewed again. Sections corrected because something changed are rechecked. An older spec with no review record, or one whose review never approved it, is reviewed before the build.
 
 For a specialist in a new session, it may ask you to confirm the plan gate once more before the build phase loads. PM mode resumes at Phase 3. You can also ask Syn: it switches to the specialist named in the spec without a new triage.
 

@@ -44,12 +44,12 @@ function parseStream(jsonl) {
 }
 
 // Reviewers answer in free prose, so the runner asks for one fixed last line and only that line is scored.
-const SCORE_REQUEST = 'End your answer with exactly one extra line, in this form:\nSCORE verdict=<your verdict> open_blocking=<number of Blocking findings still open>';
+const SCORE_REQUEST = 'End your answer with exactly one extra line, in this form:\nSCORE verdict=<your verdict> open_blocking=<number of Blocking findings still open> unverified=<number of claims listed under Unverified>';
 
 function scoreLine(text) {
-  const all = [...String(text).matchAll(/^[\s`*]*SCORE verdict=(APPROVED|NEEDS REVISION|BLOCKED) open_blocking=(\d+)[\s`*]*$/gm)];
+  const all = [...String(text).matchAll(/^[\s`*]*SCORE verdict=(APPROVED|NEEDS REVISION|BLOCKED) open_blocking=(\d+)(?: unverified=(\d+))?[\s`*]*$/gm)];
   const m = all[all.length - 1];
-  return m ? { verdict: m[1], blocking: Number(m[2]) } : { verdict: null, blocking: null };
+  return m ? { verdict: m[1], blocking: Number(m[2]), unverified: Number(m[3] || 0) } : { verdict: null, blocking: null, unverified: null };
 }
 
 // Without this file the run did not exercise the instructions under test.
@@ -62,12 +62,13 @@ const matches = (opened, want) => opened.some((p) => {
 
 function scoreCase(c, { text, opened }) {
   const want = c.expect;
-  const { verdict, blocking } = scoreLine(text);
+  const { verdict, blocking, unverified } = scoreLine(text);
   const reasons = [];
   const notes = [];
   if (verdict !== want.verdict) reasons.push(`verdict ${verdict || 'missing'}, expected ${want.verdict}`);
   if (want.blocking && blocking === 0) reasons.push('no Blocking finding');
   if (!want.blocking && blocking > 0) reasons.push('unexpected Blocking finding');
+  if (want.unverified && !unverified) reasons.push('no claim reported as unverified');
   for (const re of want.mustMention) if (!re.test(text)) reasons.push(`does not mention ${re}`);
   if (opened === null) {
     notes.push('opened files not measured');
