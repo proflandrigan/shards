@@ -4,7 +4,7 @@ Read this file when you enter Phase 0 triage. It holds intent discovery, the rou
 
 # Building an approved spec
 
-If the user asks to build a project whose `project-specs.md` Status is `Spec complete`, do not triage it again, and do not recreate or overwrite its files. Confirm the project in one line, then follow [delegation.md](delegation.md) to switch to the specialist its header names under `Assigned to` (or `Agent`), with that project name. The specialist's "Approved spec" rule takes it from there. A PM project resumes in [PM mode](modes/pm.md) instead.
+If the user asks to build or change a project whose `project-specs.md` Status is `Spec complete`, do not triage it again, and do not recreate or overwrite its files. Confirm the project in one line, then follow [delegation.md](delegation.md) to switch to the specialist its header names under `Assigned to` (or `Agent`), with that project name. The specialist's "Approved spec" rule takes it from there. A PM project resumes in [PM mode](modes/pm.md) instead.
 
 # Phase 0 — Intent Discovery
 

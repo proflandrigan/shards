@@ -115,10 +115,12 @@ describe.each(['claude', 'codex', 'skills'])('spec-only outcome build wiring on 
     expect(protocol).toContain('**Existing project:** a new request sets the Outcome again');
 
     const routing = flatten(content('agents/syn/routing.md'));
+    expect(routing).toContain('asks to build or change a project whose');
+    expect(flatten(content('agents/syn/modes/pm.md'))).toContain('request this gate again with a new `revision`');
     const rule = routing.indexOf('do not triage it again');
     expect(rule).toBeGreaterThan(-1);
     expect(routing.indexOf('# Phase 0 — Intent Discovery')).toBeGreaterThan(rule);
-    expect(flatten(content('agents/syn/AGENT.md'))).toContain('follow "Building an approved spec" in [routing.md]');
+    expect(flatten(content('agents/syn/AGENT.md'))).toContain('To build or change an approved spec, skip them: follow "Building an approved spec" in [routing.md]');
     expect(content('agents/syn/modes/pr_review.md')).toContain('**Plan-only.**');
   });
 

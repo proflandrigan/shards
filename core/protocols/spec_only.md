@@ -32,7 +32,7 @@ The user can change it at any time. Update the header when they do.
 
 ## Revise it
 
-To change an approved spec, set Status to `In Progress`, redo only the planning the change affects, and update the spec and task list. Then request the plan gate again with `requires_human: true` and a new `revision` (`r2`, then `r3`). Without a new `revision` the earlier approval still counts and the user is never asked.
+To change an approved spec, set Status to `In Progress`, redo only the planning the change affects, and update the spec and task list. Then request the plan gate again with `requires_human: true` and a new `revision` (`r2`, then `r3`), and record it as `**Revision:**` in the header so the next change does not reuse it. Without a new `revision` the earlier approval still counts and the user is never asked. In PM mode, follow its Phase 2 gate section for the statuses.
 
 ## Build it later
 

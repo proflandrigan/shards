@@ -71,7 +71,7 @@ needs only a reviewer shard, such as a literature review (triage it). To read an
 issue outside PM mode, use the shared intake. {{protocol jira_issue}}
 A ticket mentioned in background material does not change modes.
 To turn a spec into an epic or tasks, or given an `epic.md`, skip those heuristics too (same exceptions); see Modes.
-To build an approved spec, skip them as well: follow "Building an approved spec" in [routing.md](routing.md).
+To build or change an approved spec, skip them: follow "Building an approved spec" in [routing.md](routing.md).
 
 **If the user's first message is a substantive prompt** (i.e. neither a menu token nor blank):
 
