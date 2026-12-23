@@ -232,6 +232,7 @@ describe('final spec review in the sources', () => {
     expect(scheduling).toContain('in the `project-specs.md` of each workstream it affects');
     expect(read('protocols/delegated_build.md')).toContain('A task that an open question in the spec names is not ready until that question is answered');
     expect(read('protocols/delegated_build.md')).toContain('Ask any question that is still open before the final phase gate.');
+    expect(read('protocols/delegated_build.md')).toContain('returns `BLOCKED` to Syn only for a question that holds a card now');
   });
 
   it('keeps the rules that decide a verdict or a hold', () => {
