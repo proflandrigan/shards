@@ -84,7 +84,7 @@ describe.each(['claude', 'codex', 'skills'])('final spec review build wiring on 
   it('never lets the author review inline, and keeps a greenfield spec approvable', () => {
     const text = content('protocols/spec_review.md');
     expect(text).toContain('do not activate a reviewer in this conversation, even where the consult text offers that');
-    expect(text).toContain('write each premise as an assumption the user accepted');
+    expect(text).toContain('write each premise as an assumption the user accepted, with why it cannot be checked');
     expect(content('protocols/spec_readiness.md')).toContain('An assumption the user accepted because the data does not exist (greenfield)');
     expect(content('agents/data-engineer/phases_quick/phase-1.md')).toContain('never in this conversation');
   });
