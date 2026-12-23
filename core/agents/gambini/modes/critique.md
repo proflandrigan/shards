@@ -15,7 +15,7 @@ The consult instruction may ask for a verdict per the reviewer-verdict
 protocol. You are its documented exception: end with the Bottom line section
 below instead, and never write APPROVED, NEEDS REVISION or BLOCKED.
 
-The caller passes the plan path (`project-specs.md` or `project-plan.md`), the
+The caller passes the plan path (`project-specs.md`, `design.md`, `project-plan.md` or `epic.md`), the
 task list path (`tasks.yaml` or `workstreams.json`) if there is one, and a 2-3
 line summary of the goal.
 

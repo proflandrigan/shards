@@ -14,7 +14,9 @@ const REPO = path.resolve(__dirname, '../../..');
 const PARALLEL = 4;
 
 function promptFor(c, pluginDir) {
-  const cited = cases.specText(c).match(/(?:src|schema)\/\w+\.(?:py|sql)|warehouse:\/\/[\w./]+/g) || [];
+  // A file the spec only proposes to create is not a source.
+  const cited = (cases.specText(c).match(/(?:src|schema)\/\w+\.(?:py|sql)|warehouse:\/\/[\w./]+/g) || [])
+    .filter((p) => p.startsWith('warehouse:') || fs.existsSync(path.join(__dirname, 'base', p)));
   const lines = [
     `Entry review: read ${pluginDir}/content/agents/data-engineer/modes/review.md first.`,
     '',
@@ -24,7 +26,7 @@ function promptFor(c, pluginDir) {
     `Sources: ${[...new Set(cited)].join(', ')} (read-only)`,
     `Mode: ${c.mode}`,
   ];
-  if (c.mode === 'recheck') lines.push(`Changed sections: ${c.changed.join(', ')}`);
+  if (c.mode === 'recheck') lines.push(`Changed sections: ${c.changed.join(', ')}`, `Earlier findings: ${c.earlier}`);
   return lines.join('\n');
 }
 
@@ -89,6 +91,11 @@ async function main(argv) {
     for (const c of picked) console.log(`# ${c.id} (cwd: a fresh temp dir)\nclaude ${argsFor(c, o.pluginDir).map((a) => JSON.stringify(a)).join(' ')}`);
     console.log('SHARDS_GOLDEN_LIVE is not 1: plan printed, nothing run (a live run spends model quota).');
     return 0;
+  }
+  const entry = path.join(o.pluginDir, 'content/agents/data-engineer/modes/review.md');
+  if (!fs.existsSync(entry)) {
+    console.error(`missing ${entry}: run npm run build:all or pass --plugin-dir`);
+    return 2;
   }
   const results = [];
   let next = 0;

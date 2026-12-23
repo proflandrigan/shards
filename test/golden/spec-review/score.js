@@ -24,7 +24,7 @@ function parseStream(jsonl) {
 }
 
 function verdictOf(text) {
-  const m = /Verdict\b[*_ ]*:[*_ ]*(APPROVED|NEEDS REVISION|BLOCKED)\b/i.exec(String(text));
+  const m = /Verdict\b[*_ ]*(?::|\n)[*_\s]*(APPROVED|NEEDS REVISION|BLOCKED)\b/i.exec(String(text));
   return m ? m[1].toUpperCase() : null;
 }
 

@@ -17,7 +17,7 @@ This is the critic half of the final spec review (`protocols/spec_review.md`), w
 
 ## Steps
 
-1. Use the revision the implementation reviewer gets. Do not mention that review or pass on its findings.
+1. Use the revision the implementation reviewer gets (Epic Planning has no implementation reviewer: use the epic's Revision). Do not mention that review or pass on its findings.
 2. Consult Gambini:
 
    {{consult gambini entry=advise task="Critique the plan for <project_name> before sign-off"}}
@@ -25,8 +25,8 @@ This is the critic half of the final spec review (`protocols/spec_review.md`), w
    Brief for the consultant (fill the angle-bracket fields):
 
    ```
-   Plan: <path to project-specs.md, design.md or project-plan.md>
-   Revision: <the revision both reviewers get>
+   Plan: <path to project-specs.md, design.md, project-plan.md or epic.md>
+   Revision: <the revision under review>
    Task list: <path to tasks.yaml or workstreams.json, or "none">
    Goal: <2-3 lines: what this builds, for whom, and what success looks like>
    Constraints: <time, cost, infrastructure, anything fixed>
@@ -41,7 +41,7 @@ This is the critic half of the final spec review (`protocols/spec_review.md`), w
    Accept only what passes the Must fix now test in {{protocol finding_triage}}: the finding names a success criterion, correctness defect or safety risk. A GAP or RISK that names none of these is a Defer. An OVERBUILT finding you agree with is an Accept that removes scope.
 
    CONTRARIAN points (C-ids) need no response; respond only if one changed your mind. Do not argue with Gambini: one round only, except a recheck after a material change to the approach or scope.
-4. If you accepted any finding that changes the plan or the task list, update `project-specs.md` (or `project-plan.md`) and re-validate the task list (the tasks_set tool, or `workstreams.json` and its Delivery plan in PM mode) before the gate.
+4. If you accepted any finding that changes the plan or the task list, update `project-specs.md` (or `design.md` / `project-plan.md`) and re-validate the task list (the tasks_set tool, or `workstreams.json` and its Delivery plan in PM mode) before the gate.
 5. Record the exchange in the plan document under the current phase (template below).
 6. Add one line to the gate `summary`: "Gambini raised N points: A accepted, R rebutted, D deferred. Biggest worry: <G-id, one sentence>." Then ask for sign-off as usual. The user can overrule any response. If you propose a DIVERGE fork after the critique, put this line in the DIVERGE Proposal Gate summary too, so the user sees the critique before choosing to fork.
 

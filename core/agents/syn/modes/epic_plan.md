@@ -54,6 +54,8 @@ After those fixes, and before the user reviews the epic, have Gambini critique i
 
 Apply that protocol to the epic: the plan is `epic.md`, there is no task list, and the exchange goes under its Critic review section. Accept changes `epic.md`; repeat the affected shard checks. Defer adds a `risk` callout with an owner, or an Out of scope entry when it is work you will not do. Run it again only if a later revision changes the approach or adds a stage.
 
+An epic is not a spec, so the protocol's pending-spec rule does not apply here. If the critique is unavailable after the retry, or the user asks to skip it, record that in the Critic review section, say so when you show the epic and go on. A PM run from the epic still needs both reviews.
+
 ## 4. Review with the user
 
 Show the epic in chat: outcome, the task table in dependency order with each "Done when", uncovered requirements, callouts, what the shards changed, and Gambini's biggest worry with your answer to each point. Give the path to `epic.md`. The user can edit anything. After each revision, update `epic.md`, repeat the affected shard checks and show what changed. A settled question leaves Callouts, and its answer goes into the tasks it affected.

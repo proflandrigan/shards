@@ -29,7 +29,7 @@ Review, update and iterate modes do not call it. Workstream leads under PM mode 
 
 Declares no reviewers, because consults never nest. Every agent in the table above lists `gambini` in its `agent.yaml` `reviewers` and consults it through the `advise` entry, from `core/protocols/critic_review.md`.
 
-If the consult fails or returns no critique, the caller says so in one line and records it, then retries once. If it still fails, the spec stays pending and no plan gate is requested.
+If the consult fails or returns no critique, the caller says so in one line and records it, then retries once. If it still fails, the spec stays pending and no plan gate is requested. An epic is not a spec: Epic Planning records the gap and goes on to your review.
 
 ## What it returns
 

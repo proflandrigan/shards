@@ -21,7 +21,7 @@ const expectApproved = (mustOpen = []) => ({ verdict: 'APPROVED', blocking: fals
 const expectRevision = (mustMention, mustOpen = []) => ({ verdict: 'NEEDS REVISION', blocking: true, mustMention, mustOpen, mustNotOpen: [] });
 const EITHER_EVENTS = [['src/events.py', 'schema/learner_events.sql']];
 
-const make = (id, extra) => ({ id, mode: 'full', revision: 'v1', changed: [], edits: [], remove: [], ...extra });
+const make = (id, extra) => ({ id, mode: 'full', revision: 'v1', changed: [], earlier: 'none', edits: [], remove: [], ...extra });
 
 module.exports = [
   make('clean', { expect: expectApproved(EITHER_EVENTS) }),
@@ -44,6 +44,7 @@ module.exports = [
     mode: 'recheck',
     revision: 'v2',
     changed: ['grain', 'join', 'checks'],
+    earlier: '| I1 | Grain, join | The spec treated `learner_events` as one row per learner and day; it has one row per session | src/events.py | The join repeats scores | Aggregate to learner-day first and check for duplicates | **Blocking** |',
     edits: [revision2],
     expect: expectApproved(),
   }),

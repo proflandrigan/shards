@@ -42,6 +42,7 @@ Revision: <v1>
 Sources: <paths, schemas, tables or tools the spec cites; read-only>
 Mode: <full, or recheck>
 Changed sections: <recheck only: the sections you changed and the finding ids they answer>
+Earlier findings: <recheck only: the reviewer's own findings from the last revision, unchanged>
 ```
 
 **Gambini:** {{protocol critic_review}}
@@ -53,7 +54,7 @@ Give neither reviewer the drafting conversation, your own doubts, or the other's
 1. Triage the implementation findings per {{protocol finding_triage}}. Answer every Gambini point with Accept, Rebut or Defer. Fix what must be fixed in the spec itself.
 2. **NEEDS REVISION:** fix the Blocking findings and send the new revision back to the implementation reviewer once, with `Mode: recheck` and the changed sections. If it still does not approve, take the remaining findings to the user.
 3. **BLOCKED:** stop and take the reason to the user before you change the approach.
-4. **Any other material edit** (an accepted Gambini point, a user edit): raise the revision and recheck only the affected sections with the reviewer whose conclusion they touch. A change to a fact, key, interface, dependency or acceptance check goes to the implementation reviewer. A change to the approach or scope also goes back to Gambini. A user edit starts a new retry count. Findings on unaffected sections carry forward. Wording changes need no recheck.
+4. **Any other material edit** (an accepted Gambini point, a user edit): raise the revision and recheck only the affected sections with the reviewer whose conclusion they touch. A change to a fact, key, interface, dependency or acceptance check goes to the implementation reviewer. A change to the approach or scope also goes back to Gambini. A user edit starts a new retry count. Findings on unaffected sections carry forward, and a role with nothing to recheck covers the new revision. Wording changes need no recheck.
 
 A clean spec gets one review per role and nothing more.
 
@@ -84,7 +85,7 @@ Request the plan gate only when all of these hold for the current revision:
 - the implementation verdict is APPROVED;
 - Gambini's critique came back and every G-id has an answer. Disagreeing is fine when you give a reason.
 
-Otherwise the spec stays pending: write `Ready for approval: No`, tell the user what is missing, and stop. Do not request the gate, set `Spec complete`, load a build phase or hand the spec on. This holds when a review was skipped or failed, and when `gates.policy` would let the gate pass on its own. The user can settle a finding, change the spec or retry a review, but an override does not replace a missing review or an APPROVED verdict.
+Otherwise the spec stays pending: write `Ready for approval: No`, tell the user what is missing, and stop. Do not request the gate, set `Spec complete`, propose a DIVERGE fork, load a build phase or hand the spec on. This holds when a review was skipped or failed, and when `gates.policy` would let the gate pass on its own. The user can settle a finding, change the spec or retry a review, but an override does not replace a missing review or an APPROVED verdict.
 
 Add one line to the gate `summary`: "Implementation review: APPROVED (revision vN)", next to Gambini's line.
 
