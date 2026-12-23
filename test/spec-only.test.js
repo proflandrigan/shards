@@ -117,6 +117,7 @@ describe.each(['claude', 'codex', 'skills'])('spec-only outcome build wiring on 
     const routing = flatten(content('agents/syn/routing.md'));
     expect(routing).toContain('asks to build or change a project whose');
     expect(flatten(content('agents/syn/modes/pm.md'))).toContain('request this gate again with a new `revision`');
+    expect(flatten(content('agents/syn/modes/pm.md'))).toContain('without repeating the Phase 1 gate or its status changes');
     const rule = routing.indexOf('do not triage it again');
     expect(rule).toBeGreaterThan(-1);
     expect(routing.indexOf('# Phase 0 — Intent Discovery')).toBeGreaterThan(rule);
