@@ -18,7 +18,7 @@ This is the critic half of the final spec review (`protocols/spec_review.md`), w
 ## Steps
 
 1. Use the revision the implementation reviewer gets (Epic Planning has no implementation reviewer: use the epic's Revision). Do not mention that review or pass on its findings.
-2. Consult Gambini:
+2. Consult Gambini in its own context, never in this conversation:
 
    {{consult gambini entry=advise task="Critique the plan for <project_name> before sign-off"}}
 

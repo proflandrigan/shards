@@ -53,7 +53,7 @@ Append to project-specs.md:
 
 ### Final spec review
 
-{{protocol spec_review}} The implementation reviewer for this spec is a fresh instance of your own role:
+{{protocol spec_review}} The implementation reviewer for this spec is a fresh instance of your own role, in its own context and never in this conversation:
 
 {{consult data-modeller entry=review task="SPEC REVIEW of <project_name> before sign-off"}}
 

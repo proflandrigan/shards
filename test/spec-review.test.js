@@ -58,6 +58,37 @@ describe.each(['claude', 'codex', 'skills'])('final spec review build wiring on 
     }
   });
 
+  it('approves only on an APPROVED verdict and an answered critique for the current revision', () => {
+    const text = content('protocols/spec_review.md');
+    const rule = text.slice(text.indexOf('## 5. When the spec can be approved'), text.indexOf('## After approval'));
+    for (const s of [
+      'only when all of these hold for the current revision',
+      'the implementation verdict is APPROVED',
+      'every G-id has an answer. Disagreeing is fine when you give a reason',
+      'Otherwise the spec stays pending',
+      'Do not request the gate',
+      'when `gates.policy` would let the gate pass on its own',
+    ]) {
+      expect(rule).toContain(s);
+    }
+  });
+
+  it('reuses an unchanged review and rechecks only what a material edit touches', () => {
+    const text = content('protocols/spec_review.md');
+    expect(text).toContain('**Unchanged and already reviewed.**');
+    expect(text).toContain('raise the revision and recheck only the affected sections');
+    expect(text).toContain('A clean spec gets one review per role and nothing more');
+    expect(content('protocols/plan_drift.md')).toContain('A drifted fact also reopens the evidence recorded for it');
+  });
+
+  it('never lets the author review inline, and keeps a greenfield spec approvable', () => {
+    const text = content('protocols/spec_review.md');
+    expect(text).toContain('do not activate a reviewer in this conversation, even where the consult text offers that');
+    expect(text).toContain('write each premise as an assumption the user accepted');
+    expect(content('protocols/spec_readiness.md')).toContain('An assumption the user accepted because there is no data or no access (greenfield) is a decision too');
+    expect(content('agents/data-engineer/phases_quick/phase-1.md')).toContain('never in this conversation');
+  });
+
   it('a missing critique leaves the spec pending', () => {
     const text = content('protocols/critic_review.md');
     expect(text).toContain('the spec stays pending');
@@ -127,6 +158,8 @@ describe('final spec review in the sources', () => {
     const later = protocol.slice(protocol.indexOf('## Build it later'));
     expect(later).toContain('do not repeat discovery, planning or the final spec review of an unchanged spec');
     expect(later).toContain('If the spec has no review record');
+    expect(later).toContain('get the changed spec approved as "Revise it" says before you build');
+    expect(read('agents/syn/modes/pm.md')).toContain('If the plan has no final spec review record, run that review first');
   });
 
   it('the verdict protocol does not let a spec proceed with caveats', () => {

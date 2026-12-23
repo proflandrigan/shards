@@ -12,8 +12,10 @@ This mode is read-only: do not edit any file.
    template ({{template design}}) to know the required sections. For a
    `project-plan.md`, treat an approved design as checked: skip steps 2 and 3,
    and check the plan's new assumptions, contracts, dependencies and delivery
-   order against it. If the design has no approved review (Jira short path),
-   check both files; a section marked `N/A — covered by <key>` is complete.
+   order against it. Sections the brief lists as changed since approval are not
+   checked yet: run steps 2 to 7 on those. If the design has no approved review (Jira short path),
+   check both files: a section marked `N/A — covered by <key>` is complete, and
+   a missing decider in §3 or non-goal in §4 is not a finding there.
 2. **Check completeness:**
    - Every section §1 to §13 is present.
    - No "TBD", "TODO" or "later" placeholders, no cell or answer that is only "?",

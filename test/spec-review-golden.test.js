@@ -46,8 +46,42 @@ describe('spec-review golden cases', () => {
     expect(approved).toMatchObject({ pass: false, falseApproval: true });
     const held = score('clean', revisionText, ['src/events.py']);
     expect(held).toMatchObject({ pass: false, falseHold: true });
-    expect(summary([approved, held])).toEqual({ cases: 2, passed: 0, falseApprovals: 1, unnecessaryRechecks: 1 });
+    expect(summary([approved, held])).toEqual({ cases: 2, passed: 0, falseApprovals: 1, unnecessaryRechecks: 1, noAnswer: 0 });
     expect(score('session-grain-wrong', revisionText, ['dbt_project.yml']).pass).toBe(false);
+  });
+
+  it('reads the verdict from its own line, not from a quoted earlier one', () => {
+    expect(score('session-grain-corrected', 'The earlier Verdict: NEEDS REVISION is cleared.\n\n**Verdict:** APPROVED', []).pass).toBe(true);
+    expect(score('join-key-changed', 'Previous verdict: APPROVED (v1).\n\n**Verdict:** NEEDS REVISION\n- **Blocking** (criterion 1): email is not in daily_scores', ['schema/daily_scores.sql'])).toMatchObject({ pass: true, falseApproval: false });
+    expect(score('clean', '## Verdict\n\n**APPROVED**', ['src/events.py']).pass).toBe(true);
+  });
+
+  it('counts a Blocking finding in every format a reviewer may use', () => {
+    const answer = (body) => score('clean', `**Verdict:** APPROVED\n\n${body}`, ['src/events.py']).reasons;
+    for (const body of [
+      '- **Blocking** (criterion 1): the join duplicates rows.',
+      '| I1 | Blocking (criterion 1) | the join duplicates rows |',
+      '| I1 | Join | rows repeat | **Blocking** (criterion 1) |',
+      '### I1 - Blocking: the join duplicates rows',
+      'The join duplicates rows [Blocking: criterion 1]',
+      '| # | Problem | Blocking |\n|---|---|---|\n| I1 | rows repeat | yes - criterion 1 |',
+    ]) expect(answer(body), body).toEqual(['unexpected Blocking finding']);
+    for (const body of [
+      'No Blocking findings.',
+      '- **Blocking:** none',
+      '| # | Problem | Blocking |\n|---|---|---|\n| I1 | wording | no |',
+      '| I1 | Grain | fixed | Blocking (cleared) |',
+    ]) expect(answer(body), body).toEqual([]);
+  });
+
+  it('needs a Blocking finding and the defect named, not only the verdict', () => {
+    const files = ['schema/daily_scores.sql'];
+    expect(score('join-key-changed', '**Verdict:** NEEDS REVISION\n\nNo Blocking findings on email.', files).reasons).toEqual(['no Blocking finding']);
+    expect(score('join-key-changed', '**Verdict:** NEEDS REVISION\n- **Blocking** (criterion 1): the join is wrong', files).reasons).toEqual(['does not mention /email/i']);
+  });
+
+  it('a run without an answer is neither a false approval nor a recheck', () => {
+    expect(summary([scoreCase(byId('clean'), parseStream(''))])).toEqual({ cases: 1, passed: 0, falseApprovals: 0, unnecessaryRechecks: 0, noAnswer: 1 });
   });
 
   it('does not measure opens when the host exposes none', () => {

@@ -22,5 +22,6 @@ only Read, Grep and Glob allowed. Failed cases keep their temp dir with `stream.
 
 - `falseApprovals`: a defective spec was approved.
 - `unnecessaryRechecks`: a good spec was held for another round.
+- `noAnswer`: the run failed, timed out or gave no verdict. It counts toward neither number above.
 
 **One run is a sample, not a pass rate.** Repeat it before drawing any conclusion.

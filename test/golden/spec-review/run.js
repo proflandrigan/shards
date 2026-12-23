@@ -66,7 +66,8 @@ function runCase(c, o) {
       if (!failure && code !== 0) failure = `claude exit ${code}`;
       const r = scoreCase(c, parseStream(out));
       if (failure) {
-        r.pass = false;
+        // A cut-off run is no evidence about the reviewer.
+        Object.assign(r, { pass: false, verdict: null, falseApproval: false, falseHold: false });
         r.reasons.unshift(failure);
       }
       if (r.pass) fs.rmSync(dir, { recursive: true, force: true });

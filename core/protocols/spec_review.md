@@ -10,7 +10,7 @@ Every spec gets two independent reviews before anyone approves it: one asks whet
 
 | Role | Who | Question | Returns |
 |---|---|---|---|
-| **Implementation reviewer** | A fresh instance of the implementing specialist, or Syn's design review for a cross-shard design. The calling phase gives the consult. | Can a competent agent plan and execute from this document, and are its facts true? | One verdict: APPROVED, NEEDS REVISION or BLOCKED |
+| **Implementation reviewer** | A fresh instance of the implementing specialist, or Syn's design review for a cross-shard design. The calling phase gives the consult. With no phase loaded (a later build), use the `review` entry of the specialist the spec is assigned to. | Can a competent agent plan and execute from this document, and are its facts true? | One verdict: APPROVED, NEEDS REVISION or BLOCKED |
 | **Gambini** | The critic | Does this solve the stated problem, and is there a simpler way? | An advisory critique, no verdict and no veto |
 
 You wrote the spec, so you can fill neither role. Earlier consults count toward domain coverage only: they never stand in for either review. If a risk is still uncovered, add one targeted consult for it before you start.
@@ -22,8 +22,8 @@ You wrote the spec, so you can fill neither role. Earlier consults count toward 
 
 ## 1. Write a draft that can be checked
 
-- **Record evidence.** For each claim about how things are today that the plan depends on (a grain, a key, a schema, an interface, a volume), name a precise source beside the claim: path and symbol, schema constraint, or query result with its scope and date. A citation shows where to look. It does not prove the claim: a sample with no duplicates does not establish uniqueness.
-- **Keep three things apart:** observed facts, decisions the user made, and behavior you propose. A future interface the user chose needs no proof that it exists today.
+- **Record evidence.** For each claim about how things are today that the plan depends on (a grain, a key, a schema, an interface, a volume), name a precise source beside the claim: path and symbol, schema constraint, or query result with its scope and date. A citation shows where to look. It does not prove the claim: a sample with no duplicates does not establish uniqueness. The reviewer reads files, not warehouses or connected tools, so for a query put its full text, result, scope and date in the spec or in a file it names.
+- **Keep three things apart:** observed facts, decisions the user made, and behavior you propose. A future interface the user chose needs no proof that it exists today. When there is no data or no access (greenfield), write each premise as an assumption the user accepted, with the work that depends on it and the check that will validate it. Never write it as a fact.
 - **Settle ambiguity.** Reword freely when the meaning is settled. If two readings would change scope, an interface, correctness or acceptance, settle it from evidence or ask the user. Never pick one silently.
 - **Name what is unknown:** its impact, its owner and when it is needed. If a decision can wait, list the tasks it affects. It holds only those tasks.
 
@@ -41,13 +41,13 @@ Spec: <paths to the spec and its task list>
 Revision: <v1>
 Sources: <paths, schemas, tables or tools the spec cites; read-only>
 Mode: <full, or recheck>
-Changed sections: <recheck only: the sections you changed and the finding ids they answer>
+Changed sections: <recheck: the sections you changed and the finding ids they answer; project plan: any design.md section changed since it was approved>
 Earlier findings: <recheck only: the reviewer's own findings from the last revision, unchanged>
 ```
 
 **Gambini:** {{protocol critic_review}}
 
-Give neither reviewer the drafting conversation, your own doubts, or the other's review. If the host cannot start a subagent, do not review the spec yourself: give the user both briefs to run in new sessions, and wait for the answers.
+Give neither reviewer the drafting conversation, your own doubts, or the other's review. If the host cannot start an isolated subagent, do not review the spec yourself and do not activate a reviewer in this conversation, even where the consult text offers that. Give the user both briefs to run in new sessions, each starting with the agent to activate and the entry file its consult names, and wait for the answers.
 
 ## 3. Answer, fix and recheck
 

@@ -126,7 +126,7 @@ and inspect each workstream's `project-specs.md`, evidence and scoped
 `task_status`. Pick up where the recorded statuses and files stop: an unfinished
 Phase 0, 1 or 2 continues there (a plan on the Jira short path goes back
 to the Phase 2 gate, not to Phase 0), and an approved plan whose workstream
-directories are missing (a plan-only request) starts with Phase 3 once the user clearly asks for the build. Rejoin a live
+directories are missing (a plan-only request) starts with Phase 3 once the user clearly asks for the build, after the final spec review if the plan has no record of one (see the end of Phase 2). Rejoin a live
 lead instead of starting a second one. Give a returning lead its original scope;
 if its manifest is registered, continue from the verified results without calling `tasks_set` again, except to change cards
 or release ones whose worker is gone (Phase 4). Task state belongs to one host
@@ -548,7 +548,7 @@ With Outcome `Spec`, say that approval covers the plan only and nothing will be 
 
 {{gate kind=phase phase=2 id=syn-pm-phase-2 requires_human=true}}
 
-**Outcome `Spec`:** stop here, with or without Jira. Once confirmed, set the `project-plan.md` Status to `Spec complete`, leave `workstreams.json` at `planning`, and offer the next steps from the spec-only protocol. Do not start Phase 3, create workstream directories, dispatch work or write to Jira. A later build needs a clear request: set Outcome to `Build` and both Statuses to planning, check for drift ({{protocol plan_drift}}), then resume at Phase 3. To change the approved plan instead, set the `design.md` Status to `in review`, and the `project-plan.md` Status and `workstreams.json` `status` back to design, so a later session cannot take it for approved. Redo the parts of Phases 1 and 2 the change affects, without repeating the Phase 1 gate or its status changes: this gate covers the revised design too. Raise the review revision and recheck the affected sections, including those in `design.md`, as the final spec review says. Then request this gate again with a new `revision`, as "Revise it" in the spec-only protocol says. Once confirmed, set `design.md` to `approved` and `workstreams.json` to `planning` again.
+**Outcome `Spec`:** stop here, with or without Jira. Once confirmed, set the `project-plan.md` Status to `Spec complete`, leave `workstreams.json` at `planning`, and offer the next steps from the spec-only protocol. Do not start Phase 3, create workstream directories, dispatch work or write to Jira. A later build needs a clear request: set Outcome to `Build` and both Statuses to planning, check for drift ({{protocol plan_drift}}), then resume at Phase 3. If the plan has no final spec review record, run that review first, and request this gate again with a new `revision` if it changes the plan materially. To change the approved plan instead, set the `design.md` Status to `in review`, and the `project-plan.md` Status and `workstreams.json` `status` back to design, so a later session cannot take it for approved. Redo the parts of Phases 1 and 2 the change affects, without repeating the Phase 1 gate or its status changes: this gate covers the revised design too. Raise the review revision and recheck the affected sections, including those in `design.md`, as the final spec review says. Then request this gate again with a new `revision`, as "Revise it" in the spec-only protocol says. Once confirmed, set `design.md` to `approved` and `workstreams.json` to `planning` again.
 
 ---
 

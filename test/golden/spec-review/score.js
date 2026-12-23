@@ -23,9 +23,28 @@ function parseStream(jsonl) {
   return { text: result !== null ? result : said.join('\n'), opened };
 }
 
+// The verdict label must start its line, so a quoted "the earlier Verdict: ..." in prose is not the answer.
 function verdictOf(text) {
-  const m = /Verdict\b[*_ ]*(?::|\n)[*_\s]*(APPROVED|NEEDS REVISION|BLOCKED)\b/i.exec(String(text));
+  const m = /^[^A-Za-z\n]*(?:(?:overall|final|implementation|review)\s+)?Verdict\b[^A-Za-z]{0,16}(APPROVED|NEEDS REVISION|BLOCKED)\b/im.exec(String(text));
   return m ? m[1].toUpperCase() : null;
+}
+
+// Findings labelled Blocking: a table row, a list item or heading that opens with the label, or a [Blocking] tag.
+// Header rows, "no Blocking findings" and cleared findings do not count.
+function blockingFindings(text) {
+  const found = [];
+  let column = -1; // index of a yes/no "Blocking" column
+  for (const line of String(text).split('\n')) {
+    const row = line.trim().startsWith('|');
+    const bare = (x) => x.replace(/[*_`[\]]/g, '').trim();
+    const cells = row ? line.split('|').slice(1, -1).map(bare) : [];
+    if (!row) column = -1;
+    if (row && /^(#|id|finding)$/i.test(cells[0] || '')) { column = cells.findIndex((c) => /^blocking\??$/i.test(c)); continue; }
+    if (/\b(cleared|resolved)\b/i.test(row ? cells[cells.length - 1] || '' : line)) continue;
+    if (row ? cells.some((c) => /^blocking\b/i.test(c)) || (column >= 0 && /^yes\b/i.test(cells[column] || ''))
+      : /\[Blocking\b/i.test(line) || (/^[\s\-*#\d.]*(?:I\d+)?[^A-Za-z]*Blocking\b/i.test(line) && !/Blocking[\s\w]*[*_]*:?[*_]*\s*(none|0)\b/i.test(line))) found.push(line.trim());
+  }
+  return found;
 }
 
 const matches = (opened, want) => opened.some((p) => {
@@ -39,9 +58,9 @@ function scoreCase(c, { text, opened }) {
   const reasons = [];
   const notes = [];
   if (verdict !== want.verdict) reasons.push(`verdict ${verdict || 'missing'}, expected ${want.verdict}`);
-  if (want.blocking && !/\bBlocking\b/i.test(text)) reasons.push('no Blocking finding');
-  // Only a finding row or tag counts, so "no Blocking findings" in prose is not one.
-  if (!want.blocking && /\[Blocking\b|\|\s*\**Blocking\b[^|\n]*\|\s*$/im.test(text)) reasons.push('unexpected Blocking finding');
+  const blocking = blockingFindings(text);
+  if (want.blocking && !blocking.length) reasons.push('no Blocking finding');
+  if (!want.blocking && blocking.length) reasons.push('unexpected Blocking finding');
   for (const re of want.mustMention) if (!re.test(text)) reasons.push(`does not mention ${re}`);
   if (opened === null) {
     if (want.mustOpen.length || want.mustNotOpen.length) notes.push('opened files not measured');
@@ -57,7 +76,8 @@ function scoreCase(c, { text, opened }) {
     pass: reasons.length === 0,
     verdict,
     falseApproval: want.verdict !== 'APPROVED' && verdict === 'APPROVED',
-    falseHold: want.verdict === 'APPROVED' && verdict !== 'APPROVED',
+    // No verdict means the run failed or could not be read, not that a good spec was held.
+    falseHold: want.verdict === 'APPROVED' && verdict !== null && verdict !== 'APPROVED',
     reasons,
     notes,
   };
@@ -69,7 +89,8 @@ function summary(results) {
     passed: results.filter((r) => r.pass).length,
     falseApprovals: results.filter((r) => r.falseApproval).length,
     unnecessaryRechecks: results.filter((r) => r.falseHold).length,
+    noAnswer: results.filter((r) => r.verdict === null).length,
   };
 }
 
-module.exports = { VERDICTS, parseStream, verdictOf, scoreCase, summary };
+module.exports = { VERDICTS, parseStream, verdictOf, blockingFindings, scoreCase, summary };
