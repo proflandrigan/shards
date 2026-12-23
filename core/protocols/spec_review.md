@@ -6,7 +6,7 @@ type: reference
 
 # Final Spec Review
 
-Every spec gets two independent reviews before anyone approves it: one asks whether it can be built from, the other whether it should be built this way. Run this after the plan is written and the task list validated, right before the plan gate. It applies to both Outcomes, every track, a one-task fix and every `gates.policy`.
+Every spec gets two independent reviews before anyone approves it: one asks whether it can be built from, the other whether it should be built this way. Run this after the plan is written and the task list validated, right before the plan gate. It applies to both Outcomes, every track, a one-task fix and every `gates.policy`. Update, iterate, Fixer, clean and polish plans keep their own checks.
 
 | Role | Who | Question | Returns |
 |---|---|---|---|
@@ -18,6 +18,7 @@ You wrote the spec, so you can fill neither role. Earlier consults count toward 
 ## When not to run it again
 
 - **Unchanged and already reviewed.** If the review record covers the current revision for both roles and ends in `Ready for approval: Yes`, reuse it. A later build, a resumed session or a handoff does not trigger another pair.
+- **One role is done.** If the record covers the current revision for one role only (an APPROVED verdict, or a critique with every point answered), keep that review and run only the missing one.
 - **Workstream leads and workers under Syn's PM mode.** Syn ran both reviews on the design and the plan. Reuse the checked facts and verify only what you add or change locally.
 
 ## 1. Write a draft that can be checked
@@ -43,6 +44,7 @@ Sources: <paths, schemas, tables or tools the spec cites; read-only>
 Mode: <full, or recheck>
 Changed sections: <recheck: the sections you changed and the finding ids they answer; project plan: any design.md section changed since it was approved>
 Earlier findings: <recheck only: the reviewer's own findings from the last revision, unchanged>
+Rejected findings: <recheck only: the ids you rejected or moved to Follow-up, each with your reason and its evidence, or "none">
 ```
 
 **Gambini:** {{protocol critic_review}}
@@ -52,9 +54,9 @@ Give neither reviewer the drafting conversation, your own doubts, or the other's
 ## 3. Answer, fix and recheck
 
 1. Triage the implementation findings per {{protocol finding_triage}}. Answer every Gambini point with Accept, Rebut or Defer. Fix what must be fixed in the spec itself.
-2. **NEEDS REVISION:** fix the Blocking findings and send the new revision back to the implementation reviewer once, with `Mode: recheck` and the changed sections. If it still does not approve, take the remaining findings to the user.
+2. **NEEDS REVISION:** fix the Blocking findings, or reject one that evidence contradicts or move one that protects nothing named to Follow-up, and send the spec back to the implementation reviewer once, with `Mode: recheck`, the changed sections and the rejected findings. Only the reviewer can withdraw or relabel a Blocking finding. If it still does not approve, take the remaining findings to the user.
 3. **BLOCKED:** stop and take the reason to the user before you change the approach.
-4. **Any other material edit** (an accepted Gambini point, a user edit): raise the revision and recheck only the affected sections with the reviewer whose conclusion they touch. A change to a fact, key, interface, dependency or acceptance check goes to the implementation reviewer. A change to the approach or scope also goes back to Gambini. A user edit starts a new retry count. Findings on unaffected sections carry forward, and a role with nothing to recheck covers the new revision. Wording changes need no recheck.
+4. **Any other material edit** (an accepted Gambini point, a user edit): raise the revision and recheck only the affected sections with the reviewer whose conclusion they touch. A change to a fact, key, interface, dependency or acceptance check goes to the implementation reviewer. A change to the approach or scope also goes back to Gambini, as a recheck and once at most: points you accept from that recheck do not bring it back, and its critique then covers the new revision. Only a user edit to the approach or scope allows another. A user edit starts a new retry count. Findings on unaffected sections carry forward, and a role with nothing to recheck covers the new revision. Wording changes need no recheck.
 
 A clean spec gets one review per role and nothing more.
 

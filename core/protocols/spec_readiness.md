@@ -39,4 +39,4 @@ Then list the sources you opened under **Sources inspected**, and the claims you
 
 ## Recheck
 
-With `Mode: recheck`, check only the changed sections and any conclusion that relied on them. Carry your other findings forward unchanged. Clear a finding only when the correction removes its consequence. A changed join key, for example, reopens every result that used the old one.
+With `Mode: recheck`, check only the changed sections and any conclusion that relied on them. Carry your other findings forward unchanged. Clear a finding only when the correction removes its consequence. For each rejected finding in the brief, open the evidence given and judge it yourself: withdraw the finding if it was wrong, relabel it Follow-up if it names no criterion, defect or risk, and otherwise keep it. A changed join key, for example, reopens every result that used the old one.

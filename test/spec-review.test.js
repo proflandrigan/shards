@@ -112,6 +112,24 @@ describe.each(['claude', 'codex', 'skills'])('final spec review build wiring on 
     expect(pm).toContain('after the final spec review if the plan has no record of one');
   });
 
+  it('a recheck is bounded and can settle a rejected finding', () => {
+    const text = content('protocols/spec_review.md');
+    expect(text).toContain('Rejected findings: <recheck only');
+    expect(text).toContain('as a recheck and once at most');
+    expect(content('protocols/spec_readiness.md')).toContain('withdraw the finding if it was wrong');
+    expect(content('protocols/critic_review.md')).toContain('Earlier findings: <recheck only: every G-id with your answer>');
+    expect(content('agents/gambini/modes/critique.md')).toContain('With `Mode: recheck` in the brief');
+  });
+
+  it('keeps the review that is already done when only one role is missing', () => {
+    expect(content('protocols/spec_review.md')).toContain('keep that review and run only the missing one');
+  });
+
+  it('a later build checks the spec itself for edits, and an empty review record is not a finding', () => {
+    expect(content('protocols/spec_only.md')).toContain('first in the spec and task list themselves');
+    expect(content('agents/syn/modes/design_review.md')).toContain('they are filled in after your answer');
+  });
+
   it('a missing critique leaves the spec pending', () => {
     const text = content('protocols/critic_review.md');
     expect(text).toContain('the spec stays pending');

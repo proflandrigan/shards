@@ -344,7 +344,8 @@ Write the complete `design.md` and set its Status to `in review`. Then check it
 yourself and fix problems inline:
 
 - No `TBD`, `TODO`, "later", unfilled `{{...}}` or empty section. A section
-  that does not apply says `N/A — <reason>`.
+  that does not apply says `N/A — <reason>`. The review verdict in the header and
+  the Final spec review subsection of §13 are filled in Step 4.
 - No two sections contradict each other.
 - Nothing in §8 is out of scope per §4.
 - Nothing can be read two ways. Reword it when the meaning is settled. If the two

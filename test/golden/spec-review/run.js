@@ -44,7 +44,7 @@ function parseArgs(argv) {
       if (!cases.some((c) => c.id === v)) throw new Error(`unknown case: ${v}`);
       o.ids.push(v);
     } else if (flag === '--plugin-dir') o.pluginDir = path.resolve(v);
-    else if (flag === '--timeout-ms' && Number(v) > 0) o.timeoutMs = Number(v);
+    else if (flag === '--timeout-ms' && Number(v) > 0 && Number(v) <= 2147483647) o.timeoutMs = Number(v);
     else throw new Error(`bad argument: ${flag} ${v}`);
   }
   return o;

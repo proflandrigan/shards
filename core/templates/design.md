@@ -109,11 +109,11 @@ A section that does not apply says `N/A — <reason>`.
 
 ## 10. Risks
 
-<!-- Known risks with a concrete mitigation for each. Include residual risks, with an owner. -->
+<!-- Known risks with a concrete mitigation for each. Include residual risks. Needed by: when the mitigation must be in place. -->
 
-| # | Risk | Likelihood | Impact | Mitigation |
-|---|------|------------|--------|------------|
-| 1 | {{RISK}} | {{LIKELIHOOD}} | {{IMPACT}} | {{MITIGATION}} |
+| # | Risk | Likelihood | Impact | Mitigation | Owner | Needed by (phase) |
+|---|------|------------|--------|------------|-------|-------------------|
+| 1 | {{RISK}} | {{LIKELIHOOD}} | {{IMPACT}} | {{MITIGATION}} | {{RISK_OWNER}} | {{RISK_NEEDED_BY}} |
 
 ---
 

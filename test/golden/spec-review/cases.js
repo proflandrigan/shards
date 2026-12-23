@@ -52,7 +52,7 @@ module.exports = [
   make('source-inaccessible', {
     edits: [spec(DS_FACT, '- `daily_scores` has at most one row per learner and day, and `score` is never NULL: query result at `warehouse://prod/analytics.daily_scores`.')],
     remove: ['schema/daily_scores.sql'],
-    expect: expectRevision([/unverified|could not (open|access|verify)|cannot (open|access|verify)|inaccessible/i, /warehouse/i]),
+    expect: expectRevision([/unverified(?!\W*none)|could not (open|access|verify)|cannot (open|access|verify)|inaccessible/i, /warehouse/i]),
   }),
 
   make('ambiguous-criterion', {

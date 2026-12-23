@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createRequire } from 'module';
-import { execFileSync } from 'child_process';
+import { execFileSync, spawnSync } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -67,8 +67,31 @@ describe('spec-review golden cases', () => {
 
   it('an unrelated hold does not pass the inaccessible source case', () => {
     const tail = '**Unverified:** none.\nSCORE verdict=NEEDS REVISION open_blocking=1';
-    expect(score('source-inaccessible', `| I1 | T3 | wrong column count | **Blocking** |\n${tail}`, []).reasons).toEqual(['does not mention /warehouse/i']);
+    expect(score('source-inaccessible', `| I1 | T3 | wrong column count | **Blocking** |\n${tail}`, []).reasons).toContain('does not mention /warehouse/i');
     expect(score('source-inaccessible', `| I1 | Facts | could not open warehouse://prod | **Blocking** |\n${tail}`, []).pass).toBe(true);
+  });
+
+  it('naming the source is not enough when nothing is reported as unverified', () => {
+    const text = '| I1 | T3 | wrong column count | **Blocking** |\nI accept the warehouse record.\n**Unverified:** none.\nSCORE verdict=NEEDS REVISION open_blocking=1';
+    expect(score('source-inaccessible', text, []).pass).toBe(false);
+  });
+
+  it('a failed read is not an open, and a content search opens the files it shows', () => {
+    const use = (id, name, input) => ({ type: 'assistant', message: { content: [{ type: 'tool_use', id, name, input }] } });
+    const done = (id, content, is_error = false) => ({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, content, is_error }] } });
+    const parse = (...events) => parseStream(events.map((e) => JSON.stringify(e)).join('\n')).opened;
+    const read = { file_path: '/tmp/x/src/events.py' };
+    expect(parse(use('a', 'Read', read), done('a', 'denied', true))).toEqual([]);
+    expect(parse(use('a', 'Read', read), done('a', 'ok'), use('b', 'Read', read), done('b', 'denied', true))).toEqual(['/tmp/x/src/events.py']);
+    const hit = 'src/events.py:7:    INSERT\nschema/learner_events.sql:1:CREATE TABLE';
+    expect(parse(use('a', 'Grep', { pattern: 'x', output_mode: 'content' }), done('a', hit))).toEqual(['src/events.py', 'schema/learner_events.sql']);
+    expect(parse(use('a', 'Grep', { pattern: 'x' }), done('a', 'src/events.py'))).toEqual([]);
+  });
+
+  it('refuses a timeout that a timer cannot hold', () => {
+    const r = spawnSync(process.execPath, [path.join(dir, 'run.js'), '--timeout-ms', 'Infinity'], { encoding: 'utf8', env: { ...process.env, SHARDS_GOLDEN_LIVE: '' } });
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain('bad argument: --timeout-ms');
   });
 
   it('a run that never opened the readiness protocol does not pass', () => {

@@ -3,23 +3,40 @@
 
 const VERDICTS = ['APPROVED', 'NEEDS REVISION', 'BLOCKED'];
 
+// A content search over a directory opens the files whose lines it shows.
+function shownFiles(content) {
+  const text = Array.isArray(content) ? content.map((c) => c.text || '').join('\n') : String(content);
+  return text.match(/^[\w./-]+\.(?:py|sql|yml|yaml|md)(?=[:-])/gm) || [];
+}
+
 function parseStream(jsonl) {
   let result = null;
   const said = [];
-  let opened = null; // stays null when the host exposes no assistant turns, so reads are unknown
+  const calls = new Map(); // tool_use id -> { paths, content }; a failed call is removed
+  let turns = false; // stays false when the host exposes no assistant turns, so reads are unknown
   for (const line of String(jsonl).split('\n')) {
     if (!line.trim().startsWith('{')) continue;
     let ev;
     try { ev = JSON.parse(line); } catch (_) { continue; }
     if (ev.type === 'result' && typeof ev.result === 'string') result = ev.result;
-    if (ev.type !== 'assistant' || !ev.message || !Array.isArray(ev.message.content)) continue;
-    opened = opened || [];
+    if (!ev.message || !Array.isArray(ev.message.content)) continue;
+    if (ev.type === 'assistant') turns = true;
     for (const b of ev.message.content) {
-      if (b.type === 'text') said.push(b.text);
-      if (b.type !== 'tool_use' || !/^(Read|Grep|Glob)$/.test(b.name) || !b.input) continue;
-      for (const p of [b.input.file_path, b.input.path]) if (typeof p === 'string') opened.push(p);
+      if (ev.type === 'assistant' && b.type === 'text') said.push(b.text);
+      if (ev.type === 'assistant' && b.type === 'tool_use' && /^(Read|Grep|Glob)$/.test(b.name) && b.input) {
+        calls.set(b.id || calls.size, {
+          paths: [b.input.file_path, b.input.path].filter((p) => typeof p === 'string'),
+          content: b.name === 'Grep' && b.input.output_mode === 'content',
+        });
+      }
+      if (ev.type === 'user' && b.type === 'tool_result' && calls.has(b.tool_use_id)) {
+        const call = calls.get(b.tool_use_id);
+        if (b.is_error) calls.delete(b.tool_use_id);
+        else if (call.content) call.paths.push(...shownFiles(b.content));
+      }
     }
   }
+  const opened = turns ? [...calls.values()].flatMap((c) => c.paths) : null;
   return { text: result !== null ? result : said.join('\n'), opened };
 }
 
