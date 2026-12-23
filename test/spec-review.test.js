@@ -109,7 +109,7 @@ describe.each(['claude', 'codex', 'skills'])('final spec review build wiring on 
     expect(review).toContain('a missing decider in §3 or non-goal in §4 is not a finding');
     const pm = content('agents/syn/modes/pm.md');
     expect(pm).toContain('If `design.md` has no such record');
-    expect(pm).toContain('after the final spec review if the plan has no record of one');
+    expect(pm).toContain('only after every later-build check at the end of Phase 2: statuses, edits since approval, drift, and the final spec review if the plan has no record of one');
   });
 
   it('a recheck is bounded and can settle a rejected finding', () => {
@@ -128,7 +128,7 @@ describe.each(['claude', 'codex', 'skills'])('final spec review build wiring on 
 
   it('a later build checks the spec itself for edits, and an empty review record is not a finding', () => {
     expect(content('protocols/spec_only.md')).toContain('get it reviewed and approved as "Revise it" says before you build');
-    expect(content('agents/syn/modes/pm.md')).toContain('edits since approval that no review covers');
+    expect(content('agents/syn/modes/pm.md')).toContain('edits since approval that no review covers and that change more than wording');
     expect(content('agents/syn/modes/design_review.md')).toContain('they are filled in after your answer');
   });
 
