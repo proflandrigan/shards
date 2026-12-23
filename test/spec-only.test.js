@@ -101,11 +101,34 @@ describe.each(['claude', 'codex', 'skills'])('spec-only outcome build wiring on 
     expect(text.slice(from, text.indexOf('If arriving via Syn handoff'))).toContain('spec_only');
   });
 
+  it('clean and polish modes stop at an approved plan before the apply phase', () => {
+    for (const mode of ['backend-engineer/modes/clean', 'frontend-engineer/modes/clean', 'frontend-engineer/modes/polish']) {
+      const text = content(`agents/${mode}.md`);
+      const gate = text.indexOf(`${mode.replace('/modes/', '-')}-phase-3`);
+      const rule = text.indexOf('If the user asked only for a plan, confirming approves the plan only: stop and change no file.');
+      expect(gate, mode).toBeGreaterThan(-1);
+      expect(rule, mode).toBeGreaterThan(gate);
+      expect(text.indexOf('## Phase 4'), mode).toBeGreaterThan(rule);
+    }
+  });
+
+  it('incoming handoffs record the outcome', () => {
+    for (const id of ['data-analyst', 'bi-engineer']) {
+      const text = content(`agents/${id}/modes/incoming_handoff.md`);
+      const from = text.indexOf("Set the header's Outcome:");
+      expect(from, id).toBeGreaterThan(-1);
+      expect(text.slice(from).split('\n')[0], id).toContain('spec_only');
+    }
+  });
+
   it('a mart intake carries the outcome to the Analytics Engineer', () => {
     for (const id of ['data-analyst', 'bi-engineer']) {
       expect(content(`agents/${id}/phases/phase-1.md`), id).toContain('- Outcome: <Spec | Build');
     }
     expect(flatten(content('agents/analytics-engineer/phases_deep/phase-1.md'))).toContain("if the intake's Outcome is `Spec`");
+    const quick = flatten(content('agents/analytics-engineer/phases_quick/phase-1.md'));
+    expect(quick).toContain('references an `ae-intake.md` file');
+    expect(quick).toContain('If its Outcome is `Spec`');
   });
 
   it('a later build waits for the user and Syn does not triage an approved spec again', () => {

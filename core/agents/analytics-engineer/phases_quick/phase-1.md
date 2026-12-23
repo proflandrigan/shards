@@ -7,6 +7,8 @@
 
 Goal: Understand which models are affected and what specifically changes.
 
+**If the user references an `ae-intake.md` file:** read it and take what it already answers (grain, business questions, measures, dimensions, date spine, refresh) as the desired state. Confirm those values with the user and ask only for what is missing. If its Outcome is `Spec`, set this project's Outcome to `Spec` too, unless the user has asked for the mart to be built.
+
 Ask about:
 - Which model(s) are affected? (exact file path or model name)
 - Current state vs. desired state?
@@ -32,6 +34,7 @@ Validate the list with the tasks_set tool; the rules are in {{protocol delegated
 ---
 
 ## Quick Phase 1: Change Scope (Analytics Engineer)
+- **Intake file source:** Not applicable | shards/<source_project>/ae-intake.md
 - **Affected model(s):** <model name(s) and file path(s)>
 - **Current state:** <what exists now>
 - **Desired state:** <what should exist after>
