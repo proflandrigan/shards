@@ -17,6 +17,8 @@ In v2 a gate is a tool call, not text in a document (ADR 0008). Every phase ends
 
 `load_phase` refuses to serve phase N until the gate for phase N-1 is confirmed, so the chain holds on every host, including hosts without hooks. A gate belongs to the switched-in agent frame that opened it (see [Activation Modes](activation-modes.md)). Consult and fan-out workers never hold gates. A frame cannot `return` while it has a pending gate, unless the gate is suspended.
 
+Before a plan gate is requested, the spec goes through the [final spec review](reviewer-verdicts.md#final-spec-review). Agents follow this through their instructions; the runtime does not check it.
+
 ## Kinds
 
 | Kind | Advances the phase | On confirm |

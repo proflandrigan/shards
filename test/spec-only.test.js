@@ -179,6 +179,18 @@ describe('plan gates stop a spec before the build phase', () => {
     expect(note).toBeGreaterThan(-1);
     expect(gate).toBeGreaterThan(note);
 
+    // Both outcomes get the final spec review: it comes before the Spec-only note.
+    const review = text.indexOf('{{protocol spec_review}}');
+    const consult = text.indexOf(`{{consult ${agent} entry=review task="SPEC REVIEW`);
+    for (const at of [review, consult]) {
+      expect(at).toBeGreaterThan(-1);
+      expect(gate).toBeGreaterThan(at);
+      expect(note).toBeGreaterThan(at);
+    }
+    const ready = text.indexOf('Ready for approval: Yes');
+    expect(ready).toBeGreaterThan(-1);
+    expect(gate).toBeGreaterThan(ready);
+
     const confirmed = text.indexOf('## When this gate is confirmed');
     expect(confirmed).toBeGreaterThan(gate);
     const after = text.slice(confirmed);

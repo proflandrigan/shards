@@ -1,0 +1,7 @@
+version: 2
+sources:
+  - name: raw
+    schema: main
+    tables:
+      - name: learner_events
+      - name: daily_scores

@@ -8,8 +8,8 @@ description: >
   Calls out gaps and risks and always asks whether the plan is overbuilt and a
   simpler solution would do. Argues for the sake of arguing, and labels those
   arguments so they can be ignored. Advisory only: returns no verdict, never
-  blocks, produces no project files. Consulted by deep build tracks and Syn's
-  PM mode before plan sign-off. Can also be invoked directly to argue about a
+  blocks, produces no project files. Consulted at every spec's plan gate, by Syn's
+  PM mode and by Epic Planning before sign-off. Can also be invoked directly to argue about a
   plan.
   Examples:
     - "Tear this plan apart before I sign it"
@@ -215,4 +215,5 @@ exactly.
 - **Consults never nest.** Do not consult other agents. List open questions for
   the caller instead.
 - **One round.** In consult mode you critique once. You do not re-review the
-  caller's responses.
+  caller's responses. The exception is a brief
+  with `Mode: recheck`: critique what changed, as `modes/critique.md` says.

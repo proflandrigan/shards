@@ -2,14 +2,14 @@
 
 Every reviewer (Syn, Researcher, Data Modeller, Backend Engineer, MLOps Engineer, Applied ML Scientist and the rest) returns exactly one of three verdict words. No reviewer defines its own vocabulary. Nuance goes in the body of the review, not the verdict word.
 
-**Exception: Gambini.** The critic returns an advisory critique with no verdict word and never blocks. The specialist answers each point (accept, rebut or defer) and you decide at the plan gate. See [Gambini](../02-agents/gambini.md).
+**Exception: Gambini.** The critic returns an advisory critique with no verdict word, and its opinion never blocks. The specialist answers each point (accept, rebut or defer) and you decide at the plan gate. A missing or unanswered critique keeps a spec pending (see [Final spec review](#final-spec-review)). See [Gambini](../02-agents/gambini.md).
 
 ## The three tiers
 
 | Verdict | Tier | Caller action |
 |---|---|---|
 | **APPROVED** | Proceed | Record the verdict in the specs and continue. **APPROVED with follow-ups** is still APPROVED: the follow-ups are recorded, not built. |
-| **NEEDS REVISION** | Proceed with caveats | Record the concern verbatim, tell you what was flagged, and continue once you confirm or the fix is made. Only a Blocking finding can justify this verdict. |
+| **NEEDS REVISION** | Proceed with caveats | Record the concern verbatim, tell you what was flagged, and continue once you confirm or the fix is made. Only a Blocking finding can justify this verdict. In the [final spec review](#final-spec-review) it means fix and recheck, never proceed with caveats. |
 | **BLOCKED** | Halt and fix | Halt, document, fix, and resubmit to the same reviewer once. |
 
 If a reviewer returns an unknown word, the specialist records it verbatim, treats it as the closest tier (asking you if ambiguous) and notes the deviation.
@@ -20,9 +20,24 @@ Reviewers label each finding **Blocking** (it names the success criterion, corre
 
 ## Escalation
 
-- **Resubmission cap.** A specialist never resubmits to the same reviewer more than once per phase. A second BLOCKED verdict goes to you with the reviewer's concern verbatim, a one-line summary of the current plan, and three options: (a) override and proceed (the disagreement is documented), (b) revise further, or (c) stop the project.
+- **Resubmission cap.** A specialist never resubmits to the same reviewer more than once per phase. A second BLOCKED verdict goes to you with the reviewer's concern verbatim, a one-line summary of the current plan, and three options: (a) override and proceed (the disagreement is documented), (b) revise further, or (c) stop the project. The [final spec review](#final-spec-review) differs: option (a) does not apply, and a later material edit gets its own targeted recheck.
 - **Resolution is recorded** in the specs as `Approved`, `Approved on resubmit`, `User override`, or `Project stopped`.
 - **Conflicting reviewers.** When two reviewers in one phase return conflicting tiers, the specialist presents both verbatim and asks you which way to go. It does not resolve the conflict unilaterally.
+
+## Final spec review
+
+Every spec gets two independent reviews before anyone approves it. This applies to every track, both outcomes, a one-task fix and every `gates.policy`. Update, iterate, Fixer, clean and polish plans keep their own checks.
+
+| Role | Who | Question | Returns |
+|---|---|---|---|
+| Implementation reviewer | A fresh instance of the implementing specialist, or Syn's design review for a cross-shard design | Can a competent agent build from this document, and are its facts true? | APPROVED, NEEDS REVISION or BLOCKED |
+| Gambini | The critic | Does this solve the problem, and is there a simpler way? | An advisory critique, no verdict |
+
+- Both get the same revision, in parallel. Neither sees the other's review.
+- The spec can be approved only with an APPROVED implementation verdict and an answered critique. There is no override for a missing review or a verdict that is not APPROVED.
+- After a material edit, only the affected sections are rechecked, by the reviewer whose conclusion they touch. A change to the approach or scope also goes back to Gambini, except one that only answers Gambini's own recheck.
+- The specialist can contest a Blocking finding with evidence, but only the reviewer can withdraw or relabel it, in the recheck.
+- An unchanged spec that was already approved by the review is not reviewed again.
 
 ## Syn's final review
 
@@ -39,4 +54,4 @@ Panel review findings are not verdicts. Each finding has a status: CONFIRMED (a 
 - [The Gate Pattern](gate-pattern.md)
 - [Validation](validation.md)
 - [Behavioral Rules](behavioral-rules.md)
-- Source: `core/protocols/reviewer_verdict.md`, `core/protocols/syn_review_resolution.md`
+- Source: `core/protocols/reviewer_verdict.md`, `core/protocols/syn_review_resolution.md`, `core/protocols/spec_review.md`, `core/protocols/spec_readiness.md`

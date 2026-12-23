@@ -61,14 +61,18 @@ later session can find it.
   2. Pick the project name (snake_case, never a reserved name) and create the
      directory and its three files as Phase 0 Step 4 describes. Write
      `design.md` with §1, §3, §4, §8 and §9 from the issues, citing keys, and §6
-     from what you found; mark the other sections `N/A — covered by <key>` and
-     the design review verdict and the plan's Plan Review section
-     `N/A — Jira short path`. Then fill in
+     from what you found. Copy each open question callout from `epic.md`, and any
+     other question still open, into §11 with the work it holds, its owner and when it
+     is needed. Mark the other sections `N/A — covered by <key>` and
+     the design review verdict `Covered by the plan's final spec review — Jira
+     short path`. Then fill in
      `project-plan.md` and `workstreams.json` as Phase 2 describes, including
      the delivery plan and the `delivery` block. A single
      issue is usually one workstream.
-  3. Skip the approaches, the specialist pre-checks, the design review, the
-     critic review and the Phase 0 and Phase 1 gates.
+  3. Skip the approaches, the specialist pre-checks, the separate Phase 1 review
+     and the Phase 0 and Phase 1 gates. Do not skip the final spec review in
+     Phase 2: run it once, with both reviewers reading `design.md` and
+     `project-plan.md` as one revision, and record it in the plan's Plan Review.
   4. Present the plan at the Phase 2 gate. Put the Phase 5 verified-review
      question in the same message, so nothing stops the run later. When the gate
      is confirmed, set the `design.md` Status to `approved`, fill
@@ -82,7 +86,8 @@ later session can find it.
   design covers the whole epic.
 
 If short-path planning turns up an open design choice, say so and switch to the
-full path.
+full path: clear the short-path review verdict in the `design.md` header, so a
+resumed session does not take it for a short-path plan.
 
 **3. Map issues to workstreams.** In `project-plan.md`, under `## Jira issues`,
 record the canonical URL and a table of key, workstream, specialist,
@@ -122,9 +127,9 @@ differs from the one in the plan, compare the tasks, apply the differences as
 plan changes (Phase 4) and record the new Revision. Then open the existing plan and `workstreams.json`, refresh the issues,
 and inspect each workstream's `project-specs.md`, evidence and scoped
 `task_status`. Pick up where the recorded statuses and files stop: an unfinished
-Phase 0, 1 or 2 continues there (a plan marked `N/A — Jira short path` goes back
+Phase 0, 1 or 2 continues there (a plan on the Jira short path goes back
 to the Phase 2 gate, not to Phase 0), and an approved plan whose workstream
-directories are missing (a plan-only request) starts with Phase 3 once the user clearly asks for the build. Rejoin a live
+directories are missing (a plan-only request) starts with Phase 3 once the user clearly asks for the build, and only after every later-build check at the end of Phase 2: statuses, edits since the reviewed revision, drift, and the final spec review unless the plan's record says `Ready for approval: Yes` for the current revision. Rejoin a live
 lead instead of starting a second one. Give a returning lead its original scope;
 if its manifest is registered, continue from the verified results without calling `tasks_set` again, except to change cards
 or release ones whose worker is gone (Phase 4). Task state belongs to one host
@@ -342,38 +347,52 @@ Write the complete `design.md` and set its Status to `in review`. Then check it
 yourself and fix problems inline:
 
 - No `TBD`, `TODO`, "later", unfilled `{{...}}` or empty section. A section
-  that does not apply says `N/A — <reason>`.
+  that does not apply says `N/A — <reason>`. The review verdict in the header and
+  the Final spec review subsection of §13 are filled in Step 4.
 - No two sections contradict each other.
 - Nothing in §8 is out of scope per §4.
-- Nothing can be read two ways. Where it can, pick one reading and write it.
+- Nothing can be read two ways. Reword it when the meaning is settled. If the two
+  readings would change scope, an interface, correctness or acceptance, settle it
+  from evidence or ask the user. Never pick one silently.
+- Every current-state claim in §6 and §9 that the design relies on names its source
+  (path and symbol, schema constraint, or query result with scope and date), and
+  proposed behavior and agreed decisions are not written as observed facts.
+- §10 and §11 give each remaining risk and unknown its impact, owner and when it is
+  needed. A question that can wait names the work it affects.
 
-### Step 4 — Design review (clean context)
+### Step 4 — Final spec review of the design (clean context)
 
-Have a fresh reviewer read the document with none of this conversation's
-context, the way the user and the workstream leads will. Pass it only the path
-to `design.md`.
+Two reviewers check the same revision in parallel, with none of this
+conversation's context. {{protocol spec_review}} The implementation reviewer is
+Syn's design review, because the design crosses shards. It gets that protocol's
+brief with the path to `design.md`:
 
 {{consult syn entry=design_review task="Design review of shards/<project_name>/design.md"}}
 
-Whatever the verdict, write the review's Follow-ups (Blocking `no` issues and its
+Give Gambini `design.md` as the plan and "none" as the task list, and answer its
+points in the same pass. Whatever the verdict, write the review's Follow-ups (Blocking `no` issues and its
 Notes) to the design's Follow-ups subsection, per {{protocol finding_triage}}.
-- **APPROVED:** continue to Step 5.
+- **APPROVED**, with Gambini's critique answered: continue to Step 5.
 - **NEEDS REVISION:** triage the issues: fix the Must fix now issues in `design.md`,
-  then run the review once more. If it still returns NEEDS REVISION, take the remaining issues to the
-  user with your recommendation for each.
+  then run the review once more on the changed sections. If it still returns NEEDS REVISION, take the remaining issues to the
+  user with your recommendation for each. The design stays pending until the review approves it.
 - **BLOCKED:** stop and take the reviewer's reason to the user before changing
   the design.
 
-Record the final verdict in the `design.md` header and as a row in §13.
+Record the final verdict in the `design.md` header and as a row in §13, and the
+review record and Gambini's exchange in the Final spec review subsection of §13.
 
 ### Step 5 — User review
 
 Ask the user to read `design.md` itself, not only your summary, and to request
-any changes before confirming. Apply changes and re-run Step 3 on what changed.
+any changes before confirming. Apply changes and re-run Step 3 on what changed. A
+material change also needs a recheck of the affected sections by the reviewers it
+concerns (Step 4) before you request the gate. Request it only when the review
+record says `Ready for approval: Yes`.
 
 Gate readback (pass this as the `summary`): the path to `design.md`, the chosen
 approach and why, the sections approved, the design review verdict and what it
-changed, and the open questions in §11 with their owners.
+changed, Gambini's biggest worry and your answer, and the open questions in §11 with their owners.
 
 {{gate kind=phase phase=1 id=syn-pm-phase-1 requires_human=true}}
 
@@ -509,24 +528,31 @@ Triage the feedback per {{protocol finding_triage}}. Apply only Must fix now ite
 1. Write the full workstream details, the contracts, the dependency graph and the delivery plan to `project-plan.md`, and the pre-check results to its Plan Review section
 2. Fill in `shards/<project_name>/workstreams.json` (created in Phase 0) with the workstreams and execution groups and the `delivery` block, per the schema below
 
-### Critic review (Gambini)
+### Final spec review
 
-Run the critique on the whole project plan once, here. Workstream leads skip it in Phase 4 because the
-plan they execute was already critiqued. Record the exchange in the Plan Review section of `project-plan.md`.
+Run both reviews on the whole project plan once, here. A `design.md` whose own review record says `Ready for approval: Yes` is already checked: reuse its
+evidence, and have the reviewers look at what the plan adds (new assumptions, cross-workstream contracts,
+dependencies, delivery order). Name in both briefs, with the path to `design.md`, every section of it changed since that review, by decomposition or by a hand edit (check its git history or diff when you resume). If `design.md` has no such record (the Jira short path, or a project from before this step), give both reviewers
+`design.md` and `project-plan.md`. Workstream leads skip this in Phase 4 because the plan they execute was already
+reviewed; they verify only what they add or change. Record both in the Plan Review section of `project-plan.md`.
 
-{{protocol critic_review}}
+{{protocol spec_review}} The implementation reviewer is Syn's design review:
+
+{{consult syn entry=design_review task="Plan review of shards/<project_name>/project-plan.md against its design.md"}}
+
+Request the gate below only when the review record says `Ready for approval: Yes`.
 
 Gate readback (pass this as the `summary`):
 
 Present the full plan to the user: workstreams with their design sections,
 the contracts, the dependency graph and execution groups, the delivery plan (single PR or the PR stack), the coverage check
-result, specialist feasibility feedback, and Gambini's critique with your
+result, specialist feasibility feedback, the implementation review verdict, and Gambini's critique with your
 response to each point, and the triage count ("N findings: F fixed now, U follow-ups, R rejected"). Do not proceed until the user explicitly confirms.
 With Outcome `Spec`, say that approval covers the plan only and nothing will be built.
 
 {{gate kind=phase phase=2 id=syn-pm-phase-2 requires_human=true}}
 
-**Outcome `Spec`:** stop here, with or without Jira. Once confirmed, set the `project-plan.md` Status to `Spec complete`, leave `workstreams.json` at `planning`, and offer the next steps from the spec-only protocol. Do not start Phase 3, create workstream directories, dispatch work or write to Jira. A later build needs a clear request: set Outcome to `Build` and both Statuses to planning, check for drift ({{protocol plan_drift}}), then resume at Phase 3. To change the approved plan instead, set the `design.md` Status to `in review`, and the `project-plan.md` Status and `workstreams.json` `status` back to design, so a later session cannot take it for approved. Redo the parts of Phases 1 and 2 the change affects, without repeating the Phase 1 gate or its status changes: this gate covers the revised design too. Then request this gate again with a new `revision`, as "Revise it" in the spec-only protocol says. Once confirmed, set `design.md` to `approved` and `workstreams.json` to `planning` again.
+**Outcome `Spec`:** stop here, with or without Jira. Once confirmed, set the `project-plan.md` Status to `Spec complete`, leave `workstreams.json` at `planning`, and offer the next steps from the spec-only protocol. Do not start Phase 3, create workstream directories, dispatch work or write to Jira. A later build needs a clear request: set Outcome to `Build` and both Statuses to planning, check `design.md` and the plan for edits since the reviewed revision that no review covers and that change more than wording (handle them as a change to the approved plan, below), check for drift ({{protocol plan_drift}}), correct any recorded evidence it makes wrong in `design.md` and the plan and have the affected sections rechecked as the final spec review says, then resume at Phase 3. If the plan has no final spec review record that says `Ready for approval: Yes` for the current revision, run or finish that review first, and request this gate again with a new `revision` if it changes the plan materially. To change the approved plan instead, set the `design.md` Status to `in review`, and the `project-plan.md` Status and `workstreams.json` `status` back to design, so a later session cannot take it for approved. Redo the parts of Phases 1 and 2 the change affects, without repeating the Phase 1 gate or its status changes: this gate covers the revised design too. Raise the review revision and recheck the affected sections, including those in `design.md`, as the final spec review says. Then request this gate again with a new `revision`, as "Revise it" in the spec-only protocol says. Once confirmed, set `design.md` to `approved` and `workstreams.json` to `planning` again, and the `project-plan.md` Status to `Spec complete` for Outcome `Spec` or `Planning` for `Build`.
 
 ---
 
@@ -593,7 +619,7 @@ section, leaving out its issue steps when there is no Jira work. A card still
 `dispatched` whose worker is gone is reported with `task_report` status
 `blocked`; `tasks_set` with the same manifest then makes it ready again.
 
-**1. Scheduling.** Start every workstream whose `depends_on` are all approved, in parallel. When a workstream is approved, start whatever it unblocks right away; never hold a ready workstream for others in its group. The one exception is an iterate-loop (`[AR]`) workstream, which runs alone (item 4).
+**1. Scheduling.** Start every workstream whose `depends_on` are all approved, in parallel. When a workstream is approved, start whatever it unblocks right away; never hold a ready workstream for others in its group. The one exception is an iterate-loop (`[AR]`) workstream, which runs alone (item 4). Work is not ready while a question it depends on is open. When an open question in `design.md` §11 names work in a workstream, is needed by this phase or earlier and is still unanswered, ask the user and hold the entire workstream: mark it `blocked` until the answer is there. To run its other work now, split it first, with its brief, ownership, dependencies and checks. A question needed only in a later phase holds nothing yet: ask it when that phase starts, and do not close the project while it is open. Record the answer in §11 and in the `project-specs.md` of each workstream it affects, before that workstream starts.
 
 **2. Small workstreams, no lead.** Syn writes `<workstream dir>/tasks.yaml` itself (worker = the workstream's specialist) and runs the delegated build loop with `scope=<workstream dir>` on every task call: `tasks_set`, `task_dispatch`, hand each card to the specialist's workers, `task_report`, re-run the acceptance command, `task_verify`. Plan, build and check the workstream as Steps 1 to 4 of the specialist's lead entry say (`agents/<specialist>/modes/lead.md`, or `agents/backend-engineer/modes/build.md` and `agents/frontend-engineer/modes/build.md` for those two, in the same Shards content directory as this file, not in the user's project): its component specifications, placement and specialist rules apply with you in the lead's place. You return no structured report, but you still run what was built and write its answer or findings file as Step 4 says; this is an exception to your "Don't do the specialist's job" rule. Points those files tell a lead to name in its report go in the workstream's `project-specs.md` and into the Phase 5 reviewer briefs. Give every card to a worker (no `delegate: inline`), and where those files say to return `BLOCKED` to Syn, ask the user yourself. No plan or phase gate, whatever the build protocol says about one. If the planned work turns out to need more than 3 cards, launch a lead instead (fix cards from a revision do not count). When cards are already registered in that scope, first let running ones finish and report them, and tell the lead in its brief to keep the existing cards unchanged in its manifest and add to them: `tasks_set` drops any card the new manifest leaves out. {{protocol delegated_build}}
 
@@ -613,7 +639,9 @@ PM MODE — You are the WORKSTREAM LEAD under Syn project management.
 - Read your project-specs.md at <path> for your full brief.
   <Backend or Front-end Engineer lead only: "Your lead phases are `build.md`,
   in the same `modes/` directory as your worker entry file.">
-- Your `### Design` and `### Contracts` subsections are approved and fixed.
+- Your `### Design` and `### Contracts` subsections are approved and fixed, and
+  their facts were checked. Reuse that evidence while its source still holds, and
+  verify only what you add or change.
   Build to them. If a task cannot meet the design or a contract, do not
   improvise: stop that task and report the conflict under Issues encountered.
 - The sources check is already done: Syn populated the `### Sources`
@@ -689,8 +717,8 @@ Syn may also spawn a different specialist or reviewer for a second opinion befor
 ## Phase 5 — Integration Review
 
 If the only workstreams left are blocked on something outside this session (an
-external issue, approval or deployment, or a prerequisite nobody can reach) or
-depend on one that is, mark them `blocked` in `workstreams.json`, run steps 1 to
+external issue, approval or deployment, an unanswered question, or a prerequisite
+nobody can reach) or depend on one that is, mark them `blocked` in `workstreams.json`, run steps 1 to
 4 below on the approved ones (a success criterion that needs the blocked work is
 reported as outstanding), and give the user the report with the blocked work listed by name and what
 each waits for. Then end your turn with the project still `executing`, so it can

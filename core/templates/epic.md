@@ -35,6 +35,8 @@ In dependency order.
 
 ## Callouts
 
+<!-- A premise the spec does not support is an open question: name the premise and the missing evidence. It holds only the tasks in Affects. -->
+
 | ID | Kind | Callout | Affects | Owner |
 |---|---|---|---|---|
 | Q1 | {{CALLOUT_KIND}} | {{CALLOUT}} | {{CALLOUT_TASKS}} | {{CALLOUT_OWNER}} |

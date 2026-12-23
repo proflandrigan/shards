@@ -126,6 +126,14 @@ Validate the list with the tasks_set tool; the rules are in {{protocol delegated
 - **Task count:** <N> — `shards/<project_name>/tasks.yaml`
 ```
 
+### Final spec review
+
+{{protocol spec_review}} The implementation reviewer for this spec is a fresh instance of your own role, in its own context and never in this conversation:
+
+{{consult data-analyst entry=review task="SPEC REVIEW of <project_name> before sign-off"}}
+
+Request the gate below only when the review record says `Ready for approval: Yes`, whatever `gates.policy` is.
+
 **If the Outcome is `Spec`** (header of `project-specs.md`), this gate ends the work: {{protocol spec_only}}
 
 Before the gate, summarize the plan and state the task count and the path `shards/<project_name>/tasks.yaml`, so the user can check plan and task list together.

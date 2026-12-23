@@ -34,7 +34,7 @@ Mode files live in `core/agents/data-analyst/modes/` and are loaded on demand.
 Phase bodies are served one at a time by the `load_phase` tool, which refuses until the previous phase's gate is confirmed. Every phase ends with a `gate_request` call; only a human confirms it. See [The Gate Pattern](../03-protocols/gate-pattern.md).
 
 1. **Data Clarification**: consults the Data Modeller for entity and grain understanding.
-2. **Analysis Plan**: Data Scientist plan review, Researcher assumptions review (with Data Modeller context passed in), BI Engineer chart review when there is a visualization; flags an Analytics Engineer handoff if a mart is missing. Its gate is a plain phase gate, so under the default `advisory` policy the plan and task list are recorded as a notice and the agent continues.
+2. **Analysis Plan**: Data Scientist plan review, Researcher assumptions review (with Data Modeller context passed in), BI Engineer chart review when there is a visualization; flags an Analytics Engineer handoff if a mart is missing. Its gate is a plain phase gate, so under the default `advisory` policy the plan and task list are recorded as a notice and the agent continues. Before that gate, the plan gets the [final spec review](../03-protocols/reviewer-verdicts.md#final-spec-review): a fresh Data Analyst reviewer and Gambini.
 3. **Execute** (validated): write SQL, produce results, document findings; the Analytics Engineer reviews the final queries (source trace, SQL review, sanity counts); the Statistician reviews any claims before results are shown (Step 5b); build work can be delegated.
 4. **Final Review**: code review and Syn sign-off.
 
@@ -43,7 +43,7 @@ Phase bodies are served one at a time by the `load_phase` tool, which refuses un
 Consults are isolated subagents that answer one question and return a verdict (APPROVED, NEEDS REVISION or BLOCKED; see [Reviewer Verdicts](../03-protocols/reviewer-verdicts.md)). They never nest.
 
 - **Calls out to:** Data Modeller (phases 1-2), Data Scientist and Researcher (phase 2), BI Engineer (phase 2), Analytics Engineer and Statistician (phase 3; Statistician optionally phase 2), Syn (phase 4).
-- **Declared reviewers** (`agent.yaml`): Data Modeller, Data Scientist, Researcher, Statistician, Analytics Engineer, BI Engineer, Syn.
+- **Declared reviewers** (`agent.yaml`): Data Modeller, Data Scientist, Researcher, Statistician, Analytics Engineer, BI Engineer, Gambini, Syn.
 - **Consulted by (reverse of declared reviewers):** [Analytics Engineer](analytics-engineer.md), [BI Engineer](bi-engineer.md), [Data Modeller](data-modeller.md), [Data Scientist](data-scientist.md), [ML Engineer](ml-engineer.md), [Syn](syn.md).
 
 ## Output directory

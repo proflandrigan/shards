@@ -21,8 +21,8 @@ Syn's Epic Planning writes `shards/<project>/epic.md`. Use this section when the
 - **Read** the epic's Outcome and Constraints, the task's row and section, the spec section it cites, and every callout that affects it. If the Status is `draft`, say that the plan can still change. If the task belongs to another shard, say so before starting.
 - **Check for an owner.** If a `workstreams.json` beside the file already covers the task, ask the user before starting, so it is not built twice.
 - **Check dependencies.** For each task it depends on, find the result and its evidence. If one is missing, tell the user and hold the work that needs it; discovery and design can go on.
-- **Carry the callouts.** An open question must be settled with the user before the plan gate. Treat assumptions and risks as inputs to the design and the critic review.
-- **Keep your usual workflow.** The task answers discovery questions, with the epic as the source. It does not skip a phase, review or gate. Its "Done when" is the acceptance bar, unchanged; a different bar needs the user's yes.
+- **Carry the callouts.** An open question must be settled with the user before the plan gate. Treat assumptions and risks as inputs to the design and the final spec review.
+- **Keep your usual workflow.** The task answers discovery questions, with the epic as the source. Reuse evidence the spec already records while its source still holds. The task does not skip a phase, review or gate. Its "Done when" is the acceptance bar, unchanged; a different bar needs the user's yes.
 - **Record it** in your own project directory, never the epic's, which belongs to Syn. In the `project-specs.md` header write `Epic task: <path to epic.md> <task ID> r<Revision>`, then copy the "Done when", dependencies and callouts into the specs. On resume, compare the Revision and reconcile any change to the task.
 - **Leave `epic.md` to Syn.** Do not edit it. At the end, report evidence against the "Done when", each question you settled and anything the epic should change, so the user can pass it to Syn.
 

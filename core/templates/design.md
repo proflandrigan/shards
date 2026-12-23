@@ -63,7 +63,7 @@ A section that does not apply says `N/A — <reason>`.
 
 ## 6. Existing context
 
-<!-- What the look-before-asking pass found: repo areas, prior shards projects, knowledge search results. Include paths. -->
+<!-- What the look-before-asking pass found: repo areas, prior shards projects, knowledge search results. Include paths. For each current-state claim the design relies on, name a precise source beside it: path and symbol, schema constraint, or query result with scope and date. Mark agreed decisions and proposed behavior as such; they are not observed facts. -->
 
 {{EXISTING_CONTEXT}}
 
@@ -99,7 +99,7 @@ A section that does not apply says `N/A — <reason>`.
 
 ## 9. Data flow and handoffs
 
-<!-- Every handoff between components appears here. Phase 2 turns each row into a contract. -->
+<!-- Every handoff between components appears here. Phase 2 turns each row into a contract. Name the source of any claim about an artifact that exists today (grain, key, schema). -->
 
 | # | From | To | Artifact | Format / schema | Cadence | Validation |
 |---|------|----|----------|-----------------|---------|------------|
@@ -109,11 +109,11 @@ A section that does not apply says `N/A — <reason>`.
 
 ## 10. Risks
 
-<!-- Known risks with a concrete mitigation for each. -->
+<!-- Known risks with a concrete mitigation for each. Include residual risks. Needed by: when the mitigation must be in place. -->
 
-| # | Risk | Likelihood | Impact | Mitigation |
-|---|------|------------|--------|------------|
-| 1 | {{RISK}} | {{LIKELIHOOD}} | {{IMPACT}} | {{MITIGATION}} |
+| # | Risk | Likelihood | Impact | Mitigation | Owner | Needed by (phase) |
+|---|------|------------|--------|------------|-------|-------------------|
+| 1 | {{RISK}} | {{LIKELIHOOD}} | {{IMPACT}} | {{MITIGATION}} | {{RISK_OWNER}} | {{RISK_NEEDED_BY}} |
 
 ---
 
@@ -121,9 +121,9 @@ A section that does not apply says `N/A — <reason>`.
 
 <!-- Every unknown goes here with an owner. An empty table is allowed only if there truly are none; then write "None". -->
 
-| # | Question | Owner | Needed by (phase) |
-|---|----------|-------|-------------------|
-| 1 | {{QUESTION}} | {{OWNER}} | {{NEEDED_BY_PHASE}} |
+| # | Question | Impact and work affected | Owner | Needed by (phase) |
+|---|----------|--------------------------|-------|-------------------|
+| 1 | {{QUESTION}} | {{QUESTION_IMPACT}} | {{OWNER}} | {{NEEDED_BY_PHASE}} |
 
 ### Follow-ups (deferred, not built)
 
@@ -149,3 +149,9 @@ A section that does not apply says `N/A — <reason>`.
 | Section | Approved by | Date | Notes |
 |---------|-------------|------|-------|
 | {{SECTION}} | {{APPROVED_BY}} | {{APPROVAL_DATE}} | {{APPROVAL_NOTES}} |
+
+### Final spec review
+
+<!-- The review record and Gambini's exchange, in the formats of protocols/spec_review.md and protocols/critic_review.md. Both reviewers check the same revision before the Phase 1 gate. -->
+
+{{FINAL_SPEC_REVIEW}}

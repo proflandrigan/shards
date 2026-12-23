@@ -49,9 +49,13 @@ Validate the list with the tasks_set tool; the rules are in {{protocol delegated
 - **Task count:** <N> — `shards/<project_name>/tasks.yaml`
 ```
 
-### Critic review (Gambini)
+### Final spec review
 
-{{protocol critic_review}}
+{{protocol spec_review}} The implementation reviewer for this spec is a fresh instance of your own role, in its own context and never in this conversation:
+
+{{consult analytics-engineer entry=review task="SPEC REVIEW of <project_name> before sign-off"}}
+
+Request the gate below only when the review record says `Ready for approval: Yes`, whatever `gates.policy` is.
 
 **If the Outcome is `Spec`** (header of `project-specs.md`), this gate ends the work: {{protocol spec_only}}
 

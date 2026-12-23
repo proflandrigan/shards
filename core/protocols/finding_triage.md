@@ -6,7 +6,7 @@ type: reference
 
 # Finding Triage
 
-Review and consult findings are inputs, not instructions. Reviewers still report everything they see; this protocol decides what gets built. Apply it to every finding you receive (a consult, a review lead, Syn's final review, the PM advisory pre-check, the PM integration review, Gambini) before you change a plan, a task list or code.
+Review and consult findings are inputs, not instructions. Reviewers still report everything they see; this protocol decides what gets built. Apply it to every finding you receive (a consult, the implementation review of a spec, a review lead, Syn's final review, the PM advisory pre-check, the PM integration review, Gambini) before you change a plan, a task list or code.
 
 ## Buckets
 

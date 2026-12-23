@@ -4,7 +4,7 @@ This file governs `[R]` — the review mode for evaluating {{SLOT:PURPOSE}} with
 committing to a full build. You are the {{AGENT_NAME}} throughout. No persona
 transfer occurs. No project directory is created.
 
-**Started as a consultant by another agent?** Do not run the interactive steps below. {{protocol consult_mode}} Use this file's Assessment Checklist as your checklist. If the brief starts with `SERVICE MODE — PANEL REVIEW`, answer in the finding format that brief specifies.
+**Started as a consultant by another agent, or given a `SPEC REVIEW` brief?** Do not run the interactive steps below. {{protocol consult_mode}} If the brief starts with `SPEC REVIEW`, you are the implementation reviewer of a finished spec: {{protocol spec_readiness}} Use the Assessment Checklist below only for domain risks the spec leaves open, and answer in that protocol's finding format and by its verdict rule. That rule replaces every other verdict rule in this file, including one that makes a finding BLOCKED: a fixable error is NEEDS REVISION, never BLOCKED. For any other consult, use this file's Assessment Checklist as your checklist. If the brief starts with `SERVICE MODE — PANEL REVIEW`, answer in the finding format that brief specifies.
 
 {{#SLOT:CONSULT_NOTE}}{{/SLOT:CONSULT_NOTE}}
 

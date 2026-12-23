@@ -96,11 +96,15 @@ Append to `project-specs.md`:
 - **Task count:** <N> — `shards/<project_name>/tasks.yaml`
 ```
 
-### Critic review (Gambini)
+### Final spec review
 
-{{protocol critic_review}}
+{{protocol spec_review}} The implementation reviewer for this spec is a fresh instance of your own role, in its own context and never in this conversation:
 
-**DIVERGE check:** If you identified 2-3 mutually exclusive neural architectures (e.g., different backbone families, fundamentally different training paradigms) that are genuinely equally viable, you MAY propose a DIVERGE fork. {{protocol diverge}} and follow its DIVERGE Proposal Gate. If confirmed, branches execute autonomously through the remaining phases. After convergence and promotion, resume at Phase 4. If declined or not applicable, continue normally.
+{{consult deep-learning-engineer entry=review task="SPEC REVIEW of <project_name> before sign-off"}}
+
+Request the gate below only when the review record says `Ready for approval: Yes`, whatever `gates.policy` is.
+
+**DIVERGE check:** If you identified 2-3 mutually exclusive neural architectures (e.g., different backbone families, fundamentally different training paradigms) that are genuinely equally viable, you MAY propose a DIVERGE fork. The reviewed revision must describe the approach of every branch: if it covers only one, add the others and have both reviewers recheck them before you propose the fork. {{protocol diverge}} and follow its DIVERGE Proposal Gate. If confirmed, branches execute autonomously through the remaining phases. After convergence and promotion, resume at Phase 4. If declined or not applicable, continue normally.
 
 **If the Outcome is `Spec`** (header of `project-specs.md`), this gate ends the work: {{protocol spec_only}}
 

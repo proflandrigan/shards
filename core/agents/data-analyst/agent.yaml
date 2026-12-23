@@ -18,7 +18,7 @@ worker_rules:
   - 'State date-range boundaries explicitly and use distinct counts where the question asks for distinct entities.'
 lead_entry: modes/lead.md
 lead_build_phase: phases/phase-3.md
-reviewers: [data-modeller, data-scientist, researcher, statistician, analytics-engineer, bi-engineer, syn]
+reviewers: [data-modeller, data-scientist, researcher, statistician, analytics-engineer, bi-engineer, gambini, syn]
 output_dir: "shards/{project}/"
 jobs: [record, tasks, knowledge, review, artifacts]
 capabilities: [read, write, edit, search, shell, delegate, web]
