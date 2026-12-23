@@ -85,8 +85,31 @@ describe.each(['claude', 'codex', 'skills'])('final spec review build wiring on 
     const text = content('protocols/spec_review.md');
     expect(text).toContain('do not activate a reviewer in this conversation, even where the consult text offers that');
     expect(text).toContain('write each premise as an assumption the user accepted');
-    expect(content('protocols/spec_readiness.md')).toContain('An assumption the user accepted because there is no data or no access (greenfield) is a decision too');
+    expect(content('protocols/spec_readiness.md')).toContain('An assumption the user accepted because the data does not exist (greenfield)');
     expect(content('agents/data-engineer/phases_quick/phase-1.md')).toContain('never in this conversation');
+  });
+
+  it('judges a recorded query for a source the reviewer cannot reach, and still lists it as unverified', () => {
+    expect(content('protocols/spec_review.md')).toContain('put its full text, result, scope and date in the spec');
+    const text = content('protocols/spec_readiness.md');
+    expect(text).toContain('when the spec records the query, its result, scope and date');
+    expect(text).toContain('If you cannot open a source and no such record exists, call the claim **unverified**');
+    expect(text).toContain('If the data exists, still list it under **Unverified**');
+  });
+
+  it('isolates Gambini and answers a pasted brief as a consultant', () => {
+    expect(content('protocols/critic_review.md')).toContain('in its own context, never in this conversation');
+    expect(content('agents/data-engineer/modes/review.md')).toContain('or given a `SPEC REVIEW` brief?');
+  });
+
+  it('a design counts as checked only with a review record', () => {
+    const review = content('agents/syn/modes/design_review.md');
+    expect(review).toContain('checked only if its Final spec review record says `Ready for approval: Yes`');
+    expect(review).toContain('Sections the brief lists as changed since approval are not checked yet');
+    expect(review).toContain('a missing decider in §3 or non-goal in §4 is not a finding');
+    const pm = content('agents/syn/modes/pm.md');
+    expect(pm).toContain('If `design.md` has no such record');
+    expect(pm).toContain('after the final spec review if the plan has no record of one');
   });
 
   it('a missing critique leaves the spec pending', () => {

@@ -526,9 +526,9 @@ Triage the feedback per {{protocol finding_triage}}. Apply only Must fix now ite
 
 ### Final spec review
 
-Run both reviews on the whole project plan once, here. The approved `design.md` is already checked: reuse its
+Run both reviews on the whole project plan once, here. A `design.md` whose own review record says `Ready for approval: Yes` is already checked: reuse its
 evidence, and have the reviewers look at what the plan adds (new assumptions, cross-workstream contracts,
-dependencies, delivery order). If decomposition changed `design.md`, name the changed sections in the brief. On the Jira short path nothing was reviewed before, so give both reviewers
+dependencies, delivery order). If decomposition changed `design.md`, name the changed sections in the brief. If `design.md` has no such record (the Jira short path, or a project from before this step), give both reviewers
 `design.md` and `project-plan.md`. Workstream leads skip this in Phase 4 because the plan they execute was already
 reviewed; they verify only what they add or change. Record both in the Plan Review section of `project-plan.md`.
 

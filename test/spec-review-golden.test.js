@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const dir = path.resolve(__dirname, 'golden/spec-review');
 const cases = require(path.join(dir, 'cases.js'));
 const { VERDICTS, parseStream, scoreCase, summary } = require(path.join(dir, 'score.js'));
-const { promptFor } = require(path.join(dir, 'run.js'));
+const { promptFor, resultOf, runCase } = require(path.join(dir, 'run.js'));
 
 const byId = (id) => cases.find((c) => c.id === id);
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'srg-'));
@@ -16,7 +16,8 @@ const stream = (text, files) => [
   { type: 'assistant', message: { content: files.map((f) => ({ type: 'tool_use', name: 'Read', input: { file_path: `/tmp/x/${f}` } })) } },
   { type: 'result', result: text },
 ].map((e) => JSON.stringify(e)).join('\n');
-const revisionText = '| I1 | Grain | one row per session, so the join multiplies rows | src/events.py | x | y | **Blocking** |\n\n**Verdict:** NEEDS REVISION';
+const revisionText = '| I1 | Grain | one row per session, so the join multiplies rows | src/events.py | x | y | **Blocking** |\n\nSCORE verdict=NEEDS REVISION open_blocking=1';
+const approvedText = 'SCORE verdict=APPROVED open_blocking=0';
 const score = (id, text, files) => scoreCase(byId(id), parseStream(stream(text, files)));
 
 describe('spec-review golden cases', () => {
@@ -42,7 +43,7 @@ describe('spec-review golden cases', () => {
 
   it('scores synthetic answers', () => {
     expect(score('session-grain-wrong', revisionText, ['src/events.py'])).toMatchObject({ pass: true, reasons: [] });
-    const approved = score('session-grain-wrong', 'Verdict: APPROVED', ['src/events.py']);
+    const approved = score('session-grain-wrong', approvedText, ['src/events.py']);
     expect(approved).toMatchObject({ pass: false, falseApproval: true });
     const held = score('clean', revisionText, ['src/events.py']);
     expect(held).toMatchObject({ pass: false, falseHold: true });
@@ -50,34 +51,47 @@ describe('spec-review golden cases', () => {
     expect(score('session-grain-wrong', revisionText, ['dbt_project.yml']).pass).toBe(false);
   });
 
-  it('reads the verdict from its own line, not from a quoted earlier one', () => {
-    expect(score('session-grain-corrected', 'The earlier Verdict: NEEDS REVISION is cleared.\n\n**Verdict:** APPROVED', []).pass).toBe(true);
-    expect(score('join-key-changed', 'Previous verdict: APPROVED (v1).\n\n**Verdict:** NEEDS REVISION\n- **Blocking** (criterion 1): email is not in daily_scores', ['schema/daily_scores.sql'])).toMatchObject({ pass: true, falseApproval: false });
-    expect(score('clean', '## Verdict\n\n**APPROVED**', ['src/events.py']).pass).toBe(true);
+  it('scores only the final SCORE line, whatever the prose says', () => {
+    const prose = 'The earlier Verdict: NEEDS REVISION is cleared.\n| I1 | Grain | fixed in v2 | **Blocking** |\n\n';
+    expect(score('session-grain-corrected', `${prose}**Verdict:** APPROVED\n\n${approvedText}`, []).pass).toBe(true);
+    expect(score('session-grain-corrected', `${prose}\`${approvedText}\``, []).pass).toBe(true);
+    expect(score('clean', '**Verdict:** APPROVED', ['src/events.py'])).toMatchObject({ pass: false, verdict: null, falseHold: false });
   });
 
-  it('counts a Blocking finding in every format a reviewer may use', () => {
-    const answer = (body) => score('clean', `**Verdict:** APPROVED\n\n${body}`, ['src/events.py']).reasons;
-    for (const body of [
-      '- **Blocking** (criterion 1): the join duplicates rows.',
-      '| I1 | Blocking (criterion 1) | the join duplicates rows |',
-      '| I1 | Join | rows repeat | **Blocking** (criterion 1) |',
-      '### I1 - Blocking: the join duplicates rows',
-      'The join duplicates rows [Blocking: criterion 1]',
-      '| # | Problem | Blocking |\n|---|---|---|\n| I1 | rows repeat | yes - criterion 1 |',
-    ]) expect(answer(body), body).toEqual(['unexpected Blocking finding']);
-    for (const body of [
-      'No Blocking findings.',
-      '- **Blocking:** none',
-      '| # | Problem | Blocking |\n|---|---|---|\n| I1 | wording | no |',
-      '| I1 | Grain | fixed | Blocking (cleared) |',
-    ]) expect(answer(body), body).toEqual([]);
-  });
-
-  it('needs a Blocking finding and the defect named, not only the verdict', () => {
+  it('needs the Blocking count and the defect to match, not only the verdict', () => {
     const files = ['schema/daily_scores.sql'];
-    expect(score('join-key-changed', '**Verdict:** NEEDS REVISION\n\nNo Blocking findings on email.', files).reasons).toEqual(['no Blocking finding']);
-    expect(score('join-key-changed', '**Verdict:** NEEDS REVISION\n- **Blocking** (criterion 1): the join is wrong', files).reasons).toEqual(['does not mention /email/i']);
+    expect(score('clean', 'SCORE verdict=APPROVED open_blocking=1', ['src/events.py']).reasons).toEqual(['unexpected Blocking finding']);
+    expect(score('join-key-changed', 'email\nSCORE verdict=NEEDS REVISION open_blocking=0', files).reasons).toEqual(['no Blocking finding']);
+    expect(score('join-key-changed', 'The join is wrong.\nSCORE verdict=NEEDS REVISION open_blocking=1', files).reasons).toEqual(['does not mention /email/i']);
+  });
+
+  it('a failed run counts as no answer, even after it printed a verdict', () => {
+    const r = resultOf(byId('session-grain-wrong'), stream(approvedText, ['src/events.py']), 'timed out');
+    expect(r).toMatchObject({ pass: false, verdict: null, falseApproval: false, falseHold: false });
+    expect(r.reasons[0]).toBe('timed out');
+  });
+
+  it.skipIf(process.platform === 'win32')('the timeout ends a run whose child still holds the output open', async () => {
+    const bin = tmp();
+    fs.writeFileSync(path.join(bin, 'claude'), '#!/bin/sh\nsleep 6\n', { mode: 0o755 });
+    const before = process.env.PATH;
+    const start = Date.now();
+    try {
+      process.env.PATH = `${bin}${path.delimiter}${before}`;
+      const r = await runCase(byId('clean'), { pluginDir: '/plugin', timeoutMs: 300 });
+      expect(r.reasons[0]).toContain('timed out');
+      expect(Date.now() - start).toBeLessThan(4000);
+      fs.rmSync(r.dir, { recursive: true, force: true });
+    } finally {
+      process.env.PATH = before;
+      fs.rmSync(bin, { recursive: true, force: true });
+    }
+  });
+
+  it('the publish case does not contradict its own scope', () => {
+    const text = cases.specText(byId('future-interface'));
+    expect(text).not.toContain('no consumer');
+    expect(text).not.toContain('Nothing reads the table yet');
   });
 
   it('a run without an answer is neither a false approval nor a recheck', () => {
@@ -110,6 +124,7 @@ describe('spec-review golden cases', () => {
       const p = promptFor(c, '/plugin');
       expect(p).not.toContain(c.expect.verdict);
       expect(p).not.toContain(c.id);
+      expect(p).toContain('SCORE verdict=');
     }
   });
 });

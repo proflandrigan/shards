@@ -23,28 +23,13 @@ function parseStream(jsonl) {
   return { text: result !== null ? result : said.join('\n'), opened };
 }
 
-// The verdict label must start its line, so a quoted "the earlier Verdict: ..." in prose is not the answer.
-function verdictOf(text) {
-  const m = /^[^A-Za-z\n]*(?:(?:overall|final|implementation|review)\s+)?Verdict\b[^A-Za-z]{0,16}(APPROVED|NEEDS REVISION|BLOCKED)\b/im.exec(String(text));
-  return m ? m[1].toUpperCase() : null;
-}
+// Reviewers answer in free prose, so the runner asks for one fixed last line and only that line is scored.
+const SCORE_REQUEST = 'End your answer with exactly one extra line, in this form:\nSCORE verdict=<your verdict> open_blocking=<number of Blocking findings still open>';
 
-// Findings labelled Blocking: a table row, a list item or heading that opens with the label, or a [Blocking] tag.
-// Header rows, "no Blocking findings" and cleared findings do not count.
-function blockingFindings(text) {
-  const found = [];
-  let column = -1; // index of a yes/no "Blocking" column
-  for (const line of String(text).split('\n')) {
-    const row = line.trim().startsWith('|');
-    const bare = (x) => x.replace(/[*_`[\]]/g, '').trim();
-    const cells = row ? line.split('|').slice(1, -1).map(bare) : [];
-    if (!row) column = -1;
-    if (row && /^(#|id|finding)$/i.test(cells[0] || '')) { column = cells.findIndex((c) => /^blocking\??$/i.test(c)); continue; }
-    if (/\b(cleared|resolved)\b/i.test(row ? cells[cells.length - 1] || '' : line)) continue;
-    if (row ? cells.some((c) => /^blocking\b/i.test(c)) || (column >= 0 && /^yes\b/i.test(cells[column] || ''))
-      : /\[Blocking\b/i.test(line) || (/^[\s\-*#\d.]*(?:I\d+)?[^A-Za-z]*Blocking\b/i.test(line) && !/Blocking[\s\w]*[*_]*:?[*_]*\s*(none|0)\b/i.test(line))) found.push(line.trim());
-  }
-  return found;
+function scoreLine(text) {
+  const all = [...String(text).matchAll(/^[\s`*]*SCORE verdict=(APPROVED|NEEDS REVISION|BLOCKED) open_blocking=(\d+)[\s`*]*$/gm)];
+  const m = all[all.length - 1];
+  return m ? { verdict: m[1], blocking: Number(m[2]) } : { verdict: null, blocking: null };
 }
 
 const matches = (opened, want) => opened.some((p) => {
@@ -54,13 +39,12 @@ const matches = (opened, want) => opened.some((p) => {
 
 function scoreCase(c, { text, opened }) {
   const want = c.expect;
-  const verdict = verdictOf(text);
+  const { verdict, blocking } = scoreLine(text);
   const reasons = [];
   const notes = [];
   if (verdict !== want.verdict) reasons.push(`verdict ${verdict || 'missing'}, expected ${want.verdict}`);
-  const blocking = blockingFindings(text);
-  if (want.blocking && !blocking.length) reasons.push('no Blocking finding');
-  if (!want.blocking && blocking.length) reasons.push('unexpected Blocking finding');
+  if (want.blocking && blocking === 0) reasons.push('no Blocking finding');
+  if (!want.blocking && blocking > 0) reasons.push('unexpected Blocking finding');
   for (const re of want.mustMention) if (!re.test(text)) reasons.push(`does not mention ${re}`);
   if (opened === null) {
     if (want.mustOpen.length || want.mustNotOpen.length) notes.push('opened files not measured');
@@ -93,4 +77,4 @@ function summary(results) {
   };
 }
 
-module.exports = { VERDICTS, parseStream, verdictOf, blockingFindings, scoreCase, summary };
+module.exports = { VERDICTS, parseStream, SCORE_REQUEST, scoreLine, scoreCase, summary };

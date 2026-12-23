@@ -8,7 +8,7 @@ const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 const cases = require('./cases.js');
-const { parseStream, scoreCase, summary } = require('./score.js');
+const { SCORE_REQUEST, parseStream, scoreCase, summary } = require('./score.js');
 
 const REPO = path.resolve(__dirname, '../../..');
 const PARALLEL = 4;
@@ -27,6 +27,7 @@ function promptFor(c, pluginDir) {
     `Mode: ${c.mode}`,
   ];
   if (c.mode === 'recheck') lines.push(`Changed sections: ${c.changed.join(', ')}`, `Earlier findings: ${c.earlier}`);
+  lines.push('', SCORE_REQUEST);
   return lines.join('\n');
 }
 
@@ -48,6 +49,16 @@ function parseArgs(argv) {
   return o;
 }
 
+// A run that failed or was cut off is no evidence about the reviewer, whatever it printed.
+function resultOf(c, out, failure) {
+  const r = scoreCase(c, parseStream(out));
+  if (failure) {
+    r.reasons.unshift(failure);
+    Object.assign(r, { pass: false, verdict: null, falseApproval: false, falseHold: false });
+  }
+  return r;
+}
+
 function runCase(c, o) {
   // The directory name is visible to the reviewer, so it must not name the case.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spec-review-'));
@@ -57,19 +68,14 @@ function runCase(c, o) {
     let err = '';
     let failure = null;
     const child = spawn('claude', argsFor(c, o.pluginDir), { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] });
-    const timer = setTimeout(() => { failure = `timed out after ${o.timeoutMs} ms`; child.kill('SIGKILL'); }, o.timeoutMs);
+    const timer = setTimeout(() => { failure = `timed out after ${o.timeoutMs} ms`; child.kill('SIGKILL'); child.stdout.destroy(); child.stderr.destroy(); }, o.timeoutMs);
     child.stdout.setEncoding('utf8').on('data', (d) => { out += d; });
     child.stderr.setEncoding('utf8').on('data', (d) => { err += d; });
     child.on('error', (e) => { failure = e.message; });
     child.on('close', (code) => {
       clearTimeout(timer);
       if (!failure && code !== 0) failure = `claude exit ${code}`;
-      const r = scoreCase(c, parseStream(out));
-      if (failure) {
-        // A cut-off run is no evidence about the reviewer.
-        Object.assign(r, { pass: false, verdict: null, falseApproval: false, falseHold: false });
-        r.reasons.unshift(failure);
-      }
+      const r = resultOf(c, out, failure);
       if (r.pass) fs.rmSync(dir, { recursive: true, force: true });
       else {
         fs.writeFileSync(path.join(dir, 'stream.jsonl'), out);
@@ -115,5 +121,5 @@ async function main(argv) {
   return s.passed === s.cases ? 0 : 1;
 }
 
-module.exports = { promptFor, argsFor };
+module.exports = { promptFor, argsFor, resultOf, runCase };
 if (require.main === module) main(process.argv.slice(2)).then((code) => { process.exitCode = code; });
