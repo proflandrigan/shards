@@ -93,6 +93,8 @@ Append to `project-specs.md`:
 5. With git, check that the mutable scope is clean before raising the gate (`git status --porcelain` on the mutable paths): `ar_start` refuses a dirty scope, and on an unattended run nobody may be there to commit or stash it later. Ask the user to commit or stash first.
 6. Pass the deliverable paths the loop will edit (from `## Placement`, or new ones you propose) as `targets` on this gate, so adopted changes are included in the gate's commit ({{protocol placement}}).
 
+**If the user asked only for a plan** of experiments, show the brief and the plan without this gate, and stop. "Looks good" approves the plan, not the run: raise the gate only on a clear request to run it.
+
 {{gate kind=execute phase=1 id={{AGENT_ID}}-iterate-phase-1}}
 
 If the user changes the plan or the parameters, update the brief and re-present before the gate.

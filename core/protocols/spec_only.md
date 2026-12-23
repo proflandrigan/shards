@@ -14,11 +14,13 @@ Every project records where its work stops, as `**Outcome:** Spec | Build` in th
 - **Build:** the user asks for the result: build, implement, fix, analyze, or a question to answer. Do not ask a clear build request about its outcome.
 - **Unclear:** ask once, with your other Phase 0 questions: "Do you want a spec to review, or should I build it too?"
 
+**Existing project:** a new request sets the Outcome again (add the line if it is missing) and Status to `In Progress`. A request only to continue keeps what is recorded. A request to build a spec whose Status is `Spec complete` goes to "Build it later" instead.
+
 The user can change it at any time. Update the header when they do.
 
 ## When the Outcome is Spec
 
-1. Run the track's planning phases as written, with their consults, task list and critic review. Do not write deliverables, dispatch tasks, mirror tasks to a tracker, or propose a DIVERGE fork.
+1. Run the track's planning phases as written, with their consults, task list and critic review. Do not write deliverables, dispatch tasks, create tasks in an external tracker, or propose a DIVERGE fork. `tasks_set` still validates the task list, and with the git binding it writes the local `TASKS.md` checklist.
 2. At the plan gate, say in the summary that approval covers the spec only and nothing will be built. The gate must wait for the user: pass `requires_human: true`.
 3. Once it is confirmed, set the header's Status to `Spec complete` and stop. Load no build phase, whatever the phase file says next.
 4. Give the path to the spec and offer the next steps without starting any:
@@ -34,4 +36,4 @@ Start only on a clear request to build. Approval of the spec, "looks good" or "t
 
 1. Set Outcome to `Build` and Status to `In Progress`. Keep the approved plan: do not repeat discovery or planning. In PM mode, follow its Phase 2 gate section for the statuses and where to resume, in place of this step and step 3.
 2. Check what changed since approval in the files and data the plan relies on. Handle differences per {{protocol plan_drift}}.
-3. Load the build phase. If `load_phase` refuses because the plan was approved in another session, request the plan gate again with the recorded plan, its targets and "build from the approved spec" as the summary, then load the phase once the user confirms.
+3. Load the build phase. If `load_phase` refuses because the plan was approved in another session, request the plan gate again with the recorded plan, its targets and "build from the approved spec" as the summary, and `requires_human: true`, then load the phase once the user confirms.

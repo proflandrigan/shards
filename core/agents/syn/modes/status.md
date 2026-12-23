@@ -10,6 +10,8 @@ When the user asks for status (`[S]`):
    - Any blocked or revision-looping workstreams
    - A PM project whose `status` is `design` has no workstreams yet: report the
      `design.md` Status and the last confirmed PM gate instead
+   - If the `project-plan.md` Status is `Spec complete`, report an approved plan
+     that builds only on request, not work in progress
 3. A `workstreams.json` in `shards/brainstorm/` or legacy `brainstorm/` indicates a
    brainstorm multi-workstream project. Parse it and display a consolidated view:
    - Project name (from the JSON)
@@ -20,4 +22,4 @@ When the user asks for status (`[S]`):
    - Assigned specialist
    - Current status
    - Last phase completed
-5. Ask the user which project or workstream they want to continue. For a PM project, continue it in [PM mode](pm.md): its item 5 (Resume) says how
+5. Ask the user which project or workstream they want to continue. For a PM project, continue it in [PM mode](pm.md): its item 5 (Resume) says how. For a standalone project whose Status is `Spec complete`, see "Building an approved spec" in [routing.md](../routing.md)

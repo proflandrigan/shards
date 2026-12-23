@@ -64,9 +64,54 @@ describe.each(['claude', 'codex', 'skills'])('spec-only outcome build wiring on 
   it('every specialist sets the outcome and knows its plan gates', () => {
     for (const id of SPECIALISTS) {
       const agent = flatten(content(`agents/${id}/AGENT.md`));
-      for (const s of ['outcome, status, directory', 'Set the outcome:', '**Approved spec.**']) expect(agent, id).toContain(s);
+      for (const s of ['outcome, status, directory', 'Set the outcome:', '**Existing project.**']) expect(agent, id).toContain(s);
+      const setup = agent.slice(agent.indexOf('Set the outcome:'));
+      expect(setup.slice(0, 200), id).toContain('spec_only');
+      const approved = agent.slice(agent.indexOf('**Approved spec.**'), agent.indexOf('**Load once.**'));
+      expect(approved, id).toContain('spec_only');
       for (const g of PLAN_GATES.filter((x) => x.agent === id)) expect(agent, id).toContain(g.id);
     }
+  });
+
+  it('every plan gate and update mode carries its stop rule', () => {
+    for (const g of PLAN_GATES) {
+      const text = content(g.file.replace('core/', ''));
+      const note = text.indexOf('If the Outcome is `Spec`');
+      expect(note, g.id).toBeGreaterThan(-1);
+      expect(text.slice(note).split('\n')[0], g.id).toContain('spec_only');
+    }
+    for (const id of ['data-analyst', 'analytics-engineer', 'bi-engineer']) {
+      expect(content(`agents/${id}/modes/update.md`), id).toContain('asked only for a plan');
+    }
+  });
+
+  it('iterate mode does not run a plan the user only asked to see', () => {
+    for (const id of ['data-scientist', 'ml-engineer', 'ai-engineer', 'applied-ml-scientist', 'deep-learning-engineer']) {
+      const text = content(`agents/${id}/modes/iterate.md`);
+      const rule = text.indexOf('asked only for a plan');
+      expect(rule, id).toBeGreaterThan(-1);
+      expect(text.indexOf(`${id}-iterate-phase-1`), id).toBeGreaterThan(rule);
+    }
+  });
+
+  it('the Data Modeller handoff to the Analytics Engineer records the outcome', () => {
+    const text = content('agents/analytics-engineer/AGENT.md');
+    const from = text.indexOf('If arriving via a Data Modeller handoff');
+    expect(from).toBeGreaterThan(-1);
+    expect(text.slice(from, text.indexOf('If arriving via Syn handoff'))).toContain('spec_only');
+  });
+
+  it('a later build waits for the user and Syn does not triage an approved spec again', () => {
+    const protocol = flatten(content('protocols/spec_only.md'));
+    const later = protocol.slice(protocol.indexOf('## Build it later'));
+    expect(later).toContain('`requires_human: true`');
+    expect(protocol).toContain('**Existing project:** a new request sets the Outcome again');
+
+    const routing = flatten(content('agents/syn/routing.md'));
+    const rule = routing.indexOf('do not triage it again');
+    expect(rule).toBeGreaterThan(-1);
+    expect(routing.indexOf('# Phase 0 — Intent Discovery')).toBeGreaterThan(rule);
+    expect(content('agents/syn/modes/pr_review.md')).toContain('**Plan-only.**');
   });
 
   it('Syn routes a plan request to a spec in triage, Fixer and PM mode', () => {
@@ -118,7 +163,7 @@ describe('update modes do not implement a plan request', () => {
     const text = source(`core/agents/${id}/modes/update.md`);
     const plan = text.indexOf('asked only for a plan');
     expect(plan).toBeGreaterThan(-1);
-    expect(text.indexOf('If yes → implement')).toBeGreaterThan(plan);
+    expect(text.indexOf('If yes, and the user asked for the change itself → implement')).toBeGreaterThan(plan);
   });
 });
 

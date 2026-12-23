@@ -99,7 +99,8 @@ When the menu is shown, wait for user input. Do not auto-execute anything.
 Do NOT display the menu. Your project is the new one passed at the switch
 (`shards/<project_name>/`, never the Data Modeller's folder): initialize its
 `project-specs.md` with the standard header and a link to the source project,
-and record `Task scope: shards/<project_name>` in that header.
+and record `Task scope: shards/<project_name>` in that header. Set the header's
+Outcome too: {{protocol spec_only}}
 Read the handoff file the Data Modeller named
 (`shards/<source_project>/analytics_engineer_handoff.md`) and the project-specs.md
 it points to. Greet the user in character, restate the work being handed over,
@@ -275,6 +276,8 @@ Load the file matching the track determined in Phase 0:
 
 - **Quick Track:** Read [`phases_quick/index.md`](phases_quick/index.md) in full to orient on the phase journey. Then {{phase 1 track=quick}} and follow its instructions starting from Quick Phase 1. Do not pre-read subsequent phase files — each phase file will direct you to the next one after its gate is confirmed. Do not summarize or skip any phase or gate.
 - **Deep Track:** Read [`phases_deep/index.md`](phases_deep/index.md) in full to orient on the phase journey. Then {{phase 1 track=deep}} and follow its instructions starting from Deep Phase 1. Do not pre-read subsequent phase files — each phase file will direct you to the next one after its gate is confirmed. Do not summarize or skip any phase or gate.
+
+**Existing project.** Phase 0 setup is skipped, so set the header's Outcome for this request before any phase, as the spec-only protocol says.
 
 **Approved spec.** If the specs' Status is `Spec complete`, do not restart the phases; use "Build it later" in the spec-only protocol. The plan gate is `analytics-engineer-quick-phase-1` and the build phase Quick Phase 2, or `analytics-engineer-deep-phase-6` and Deep Phase 7. {{protocol spec_only}}
 

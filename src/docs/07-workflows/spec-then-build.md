@@ -15,14 +15,14 @@ The agent records `**Outcome:** Spec | Build` in the `project-specs.md` header (
 
 ## What runs and where it stops
 
-The planning phases run as usual, with their consults, task list and critic review. No deliverables are written and no tasks are dispatched. The plan gate waits for you, and approving it approves the spec only. The status then becomes `Spec complete`.
+The planning phases run as usual, with their consults and task list. Deep and single-track plans and PM mode also get their usual critic review. No deliverables are written and no tasks are dispatched. With the default git binding, validating the task list still writes the local `TASKS.md` checklist. The plan gate waits for you, and approving it approves the spec only. The status then becomes `Spec complete`.
 
 | Path | Stops at |
 |---|---|
 | Specialist, deep or single track | The plan gate, before the build phase |
-| Specialist, quick track | The plan gate in Quick Phase 1 |
+| Data Engineer, Data Modeller or Analytics Engineer, quick track | The plan gate in Quick Phase 1 |
 | Data Analyst | The Phase 2 gate, before any query is written |
-| Quick fix | After the plan is shown. No files change |
+| Quick fix, GitHub PR comments or an iterate plan | After the plan is shown. No fix is applied and no loop runs |
 | PM mode | The Phase 2 gate. No workstreams start and nothing is written to Jira |
 
 Agents follow this through their instructions. The runtime makes the plan gate wait, but it does not itself refuse a build phase because the outcome is `Spec`.
@@ -39,7 +39,7 @@ After approval the agent gives you the path to the spec and offers three options
 
 Ask clearly for the build. Approving the spec or saying "looks good" is not enough. The agent sets the outcome to `Build`, keeps the approved plan, checks what has changed since approval and starts the build phase.
 
-For a specialist in a new session, it may ask you to confirm the plan gate once more before the build phase loads. PM mode resumes at Phase 3.
+For a specialist in a new session, it may ask you to confirm the plan gate once more before the build phase loads. PM mode resumes at Phase 3. You can also ask Syn: it switches to the specialist named in the spec without a new triage.
 
 Build requests that did not ask for a spec are unchanged.
 

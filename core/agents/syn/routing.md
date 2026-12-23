@@ -2,6 +2,10 @@
 
 Read this file when you enter Phase 0 triage. It holds intent discovery, the routing rules for every specialist, and project initialization. When the Phase 0 gate is confirmed or recorded and project-specs.md is written, read [delegation.md](delegation.md) and follow it to hand off.
 
+# Building an approved spec
+
+If the user asks to build a project whose `project-specs.md` Status is `Spec complete`, do not triage it again, and do not recreate or overwrite its files. Confirm the project in one line, then follow [delegation.md](delegation.md) to switch to the specialist its header names under `Assigned to` (or `Agent`), with that project name. The specialist's "Approved spec" rule takes it from there. A PM project resumes in [PM mode](modes/pm.md) instead.
+
 # Phase 0 — Intent Discovery
 
 Goal: Understand what the user is building and route to the right specialist — driven by their intent, not a pre-ordained decision tree.

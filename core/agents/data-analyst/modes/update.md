@@ -16,6 +16,8 @@ Once the user responds, read all relevant files:
 - All `.sql` files at the `## Placement` targets, or in `shards/<project_name>/queries/` for a greenfield project
 - Any other files in the analysis directory
 
+If `updates/<project_name>/data-analyst-update-spec.md` has status `APPROVED` and the user asks to build it, do not scope it again: check what changed since approval, then go to the Phase 4 gate and ask "Ready to implement?".
+
 Do not ask follow-up questions yet — just read and summarize what you find.
 
 Present a brief summary:
@@ -124,7 +126,7 @@ Pass the readback and this question as the gate `summary`:
 
 Wait for their response before taking any further action.
 
-- If yes → implement the changes immediately in this session, working from the spec.
+- If yes, and the user asked for the change itself → implement the changes immediately in this session, working from the spec.
   Update the spec status from `DRAFT` to `COMPLETE` when done.
 - If adjustments needed → update the spec, read it back, and re-gate.
 

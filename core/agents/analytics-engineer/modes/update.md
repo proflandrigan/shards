@@ -17,6 +17,8 @@ Once the user responds, read all relevant files:
 - Schema files (column descriptions, tests)
 - Source definitions if relevant
 
+If `updates/<project_name>/analytics-engineer-update-spec.md` has status `APPROVED` and the user asks to build it, do not scope it again: check what changed since approval, then go to the Phase 4 gate and ask "Ready to implement?".
+
 Do not ask follow-up questions yet — just read and summarize what you find.
 
 Present a brief summary:
@@ -130,7 +132,7 @@ want to adjust the scope first?" Pass the readback and this question as the gate
 
 Wait for their response before taking any further action.
 
-- If yes → implement the changes immediately in this session, working from the spec.
+- If yes, and the user asked for the change itself → implement the changes immediately in this session, working from the spec.
   After each changed model's `dbt build` passes, run post-build validation:
   grain check on any model with a stated PK (`count(*) vs count(distinct pk)`),
   fan-out verification on models with joins (Tier 2+ from `protocols/join_path.md`),
