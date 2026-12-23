@@ -35,7 +35,7 @@ Stored at `<root>/.shards/state/sessions/<sessionKey>/gates.json` as `{gates: {<
 | `kind` | `gate_request` | One of the six kinds (section 4). |
 | `phase` | `gate_request` | Schema allows an integer, or a string `N` or `N-M`. Pure digit strings are stored as numbers. Otherwise `frame.phase`, or `null`. |
 | `track` | machine | `frame.track` or `null`. `gate_request` does not pass a track. |
-| `project` | machine | `frame.project` or `null`. `gate_request` does not pass a project. |
+| `project` | machine | `frame.project` or `null`. The frame gets it from `activate`, or at its first gate from the `project` argument or the record's folder (section 5). |
 | `agent` | machine | `frame.agent`. |
 | `frame` | machine | `frame.id` of the switched-in frame that owns the gate. |
 | `summary` | `gate_request` | Required by the tool, max 2000 characters. |
@@ -100,6 +100,7 @@ Input (from `core/schema/gate-request.schema.json`, `additionalProperties: false
 | `record_ref` | yes | string |
 | `validates` | no | string checklist name |
 | `targets` | no | array of 0 to 100 unique strings (1 to 512 characters each), root-relative paths inside the project; `[]` clears the list |
+| `project` | no | string matching `^[A-Za-z0-9][A-Za-z0-9._-]*$`, up to 128 characters. Sets the active frame's project (see "Project of a frame" below) |
 | `revision` | no | string, up to 128 characters. Ties the approval to one revision of the record: a confirmed gate re-requested with a different value starts over as a fresh pending gate. Unlike `plan_approval` (`docs/config.md`), it does not relax any other gate |
 
 Refusals (tool errors, gate not opened):
@@ -108,6 +109,11 @@ Refusals (tool errors, gate not opened):
 - No frame on the stack: `gate_request refused: no active frame ... Activate an agent with mode=switch first.` Consult workers never hold gates.
 - `targets` containing an absolute path, a path escaping the root, the root itself, a path inside `.git/` or `.shards/`, a path starting with `:`, a drive-prefixed path, or a blank or control-character path.
 - `validates` set and the record is missing, outside the project root, or fails validation. The record must be inside the project root, and the error names the checklist as `<validates>/validation_checklist.md`.
+
+- The record sits in another project's folder than the frame's project and no `project` was passed. Pass `project` to say which one is meant.
+- `project` would change the frame's project while the frame has a pending or suspended gate.
+
+**Project of a frame** (`runtime/project.js`). An agent started directly (`/shards:<id>`) has no project. Its first `gate_request` sets it: from `project` if passed, else from `record_ref` when the record is inside the agent's `output_dir` (`shards/<project>/...`; the shared folders `brainstorm`, `fixes`, `panels` and `academic_reports` never count). Gates this frame confirmed earlier without a project move to it, so finished phases still count. If the project stays unknown and the gate has no `targets`, its commit is skipped with `no_output_dirs`, and the reply carries a `WARNING` saying that nothing was committed.
 
 Only the last `## Validation` section of the record is checked. `checkValidation` returns a list of coded errors, and each is printed with its description from `ERROR_DESCRIPTIONS`. The positive path (a valid record) has not been exercised in a smoke test. Read by code only.
 
@@ -118,7 +124,7 @@ Response: a text block holding the prose, followed by a JSON block. The JSON is 
 | `opened` | New gate | `gate_id, kind, phase, status: pending, frame, copy_queue: [], confirm: {milestone: 'A', how}` |
 | `reopened` | `changes_requested` gate is pending again | Same as `opened`. The earlier note is included in the prose. |
 | `already_pending` | Gate is still pending | Same as `opened`. |
-| `already_confirmed` | Gate is confirmed | `gate_id, kind, phase, status: confirmed, commit`. The prose is `Gate <id> already confirmed (<sha7> or commit_pending), continue.` When the commit is still in progress, the text reads `commit in progress`. |
+| `already_confirmed` | Gate is confirmed | `gate_id, kind, phase, status: confirmed, commit`. The prose is `Gate <id> already confirmed (<sha7>, nothing committed or commit_pending), continue.` When the commit is still in progress, the text reads `commit in progress`. |
 
 The prose for a pending gate says to stop and wait, and gives the interim `gates confirm` command. Calls that open, reopen or find a pending gate also run a best-effort `replayPending`, so pending commits can replay here. An `already_confirmed` reply returns before the replay runs.
 
@@ -277,7 +283,7 @@ Exit codes: 0 success, 1 gate or confirm error, 2 usage error.
 | Suspended gates and frame `return`. Only `pending` gates block a pop (`runtime/stack.js`); a suspended gate does not, by design (`gate_suspend` exists to allow leaving). | As designed | |
 | `load_phase` compaction and version-change re-ground | Not built. Only `activate` and `load_phase` return a re-ground block. | `TODO(E11.7)` (section 9) |
 | Copy queue (`copy_report`, `copy_queue`/`copy_stuck` in `gate_request`). The re-ground block does not include it. | Done (E6.8) | |
-| Hook enforcement (block tool calls while a gate is pending). `hooks/lib/enforce.js` denies write/exec calls from unbound callers while the top frame has a pending gate. Bound fan-out workers and review verifiers are exempt (`docs/delegation.md` sections 3.1 and 3.2). | Partly done (E5.9) | `TODO(E11.6)` for the remainder |
+| Hook enforcement (block tool calls while a gate is pending). `hooks/lib/enforce.js` denies write/exec calls from unbound callers while the top frame, or any frame below it, has a pending gate, so switching agents does not lift the block (#73). Bound fan-out workers and review verifiers are exempt (`docs/delegation.md` sections 3.1 and 3.2). | Partly done (E5.9) | `TODO(E11.6)` for the remainder |
 | Lease exclusion. `getLeasedPaths` returns active lease paths, and `commitGate` excludes them. | Done (E5.9) | |
 | Replay at session end | Not implemented. `shards doctor` exists (`docs/doctor.md`); `doctor --fix` replays stuck records. | `TODO(owner: proflandrigan)` |
 | Recovery for `stuck` records and `commit_error` gaps | Partly: `doctor --fix` force-replays stuck records. `commit_error` has no recovery. | `TODO(owner: proflandrigan)` |

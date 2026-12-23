@@ -125,7 +125,7 @@ Fields:
 | `v12` | `session.json` `version` (monotonic, see section 3) |
 | `agent` | `agent` of the top frame in `frames.json`, or `-` |
 | `ph` | `phase` of the top frame, or `-` |
-| `gate` | id of a pending gate in `gates.json` that belongs to the top frame, or `-` |
+| `gate` | id of a pending gate in `gates.json` that belongs to the top frame, else to a frame below it, or `-` |
 | `q` | number of queued external copies in `copies.json` (`runtime/copies`, written by `copy_report`; see `docs/config.md`). `0` when none. ` stuck=N` is appended only when N copies are stuck after 5 attempts. |
 
 Rules:

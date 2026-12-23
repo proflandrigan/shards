@@ -12,7 +12,7 @@
 //     naming a confirmed gate, else Claude gets an `ask` (the human's yes is the explicit confirmation) and
 //     Codex a deny; raw query results are always denied. Applies to every caller, ahead of the other rules.
 //  3. unbound callers (lead, unleased subagent): denied while the
-//     active frame has a pending gate (writes and exec: scripts, package scripts, notebook execution), and
+//     active frame, or any frame below it, has a pending gate (writes and exec: scripts, package scripts, notebook execution), and
 //     denied writes into an active fan-out lease's slice paths. A write whose target can't be
 //     determined (cd, sh -c, eval, find -exec, ...) while a fan-out lease is active: Claude `ask`, Codex deny.
 //  Bound workers: exec-only calls (python x.py, npm test) are not write-checked; unknown-target writes are denied.
@@ -144,9 +144,7 @@ function operatorCommandGuard(n, state, hasGates, env) {
 
 function pendingGate(session) {
   const frames = session.state.read('frames').frames || [];
-  const top = frames[frames.length - 1];
-  if (!top) return null;
-  return require('../../runtime/gates/machine').pendingForFrame(session, top.id);
+  return require('../../runtime/gates/machine').pendingOnStack(session, frames);
 }
 
 async function externalWriteGuard(n, state, root, env) {
@@ -250,7 +248,7 @@ async function enforceRules(n, root, env) {
     const g = pendingGate(session);
     if (g) {
       const tgt = w.paths.length ? ` (target: ${w.paths.map((p) => path.relative(root, p) || p).join(', ')})` : '';
-      return { deny: `shards: gate ${g.id} is pending; write/exec tools are blocked until it is confirmed${tgt} (a subagent needs a fanout_claim lease binding to keep working)` };
+      return { deny: `shards: gate ${g.id} is pending${g.agent ? ` for ${g.agent}` : ''}; write/exec tools are blocked until it is confirmed${tgt} (a subagent needs a fanout_claim lease binding to keep working)` };
     }
   }
   if (hasLeases && w.write) {

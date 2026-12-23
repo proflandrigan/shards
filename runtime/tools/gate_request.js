@@ -8,6 +8,7 @@ const schema = require('../../core/schema/gate-request.schema.json');
 const gates = require('../gates');
 const tier1 = require('../gates/tier1');
 const policyMod = require('../gates/policy');
+const projects = require('../project');
 const { parseValidationSection, checkValidation, _internals } = require('../lib/validation');
 
 const { ERROR_DESCRIPTIONS } = _internals;
@@ -91,18 +92,26 @@ function normPhase(p) { return typeof p === 'string' && /^\d+$/.test(p) ? Number
 
 module.exports = defineTool({
   name: 'gate_request',
-  description: 'Request a gate at the end of a phase. Under the default `advisory` policy most gates are recorded as checkpoint notices and you continue; execute, final, plan-approval and requires_human gates stay pending for a human. Follow the result: on `notice` or `recorded_evidence` continue; on `pending` stop and wait for the user, since you cannot confirm it yourself. With `validates`, the record must contain a complete `## Validation` section. A confirmed gate returns "already confirmed" and is never reopened. Pass `targets` (project-root-relative paths) to record the deliverable locations the user is confirming at this gate; confirmed targets are included in the gate\'s git snapshot. Pass `plan_approval: "<run>"` to make this gate the plan approval for that run under the `plan` gate policy (a new run needs a fresh approval). Pass `revision: "<id>"` when the approval covers only one revision of the record: a different revision needs a fresh approval, and no other gate is affected. Pass `requires_human: true` for a gate that must always be confirmed by a human, whatever the gate policy (e.g. adopting autonomous-research results).',
+  description: 'Request a gate at the end of a phase. Under the default `advisory` policy most gates are recorded as checkpoint notices and you continue; execute, final, plan-approval and requires_human gates stay pending for a human. Follow the result: on `notice` or `recorded_evidence` continue; on `pending` stop and wait for the user, since you cannot confirm it yourself. With `validates`, the record must contain a complete `## Validation` section. A confirmed gate returns "already confirmed" and is never reopened. Pass `targets` (project-root-relative paths) to record the deliverable locations the user is confirming at this gate; confirmed targets are included in the gate\'s git snapshot. Pass `plan_approval: "<run>"` to make this gate the plan approval for that run under the `plan` gate policy (a new run needs a fresh approval). Pass `revision: "<id>"` when the approval covers only one revision of the record: a different revision needs a fresh approval, and no other gate is affected. Pass `project` when you were started without one and the record is not inside `shards/<project>/`, or when you move on to another project: gates are scoped to it and commit its folder. Pass `requires_human: true` for a gate that must always be confirmed by a human, whatever the gate policy (e.g. adopting autonomous-research results).',
   inputSchema: schema,
   async handler(args, ctx) {
     if (!ctx.sessionKey || !ctx.state) throw new Error('gate_request requires a resolved session');
     const frames = ctx.state.read('frames').frames || [];
     if (!frames.length) throw new Error('gate_request refused: no active frame. Only a switched-in specialist holds gates; consult and fan-out workers never hold gates. Activate an agent with mode=switch first.');
-    const frame = frames[frames.length - 1];
+    let frame = frames[frames.length - 1];
     const session = { root: ctx.root, sessionKey: ctx.sessionKey, state: ctx.state };
     const phase = normPhase(args.phase);
     const targets = normTargets(args.targets);
+    // An agent started directly has no project until its first gate; without one the gate cannot commit (#74).
+    const recordProject = projects.projectFromRecord(frame.agent, args.record_ref);
+    // Never guess between two projects: the gate would count for, and commit, the wrong folder.
+    if (!args.project && frame.project && recordProject && recordProject !== frame.project) {
+      throw new Error(`gate_request refused: the record is in the folder of project "${recordProject}" but the current project is "${frame.project}". Call it again with project="${recordProject}" if you moved on to that project, or project="${frame.project}" to stay.`);
+    }
+    const project = args.project || (frame.project ? null : recordProject);
+    if (project) frame = await projects.setFrameProject(ctx.state, frame, project);
     const cq = copyNote(session);
-    const both = (text, data) => bothBase(cq.text ? `${text}\n${cq.text}` : text, { ...data, copy_queue: cq.queue, ...(cq.stuck.length ? { copy_stuck: cq.stuck } : {}) });
+    const both = (text, data) => bothBase([text, cq.text].filter(Boolean).join('\n'), { ...data, copy_queue: cq.queue, ...(cq.stuck.length ? { copy_stuck: cq.stuck } : {}) });
 
     // A confirmed gate only counts for the same agent/project/track (ids like `<agent>-phase-1` repeat).
     const existing = gates.getGate(session, args.id);
@@ -149,7 +158,8 @@ module.exports = defineTool({
       const d = pol.entry;
       const c = pol.commit || d.commit || null;
       const msg = pol.mode === 'notice' ? 'notice recorded, continue' : 'recorded as evidence, continue';
-      return both(`Gate ${d.id} (${d.kind}) ${msg}.`, { result: pol.mode === 'notice' ? 'notice' : 'recorded_evidence', gate_id: d.id, kind: d.kind, phase: d.phase, status: 'confirmed', commit: c, tier: d.proof && d.proof.tier });
+      const skipped = gates.skippedCommitWarning({ ...d, commit: c });
+      return both(`Gate ${d.id} (${d.kind}) ${msg}.${skipped ? `\n${skipped}` : ''}`, { result: pol.mode === 'notice' ? 'notice' : 'recorded_evidence', gate_id: d.id, kind: d.kind, phase: d.phase, status: 'confirmed', commit: c, tier: d.proof && d.proof.tier });
     }
 
     // Tier 3 mark (reply must be newer than this request). Missing module is tolerated; other errors are not.
@@ -162,7 +172,8 @@ module.exports = defineTool({
     if (el.outcome === 'approved') {
       const { entry: done, commit } = await gates.confirmGate(session, entry.id, { decision: 'confirmed', proof: { tier: 'elicitation', level: 1, ts: new Date().toISOString(), action: 'accept' }, ...(el.note ? { note: el.note } : {}) });
       const c = commit || done.commit || null;
-      return both(`Gate ${done.id} confirmed by the user (form). It is confirmed; proceed with the next phase.${el.note ? `\nUser note: ${el.note}` : ''}`, { result: 'confirmed', gate_id: done.id, kind: done.kind, phase: done.phase, status: 'confirmed', commit: c, tier: 'elicitation' });
+      const skipped = gates.skippedCommitWarning({ ...done, commit: c });
+      return both(`Gate ${done.id} confirmed by the user (form). It is confirmed; proceed with the next phase.${skipped ? `\n${skipped}` : ''}${el.note ? `\nUser note: ${el.note}` : ''}`, { result: 'confirmed', gate_id: done.id, kind: done.kind, phase: done.phase, status: 'confirmed', commit: c, tier: 'elicitation' });
     }
     if (el.outcome === 'changes') {
       const { entry: done } = await gates.confirmGate(session, entry.id, { decision: 'changes_requested', note: el.note, proof: { tier: 'elicitation', level: 1, ts: new Date().toISOString(), action: 'accept' } });
