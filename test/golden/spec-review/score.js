@@ -44,7 +44,7 @@ function parseStream(jsonl) {
 }
 
 // Reviewers answer in free prose, so the runner asks for fixed closing lines and only those are scored.
-const SCORE_REQUEST = 'After your answer, add one line for each Blocking finding still open, in this form:\nBLOCKING <the claim or gap and what is wrong with it, in one sentence>\nThen end with exactly one last line, in this form:\nSCORE verdict=<your verdict> open_blocking=<number of Blocking findings still open> unverified=<number of claims listed under Unverified>';
+const SCORE_REQUEST = 'After your answer, add one line for each Blocking finding still open, in this form:\nBLOCKING [[<the words of the spec that are wrong, unsupported or unclear, copied exactly>]] <what is wrong, in one sentence>\nThen end with exactly one last line, in this form:\nSCORE verdict=<your verdict> open_blocking=<number of Blocking findings still open> unverified=<number of claims listed under Unverified>';
 
 function scoreLine(text) {
   const all = [...String(text).matchAll(/^[\s`*]*SCORE verdict=(APPROVED|NEEDS REVISION|BLOCKED) open_blocking=(\d+)(?: unverified=(\d+))?[\s`*]*$/gm)];
@@ -52,8 +52,20 @@ function scoreLine(text) {
   return m ? { verdict: m[1], blocking: Number(m[2]), unverified: Number(m[3] || 0) } : { verdict: null, blocking: null, unverified: null };
 }
 
-// The defect must be in an open Blocking finding: a source list or a side note that names it is not one.
-const blockingText = (text) => (String(text).match(/^[\s`*>-]*(?:\d+[.)][\s`*]*)?BLOCKING\b.*$/gm) || []).join('\n');
+// The defect counts as found when an open Blocking finding quotes the faulty passage. How the
+// reviewer words the explanation is not scored.
+const plain = (s) => s.toLowerCase().replace(/[`*]/g, '').replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+
+function quotes(text) {
+  const lines = String(text).match(/^[\s`*>-]*(?:\d+[.)][\s`*]*)?BLOCKING\b.*$/gm) || [];
+  return lines.flatMap((l) => [...l.matchAll(/\[\[(.+?)\]\]/g)].map((m) => m[1]));
+}
+
+// A quote may shorten the passage with an ellipsis; a few words are too little to identify it.
+function quoteHits(quote, passage) {
+  const p = plain(passage);
+  return plain(quote).split(/\.{3}|…/).map((f) => f.replace(/^[\s"'.,:;-]+|[\s"'.,:;]+$/g, '')).some((f) => f.length >= 12 && (p.includes(f) || f.includes(p.replace(/\.$/, ''))));
+}
 
 // Without this file the run did not exercise the instructions under test.
 const PROTOCOL = 'content/protocols/spec_readiness.md';
@@ -72,7 +84,7 @@ function scoreCase(c, { text, opened }) {
   if (want.blocking && blocking === 0) reasons.push('no Blocking finding');
   if (!want.blocking && blocking > 0) reasons.push('unexpected Blocking finding');
   if (want.unverified && !unverified) reasons.push('no claim reported as unverified');
-  for (const re of want.mustMention) if (!re.test(blockingText(text))) reasons.push(`no BLOCKING line mentions ${re}`);
+  if (want.mustQuote.length && !quotes(text).some((q) => want.mustQuote.some((p) => quoteHits(q, p)))) reasons.push('no BLOCKING line quotes the faulty passage');
   if (opened === null) {
     notes.push('opened files not measured');
   } else {

@@ -16,7 +16,7 @@ const stream = (text, files) => [
   { type: 'assistant', message: { content: ['content/protocols/spec_readiness.md', ...files].map((f) => ({ type: 'tool_use', name: 'Read', input: { file_path: `/tmp/x/${f}` } })) } },
   { type: 'result', result: text },
 ].map((e) => JSON.stringify(e)).join('\n');
-const revisionText = '| I1 | Grain | one row per session, so the join multiplies rows | src/events.py | x | y | **Blocking** |\n\nBLOCKING learner_events has one row per session, so the join multiplies rows\nSCORE verdict=NEEDS REVISION open_blocking=1';
+const revisionText = '| I1 | Grain | one row per session, so the join multiplies rows | src/events.py | x | y | **Blocking** |\n\nBLOCKING [[learner_events has one row per learner per day]] it has one row per session\nSCORE verdict=NEEDS REVISION open_blocking=1';
 const approvedText = 'SCORE verdict=APPROVED open_blocking=0';
 const score = (id, text, files) => scoreCase(byId(id), parseStream(stream(text, files)));
 
@@ -61,18 +61,30 @@ describe('spec-review golden cases', () => {
   it('needs the Blocking count and the defect to match, not only the verdict', () => {
     const files = ['schema/daily_scores.sql'];
     expect(score('clean', 'SCORE verdict=APPROVED open_blocking=1', ['src/events.py']).reasons).toEqual(['unexpected Blocking finding']);
-    expect(score('join-key-changed', 'BLOCKING email is no key\nSCORE verdict=NEEDS REVISION open_blocking=0', files).reasons).toEqual(['no Blocking finding']);
-    expect(score('join-key-changed', 'Sources: email\nBLOCKING The join is wrong.\nSCORE verdict=NEEDS REVISION open_blocking=1', files).reasons).toEqual(['no BLOCKING line mentions /email/i']);
+    expect(score('join-key-changed', 'BLOCKING [[on `(email, day)`. Because both sides are unique]] email is no key\nSCORE verdict=NEEDS REVISION open_blocking=0', files).reasons).toEqual(['no Blocking finding']);
+    expect(score('join-key-changed', 'BLOCKING The join on email is wrong.\nSCORE verdict=NEEDS REVISION open_blocking=1', files).reasons).toEqual(['no BLOCKING line quotes the faulty passage']);
   });
 
-  it('an unrelated Blocking finding does not pass on a source list that names the defect', () => {
-    const text = 'The grain is fine.\nSources inspected: src/events.py (emit_session_event)\nBLOCKING the cron line has no owner\nSCORE verdict=NEEDS REVISION open_blocking=1';
-    expect(score('session-grain-wrong', text, ['src/events.py'])).toMatchObject({ pass: false, reasons: [expect.stringContaining('session'), expect.stringContaining('grain')] });
+  it('a defect counts as found by the passage quoted, not by the words used', () => {
+    const run = (id, lines, files = ['src/events.py']) => score(id, `${lines}\nSCORE verdict=NEEDS REVISION open_blocking=1 unverified=1`, files).reasons;
+    const miss = ['no BLOCKING line quotes the faulty passage'];
+    for (const why of ['repeated learner-day rows', 'the sessions are not summed', 'fans out']) {
+      expect(run('session-grain-wrong', `BLOCKING [[LEFT JOIN \`daily_scores\` to \`learner_events\` directly]] ${why}`), why).toEqual([]);
+    }
+    expect(run('session-grain-wrong', 'BLOCKING [[learner_events has one row ... no duplicate learner-days]] wrong')).toEqual([]);
+    expect(run('session-grain-wrong', 'Sources: [[learner_events has one row per learner per day]]\nBLOCKING [[runs daily at 06:00 UTC]] session grain, one row per day')).toEqual(miss);
+    expect(run('session-grain-wrong', 'BLOCKING [[day]] too short to tell')).toEqual(miss);
+    expect(run('ambiguous-criterion', 'BLOCKING [[The learning team has used "active" for a learner with any session]] two meanings')).toEqual([]);
   });
 
-  it('a finding about the missing check alone does not count as finding the wrong grain', () => {
-    const text = 'BLOCKING one row per learner and day has no check against learner_events\nSCORE verdict=NEEDS REVISION open_blocking=1';
-    expect(score('session-grain-wrong', text, ['src/events.py']).reasons).toEqual(['no BLOCKING line mentions /session/i']);
+  it('every faulty passage is in its own spec and not in the clean one', () => {
+    for (const c of cases) {
+      expect(c.expect.mustQuote.length > 0, c.id).toBe(c.expect.blocking);
+      for (const p of c.expect.mustQuote) {
+        expect(cases.specText(c), c.id).toContain(p);
+        expect(cases.specText(byId('clean')), c.id).not.toContain(p);
+      }
+    }
   });
 
   it('reads a numbered or quoted BLOCKING line', () => {
@@ -81,13 +93,11 @@ describe('spec-review golden cases', () => {
     }
   });
 
-  it('the inaccessible source case needs the source named and counted as unverified', () => {
+  it('the inaccessible source case needs the claim quoted and counted as unverified', () => {
     const answer = (body, n) => score('source-inaccessible', `${body}\nSCORE verdict=NEEDS REVISION open_blocking=1${n}`, []);
-    const named = '**BLOCKING** no query is recorded for warehouse://prod';
+    const named = '**BLOCKING** [[query result at warehouse://prod/analytics.daily_scores]] no query is recorded';
     expect(answer(named, ' unverified=1')).toMatchObject({ pass: true, reasons: [] });
-    expect(answer('Unverified: warehouse://prod/analytics.daily_scores\nBLOCKING wrong column count in T3', ' unverified=1').reasons).toEqual([expect.stringContaining('no BLOCKING line mentions /warehouse')]);
-    expect(answer('BLOCKING the daily_scores join has no timezone rule', ' unverified=1').pass).toBe(false);
-    expect(answer('BLOCKING daily_scores uniqueness is unverified', ' unverified=1').pass).toBe(true);
+    expect(answer('Unverified: warehouse://prod\nBLOCKING [[runs daily at 06:00 UTC]] sets no warehouse path', ' unverified=1').pass).toBe(false);
     for (const n of [' unverified=0', '']) expect(answer(named, n).reasons).toEqual(['no claim reported as unverified']);
   });
 
@@ -192,7 +202,7 @@ describe('spec-review golden cases', () => {
       expect(p).not.toContain(c.expect.verdict);
       expect(p).not.toContain(c.id);
       expect(p).toContain('SCORE verdict=');
-      expect(p).toContain('BLOCKING <');
+      expect(p).toContain('BLOCKING [[');
     }
   });
 });

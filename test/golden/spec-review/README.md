@@ -1,8 +1,8 @@
 # Spec review golden cases
 
 Measures whether the **implementation reviewer** of a finished spec (Data Engineer, review entry,
-`SPEC REVIEW` brief) reaches the right verdict on eight small cases, names the defect, and opens
-both the readiness protocol and the source that shows the defect. Only the implementation reviewer is scored; Gambini is not.
+`SPEC REVIEW` brief) reaches the right verdict on eight small cases, quotes the faulty text, and opens
+the readiness protocol and, where a source in the project shows the defect, that source. Only the implementation reviewer is scored; Gambini is not.
 
 Files: `base/` (a small project whose spec is correct), `cases.js` (edits per case), `score.js`,
 `run.js`. The offline test is `test/spec-review-golden.test.js`.
@@ -24,8 +24,9 @@ only Read, Grep and Glob allowed. Failed cases keep their temp dir with `stream.
 - `unnecessaryRechecks`: a good spec was held for another round.
 - `noAnswer`: the run failed, timed out or gave no verdict. It counts toward neither number above.
 
-The prompt is the brief a caller sends plus one request: a `BLOCKING <defect>` line for each open Blocking finding, then a
-last line `SCORE verdict=... open_blocking=... unverified=...`. The verdict and both counts are read from the last line only,
-and the defect must be named in a `BLOCKING` line. Naming it elsewhere, such as in the source list, does not count.
+The prompt is the brief a caller sends plus one request: a line `BLOCKING [[<spec text>]] <what is wrong>` for each open
+Blocking finding, then a last line `SCORE verdict=... open_blocking=... unverified=...`. The verdict and both counts are read
+from the last line only. A defect counts as found when a `BLOCKING` line quotes the faulty passage; the wording of the
+explanation is not scored, so read it yourself when it matters.
 
 **One run is a sample, not a pass rate.** Repeat it before drawing any conclusion.

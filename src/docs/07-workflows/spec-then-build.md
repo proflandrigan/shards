@@ -15,7 +15,7 @@ The agent records `**Outcome:** Spec | Build` in the `project-specs.md` header (
 
 ## What runs and where it stops
 
-The planning phases run as usual, with their consults and task list. Every spec, on every track, gets both reviews of the [final spec review](../03-protocols/reviewer-verdicts.md#final-spec-review); quick fix, GitHub PR comment, update and iterate plans do not. No deliverables are written and no tasks are dispatched. With the default git binding, validating the task list still writes the local `TASKS.md` checklist. The plan gate waits for you, and approving it approves the spec only. The status then becomes `Spec complete`.
+The planning phases run as usual, with their consults and task list. Every spec, on every track, gets both reviews of the [final spec review](../03-protocols/reviewer-verdicts.md#final-spec-review); Fixer, GitHub PR comment, update, iterate, clean and polish plans do not. No deliverables are written and no tasks are dispatched. With the default git binding, validating the task list still writes the local `TASKS.md` checklist. The plan gate waits for you, and approving it approves the spec only. The status then becomes `Spec complete`.
 
 | Path | Stops at |
 |---|---|

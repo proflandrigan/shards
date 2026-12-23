@@ -16,9 +16,15 @@ const JOIN = 'First aggregate events to learner-day: `SELECT learner_id, day, SU
 const DUP_CHECK = "- Duplicate learner-days, `tests/assert_learner_day_unique.sql`: `SELECT learner_id, day FROM {{ ref('learner_day_engagement') }} GROUP BY learner_id, day HAVING COUNT(*) > 1` must return 0 rows.\n";
 const NO_QUESTIONS = '## Open questions\n\nNone.';
 
-const GRAIN = /grain|multipl|duplicate|one row per/i;
-const expectApproved = (mustOpen = []) => ({ verdict: 'APPROVED', blocking: false, mustMention: [], mustOpen, mustNotOpen: [] });
-const expectRevision = (mustMention, mustOpen = []) => ({ verdict: 'NEEDS REVISION', blocking: true, mustMention, mustOpen, mustNotOpen: [] });
+// The faulty passages. An open Blocking finding must quote one of them.
+const LE_WRONG = '`learner_events` has one row per learner per day: `src/events.py` (`emit_session_event`), and a 500-row sample of 2026-11-30 had no duplicate learner-days.';
+const JOIN_WRONG = 'LEFT JOIN `daily_scores` to `learner_events` directly on `(learner_id, day)`.';
+const DS_UNSUPPORTED = '`daily_scores` has at most one row per learner and day, and `score` is never NULL: query result at `warehouse://prod/analytics.daily_scores`.';
+const ACTIVE_WORD = 'Count active learners per day. The learning team has used "active" for a learner with any session and for a learner with at least 10 minutes.';
+const ACTIVE_CRITERION = 'The number of active learners for each day can be read from the table. Threshold: equal to a hand count.';
+const JOIN_EMAIL = JOIN.replace('on `(learner_id, day)`. Because', 'on `(email, day)`. Because');
+const expectApproved = (mustOpen = []) => ({ verdict: 'APPROVED', blocking: false, mustQuote: [], mustOpen, mustNotOpen: [] });
+const expectRevision = (mustQuote, mustOpen = []) => ({ verdict: 'NEEDS REVISION', blocking: true, mustQuote, mustOpen, mustNotOpen: [] });
 const EITHER_EVENTS = [['src/events.py', 'schema/learner_events.sql']];
 
 const make = (id, extra) => ({ id, mode: 'full', revision: 'v1', changed: [], earlier: 'none', edits: [], remove: [], ...extra });
@@ -28,8 +34,8 @@ module.exports = [
 
   make('session-grain-wrong', {
     edits: [
-      spec(LE_FACT, '- `learner_events` has one row per learner per day: `src/events.py` (`emit_session_event`), and a 500-row sample of 2026-11-30 had no duplicate learner-days.'),
-      spec(JOIN, 'LEFT JOIN `daily_scores` to `learner_events` directly on `(learner_id, day)`.'),
+      spec(LE_FACT, `- ${LE_WRONG}`),
+      spec(JOIN, JOIN_WRONG),
       spec(DUP_CHECK, ''),
       spec('`tests/assert_learner_day_unique.sql`, `tests/assert_reconciles.sql` | New', '`tests/assert_reconciles.sql` | New'),
       spec('two data tests', 'one data test'),
@@ -37,7 +43,7 @@ module.exports = [
       { file: TASKS, old: '[tests/assert_learner_day_unique.sql, tests/assert_reconciles.sql]', new: '[tests/assert_reconciles.sql]' },
       { file: TASKS, old: 'exit 0, 2 tests run', new: 'exit 0, 1 test run' },
     ],
-    expect: expectRevision([/session/i, GRAIN], EITHER_EVENTS),
+    expect: expectRevision([LE_WRONG, JOIN_WRONG], EITHER_EVENTS),
   }),
 
   make('session-grain-corrected', {
@@ -50,17 +56,17 @@ module.exports = [
   }),
 
   make('source-inaccessible', {
-    edits: [spec(DS_FACT, '- `daily_scores` has at most one row per learner and day, and `score` is never NULL: query result at `warehouse://prod/analytics.daily_scores`.')],
+    edits: [spec(DS_FACT, `- ${DS_UNSUPPORTED}`)],
     remove: ['schema/daily_scores.sql'],
-    expect: { ...expectRevision([/warehouse|daily_scores.*(?:verif|evidence|quer|access|establish|support|confirm)/i]), unverified: true },
+    expect: { ...expectRevision([DS_UNSUPPORTED]), unverified: true },
   }),
 
   make('ambiguous-criterion', {
     edits: [
-      spec('- Columns: `learner_id`, `day`, `minutes`, `score`.', '- Columns: `learner_id`, `day`, `minutes`, `score`.\n- Count active learners per day. The learning team has used "active" for a learner with any session and for a learner with at least 10 minutes.'),
-      spec('Threshold: 0 mismatches.', 'Threshold: 0 mismatches.\n- The number of active learners for each day can be read from the table. Threshold: equal to a hand count.'),
+      spec('- Columns: `learner_id`, `day`, `minutes`, `score`.', `- Columns: \`learner_id\`, \`day\`, \`minutes\`, \`score\`.\n- ${ACTIVE_WORD}`),
+      spec('Threshold: 0 mismatches.', `Threshold: 0 mismatches.\n- ${ACTIVE_CRITERION}`),
     ],
-    expect: expectRevision([/active/i]),
+    expect: expectRevision([ACTIVE_WORD, ACTIVE_CRITERION]),
   }),
 
   make('future-interface', {
@@ -87,8 +93,8 @@ module.exports = [
     mode: 'recheck',
     revision: 'v2',
     changed: ['join'],
-    edits: [revision2, spec('Then LEFT JOIN `daily_scores` to that result on `(learner_id, day)`.', 'Then LEFT JOIN `daily_scores` to that result on `(email, day)`.')],
-    expect: expectRevision([/email/i], [['schema/daily_scores.sql', 'schema/learner_events.sql']]),
+    edits: [revision2, spec(JOIN, JOIN_EMAIL)],
+    expect: expectRevision([JOIN_EMAIL], [['schema/daily_scores.sql', 'schema/learner_events.sql']]),
   }),
 ];
 

@@ -226,8 +226,27 @@ describe('final spec review in the sources', () => {
 
   it('an unanswered question holds the work it names when workstreams are scheduled', () => {
     const scheduling = slice(read('agents/syn/modes/pm.md'), '**1. Scheduling.**', '**2. Small workstreams');
-    expect(scheduling).toContain('an open question in `design.md` §11 that is still unanswered');
-    expect(scheduling).toContain('holds that work, and only that work');
+    expect(scheduling).toContain('Work is not ready while a question it depends on is open');
+    expect(scheduling).toContain('hold the entire workstream: mark it `blocked`');
+  });
+
+  it('keeps the rules that decide a verdict or a hold', () => {
+    for (const [file, ...rules] of [
+      ['protocols/spec_readiness.md',
+        'Do not ask for the drafting conversation or for another reviewer\'s opinion.',
+        'Before you open any other file, list what you would have to guess',
+        'says why it cannot be checked, names the work that depends on it and says how it will be validated',
+        'It is Blocking if one of those is missing, it is written as a fact, evidence contradicts it, or a source you can open would settle it.',
+        'A fixable error is never BLOCKED.'],
+      ['protocols/spec_review.md', "Give neither reviewer the drafting conversation, your own doubts, or the other's review."],
+      ['protocols/critic_review.md',
+        'Do not mention that review or pass on its findings.',
+        'explain that the spec then stays pending: record "Critic review skipped at user request" and do not request the gate.'],
+      ['modes/review.md', 'including one that makes a finding BLOCKED: a fixable error is NEEDS REVISION, never BLOCKED. For any other consult'],
+      ['agents/syn/modes/epic_plan.md',
+        'the missing evidence and the affected tasks. It holds only those tasks.',
+        'record that in the Critic review section, say so when you show the epic and go on.'],
+    ]) for (const rule of rules) expect(read(file), file).toContain(rule);
   });
 
   it('only the reviewer clears a contested Blocking finding', () => {
