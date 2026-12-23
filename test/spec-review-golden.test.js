@@ -72,10 +72,20 @@ describe('spec-review golden cases', () => {
   });
 
   it('naming the source is not enough when nothing is reported as unverified', () => {
-    for (const none of ['**Unverified:** none.', 'Unverified claims: nothing']) {
+    for (const none of ['**Unverified:** none.', 'Unverified claims: nothing', '## Unverified\n\nNone.', '**Unverified:**\n- None', 'Nothing is unverified.']) {
       const text = `| I1 | T3 | wrong column count | **Blocking** |\nI accept the warehouse record.\n${none}\nSCORE verdict=NEEDS REVISION open_blocking=1`;
       expect(score('source-inaccessible', text, []).pass).toBe(false);
     }
+  });
+
+  it('an unverified source counts as reported when the same line says none or nothing', () => {
+    for (const said of ['The claim is **unverified**: no query is recorded, so nothing establishes it.', '## Unverified\n\n- `daily_scores` uniqueness; none of the files record the query.']) {
+      expect(score('source-inaccessible', `warehouse://prod\n${said}\nSCORE verdict=NEEDS REVISION open_blocking=1`, []).reasons).toEqual([]);
+    }
+  });
+
+  it('the base spec checks that the table holds exactly the learner-days with events', () => {
+    expect(cases.specText(byId('clean'))).toContain("if a `(learner_id, day)` is in only one of the model and `source('raw', 'learner_events')`");
   });
 
   it('a failed read is not an open, and a content search opens the files it shows', () => {
@@ -88,6 +98,11 @@ describe('spec-review golden cases', () => {
     const hit = 'src/events.py:7:    INSERT\nschema/learner_events.sql:1:CREATE TABLE';
     expect(parse(use('a', 'Grep', { pattern: 'x', output_mode: 'content' }), done('a', hit))).toEqual(['src/events.py', 'schema/learner_events.sql']);
     expect(parse(use('a', 'Grep', { pattern: 'x' }), done('a', 'src/events.py'))).toEqual([]);
+    const inFile = (output_mode) => use('a', 'Grep', { pattern: 'x', path: '/tmp/x/src/events.py', output_mode });
+    expect(parse(inFile('content'), done('a', '7:    INSERT'))).toEqual(['/tmp/x/src/events.py']);
+    expect(parse(inFile('content'), done('a', 'No matches found'))).toEqual([]);
+    expect(parse(inFile('count'), done('a', '3'))).toEqual([]);
+    expect(parse(inFile(undefined), done('a', 'No files found'))).toEqual([]);
   });
 
   it('refuses a timeout that a timer cannot hold', () => {

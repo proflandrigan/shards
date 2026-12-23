@@ -109,6 +109,7 @@ describe.each(['claude', 'codex', 'skills'])('final spec review build wiring on 
     expect(review).toContain('a missing decider in §3 or non-goal in §4 is not a finding');
     const pm = content('agents/syn/modes/pm.md');
     expect(pm).toContain('If `design.md` has no such record');
+    expect(pm).toContain('correct any recorded evidence it makes wrong in `design.md` and the plan and have the affected sections rechecked');
     expect(pm).toContain('only after every later-build check at the end of Phase 2: statuses, edits since approval, drift, and the final spec review if the plan has no record of one');
   });
 

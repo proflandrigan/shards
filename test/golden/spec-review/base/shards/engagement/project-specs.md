@@ -78,7 +78,7 @@ A failed model or test makes `dbt build` exit non-zero, and cron mails the outpu
 ### Checks
 
 - Duplicate learner-days, `tests/assert_learner_day_unique.sql`: `SELECT learner_id, day FROM {{ ref('learner_day_engagement') }} GROUP BY learner_id, day HAVING COUNT(*) > 1` must return 0 rows.
-- Minutes and scores reconciliation, `tests/assert_reconciles.sql`: returns a row, and so fails, if `SUM(minutes)` differs between the model and `source('raw', 'learner_events')`, or if any model row's `score` differs (NULL-safe) from the `daily_scores` row with the same `(learner_id, day)`.
+- Learner-days, minutes and scores reconciliation, `tests/assert_reconciles.sql`: returns a row, and so fails, if a `(learner_id, day)` is in only one of the model and `source('raw', 'learner_events')`, if `SUM(minutes)` differs between the model and `source('raw', 'learner_events')`, or if any model row's `score` differs (NULL-safe) from the `daily_scores` row with the same `(learner_id, day)`.
 
 ## Placement
 

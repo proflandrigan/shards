@@ -3,10 +3,11 @@
 
 const VERDICTS = ['APPROVED', 'NEEDS REVISION', 'BLOCKED'];
 
+const shownText = (content) => (Array.isArray(content) ? content.map((c) => c.text || '').join('\n') : String(content || ''));
+
 // A content search over a directory opens the files whose lines it shows.
 function shownFiles(content) {
-  const text = Array.isArray(content) ? content.map((c) => c.text || '').join('\n') : String(content);
-  return text.match(/^[\w./-]+\.(?:py|sql|yml|yaml|md)(?=[:-])/gm) || [];
+  return shownText(content).match(/^[\w./-]+\.(?:py|sql|yml|yaml|md)(?=[:-])/gm) || [];
 }
 
 function parseStream(jsonl) {
@@ -24,14 +25,16 @@ function parseStream(jsonl) {
     for (const b of ev.message.content) {
       if (ev.type === 'assistant' && b.type === 'text') said.push(b.text);
       if (ev.type === 'assistant' && b.type === 'tool_use' && /^(Read|Grep|Glob)$/.test(b.name) && b.input) {
+        // A file list or a match count shows none of the file, so only a content search can open one.
+        const content = b.name === 'Grep' && b.input.output_mode === 'content';
         calls.set(b.id || calls.size, {
-          paths: [b.input.file_path, b.input.path].filter((p) => typeof p === 'string'),
-          content: b.name === 'Grep' && b.input.output_mode === 'content',
+          paths: [b.name === 'Read' ? b.input.file_path : content ? b.input.path : null].filter((p) => typeof p === 'string'),
+          content,
         });
       }
       if (ev.type === 'user' && b.type === 'tool_result' && calls.has(b.tool_use_id)) {
         const call = calls.get(b.tool_use_id);
-        if (b.is_error) calls.delete(b.tool_use_id);
+        if (b.is_error || (call.content && !shownText(b.content).trim().replace(/^No (?:matches|files) found.*/s, ''))) calls.delete(b.tool_use_id);
         else if (call.content) call.paths.push(...shownFiles(b.content));
       }
     }
