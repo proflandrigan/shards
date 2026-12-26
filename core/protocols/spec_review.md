@@ -6,7 +6,7 @@ type: reference
 
 # Final Spec Review
 
-Every spec gets two independent reviews before anyone approves it: one asks whether it can be built from, the other whether it should be built this way. Run this after the plan is written and the task list validated, right before the plan gate. It also covers a Researcher idea spec, before its final gate. It applies to both Outcomes, every track, a one-task fix and every `gates.policy`. Update, iterate, Fixer, clean and polish plans keep their own checks.
+Every spec gets two independent reviews before anyone approves it: one asks whether it can be built from, the other whether it should be built this way. Run this after the plan is written and the task list validated, right before the plan gate. It applies to both Outcomes, every track, a one-task fix and every `gates.policy`. Update, iterate, Fixer, clean and polish plans keep their own checks.
 
 | Role | Who | Question | Returns |
 |---|---|---|---|

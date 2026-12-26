@@ -60,7 +60,7 @@ The Data Analyst is a single 4-phase track by design; it escalates to the Data S
 | Review Python (`.py`) code for quality | [Backend Engineer](backend-engineer.md) |
 | Review or polish front-end code (TypeScript, components, styles, UX workflow) | [Front-end Engineer](frontend-engineer.md) |
 | Validate a statistical method, or check whether a statistical or metric claim holds | [Statistician](statistician.md) |
-| Get a research report or an idea spec on any subject, find sources on a question, or check whether a source supports a statement | [Researcher](researcher.md) |
+| Get a research report on any subject, find sources on a question, or check whether a source supports a statement | [Researcher](researcher.md) |
 | Have a plan torn apart before you sign it, or argue for a simpler option | [Gambini](gambini.md) |
 | Assess safety, ethics, or behavioral efficacy | [Academic](academic.md) |
 | Not sure? | [Syn](syn.md): run `/shards:syn` and it will triage |

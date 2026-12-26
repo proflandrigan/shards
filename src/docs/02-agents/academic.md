@@ -28,7 +28,7 @@ The other menu options are conversational: no phased workflow and no files unles
 
 1. **Discovery and Scope** (gate): topic, audience, framing.
 2. **Evidence Gathering**: literature search, synthesis, citation.
-3. **Report Drafting**: executive summary, evidence, analysis, recommendations.
+3. **Report Drafting** in the shared stakeholder report style, as PDF, HTML or Markdown, checked with its QA checklist.
 4. **Present and Close** (gate).
 
 Gates are `gate_request` tool calls that only a human confirms; see [The Gate Pattern](../03-protocols/gate-pattern.md).
@@ -54,7 +54,7 @@ Any specialist can also ask for a review of user-facing impact or behavioral eff
 
 `output_dir` is `shards/academic_reports/`, so files there are committed at the gate.
 
-- **Report mode:** `shards/academic_reports/<report_name>.md`.
+- **Report mode:** `shards/academic_reports/<report_name>` (`.md`, `.html` or `.pdf`).
 - **Critical Review mode:** `shards/academic_reports/academic-critical-review-of-<report-slug>.md`, unless the user names another directory at the scope gate (that file is then passed as a gate target so it is still committed).
 - **Everything else:** conversational findings only.
 

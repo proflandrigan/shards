@@ -26,6 +26,9 @@ const WIRED = [
   'core/agents/syn/modes/final_review.md',
   'core/agents/data-scientist/modes/explain.md',
   'core/agents/data-analyst/modes/explain.md',
+  'core/agents/researcher/modes/write.md',
+  'core/agents/academic/modes/report.md',
+  'core/agents/ml-engineer/phases/phase-7.md',
 ];
 
 describe('stakeholder report style', () => {
@@ -181,10 +184,21 @@ describe('stakeholder report style', () => {
     for (const ph of md.match(/\{\{[^}]*\}\}/g) || []) expect(ph).toMatch(/^\{\{[A-Z0-9_]+\}\}$/);
   });
 
-  it.each(['core/agents/data-scientist/phases/phase-7.md', 'core/agents/data-analyst/phases/phase-4.md'])(
+  it.each(['core/agents/data-scientist/phases/phase-7.md', 'core/agents/data-analyst/phases/phase-4.md', 'core/agents/ml-engineer/phases/phase-7.md'])(
     '%s self-checks the stakeholder document, since Syn reviewed only the specs',
     (rel) => {
       expect(read(rel)).toMatch(/report_style\}\}\.[\s\S]{0,300}?QA checklist/);
+    },
+  );
+
+  it.each(['core/agents/researcher/modes/write.md', 'core/agents/academic/modes/report.md'])(
+    '%s always uses the shared style and template, and runs the QA checklist before delivery',
+    (rel) => {
+      const t = read(rel).replace(/\s+/g, ' ');
+      expect(t).toMatch(/do not make up another layout/);
+      expect(t).toMatch(/Run the QA checklist of the report style/);
+      expect(t.indexOf('QA checklist')).toBeGreaterThan(t.indexOf('{{protocol report_style}}'));
+      expect(t.indexOf('QA checklist')).toBeLessThan(t.indexOf('{{gate kind=final'));
     },
   );
 

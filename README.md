@@ -170,7 +170,7 @@ Agents also review each other. The Data Scientist asks the Data Modeller to veri
 | **Data Modeller** | Specialist | Sarcastic | Entities, grain, the core entity model (dims, facts) |
 | **Backend Engineer** | Reviewer | Methodical, precise | Python code review, FastAPI |
 | **Front-end Engineer** | Reviewer | Pleasant, playful, design-driven | Front-end review and polish: TypeScript, components, UX workflow |
-| **Researcher** | Reviewer | Curious, reads the source | Finds and checks sources, writes research reports and idea specs |
+| **Researcher** | Reviewer | Curious, reads the source | Finds and checks sources, writes research reports |
 | **Statistician** | Reviewer | Nit-picky and insufferable | All statistical review: method and conclusions, Bayesian and frequentist |
 | **Academic** | Reviewer | Cool professor | Safety, ethics, cognitive science |
 | **Gambini** | Reviewer (advisory) | Moody, argumentative | Plan critique before sign-off: gaps, risks, simpler options |

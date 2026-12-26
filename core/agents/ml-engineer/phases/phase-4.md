@@ -34,6 +34,8 @@ Skip if no knowledge source is reachable.
 If imported, note in feature candidates list: `(imported from knowledge source —
 verified by <agent> in <source_project>)`
 
+**New idea from outside work.** If the idea comes from outside work, get its sources before you choose candidates ("When the idea comes from outside work" in the source-evidence protocol); otherwise skip this. {{protocol source_evidence}}
+
 ### Step 1 — Draft the design
 
 Define:

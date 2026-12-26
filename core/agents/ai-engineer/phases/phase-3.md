@@ -8,6 +8,8 @@
 Goal: Design the AI/LLM workflow architecture, always starting from the simplest
 possible approach and climbing only when forced to.
 
+**New idea from outside work.** If the idea comes from outside work, get its sources before you choose candidates ("When the idea comes from outside work" in the source-evidence protocol); otherwise skip this. {{protocol source_evidence}}
+
 **The Simplicity Ladder** — try in order, justify each step up:
 
 1. **Single prompt** — one LLM call, well-crafted prompt, structured output.

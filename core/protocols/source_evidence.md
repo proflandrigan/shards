@@ -23,6 +23,15 @@ Typical cases:
 - **Relying on documented library, API or platform behaviour** that the plan depends on and you have not confirmed.
 - **Publishing a report that cites outside sources.**
 
+## When the idea comes from outside work
+
+This applies when you are planning something new because of a paper, a published method, a product or a trend ("spec out a new recommender idea"). You own the spec; the Researcher supplies and checks its evidence.
+
+1. **Before you choose candidates:** one `find` consult for what has been tried on this kind of problem, how well it worked, where it fails and at what scale. Skip it when the user gave you a research report that covers this; use its sources.
+2. **Before the final spec review:** one `check` consult on the few outside statements the design rests on, as the spec words them. Fix the wording first, so the spec reviewers see checked claims.
+
+Keep a well-known baseline in the comparison: a published result is a reason to test an idea, not proof that it works here. Ordinary projects that use standard methods skip both steps.
+
 A task that relies on no outside fact gets no Researcher consult. Do not add one for reassurance, and do not record that you skipped it.
 
 ## How to consult

@@ -140,6 +140,8 @@ capture the essential properties needed to test the hypothesis?>
 
 ### Final spec review
 
+**Check the outside claims first.** If the idea came from outside work, run the `check` step of `protocols/source_evidence.md` on the statements the design rests on before the review below; otherwise skip this.
+
 {{protocol spec_review}} The implementation reviewer for this spec is a fresh instance of your own role, in its own context and never in this conversation:
 
 {{consult applied-ml-scientist entry=review task="SPEC REVIEW of <project_name> before sign-off"}}

@@ -6,8 +6,6 @@ Read this file when you enter Phase 0 triage. It holds intent discovery, the rou
 
 If the user asks to build or change a project whose `project-specs.md` Status is `Spec complete`, do not triage it again, and do not recreate or overwrite its files. Confirm the project in one line, then follow [delegation.md](delegation.md) to switch to the specialist its header names under `Assigned to` (or `Agent`), with that project name. The specialist's "Approved spec" rule takes it from there. A PM project resumes in [PM mode](modes/pm.md) instead.
 
-An **idea spec** from the Researcher (Status `Idea approved`) is not a build plan. If the user asks to plan or build it, route it as new work to the shard it names, in a new project folder, and pass the path of the idea spec as input. That specialist still runs its own planning.
-
 # Phase 0 — Intent Discovery
 
 Goal: Understand what the user is building and route to the right specialist — driven by their intent, not a pre-ordained decision tree.
@@ -97,10 +95,9 @@ Every specialist keeps its bookkeeping in `shards/<project_name>/` (MLOps: `shar
 
 **Researcher** — route when:
 - The user wants a document about what is known outside the project: a research report, literature review or survey of recent methods, on any subject
-- The user wants an idea spec: a proposal for something to try, argued from outside evidence, before any build plan exists
-- Not when the evidence is the user's own data (Data Analyst or Data Scientist), when the question is whether a design is safe, ethical or good for people (Academic), or when they want a plan to build from (the building specialist)
+- Not when the evidence is the user's own data (Data Analyst or Data Scientist), when the question is whether a design is safe, ethical or good for people (Academic), or when they want a spec, plan or design, even for a brand-new idea: that goes to the shard that would build it, with Outcome Spec, and it consults the Researcher for sources. "What's new in recommenders?" is a report; "spec out a new recommender idea" is the ML Engineer. Given a research report to act on, pass its path to that shard as input
 - Do not write the document yourself with the Researcher as a source: it gathers, writes and checks it in its own Write mode
-- Examples: "Write a report on the latest techniques in recommenders", "What does psychology say about streaks? I need a write-up", "Turn recent work on LLM judges into an idea spec"
+- Examples: "Write a report on the latest techniques in recommenders", "What does psychology say about streaks? I need a write-up"
 
 ---
 

@@ -2,7 +2,7 @@
 
 > Curious. Goes and reads the source.
 
-Finds and checks outside sources: papers, official docs, standards and benchmarks. It answers one question: what do the sources say, and does this source support this statement? As a consultant it writes nothing and gives no verdict. Asked directly, it also writes research reports and idea specs. Role: reviewer.
+Finds and checks outside sources: papers, official docs, standards and benchmarks. It answers one question: what do the sources say, and does this source support this statement? As a consultant it writes nothing and gives no verdict. Asked directly, it also writes research reports. Role: reviewer.
 
 ## Researcher, Statistician or Academic?
 
@@ -20,7 +20,7 @@ On a switch, the agent shows this menu and waits for input, unless the first mes
 
 - `[FS]` Find Sources: the papers, docs, standards or benchmarks on a question, and where they disagree.
 - `[CS]` Check Sources: whether sources support your statements, or a citation audit of a report.
-- `[WR]` Write: a research report, or an idea spec argued from the evidence.
+- `[WR]` Write: a research report on any subject.
 
 Only `[WR]` has phases and gates.
 
@@ -33,7 +33,7 @@ Mode files live in `core/agents/researcher/modes/`.
 | `find.md` | The `find` consult entry. Given a question, returns the most relevant sources, what each one says and where they disagree. |
 | `check.md` | The `check` consult entry. Given statements and any cited sources, returns one result for each. Also audits the citations of a report. |
 | `split.md` | How to split a broad request across up to four parallel `find` / `check` helpers and merge the answers. |
-| `write.md` | `[WR]`: write a research report or an idea spec. Main session only. |
+| `write.md` | `[WR]`: write a research report. Main session only. |
 
 ## Results
 
@@ -53,18 +53,18 @@ These are not verdicts. Evidence is not approval: the shard that asked decides w
 
 For "write me a report on the latest recommender techniques" or "what does psychology say about streaks, as a write-up". Ask the Researcher directly, or ask Syn, which routes the request here. Syn does not write it.
 
-1. **Scope** (gate): the question, the reader, report or idea spec, PDF / HTML / Markdown.
+1. **Scope** (gate): the question, the reader, PDF / HTML / Markdown.
 2. **Gather evidence**: sources for each sub-question, in parallel helpers when there are several.
-3. **Write** in the shared stakeholder report style. Numbers from a source are labelled **reported**.
-4. **Check**: a fresh helper audits every citation. The Academic reviews advice about people, and the Statistician reviews any statistical conclusion the document draws itself. An idea spec also gets the [final spec review](../03-protocols/reviewer-verdicts.md#final-spec-review).
+3. **Write** in the shared stakeholder report style: the same tone, structure and templates as specs. Numbers from a source are labelled **reported**.
+4. **Check**: a fresh helper audits every citation. The Academic reviews advice about people, and the Statistician reviews any statistical conclusion the document draws itself. Last comes the style guide's own QA checklist.
 5. **Deliver** (gate, always yours to confirm).
 
-An idea spec is a proposal, not a build plan. To act on one, the shard it names plans it first, or Syn turns it into an epic. With no web access the mode stops instead of writing from memory.
+The Researcher writes what is known. A spec for what to do about it, however new the idea, belongs to the shard that would build it. That shard can take the report as input, consult the Researcher for sources before it picks candidates, and have the key claims checked before its spec is reviewed. With no web access the mode stops instead of writing from memory.
 
 | You want | Who writes it |
 |---|---|
 | What the sources say, on any subject | Researcher |
-| An idea to try, argued from outside evidence | Researcher |
+| A spec for a new idea, such as a recommender | The shard that would build it ([ML Engineer](ml-engineer.md)), with the Researcher for sources |
 | Findings from your own data | [Data Analyst](data-analyst.md) or [Data Scientist](data-scientist.md) |
 | Whether a design is safe, ethical or good for people | [Academic](academic.md) |
 
@@ -88,7 +88,7 @@ As a consultant the Researcher calls no other shard, because consults never nest
 
 ## Output directory
 
-- **Write mode:** `shards/<project>/`, with `project-specs.md` (scope, sources, checks) and `research-report` or `idea-spec`.
+- **Write mode:** `shards/<project>/`, with `project-specs.md` (scope, sources, checks) and `research-report`.
 - **Everything else:** none. Answers are returned to the caller, who records the sources it used.
 
 ## How to start

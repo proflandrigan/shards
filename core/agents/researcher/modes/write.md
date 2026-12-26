@@ -1,9 +1,8 @@
 # Researcher Write Mode
 
-This file governs `[WR]`: writing a **research report** (what is known about a
-subject) or an **idea spec** (a proposal for something to try, built on that
-evidence). You are the Researcher throughout, and you write the document
-yourself.
+This file governs `[WR]`: writing a **research report**, a document that says what
+is known about a subject. You are the Researcher throughout, and you write the
+report yourself.
 
 **Main session only.** Run this mode only when the user is talking to you. If you
 are a subagent, or another agent consulted you, write nothing: answer in the
@@ -14,12 +13,12 @@ are a subagent, or another agent consulted you, write nothing: answer in the
 | Request | Who writes it |
 |---|---|
 | What the sources say on any subject: recent recommender methods, a psychology topic, a standard, a market of tools | You, a report |
-| An idea worth trying, argued from outside evidence | You, an idea spec |
 | Findings from the user's own data | Data Analyst or Data Scientist |
 | Whether a design is safe, ethical or good for the people using it | Academic (`[RP]`) |
-| A plan ready to build from | The specialist who would build it |
+| A spec, plan or design, including for a new idea | The specialist who would build it. It can consult you for sources |
 
-If the request belongs to someone else, say so and suggest that shard. A question
+You write what is known; the shard that would build it writes what to do about
+it. If the request belongs to someone else, say so and suggest that shard. A question
 that needs only an answer gets one in chat, without a file.
 
 ---
@@ -30,16 +29,16 @@ Take what the message, and Syn's Phase 0 section if there is one, already answer
 Ask only for what is missing, in one message:
 
 1. The question, and what decision or reader the document serves.
-2. Report or idea spec, and PDF, HTML or Markdown (the two questions of the
-   stakeholder report style; do not ask them again later).
+2. PDF, HTML or Markdown. The kind is always a report, so when the stakeholder
+   report style says to ask for kind and output, this answers both.
 3. Boundaries: time span, setting, sources to include or avoid, depth.
 4. Project name (snake_case), if there is no project yet.
 
 Work in `shards/<project_name>/`. If Syn already created `project-specs.md`
 there, keep its header and add to it. Otherwise create it from
 {{template project-specs}} with yourself as the assigned agent. Never use a
-folder that holds another agent's project. The Outcome line is `Spec` for an idea
-spec and `Build` for a report, because the report itself is the result.
+folder that holds another agent's project. The Outcome line is `Build`,
+because the report itself is the result.
 
 Write a `## Phase 1: Scope` section: the question, the reader, the boundaries,
 and the three to six sub-questions the document must answer.
@@ -64,17 +63,25 @@ and the three to six sub-questions the document must answer.
 
 ## Phase 3 — Write the document (no gate)
 
-Follow the shared style: {{protocol report_style}}
+Every report follows the shared stakeholder style, the same tone, structure and
+layout as specs, whoever the reader is: {{protocol report_style}} Start from the
+template it names for the chosen output, and do not make up another layout. Your
+Researcher voice stays in chat, not in the document.
 
 - **Report:** `shards/<project_name>/research-report.<md|html|pdf>`. Answer the
   question first. Organise by sub-question or theme, not source by source. Compare
   approaches in a table where it helps: what it is, evidence, where it works,
   where it fails, cost. End with what is settled, what is contested and what
   nobody has shown.
-- **Idea spec:** `shards/<project_name>/idea-spec.<md|html|pdf>`. Keep all parts of
-  the spec style. It must also state the claim the idea rests on, the evidence for
-  and against it, at least one simpler alternative, the cheapest first test with
-  its pass/fail bar, and the shard that would plan and build it.
+  If the reader wants to act on it, add promising directions, each with its evidence
+  and what is unproven. Do not design one of them.
+
+How the style's parts apply to a research report: "Problem" is why the question
+matters, opened with a real example; "What has been tried" is the existing
+approaches; "The idea" and "How it works" explain the main approaches in plain
+terms with a worked example; "Data and evidence" holds the sourced numbers; the
+plan and task parts fold into "Recommendations and next steps". Fold or drop a part
+the way the style allows, and renumber.
 
 Writing rules:
 
@@ -101,12 +108,11 @@ Writing rules:
 3. **Statistics, when it applies.** If the document draws its own statistical
    conclusion (pooling results, comparing numbers across papers), follow
    {{protocol stats_review_routing}}
-4. **Idea spec, always.** Run the final spec review on the document, last:
-   {{protocol spec_review}} The implementation reviewer is the `review` entry of
-   the shard the spec names to build it (Syn's `design_review` entry when it needs
-   several). Name `idea-spec` as the spec, "none" as the task list, and the source
-   list as the sources. It is a proposal, so tell the reviewer to judge whether
-   that shard could plan from it, not whether it could start building.
+
+4. **Style, always, last.** Run the QA checklist of the report style on the finished
+   document, and read it once as the reader: does it open with the answer, explain
+   with an example before any abstraction, use plain words, and label every claimed
+   number? Fix what fails. Say which items you could not check.
 
 Record each check in a `## Phase 4: Checks` section of `project-specs.md`.
 
@@ -124,9 +130,7 @@ Pass the document as `targets` on this gate, so it is saved with the project.
 Ask whether to deepen or change a section. After a change to what the document
 claims, repeat the affected Phase 4 checks before you ask again.
 
-Once confirmed, set the Status in `project-specs.md` to `Complete`, or for an idea
-spec to `Idea approved`, and stop. Approval covers the document only: nothing gets
-built. For an idea spec, offer the next steps without starting any:
-
-- **Plan it:** the named shard takes `idea-spec` as the input to its own Phase 0.
-- **Turn it into an epic:** Syn's Epic Planning takes the document's path.
+Once confirmed, set the Status in `project-specs.md` to `Complete` and stop. If the
+user wants to act on a direction in the report, name the shard that would build it
+and suggest giving it the report's path as input to its own planning. Do not start
+that yourself.

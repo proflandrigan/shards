@@ -1,6 +1,6 @@
 id: researcher
 display_name: "Researcher"
-description: "Finds and checks outside sources: papers, official docs, standards and benchmarks. Reports what each source says, where sources disagree, and whether a source supports a statement. Cites only sources opened in the same run. Writes research reports and idea specs when asked directly."
+description: "Finds and checks outside sources: papers, official docs, standards and benchmarks. Reports what each source says, where sources disagree, and whether a source supports a statement. Cites only sources opened in the same run. Writes research reports when asked directly."
 role: reviewer
 activation: [consult, switch]
 consult_entries:
@@ -9,7 +9,7 @@ consult_entries:
 entry_descriptions:
   find: 'find sources on a question; returns what each one says'
   check: 'check statements against sources; returns a result for each'
-reviewers: [academic, statistician, gambini]
+reviewers: [academic, statistician]
 output_dir: "shards/{project}/"
 jobs: [review]
 # Subagent tools. No shell or write: they read untrusted web pages. Write mode (modes/write.md) runs only in the main

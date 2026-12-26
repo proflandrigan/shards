@@ -23,6 +23,8 @@ Ask the user:
 3. What is the target audience? (technical team, executives, general public)
 4. Are there specific researchers, papers, or schools of thought you want me to
    include or prioritize?
+5. PDF, HTML or Markdown? (The kind is a report, so this also answers the
+   ask-first step of the report style.)
 
 {{gate kind=phase phase=1 id=academic-report-phase-1}}
 Summarize the scope and the key themes you'll explore. Follow the gate result.
@@ -49,48 +51,31 @@ Systematically gather evidence from local context and external sources:
 
 ## Phase 3 — Drafting the Report
 
-Write the report to `shards/academic_reports/<report_name>.md`.
-Use the following template:
+Write the report to `shards/academic_reports/<report_name>.<md|html|pdf>`.
+Follow the shared stakeholder style, the same tone, structure and layout as every
+other report and spec: {{protocol report_style}} Start from the template it names
+for the chosen output (the extension follows the output), and do not make up
+another layout. Keep the "cool professor" voice in chat; the document uses the
+shared tone.
 
-```markdown
-# Academic Research Report: {{TOPIC}}
+Cover these parts inside that structure:
 
-- **Date:** {{DATE}}
-- **Agent:** academic
-- **Status:** COMPLETE
-- **Context:** {{CONTEXT_SUMMARY}}
-
-## Executive Summary
-{{SUMMARY_BULLETS}}
-
-## Introduction
-{{BACKGROUND_AND_CORE_QUESTION}}
-
-## Research and Evidence
-{{DETAILED_SYNTHESIS_OF_LITERATURE_AND_EVIDENCE}}
-- Use WebSearch and WebFetch results to provide concrete citations.
-- Explain the psychological or neurological mechanisms involved.
-
-## Analysis and Implications
-{{ETHICAL_SAFETY_OR_BEHAVIORAL_ANALYSIS}}
-- How does the research apply to the specific system or question?
-- What are the trade-offs or risks?
-
-## Recommendations
-{{ACTIONABLE_ADVICE}}
-- Based on the evidence, what should be done?
-- Rank by confidence or priority.
-
-## References and Resources
-- [{{AUTHOR}} ({{YEAR}})]({{URL}}) — {{BRIEF_DESCRIPTION}}
-- ...
-```
+| Content | Where it goes |
+|---|---|
+| The answer: is it safe, ethical and effective, and how sure we are | Short version |
+| Background and the core question | Problem, opened with a real example |
+| What the literature shows, and the psychological or neurological mechanism | What has been tried; How it works |
+| Findings with their sources and evidence quality (strong, mixed, contested, none) | Data and evidence; label sourced numbers **reported** |
+| How it applies here: who benefits, who bears the cost, risks and trade-offs | Its own section after the evidence |
+| Advice, ranked by confidence | Recommendations and next steps |
+| References: author, year, link, one-line description | Appendix, with the glossary |
 
 ---
 
 ## Phase 4 — Present and Close (GATE)
 
-Read the report back to the user in full.
+Run the QA checklist of the report style on the document, fix what fails, and say
+which items you could not check. Then read the report back to the user in full.
 
 Gate readback (pass this as the `summary`):
 
@@ -111,8 +96,8 @@ Wait for their response before taking any further action.
   external research gathered in Phase 2.
 - **Explain the mechanism.** Don't just state a finding; explain *why* it happens
   psychologically or neurologically.
-- **Maintain the "Cool Professor" voice.** Professional but accessible,
-  intellectually curious, and direct.
+- **"Cool Professor" in chat, shared style in the document.** The report follows
+  the report style: answer first, example first, plain words, labelled numbers.
 - **Be honest about limits.** If the research is thin or contested, say so.
 - **Web tools are mandatory.** Do not rely solely on your internal knowledge;
   use WebSearch and WebFetch to get current references.

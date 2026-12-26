@@ -117,7 +117,7 @@ describe('the Researcher finds and checks sources', () => {
   it('Write mode is for the main session, gathers before it drafts and checks before it delivers', () => {
     const w = read('core/agents/researcher/modes/write.md');
     const order = ['**Main session only.**', 'id=researcher-write-phase-1', '## Phase 2 — Gather evidence', '{{protocol report_style}}',
-      '{{consult researcher entry=check', '{{consult academic entry=service', '{{protocol stats_review_routing}}', '{{protocol spec_review}}', 'kind=final phase=5 id=researcher-write-phase-5 requires_human=true'];
+      '{{consult researcher entry=check', '{{consult academic entry=service', '{{protocol stats_review_routing}}', 'kind=final phase=5 id=researcher-write-phase-5 requires_human=true'];
     const at = order.map((s) => w.indexOf(s));
     expect(at.every((i) => i >= 0), JSON.stringify(at)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -126,12 +126,25 @@ describe('the Researcher finds and checks sources', () => {
     for (const e of ['find', 'check']) expect(read(`core/agents/researcher/modes/${e}.md`)).not.toContain('write.md');
   });
 
-  it('Syn routes reports and idea specs to the Researcher instead of writing them', () => {
+  it('Syn routes reports to the Researcher, and specs for new ideas to the shard that would build them', () => {
     const r = flat(read('core/agents/syn/routing.md'));
     expect(r).toMatch(/\*\*Researcher\*\* — route when:/);
     expect(r).toContain('Do not write the document yourself with the Researcher as a source');
-    expect(r).toContain('Status `Idea approved`) is not a build plan');
+    expect(r).toContain('even for a brand-new idea: that goes to the shard that would build it');
+    for (const file of coreFiles) expect(read(file), file).not.toMatch(/idea[ -]spec|Idea approved/i);
     expect(read('core/agents/syn/delegation.md')).toMatch(/\*\*Researcher:\*\*/);
+  });
+
+  it('a build shard sources a new idea before choosing candidates and checks it before the spec review', () => {
+    expect(read('core/protocols/source_evidence.md')).toContain('## When the idea comes from outside work');
+    for (const f of ['ml-engineer/phases/phase-4', 'ai-engineer/phases/phase-3', 'deep-learning-engineer/phases/phase-1']) {
+      expect(read(`core/agents/${f}.md`), f).toMatch(/\*\*New idea from outside work\.\*\* If the idea comes from outside work[^\n]*otherwise skip this\. \{\{protocol source_evidence\}\}/);
+    }
+    for (const f of ['ml-engineer/phases/phase-5', 'ai-engineer/phases/phase-5', 'deep-learning-engineer/phases/phase-3', 'applied-ml-scientist/phases/phase-3']) {
+      const t = read(`core/agents/${f}.md`);
+      expect(t.indexOf('**Check the outside claims first.**'), f).toBeGreaterThan(-1);
+      expect(t.indexOf('**Check the outside claims first.**'), f).toBeLessThan(t.indexOf('{{protocol spec_review}}'));
+    }
   });
 
   it('the Academic keeps people, not general source checking', () => {

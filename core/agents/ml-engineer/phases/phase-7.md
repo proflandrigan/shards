@@ -231,6 +231,11 @@ Then:
    - Deployment checklist: what needs to happen to go live
    - Risks and mitigations
 
+   If the report goes to stakeholders outside the team, ask report-or-spec and
+   PDF / HTML / Markdown, and wait for the answer before step 3. Then deliver it in
+   the stakeholder style, with `report.md` as the working draft: {{protocol report_style}}. Run
+   that protocol's QA checklist yourself before you hand the document over.
+
 3. Summarize top findings in 3-5 bullet points
 4. Present deployment checklist
 5. Flag risks, open questions, and dependencies
