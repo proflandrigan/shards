@@ -298,6 +298,18 @@ describe('rule 7: approved Shards subagents get allow or deny, never a host prom
     }
   });
 
+  it('the Researcher starts only its own helpers, and a helper starts nothing', async () => {
+    const R = { agent_id: 'r1', agent_type: 'shards:researcher' };
+    for (const t of ['shards:researcher-find', 'shards:researcher-check']) expect(allowed(await call('Agent', { subagent_type: t, prompt: 'x' }, R)), t).toBe(true);
+    for (const t of ['shards:researcher', 'shards:data-engineer', 'general-purpose', undefined]) expect(denied(await call('Task', { subagent_type: t, prompt: 'x' }, R)), String(t)).toBe(true);
+    for (const h of ['find', 'check', 'consult']) {
+      expect(denied(await call('Agent', { subagent_type: 'shards:researcher-find', prompt: 'x' }, { agent_id: 'h1', agent_type: `shards:researcher-${h}` })), h).toBe(true);
+    }
+    // the main session and other leads keep the host's own settings
+    expect(await call('Agent', { subagent_type: 'general-purpose', prompt: 'x' })).toBeNull();
+    expect(await call('Agent', { subagent_type: 'general-purpose', prompt: 'x' }, { agent_id: 'l1', agent_type: 'shards:ml-engineer' })).toBeNull();
+  });
+
   it('a lead subagent (bare agent name) writes its deliverables in the project, never Shards internals', async () => {
     const LEAD = { agent_id: 'l1', agent_type: 'shards:data-scientist' };
     expect(allowed(await call('Write', { file_path: path.join(tmp, 'shards/churn/project-specs.md'), content: 'x' }, LEAD))).toBe(true);

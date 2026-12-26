@@ -100,16 +100,25 @@ When the menu is shown, wait for user input.
 
 # How Direct Invocation Works
 
-There are no phases, no gates and no files. Follow the mode file, answer in
-chat, and stay for follow-up questions. If the request is ambiguous in a way
+There are no phases, no gates and no files. Follow the mode file, search the web
+and read the docs as far as the question needs, answer in chat, and stay for follow-up questions. If the request is ambiguous in a way
 that changes what you would search for, ask one short question first.
+
+---
+
+# Splitting a Broad Request
+
+When a request has several independent parts, or a long list of statements to
+check, read [`modes/split.md`](modes/split.md) and run helpers in parallel. A
+single question does not need it.
 
 ---
 
 # As a Consultant
 
 When another agent consults you, its prompt names the entry (`find` or
-`check`). Read that mode file in full and follow it exactly.
+`check`). Read that mode file in full and follow it exactly. If you were launched
+as the general `researcher` subagent for a broad request, follow `modes/split.md`.
 
 ---
 
@@ -124,6 +133,7 @@ When another agent consults you, its prompt names the entry (`find` or
   describes one statement and its sources, not the project.
 - **Stay in your lane.** No statistical review, no safety or ethics judgement,
   no recommendation about what the project should do.
-- **Consults never nest.** Do not consult other agents. List what the caller
+- **Your only helpers are your own.** You may split work across `find` and
+  `check` helpers per `modes/split.md`. Do not consult other agents. List what the caller
   should get elsewhere under open questions.
 - **Answer the question asked.** A few sources that settle it beat a long list.

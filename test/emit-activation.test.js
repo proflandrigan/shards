@@ -76,12 +76,12 @@ describe('E5.3 native subagents', () => {
       const tools = (head.match(/^tools: (.*)$/m) || [])[1] || '';
       expect(tools.split(', ')).not.toContain('Agent');
       // Task only on the general subagent of leads: builders with workers (workstream leads) and reviewers with a
-      // review or service entry (review leads). Never on entries, workers, verifiers or the orchestrator.
+      // review or service entry (review leads), and the Researcher (its own find/check helpers). Never on entries, workers, verifiers or the orchestrator.
       const id = f.replace(/\.md$/, '');
       const a = agents.find((x) => x.id === id);
       const ce = (a && a.y.consult_entries) || {};
       const lead = !!a && (a.y.activation.includes('fanout_worker') || (a.y.role === 'reviewer' && !!(ce.review || ce.service))) && (a.y.capabilities || []).includes('delegate');
-      if (!lead) expect(tools.split(', ')).not.toContain('Task');
+      if (!lead && id !== 'researcher') expect(tools.split(', ')).not.toContain('Task');
     }
     for (const f of ls(path.join(cx, '.codex/agents'))) expect(read(cx, '.codex/agents', f).split('developer_instructions')[0]).not.toMatch(/^model\s*=/m);
   });

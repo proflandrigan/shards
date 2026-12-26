@@ -12,5 +12,6 @@ entry_descriptions:
 reviewers: []
 output_dir: null
 jobs: [review]
-# No shell, write or delegate: it reads untrusted web pages.
-capabilities: [read, search, web]
+# No shell or write: it reads untrusted web pages. `delegate` reaches only the general subagent, and the hook lets it
+# start nothing but its own find/check helpers (hooks/lib/subagent-policy.js).
+capabilities: [read, search, web, delegate]

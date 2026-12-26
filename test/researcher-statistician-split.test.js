@@ -78,9 +78,9 @@ describe('one review or two', () => {
 });
 
 describe('the Researcher finds and checks sources', () => {
-  it('has only find and check, and tools that cannot write, run code or delegate', () => {
+  it('has only find and check, and tools that cannot write or run code', () => {
     expect(Object.keys(doc('researcher').consult_entries)).toEqual(['find', 'check']);
-    expect(claudeToolsOf(doc('researcher'))).toEqual(['Read', 'Glob', 'Grep', 'WebSearch', 'WebFetch']);
+    expect(claudeToolsOf(doc('researcher'))).toEqual(['Read', 'Glob', 'Grep', 'WebSearch', 'WebFetch', 'Task']);
     expect(doc('researcher').output_dir).toBeNull();
   });
 
@@ -103,9 +103,9 @@ describe('the Researcher finds and checks sources', () => {
     expect(read('core/protocols/reviewer_verdict.md')).not.toMatch(/\| `researcher`/);
   });
 
-  it('is consulted on demand: only the prior-work survey, the brainstorm option and the protocol call it', () => {
+  it('is consulted on demand: only the prior-work survey, the brainstorm option, the protocol and its own split call it', () => {
     const callers = coreFiles.filter((f) => read(f).includes('{{consult researcher'));
-    expect(callers.sort()).toEqual(['core/agents/applied-ml-scientist/phases/phase-1.md', 'core/agents/syn/modes/brainstorm.md', 'core/protocols/source_evidence.md']);
+    expect(callers.sort()).toEqual(['core/agents/applied-ml-scientist/phases/phase-1.md', 'core/agents/researcher/modes/split.md', 'core/agents/syn/modes/brainstorm.md', 'core/protocols/source_evidence.md']);
     const p = flat(read('core/protocols/source_evidence.md'));
     expect(p).toContain('only when all three hold');
     expect(p).toContain('A task that relies on no outside fact gets no Researcher consult');
@@ -126,6 +126,12 @@ describe.each(['claude', 'codex'])('evidence consults in the %s build', (target)
     expect(compile({ target, outDir: out, bundleDeps: false }).errors).toEqual([]);
   }, 120000);
   afterAll(() => { fs.rmSync(out, { recursive: true, force: true }); });
+  it.runIf(target === 'claude')('only the general Researcher can start helpers', () => {
+    const tools = (n) => /^tools: (.*)$/m.exec(fs.readFileSync(path.join(out, `agents/${n}.md`), 'utf8'))[1].split(', ');
+    expect(tools('researcher')).toEqual(['Read', 'Glob', 'Grep', 'WebSearch', 'WebFetch', 'Task']);
+    for (const n of ['researcher-find', 'researcher-check']) expect(tools(n)).toEqual(['Read', 'Glob', 'Grep', 'WebSearch', 'WebFetch']);
+    expect(fs.existsSync(path.join(out, 'content/agents/researcher/modes/split.md'))).toBe(true);
+  });
   it('says evidence for find and check, a verdict for the Statistician', () => {
     const t = fs.readFileSync(path.join(out, 'content/protocols/source_evidence.md'), 'utf8');
     expect(t).toMatch(/entry `find`[^\n]*evidence, not a verdict/);

@@ -23,7 +23,8 @@
 //   deny:  outward or hard-to-reverse actions (git push, package install or publish, a prod target, network
 //          transfer, remote shells), writes outside scope or with targets the shell would expand, and any other
 //          Bash it cannot classify as safe.
-//   host:  other tools (Agent, TodoWrite, Skill, non-Shards MCP tools) keep the host's own settings; the
+//   spawn: the Researcher may start only its own find/check helpers (allow); any other agent is denied.
+//   host:  other tools (Agent from any other subagent, TodoWrite, Skill, non-Shards MCP tools) keep the host's own settings; the
 //          external-write guard (rule 0) still covers declared MCP write tools.
 const path = require('path');
 
@@ -33,6 +34,12 @@ const SCRATCH_RE = /(^|\/)\.shards\/(review|branches|worktrees)\//;
 const SHARDS_TOOL_RE = /^mcp__.*shards.*__/i;
 
 const CONSULT_ENTRIES = /-(advise|arbiter|find|check|final_review|design_review|code_review|review|service|critique|verify|worker|consult)$/;
+// The Researcher reads untrusted web pages, so a page must not be able to talk it into starting an agent that can write.
+// Its general subagent may start only its own read-only helpers; the helpers start nothing.
+const SPAWN_TOOLS = new Set(['Agent', 'Task']);
+const RESEARCHER_RE = /^shards:researcher(-(find|check|consult))?$/i;
+const RESEARCHER_HELPER_RE = /^shards:researcher-(find|check|consult)$/i;
+
 const SHARED_CONSULTANTS = new Set(['verify']);
 
 // 'worker' | 'consult' | 'lead' | null (not a Shards subagent)
@@ -173,6 +180,11 @@ function subagentPolicy(n, w, { root, bound }) {
   if (!role) return null;
   const tool = n.toolName || '';
   if (SHARDS_TOOL_RE.test(tool)) return { allow: 'shards: Shards tool from an approved subagent' };
+  if (SPAWN_TOOLS.has(tool) && RESEARCHER_RE.test(String(n.agentType || ''))) {
+    const helper = !RESEARCHER_HELPER_RE.test(n.agentType) && RESEARCHER_HELPER_RE.test(String((n.toolInput || {}).subagent_type || ''));
+    if (helper) return { allow: 'shards: a Researcher helper that only finds or checks sources' };
+    return { deny: `shards: the Researcher subagent starts only shards:researcher-find and shards:researcher-check helpers, and a helper starts none. ${RETURN}` };
+  }
   if (READ_TOOLS.has(tool)) return { allow: 'shards: read-only tool from an approved subagent' };
   if (EDIT_TOOLS.has(tool)) {
     if (role === 'worker') return null; // rule 6 already allowed or denied it

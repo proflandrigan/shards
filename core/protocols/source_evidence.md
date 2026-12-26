@@ -32,7 +32,8 @@ A task that relies on no outside fact gets no Researcher consult. Do not add one
 
 Rules:
 
-- Put everything in one consult per decision: the question or the numbered statements verbatim, the citations as written, the setting it must apply to (population, version, scale), and the decision it feeds.
+- **A broad request can be split.** If it has several independent parts, or more than about six statements, launch the general `researcher` subagent instead of an entry: tell it to read `modes/split.md` beside its entry files first, and give it the whole request. It runs up to four helpers in parallel and returns one merged answer. If the host cannot nest subagents, run one `find` or `check` consult per part, in parallel, and merge them yourself.
+- Otherwise put everything in one consult per decision: the question or the numbered statements verbatim, the citations as written, the setting it must apply to (population, version, scale), and the decision it feeds.
 - **Keep private data out of the brief's searchable parts.** Describe the problem in general terms. No customer names, internal identifiers, unpublished numbers or proprietary text.
 - **Consults never nest.** If you are a consultant yourself, do not consult: use evidence the caller supplied, or list what is missing under "Open questions for the caller". If you are the lead, gather the evidence first and pass it to the reviewers who need it.
 
