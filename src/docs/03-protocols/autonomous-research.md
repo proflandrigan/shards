@@ -57,7 +57,7 @@ Goal mode is the `plan` gate policy, used by the unattended style. You choose th
 
 ## Reviewer cadence
 
-- **Attended**: a reviewer (Researcher, Data Scientist and others, depending on the agent) sees every iteration.
+- **Attended**: a reviewer (Statistician, Data Scientist and others, depending on the agent) sees every iteration.
 - **Unattended**: the reviewer runs on a cadence (the first iteration, every K-th, after a large gain, before stopping on consecutive failures). Between consults the specialist writes a one-line self-assessment in each iteration file.
 - A reviewer can trigger a retroactive revert: attended, you confirm it; unattended, it is deferred to the Phase 3 gate.
 

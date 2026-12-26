@@ -61,7 +61,7 @@ describe('read-only modes raise no gates', () => {
 // Critical Review keeps its final gate on purpose: in file mode, confirming it commits the review file.
 // Guard that it stays the only final gate, so no other closing gate creeps back in.
 describe('critical review keeps exactly one final gate', () => {
-  for (const id of ['academic', 'researcher']) {
+  for (const id of ['academic']) {
     const rel = `core/agents/${id}/modes/critical_review.md`;
     it(`${rel} has one final gate, ${id}-critical-review-phase-5`, () => {
       const gates = fs.readFileSync(path.join(ROOT, rel), 'utf8').match(/\{\{gate[^}]*kind=final[^}]*\}\}/g) || [];

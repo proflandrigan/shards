@@ -238,8 +238,8 @@ describe('real core (spec item 7)', () => {
     expect(t).toContain('# Verifier Contract');
     expect(fs.readdirSync(path.join(out, 'agents')).filter((f2) => f2.endsWith('-verify.md'))).toEqual([]);
   });
-  it('researcher (review lead) keeps Task with the fanout tools', () => {
-    const h = fs.readFileSync(path.join(out, 'agents/researcher.md'), 'utf8').split('---')[1];
+  it('statistician (review lead) keeps Task with the fanout tools', () => {
+    const h = fs.readFileSync(path.join(out, 'agents/statistician.md'), 'utf8').split('---')[1];
     expect(h).toMatch(/Task/);
     expect(h).toContain('mcp__plugin_shards_shards__fanout_start');
   });

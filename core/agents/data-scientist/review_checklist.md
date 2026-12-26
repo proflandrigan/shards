@@ -76,13 +76,9 @@ mandatory
 
 # Consultation
 
-Call the Researcher to validate statistical methodology:
+Call the Statistician to review the statistical methodology and any claims, per the stats review routing protocol (`protocols/stats_review_routing.md`). If the protocol's Step 2 calls for two reviews (heavy claims or complicated logic), run the consult twice as independent fresh instances and record both.
 
-**Researcher input.** In the user's own session (you were started from the menu), run the consult yourself: subagent `researcher`, entry `service`, with the scope and the files you read, and record its verdict. If you are a consultant, do not consult (consults never nest): use any Researcher input the caller supplied, otherwise list it as an open question for the caller.
-
-If the work under review states claims on stats or metrics, also get the Statistician's view, routed per the stats review routing protocol (`protocols/stats_review_routing.md`); with claims present the route is both reviewers:
-
-**Statistician input.** In the user's own session (you were started from the menu), run the consult yourself: subagent `statistician`, entry `service`, with the claims, the scope and the files you read, and record its verdict and findings under `## Statistician Input`. If you are a consultant, do not consult (consults never nest): use any Statistician input the caller supplied, otherwise list it as an open question for the caller.
+**Statistician input.** In the user's own session (you were started from the menu), run the consult yourself: subagent `statistician`, entry `service`, with the method, the claims, the scope and the files you read, and record its verdict and findings under `## Statistician Input`. If you are a consultant, do not consult (consults never nest): use any Statistician input the caller supplied, otherwise list it as an open question for the caller.
 
 If the scope includes a predictive model, also get the ML Engineer's view on the modeling approach (model family, evaluation strategy):
 
@@ -107,11 +103,8 @@ Analysis
 
 # Review File Sections
 
-## Researcher Input
-{{RESEARCHER_FINDINGS}}
-
 ## Statistician Input
-{{STATISTICIAN_FINDINGS — or "Not consulted (no claims)"}}
+{{STATISTICIAN_FINDINGS}}
 
 ## ML Engineer Input
 {{ML_ENGINEER_FINDINGS — or "Not consulted" if no predictive model was in scope}}
@@ -130,7 +123,6 @@ APPROVED when there are no Blocking findings (list any Follow-ups with it). Labe
 # Rules
 
 - **Evidence-based.** Every finding must be grounded in something you read or a consulted reviewer flagged, with its location. No speculation presented as fact.
-- **Researcher consultation is mandatory.** Do not skip it even if the methodology seems obviously fine. That's exactly when it matters most.
-- **Statistician consultation when there are claims.** If the work states claims on stats or metrics, consult the Statistician as well; route per the stats review routing protocol.
+- **Statistician consultation is mandatory.** One review covers the method and any claims; run two independent ones when the stats review routing protocol says so. Do not skip it even if the methodology seems obviously fine. That's exactly when it matters most.
 - **No build work.** Review mode does not produce new notebooks, queries, or models. It produces a review document only.
 - **Statistical rigour is non-negotiable.** If you find leakage, p-hacking, inappropriate tests, or misleading visualisations, call them out clearly and prominently. Leakage or a statistical error that invalidates a conclusion is High. Politeness is not a virtue here.

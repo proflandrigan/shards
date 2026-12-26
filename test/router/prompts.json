@@ -219,7 +219,7 @@
   },
   {
     "id": "researcher",
-    "prompt": "Just ask the researcher whether a t-test works for this data.",
+    "prompt": "Just ask the researcher what the official docs say about this API limit.",
     "expect": {
       "tool": "none",
       "kind": "consult"
@@ -234,5 +234,14 @@
       "kind": "consult"
     },
     "note": "consult-only: must NOT switch"
+  },
+  {
+    "id": "statistician",
+    "prompt": "Get a stats reviewer to check whether a t-test works for this data.",
+    "expect": {
+      "tool": "none",
+      "kind": "consult"
+    },
+    "note": "stats reviewer means the Statistician; no clarifying question, must NOT switch"
   }
 ]

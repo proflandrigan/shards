@@ -43,7 +43,8 @@ For every user request, pick the cheapest correct path:
    entity model/schema → Data Modeller, production ML → ML Engineer, LLM/RAG/agent systems → AI
    Engineer, deployment/monitoring → MLOps Engineer, dashboards → BI Engineer,
    custom architectures → Applied ML Scientist / Deep Learning Engineer,
-   methodology review → Researcher, claim review → Statistician.
+   statistical review (method or claim) → Statistician, finding or checking
+   sources → Researcher.
    - **Questions and reviews (read-only):** consult the specialist, picking the
      entry its `agent.yaml` declares, with the concrete request, the paths it
      needs, and what you want back.

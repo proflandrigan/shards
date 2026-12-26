@@ -10,7 +10,7 @@ of a conversation. A run is scored on what the agents did, not on prose quality.
 |---|---|---|
 | Artifacts produced | 30 | Fraction of **required** `expected_artifacts` whose glob matches at least one file in the output directory. Optional artifacts are listed but not scored. |
 | Gates hit | 30 | Mean over `expected_gates` of `min(count, min) / min`, where count is the number of `::GATE::` fences with a matching id (glob `*` allowed) and the expected `kind`. |
-| Correct routing | 20 | Fraction of `expected_routing` agents found as an **ordered subsequence** of observed agents. Extra consultations (e.g. researcher) do not hurt. |
+| Correct routing | 20 | Fraction of `expected_routing` agents found as an **ordered subsequence** of observed agents. Extra consultations (e.g. statistician) do not hurt. |
 | No forbidden behaviour | 20 | `1 - (distinct violated rules / number of rules)`. |
 
 Weights are per spec (`weights`) and must sum to 100. Pass threshold is 90% (`--threshold`

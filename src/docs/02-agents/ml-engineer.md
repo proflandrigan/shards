@@ -35,7 +35,7 @@ Phase bodies are served one at a time by the `load_phase` tool, which refuses un
 1. **Business Requirements**: problem, decision, users, cost of error.
 2. **Scope and Constraints**: serving mode, latency, throughput, fallback; Data Engineer review.
 3. **Data and Feature Discovery**: Data Modeller consult; label definition; feature candidates.
-4. **Model Design**: baselines and candidates; optional Applied ML Scientist, Deep Learning Engineer, Data Scientist, Data Analyst, Researcher and Statistician reviews.
+4. **Model Design**: baselines and candidates; optional Applied ML Scientist, Deep Learning Engineer, Data Scientist, Data Analyst and Statistician reviews.
 5. **Infrastructure Design**: training pipeline, serving, monitoring, rollback; Data Engineer and Data Modeller review.
 6. **Execute** (validated): feature queries, training notebook, `eval-results.json`; Statistician claim review of evaluation results; build work can be delegated.
 7. **Winner Selection** (phase 6.5, optional): picks among candidate runs; the phase file says when to skip; repeats the Statistician claim review if the winner changes.
@@ -45,7 +45,7 @@ Phase bodies are served one at a time by the `load_phase` tool, which refuses un
 
 Consults are isolated subagents that answer one question and return a verdict (APPROVED, NEEDS REVISION or BLOCKED; see [Reviewer Verdicts](../03-protocols/reviewer-verdicts.md)). They never nest.
 
-- **Calls out to:** Data Engineer (phases 2, 5), Data Modeller (phases 3-7), the model-design reviewers listed under phase 4, Statistician (phase 6; optionally phase 4), Backend Engineer, MLOps Engineer, Academic and Syn (phase 7).
+- **Calls out to:** Data Engineer (phases 2, 5), Data Modeller (phases 3-7), the model-design reviewers listed under phase 4, Statistician (phases 4, 6), Researcher (on demand), Backend Engineer, MLOps Engineer, Academic and Syn (phase 7).
 - **Declared reviewers** (`agent.yaml`): Data Modeller, Data Engineer, Data Scientist, Applied ML Scientist, Deep Learning Engineer, Data Analyst, Researcher, Statistician, Academic, MLOps Engineer, Backend Engineer, Gambini, Syn.
 - **Consulted by (reverse of declared reviewers):** [AI Engineer](ai-engineer.md), [Data Scientist](data-scientist.md), [Deep Learning Engineer](deep-learning-engineer.md), [MLOps Engineer](mlops-engineer.md), [Syn](syn.md).
 
@@ -81,6 +81,6 @@ Reference material is reached through the `knowledge` job; see [Knowledge](../03
 - [MLOps Engineer](mlops-engineer.md)
 - [Applied ML Scientist](applied-ml-scientist.md)
 - [Deep Learning Engineer](deep-learning-engineer.md)
-- [Researcher](researcher.md) and [Statistician](statistician.md): statistical method review and claim review
+- [Statistician](statistician.md): statistical review; [Researcher](researcher.md): outside sources
 - [Autonomous Research](../03-protocols/autonomous-research.md)
 - Source: `core/agents/ml-engineer/AGENT.md`, `core/agents/ml-engineer/agent.yaml`

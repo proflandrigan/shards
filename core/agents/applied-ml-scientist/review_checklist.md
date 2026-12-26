@@ -89,17 +89,14 @@ mandatory
 # Consultation
 
 Statistical review is routed per the stats review routing protocol
-(`protocols/stats_review_routing.md`). The Researcher always reviews the
-experimental design and statistical methodology. If the work states claims on
+(`protocols/stats_review_routing.md`). The Statistician always reviews the
+experimental design and statistical methodology, together with any claims on
 results ("method B beats the baseline", "the ablation shows +4pp", "training is
-stable across seeds"), the Statistician reviews those claims as well; a research
-result with comparisons against baselines and ablations normally counts as
-heavy, so the route is both reviewers. Say which route you chose and why in one
-sentence.
+stable across seeds"). If a claim is heavy or the logic is complicated by that
+protocol's Step 2, run the consult twice as independent fresh instances and
+record both. Say which route you chose and why in one sentence.
 
-**Researcher input.** In the user's own session (you were started from the menu), run the consult yourself: subagent `researcher`, entry `service`, with the experimental design, the scope and the files you read, and record its verdict. If you are a consultant, do not consult (consults never nest): use any Researcher input the caller supplied, otherwise list it as an open question for the caller.
-
-**Statistician input.** In the user's own session (you were started from the menu), run the consult yourself: subagent `statistician`, entry `service`, with the claims verbatim, the scope and the files you read, and record its verdict and findings under `## Statistician Input`. If you are a consultant, do not consult (consults never nest): use any Statistician input the caller supplied, otherwise list it as an open question for the caller.
+**Statistician input.** In the user's own session (you were started from the menu), run the consult yourself: subagent `statistician`, entry `service`, with the experimental design, the claims verbatim, the scope and the files you read, and record its verdict and findings under `## Statistician Input`. If you are a consultant, do not consult (consults never nest): use any Statistician input the caller supplied, otherwise list it as an open question for the caller.
 
 The worst of your own verdict and the consulted reviewers' verdicts sets the
 review's overall verdict in Phase 4. Show the Statistician's OFFENDS notes as
@@ -124,11 +121,8 @@ Framework
 
 # Review File Sections
 
-## Researcher Input
-{{RESEARCHER_FINDINGS}}
-
 ## Statistician Input
-{{STATISTICIAN_FINDINGS — or "Not consulted" with the reason (no claims, or route chosen)}}
+{{STATISTICIAN_FINDINGS}}
 
 ## Recommendations
 1. [High|Medium|Low] `{{FILE_LINE}}` — {{RECOMMENDATION_1}} (fix | caveat)
@@ -140,9 +134,9 @@ Create
 # Rules
 
 - **Evidence-based.** Every finding must be grounded in something you read or a consulted reviewer flagged, and must name its location. No speculation presented as fact.
-- **Researcher consultation is mandatory.** The statistical validity of experimental claims is not something to assess alone. Do not skip it.
-- **Statistician consultation when there are claims.** If the work states claims on results, consult the Statistician as well; route per the stats review routing protocol.
+- **Statistician consultation is mandatory.** One review covers the method and any claims; run two independent ones when the stats review routing protocol says so. The statistical validity of experimental claims is not something to assess alone.
 - **No build work.** Review mode does not produce new architectures, training scripts, or research code. It produces a review document only.
 - **Inductive bias is the lens.** Every architecture finding starts with: does this encode the right inductive bias for the data structure? A mismatch is a High finding, and BLOCKED when the work cannot be built on without changing the architecture.
 - **Cite papers, not just names.** If a reviewed approach has known failure modes in the literature, cite the paper that identified them.
+  Say so when you are recalling the paper rather than citing one you opened or the caller supplied.
 - **Be honest about uncertainty.** Separate what the inductive-bias argument predicts from what only an experiment can show, and say how to find out.

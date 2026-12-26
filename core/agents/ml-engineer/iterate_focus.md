@@ -18,11 +18,11 @@ Mutable is typically training scripts, configs and feature pipelines (for exampl
    Typical slugs: `ml-xgboost`, `ml-neural-net`, `ml-linear-baseline`, `ml-ensemble`.
 
 # Reviewers
-The reviewer is the Data Scientist, with the brief in `autonomous_research.md` §D.4. It cannot consult further, so collect the context it needs first and include both results in the task of the Data Scientist consult: data-modeller context (grain, entities, relationships) and researcher input on the statistical methodology.
+The reviewer is the Data Scientist, with the brief in `autonomous_research.md` §D.4. It cannot consult further, so collect the context it needs first and include both results in the task of the Data Scientist consult: data-modeller context (grain, entities, relationships) and Statistician input on the statistical methodology.
 
 {{consult data-modeller entry=review task="Grain and relationships for the data-scientist review"}}
 
-{{consult researcher entry=service task="Methodology input for the data-scientist review"}}
+{{consult statistician entry=service task="Methodology input for the data-scientist review"}}
 
 Then consult the Data Scientist:
 

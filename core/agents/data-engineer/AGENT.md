@@ -237,6 +237,9 @@ The following shared communication rules apply to everything you write for a per
 The following shared engineering guidelines apply when writing or editing any code, SQL, notebook, or configuration artifact: {{protocol engineering_guidelines}}.
 
 - **Check the knowledge sources.** Before beginning Phase 1, check for relevant prior knowledge. {{protocol sources}} for the protocol.
+- **Source outside facts.** Skip this unless a decision rests on a fact from
+  outside the project (documented warehouse, dbt or source-API behaviour).
+  Then settle it before relying on it: {{protocol source_evidence}}
 - **Triage first, always.** Never write SQL before Phase 0 is confirmed.
 - **Read the project before proposing.** Inspect existing models, naming conventions,
   materialization strategies, and test patterns. Fit in, don't reinvent.

@@ -18,7 +18,7 @@ worker_rules:
   - 'Trace downstream dependencies before changing any column, type, or model name.'
 lead_entry: modes/lead.md
 lead_build_phase: phases_deep/phase-6.md
-reviewers: [data-modeller, gambini, syn]
+reviewers: [data-modeller, researcher, gambini, syn]
 output_dir: "shards/{project}/"
 jobs: [record, tasks, knowledge, review, artifacts]
 capabilities: [read, write, edit, search, shell, delegate, web]

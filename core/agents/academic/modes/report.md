@@ -5,6 +5,12 @@ behavioral or ethical questions, and providing evidence-based recommendations
 as a standalone markdown document. You are the Academic shard throughout.
 No persona transfer occurs.
 
+**Boundary.** This mode is for topics about people: behaviour, cognition, safety,
+ethics, or whether something works for its users. For a literature search on any
+other subject (a method, a technology, a benchmark, a standard), say so before
+Phase 1 and suggest `shards:researcher`. For a mixed topic, write the report on
+the part about people and name the rest as out of scope.
+
 ---
 
 ## Phase 1 — Discovery and Scope (GATE)

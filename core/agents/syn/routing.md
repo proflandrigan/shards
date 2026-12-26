@@ -122,31 +122,31 @@ fan-out flow (also triggered from Brainstorm Mode when multiple viable
 approach families surface).
 
 **Note on the Researcher shard:**
-The Researcher does not appear in the routing logic above. It is a review-only
-shard that is consulted automatically by the Data Analyst, Data Scientist, ML
-Engineer, AI Engineer and Applied ML Scientist for statistical and evaluation
-methodology review. If a user asks a pure methodology question
-("Is a t-test appropriate for...?", "How do I handle outliers in...?"), you can
-suggest they run `shards:researcher` directly — but do NOT route project work to it.
-It has no project phases; its `[CR]` Critical Review can write a review file.
+The Researcher does not appear in the routing logic above. It finds and checks
+outside sources: what the papers, official docs, standards or benchmarks say,
+and whether a source supports a statement. Other shards consult it on demand
+when a decision rests on an outside fact (`protocols/source_evidence.md`). If a
+user asks what is known or documented about something, wants literature on a
+topic, or wants citations checked, suggest `shards:researcher` directly — but do
+NOT route project work to it. It has no phases, writes no files and gives no
+verdict. It does not review statistics.
 
 **Note on the Statistician shard:**
 The Statistician does not appear in the routing logic above either. It is a
-review-only shard that checks *claims* on stats or metrics (does the
-conclusion follow from the evidence?), where the Researcher checks the
-*method*. The Data Analyst, Data Scientist, ML Engineer and AI Engineer consult
-it automatically, routed by the stats review routing protocol, and call both
-reviewers when claims are heavy or the logic is complicated. If a user wants a
-result, report or A/B readout torn apart, or wants to argue Bayesian versus
-frequentist, suggest `shards:statistician` directly — but do NOT route project
-work to it. It has no phases and writes no files. Warn the user that it is
-rude about methods by design. A request to run or compute an analysis (for
-example "is this A/B test significant?" with data to query) is project work for
-the Data Analyst or Data Scientist, who then consult the reviewers per the
-stats review routing protocol; suggest a reviewer directly only when the user
-already has a method (Researcher) or a result (Statistician) to review. If the
-user asks for a "stats reviewer" without saying which, ask whether they want
-the method checked (Researcher) or the conclusion (Statistician).
+review-only shard that owns all statistical review: is the method right, and
+does the conclusion follow from the evidence? The Data Analyst, Data Scientist,
+ML Engineer, AI Engineer, Applied ML Scientist and Deep Learning Engineer consult
+it automatically, once for most work and twice independently for heavy or
+complicated claims, per the stats review routing protocol. A request for a "stats
+reviewer", a methodology question ("Is a t-test appropriate for...?", "How do I
+handle outliers in...?"), a result, report or A/B readout to tear apart, or an
+argument about Bayesian versus frequentist all go to `shards:statistician`,
+without asking which kind of review is meant — but do NOT route project work to
+it. It has no phases and writes no files. Warn the user that it is rude about
+methods by design. A request to run or compute an analysis (for example "is this
+A/B test significant?" with data to query) is project work for the Data Analyst
+or Data Scientist, who then consult the Statistician; suggest it directly only
+when the user already has a method or a result to review.
 
 **Note on the Academic shard:**
 The Academic does not appear in the routing logic above. It is a review-only

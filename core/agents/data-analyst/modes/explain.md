@@ -127,7 +127,7 @@ Synthesize across all queries to present the full picture:
 - **Overall answer** — what the analysis concluded in plain language
 - **How the queries worked together** — how each query contributed a piece of the answer
 - **Data Scientist review outcome** — if documented in specs, what was flagged or confirmed
-- **Researcher flags** — any statistical caveats that were noted
+- **Statistician flags** — any statistical caveats that were noted
 - **Caveats** — known limitations, exclusions, or assumptions baked into the approach
 - **Whether the original question was answered** — directly. If it was partially answered, say so and explain what's still open.
 

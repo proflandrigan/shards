@@ -1,8 +1,10 @@
 # Reviewer Verdicts
 
-Every reviewer (Syn, Researcher, Data Modeller, Backend Engineer, MLOps Engineer, Applied ML Scientist and the rest) returns exactly one of three verdict words. No reviewer defines its own vocabulary. Nuance goes in the body of the review, not the verdict word.
+Every reviewer (Syn, Statistician, Data Modeller, Backend Engineer, MLOps Engineer, Applied ML Scientist and the rest) returns exactly one of three verdict words. No reviewer defines its own vocabulary. Nuance goes in the body of the review, not the verdict word.
 
 **Exception: Gambini.** The critic returns an advisory critique with no verdict word, and its opinion never blocks. The specialist answers each point (accept, rebut or defer) and you decide at the plan gate. A missing or unanswered critique keeps a spec pending (see [Final spec review](#final-spec-review)). See [Gambini](../02-agents/gambini.md).
+
+**Exception: Researcher.** It returns sources, or one result per statement (SUPPORTED, PARTLY SUPPORTED, CONTRADICTED, NOT FOUND, COULD NOT ACCESS). Evidence is not approval, so it sets no tier and the caller decides. See [Researcher](../02-agents/researcher.md).
 
 ## The three tiers
 
@@ -22,7 +24,7 @@ Reviewers label each finding **Blocking** (it names the success criterion, corre
 
 - **Resubmission cap.** A specialist never resubmits to the same reviewer more than once per phase. A second BLOCKED verdict goes to you with the reviewer's concern verbatim, a one-line summary of the current plan, and three options: (a) override and proceed (the disagreement is documented), (b) revise further, or (c) stop the project. The [final spec review](#final-spec-review) differs: option (a) does not apply, and a later material edit gets its own targeted recheck.
 - **Resolution is recorded** in the specs as `Approved`, `Approved on resubmit`, `User override`, or `Project stopped`.
-- **Conflicting reviewers.** When two reviewers in one phase return conflicting tiers, the specialist presents both verbatim and asks you which way to go. It does not resolve the conflict unilaterally.
+- **Conflicting reviewers.** When two reviewers in one phase return conflicting tiers, the specialist presents both verbatim and asks you which way to go. It does not resolve the conflict unilaterally. Two independent Statistician reviews of the same work are merged instead, and the worst verdict counts.
 
 ## Final spec review
 

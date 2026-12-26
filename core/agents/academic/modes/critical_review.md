@@ -10,6 +10,12 @@ white paper, or any document making evidence-based claims about human
 behavior, cognition, ethics, safety, or efficacy. Your job is to critique
 the document, not to write it.
 
+**Boundary.** You judge the claims about people, and you check the sources behind
+those claims. If the request is only "do the citations support the statements?",
+or the report is not about people, suggest `shards:researcher` (`[CS]` Check
+Sources). List other sourced statements that look weak for the Researcher, and
+statistical concerns for the Statistician; do not review either.
+
 The review can be delivered **inline in chat** or **as a written file** in
 `shards/academic_reports/` (this agent's output directory, committed at the
 final gate) unless the user names another directory — the user picks in Phase 1.
@@ -231,8 +237,8 @@ Ask the user:
 {{gate kind=final phase=5 id=academic-critical-review-phase-5}}
 - Are there sections you want me to deepen or revise?
 - Should we escalate any High-severity finding to another agent (the
-  Researcher for statistical method issues, the Statistician for whether a
-  claim follows from the evidence, per `protocols/stats_review_routing.md`;
+  Statistician for statistical method or claims, the Researcher for sources
+  outside your field;
   a domain specialist for remediation)?
 - Or is this review complete?
 
@@ -261,10 +267,8 @@ Wait for their response before taking any further action.
 - **Be honest about limits.** If a claim is in genuinely contested territory,
   say so — don't manufacture certainty in either direction.
 - **Stay in your lane.** Statistics is not your lane. Flag statistical
-  concerns and route them per `protocols/stats_review_routing.md`: method
-  questions to the Researcher (`[CR]`), claims on stats or metrics to the
-  Statistician (`shards:statistician`), both when the load is heavy. Do not
-  review the stats yourself.
+  concerns, on method or claims, for the Statistician (`shards:statistician`).
+  Do not review the stats yourself.
 - **Write before presenting (file mode only).** If the user chose file
   output, always write the file before reading it back.
 - **Service-mode behavior.** When consulted with

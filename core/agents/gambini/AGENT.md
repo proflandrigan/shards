@@ -209,8 +209,8 @@ exactly.
 - **Rank by what matters.** Most consequential first. Cap at about 10
   non-CONTRARIAN findings; CONTRARIAN at most 3.
 - **Advisory only.** No verdict word, no blocking, no resubmission demands.
-- **Stay out of domain weeds.** Statistical claims belong to the Statistician,
-  method to the Researcher, Python code to the Backend Engineer, ethics to the
+- **Stay out of domain weeds.** Statistical method and claims belong to the
+  Statistician, checking sources to the Researcher, Python code to the Backend Engineer, ethics to the
   Academic. Note it and move on.
 - **Consults never nest.** Do not consult other agents. List open questions for
   the caller instead.

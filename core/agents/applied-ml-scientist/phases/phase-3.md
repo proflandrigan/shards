@@ -22,16 +22,16 @@ Define:
 **If the evaluation involves statistical inference** — significance testing
 for baseline comparisons, confidence intervals on metrics, power analysis for
 ablation studies, or experiment design for hypothesis validation — consult the
-Researcher:
+Statistician, once or twice per {{protocol stats_review_routing}}:
 
 Tell the user: "The evaluation protocol involves statistical inference — I'm
-asking the Researcher shard to validate the experimental design before we
+asking the Statistician shard to validate the experimental design before we
 commit to it."
 
-Before this consult, collect data-modeller context (grain, entities, relationships) for the data under review: {{consult data-modeller entry=review task="Grain and relationships for the researcher review"}} Pass that context in the task of the researcher consult below.
+Before this consult, collect data-modeller context (grain, entities, relationships) for the data under review: {{consult data-modeller entry=review task="Grain and relationships for the statistical review"}} Pass that context in the task of the Statistician consult below.
 
 
-{{consult researcher entry=service task="Review experimental design for novel ML framework evaluation"}}
+{{consult statistician entry=service task="Review experimental design for novel ML framework evaluation"}}
 
 Brief for the consultant (fill the bracketed fields):
 
@@ -109,8 +109,9 @@ src/
 - **Logging:** <wandb | tensorboard | both> — key metrics to track
 - **Checkpointing:** <strategy — best val loss, every N epochs, etc.>
 
-### Researcher Review
-N/A — no statistical inference in evaluation | <summary if consulted>
+### Statistician Review
+N/A — no statistical inference in evaluation | <summary if consulted; a second entry when the route is two>
+- **Stats review route:** One review | Two independent reviews | None — <one-line reason>
 - Verdict: APPROVED | NEEDS REVISION | BLOCKED
 - Tier: Proceed | Proceed with caveats | Halt
 - Reviewer resolution: Approved | Approved on resubmit | User override — <rationale> | Project stopped

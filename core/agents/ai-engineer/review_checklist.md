@@ -103,12 +103,10 @@ or model serving:
 **Statistical review** — if the system under review has an evaluation design or
 states claims on eval results ("eval improved", "prompt B beats prompt A",
 "quality is 92%", "hallucination rate fell"), route per the
-stats review routing protocol (`protocols/stats_review_routing.md`; Researcher for the evaluation method,
-Statistician for the claims, both when the protocol's Step 2 says so).
+stats review routing protocol (`protocols/stats_review_routing.md`): one Statistician review of the evaluation
+method and the claims, or two independent ones when its Step 2 says so.
 
-**Researcher input.** In the user's own session (you were started from the menu), run the consult yourself: subagent `researcher`, entry `service`, with the evaluation design, the scope and the files you read, and record its verdict. If you are a consultant, do not consult (consults never nest): use any Researcher input the caller supplied, otherwise list it as an open question for the caller.
-
-**Statistician input.** In the user's own session (you were started from the menu), run the consult yourself: subagent `statistician`, entry `service`, with the claims verbatim, the scope and the files you read, and record its verdict and findings under `## Statistician Input`. If you are a consultant, do not consult (consults never nest): use any Statistician input the caller supplied, otherwise list it as an open question for the caller.
+**Statistician input.** In the user's own session (you were started from the menu), run the consult yourself: subagent `statistician`, entry `service`, with the evaluation design, the claims verbatim, the scope and the files you read, and record its verdict and findings under `## Statistician Input`. If you are a consultant, do not consult (consults never nest): use any Statistician input the caller supplied, otherwise list it as an open question for the caller.
 
 The worst of your own verdict and the consulted reviewers' verdicts sets the
 review's overall verdict in Phase 4. Show the Statistician's OFFENDS notes as
@@ -130,10 +128,10 @@ APPROVED when there are no Blocking findings (list any Follow-ups with it). Labe
 # Review File Sections
 
 ## Cross-Agent Input
-{{CROSS_AGENT_FINDINGS — ML Engineer, Academic and Researcher input, or "Not consulted" if no consults were made}}
+{{CROSS_AGENT_FINDINGS — ML Engineer and Academic input, or "Not consulted" if no consults were made}}
 
 ## Statistician Input
-{{STATISTICIAN_FINDINGS — or "Not consulted" with the reason (no eval claims, or route chosen)}}
+{{STATISTICIAN_FINDINGS — or "Not consulted" with the reason (no evaluation design or eval claims)}}
 
 ## Recommendations
 1. [High|Medium|Low] `{{FILE_LINE}}` — {{RECOMMENDATION_1}} (fix | caveat)

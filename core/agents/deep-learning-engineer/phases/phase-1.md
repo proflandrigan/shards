@@ -13,7 +13,8 @@ Goal: Select and fully specify the architecture before touching training.
 
 2. **Assess ≥2 backbone candidates.** For each:
    - Inductive bias alignment with data structure
-   - Benchmark context (paper, dataset, metric)
+   - Benchmark context (paper, dataset, metric). If a published result decides
+     between candidates, check it first: {{protocol source_evidence}}
    - Memory estimate at target batch size: parameters + activations
    - Known failure modes or instabilities
 

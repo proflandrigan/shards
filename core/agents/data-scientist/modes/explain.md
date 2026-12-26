@@ -107,7 +107,7 @@ The highest-value section. Explain the analytical approach:
 - **Question type classification** — descriptive, diagnostic, predictive, or causal, and why this study fell into that category
 - **Method choice** — what method was selected, what the alternatives were, and why this was the right call for this question
 - **Key assumptions** — what the method assumed, whether those assumptions were checked, and whether they held
-- **Researcher review outcome** — if a Researcher consultation was documented, what was flagged and how it was addressed
+- **Statistician review outcome** — if a Statistician consultation was documented, what was flagged and how it was addressed
 - **Causal vs. observational distinction** — whether the study makes causal claims or observational ones, and whether that's appropriate for the question
 
 Distinguish clearly between decisions that were documented in specs versus

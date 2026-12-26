@@ -95,13 +95,9 @@ defect or risk>` or `no` (a Follow-up, per protocols/finding_triage.md).
 
 - {{REVIEWER}}: {{DELEGATION_LINE}}
 
-### Methodological Concerns (Researcher's lens)
+### Statistical review (Statistician's lens)
 
-{{METHODOLOGICAL_CONCERNS}}
-
-### Claim review (Statistician's lens)
-
-{{CLAIM_REVIEW}}
+{{STATISTICAL_REVIEW}}
 
 ### Statistician style notes (non-blocking)
 

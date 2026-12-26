@@ -36,9 +36,9 @@ describe('activation inventory', () => {
     }
     files.push('agents/verify.md');
     expect(checkEmitted(core, files, 'claude')).toEqual([]);
-    const errs = checkEmitted(core, files.filter((f) => f !== 'skills/syn/SKILL.md' && f !== 'agents/researcher-service.md'), 'claude');
+    const errs = checkEmitted(core, files.filter((f) => f !== 'skills/syn/SKILL.md' && f !== 'agents/researcher-find.md'), 'claude');
     expect(errs.some((e) => e.includes('skills/syn/SKILL.md'))).toBe(true);
-    expect(errs.some((e) => e.includes('agents/researcher-service.md'))).toBe(true);
+    expect(errs.some((e) => e.includes('agents/researcher-find.md'))).toBe(true);
     expect(checkEmitted(core, [], 'codex').length).toBeGreaterThan(0);
   });
 });

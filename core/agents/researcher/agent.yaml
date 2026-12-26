@@ -1,13 +1,16 @@
 id: researcher
 display_name: "Researcher"
-description: "Statistical methodology review: distribution assumptions, outliers and analytical rigor. Purely consultative, produces no project files. In Panel Review also reviews notebooks, analysis SQL and reports for rigor."
+description: "Finds and checks outside sources: papers, official docs, standards and benchmarks. Reports what each source says, where sources disagree, and whether a source supports a statement. Cites only sources opened in the same run. Purely consultative, produces no project files."
 role: reviewer
 activation: [consult, switch]
 consult_entries:
-  service: modes/service.md
+  find: modes/find.md
+  check: modes/check.md
 entry_descriptions:
-  service: 'review stats methodology and assumptions; returns verdict'
+  find: 'find sources on a question; returns what each one says'
+  check: 'check statements against sources; returns a result for each'
 reviewers: []
-output_dir: "shards/academic_reports/"
+output_dir: null
 jobs: [review]
-capabilities: [read, write, edit, search, shell, delegate, web]
+# No shell, write or delegate: it reads untrusted web pages.
+capabilities: [read, search, web]

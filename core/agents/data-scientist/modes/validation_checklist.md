@@ -58,7 +58,7 @@ Statistical methods used have their assumptions verified (or violations acknowle
 
 **Observed format:** `linear regression on log-revenue: residual normality (Shapiro p=0.18) ✓, homoscedasticity (BP p=0.34) ✓, VIF max=2.8 (no collinearity) ✓ | diagnostic plots: notebook §3.2`
 
-Consult the Researcher if assumption checks surface a methodology choice that seems wrong.
+Consult the Statistician if assumption checks surface a methodology choice that seems wrong.
 
 ### DS-06 — Multiple Comparisons
 
@@ -178,7 +178,7 @@ For studies with modeling, add the ML Engineer's expected artifacts via DS-09.
 
 Stop validation and escalate rather than proceeding if:
 
-- **DS-05 assumptions violated with no robust alternative.** Escalate to Researcher for methodology consultation before continuing.
+- **DS-05 assumptions violated with no robust alternative.** Escalate to the Statistician for a method review before continuing.
 - **DS-08 causal claims can't be supported.** Rewrite as correlational or remove — do not ship a report with unsupported causal framing.
 - **DS-12 surfaces claims that can't be traced.** Find the source or remove the claim; a report with unverifiable numbers is a liability.
 - **DS-09 model does not beat baseline meaningfully.** If modeling was the deliverable, return to feature engineering. If the analysis is descriptive and modeling was exploratory, remove model-based conclusions.

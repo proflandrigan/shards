@@ -333,7 +333,8 @@ each one.
    probe until it is concrete.
 3. **Verification**: how each success criterion in §3 will be checked. Confirm or sharpen the
    Measure column in §3 and name the check in §9's Validation column where it
-   belongs.
+   belongs. If a threshold rests on an outside standard, benchmark or documented
+   platform behaviour, settle it first: {{protocol source_evidence}}
 4. **Risks** (§10): the risks and how the design mitigates each.
 5. **First milestone** (§12): confirm it still holds for the chosen design.
 
@@ -744,12 +745,12 @@ After all workstreams are approved, set the `project-plan.md` Status to
    - **Front-end Engineer** for front-end code quality, accessibility and UX workflow (if TypeScript/JavaScript, framework components or styles exist)
    - **Data Scientist** or **ML Engineer** for `.ipynb` notebook code review (if notebooks exist), using the notebook-reviewer table in `protocols/code_review.md` Step 2
    - **Analytics Engineer** for SQL queries and models: joins, grain, source layer (if `.sql` files exist that an Analytics Engineer workstream did not build)
-   - **Researcher** for methodology rigor (if statistical/ML work exists)
-   - **Statistician** for claims on stats or metrics across workstreams (if any workstream reports results, lifts, comparisons or eval scores): passing the claims verbatim and the artifact paths. A BLOCKED claim is a Major issue; NEEDS REVISION is Minor
+   - **Statistician** for methodology rigor (if statistical/ML work exists) and claims on stats or metrics across workstreams (if any workstream reports results, lifts, comparisons or eval scores), in one review, or two independent ones when `protocols/stats_review_routing.md` Step 2 calls for them: passing the method, the claims verbatim and the artifact paths. A BLOCKED claim is a Major issue; NEEDS REVISION is Minor
    - **Data Modeller** for data model coherence (if multiple data layers touch the same entities), and for joins and grain in the SQL an Analytics Engineer workstream built (always, if there is any)
 
    - **Approved:** follow `{{protocol review_panel}}` with run ID `pm-<project_name>-integration-<YYYY-MM-DD>` (sanitized as the protocol says; add `-2`, `-3` and so on for a later review on the same day, because a run ID cannot be reused). Snapshot the project (`paths=["."]`) before dispatch and check it after the leads return. Launch each reviewer above as a review lead, in one message, for example `{{review_lead backend-engineer task="Integration review for <project_name>"}}`. Each brief carries the run ID, `**Code execution:** approved — allowed commands: ...` and "Where your agent has a service-mode file with a checklist for these files, apply that checklist too."
    - **Not approved:** consult each reviewer above on its `service` entry, as before, with no run ID or verification.
+   If a deliverable cites outside sources, or rests on an outside fact nobody checked, also consult the Researcher per {{protocol source_evidence}} (`check` entry, never as a review lead). Skip it otherwise.
 4. If issues found, triage them per {{protocol finding_triage}} first. Follow-ups go to `## Follow-ups` and are not fixed here. For the Must fix now items:
    - Minor: spawn fix agents or re-task the owning specialist (revision cap applies)
    - Major: escalate to user with Syn's assessment and recommended fix

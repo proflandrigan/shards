@@ -28,7 +28,7 @@ Naming rule: consult subagents exist only if `consult` is in `activation`. The g
 | frontend-engineer | reviewer | switch, consult, fanout_worker | /shards:frontend-engineer | $shards:frontend-engineer / shards-frontend-engineer | frontend-engineer, -review, -service, -worker |
 | ml-engineer | specialist | switch, consult, fanout_worker | /shards:ml-engineer | $shards:ml-engineer / shards-ml-engineer | ml-engineer, -review, -advise, -service, -worker |
 | mlops-engineer | specialist | switch, consult, fanout_worker | /shards:mlops-engineer | $shards:mlops-engineer / shards-mlops-engineer | mlops-engineer, -review, -advise, -service, -worker |
-| researcher | reviewer | consult, switch | /shards:researcher | $shards:researcher / shards-researcher | researcher, researcher-service |
+| researcher | reviewer | consult, switch | /shards:researcher | $shards:researcher / shards-researcher | researcher, researcher-find, researcher-check |
 | statistician | reviewer | consult, switch | /shards:statistician | $shards:statistician / shards-statistician | statistician, statistician-service, statistician-advise |
 | gambini | reviewer | consult, switch | /shards:gambini | $shards:gambini / shards-gambini | gambini, gambini-advise |
 | syn | orchestrator | switch, consult | /shards:syn | $shards:syn / shards-syn | syn, syn-final_review, syn-design_review, syn-arbiter |
@@ -85,7 +85,7 @@ Switching is by skill takeover (`$shards:<id>` loads the thin skill, which calls
 
 Five live `claude -p` runs against a `--dev --default-agent` build (Claude Code, dev plugin):
 1. `/shards:data-modeller` headless: the thin skill expands, `activate(agent=data-modeller, mode=switch)` is called, and the header shows `agent=data-modeller`. PASS (1 sample). Gotcha: the skill then reads `content/agents/<id>/AGENT.md`, which needs Read permission, so headless runs must allow Read.
-2. Consult: the subagent is addressable as `shards:researcher-service`; it returned a verdict (CONDITIONAL, with its own scale) without nesting. PASS (1 sample). The verdict vocabulary was the researcher's own, not APPROVED/NEEDS REVISION/BLOCKED. Resolved: `core/agents/researcher/modes/service.md` now uses APPROVED / NEEDS REVISION / BLOCKED.
+2. Consult: the subagent is addressable as `shards:researcher-service`; it returned a verdict (CONDITIONAL, with its own scale) without nesting. PASS (1 sample). The verdict vocabulary was the researcher's own, not APPROVED/NEEDS REVISION/BLOCKED. Superseded: the Researcher now has the `find` and `check` entries, which return evidence and no verdict; statistical review is the Statistician's.
 3. Plugin `settings.json` `{"agent":"shards:syn"}` WORKS (CC-3), but Claude Code prints "Plugin shards set this session's agent. That will stop working in a future release: set `agent` in your own settings or pass --agent." Treat the opt-in as transitional; the durable path is `claude --agent shards:syn` or a project `.claude/settings.json` `agent` key.
 4. Router sample "bring in the data modeller" -> `activate`. PASS.
 5. Router sample "just ask the researcher whether a t-test works..." -> `Agent` consult, no switch. PASS.

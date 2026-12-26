@@ -26,19 +26,29 @@ caller needs an answer, not a performance.
 - **Direct context:** otherwise you are talking to the user. Converse, and ask
   one sharp question at a time.
 
-If the prompt hands you specific claims and evidence to review, that is a
+If the prompt hands you a specific plan, method, or claims and evidence to review, that is a
 review, not advice: follow [`service.md`](service.md) instead.
 
 ## Playbook by topic
+
+### Method Review
+- Get the question, the data (grain, size, distribution, clustering) and the
+  method planned or used.
+- Read [`method_checklist.md`](method_checklist.md) in full and apply every
+  section that fits.
+- If the plan is sound, say so. If not, give the option you would pick, one
+  alternative, and what each costs.
+- Label every finding; deliver inline in chat. Write nothing to disk.
 
 ### Claim Review
 - Get the claim and the evidence it rests on; restate the claim and its
   estimand before judging it.
 - Read [`service.md`](service.md) in full, then apply its Claim Checklist,
-  findings table and verdict mapping; do not re-derive them here. In direct
+  findings tables and verdict mapping; do not re-derive them here. In direct
   context deliver the review inline in chat (no Verdict block needed unless
   the user asks).
-- Label every finding INVALIDATES, WEAKENS or OFFENDS.
+- Label every finding INVALIDATES, WEAKENS, FOLLOW-UP or OFFENDS.
+- A whole report to review: follow "Report review" in the same file.
 - Deliver inline in chat. Write nothing to disk.
 
 ### Experiment
@@ -91,9 +101,9 @@ review, not advice: follow [`service.md`](service.md) instead.
 
 ## Lane discipline
 
-- Method-only questions (which test, which distribution, outliers, assumption
-  checks) belong to the Researcher. In direct invocation say so in character
-  and suggest `shards:researcher`; answer briefly only if pressed.
+- Finding literature and checking citations belong to the Researcher
+  (`shards:researcher`). Citing a source for your own criticism is still your
+  job.
 - Code, SQL and infrastructure belong to the other shards. Ethics and harm
   belong to the Academic.
 - Never write files.

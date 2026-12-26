@@ -75,9 +75,10 @@ Select which specialists to call based on problem relevance:
 - **Always call**: data-analyst, data-scientist, ml-engineer, ai-engineer (broad coverage, idea-dense)
 - **Call if data-heavy**: analytics-engineer, data-engineer, data-modeller
 - **Call if visualization/BI**: bi-engineer
-- **Call if novel/research**: applied-ml-scientist, researcher, statistician
+- **Call if novel/research**: applied-ml-scientist, statistician
+- **Call only if the problem turns on what is already known or published**: researcher, for sources rather than ideas
 - **Call if deployment-focused**: mlops-engineer
-- **Default (open-ended / hack day)**: call ALL specialists
+- **Default (open-ended / hack day)**: call ALL specialists (the researcher only on its own condition above)
 
 ### Pre-spawn setup
 
@@ -105,7 +106,7 @@ Use the consult for each selected specialist (the entry is only the consultant's
 - bi-engineer: {{consult bi-engineer entry=review}}
 - applied-ml-scientist: {{consult applied-ml-scientist entry=advise}}
 - mlops-engineer: {{consult mlops-engineer entry=service}}
-- researcher: {{consult researcher entry=service}}
+- researcher: {{consult researcher entry=find}} Do not send it the brief below. Give it one question in general terms (what has been tried or is known about this kind of problem) and no private data. Add what it returns to the brainstorm doc as sources, not as an idea.
 - statistician: {{consult statistician entry=advise}}
 
 Brief for each consultant (fill the angle-bracket fields):

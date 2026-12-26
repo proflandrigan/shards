@@ -32,7 +32,7 @@ const EDIT_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'apply
 const SCRATCH_RE = /(^|\/)\.shards\/(review|branches|worktrees)\//;
 const SHARDS_TOOL_RE = /^mcp__.*shards.*__/i;
 
-const CONSULT_ENTRIES = /-(advise|arbiter|final_review|design_review|code_review|review|service|critique|verify|worker|consult)$/;
+const CONSULT_ENTRIES = /-(advise|arbiter|find|check|final_review|design_review|code_review|review|service|critique|verify|worker|consult)$/;
 const SHARED_CONSULTANTS = new Set(['verify']);
 
 // 'worker' | 'consult' | 'lead' | null (not a Shards subagent)

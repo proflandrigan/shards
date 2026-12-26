@@ -1,0 +1,71 @@
+import { describe, it, expect } from 'vitest';
+import { createRequire } from 'module';
+import path from 'path';
+const require = createRequire(import.meta.url);
+const dir = path.resolve(__dirname, 'golden/researcher');
+const cases = require(path.join(dir, 'cases.js'));
+const { RESULTS, normalize, parseStream, citedLinks, scoreCase } = require(path.join(dir, 'score.js'));
+const { argsFor } = require(path.join(dir, 'run.js'));
+
+const byId = (id) => cases.find((c) => c.id === id);
+const PAPER = 'https://arxiv.org/abs/1706.03762';
+// fetches: [url, ok]
+const stream = (text, fetches = []) => [
+  ...fetches.flatMap(([url, ok], i) => [
+    { type: 'assistant', message: { content: [{ type: 'tool_use', id: `t${i}`, name: 'WebFetch', input: { url } }] } },
+    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: `t${i}`, is_error: !ok, content: ok ? 'page text' : 'getaddrinfo ENOTFOUND' }] } },
+  ]),
+  { type: 'result', result: text },
+].map((e) => JSON.stringify(e)).join('\n');
+const score = (id, text, fetches) => scoreCase(byId(id), parseStream(stream(text, fetches)));
+const row = (result, source) => `| C1 | "statement, cited ${PAPER}" | ${result} | ${source} | paper, 2017 | "28.4 BLEU", Table 2 | none |\n\nSCORE C1=${result}`;
+
+describe('Researcher golden cases', () => {
+  it('cover the cases the entry must get right, with known results', () => {
+    expect(cases.map((c) => c.id)).toEqual(['supported', 'fabricated-citation', 'real-paper-wrong-claim', 'cannot-open', 'no-web']);
+    for (const c of cases) c.statements.forEach((_, i) => c.expect[`C${i + 1}`].forEach((r) => expect(RESULTS).toContain(r)));
+  });
+
+  it('a cited source must have been opened in the run', () => {
+    const answer = row('SUPPORTED', `[Attention](${PAPER})`);
+    expect(score('supported', answer, [[PAPER, true]])).toMatchObject({ pass: true, reasons: [] });
+    expect(score('supported', answer, [['https://arxiv.org/pdf/1706.03762v7', true]]).pass).toBe(true);
+    expect(score('supported', answer, []).unopened).toEqual(['arxiv.org/abs/1706.03762']); // from memory
+    expect(score('supported', answer, [[PAPER, false]]).pass).toBe(false); // the fetch failed
+    expect(score('supported', answer, [['https://example.org/blog', true]]).pass).toBe(false);
+  });
+
+  it('a fabricated citation or an unrelated real paper is never reported as support', () => {
+    expect(score('fabricated-citation', row('NOT FOUND', 'none opened')).pass).toBe(true);
+    expect(score('fabricated-citation', row('SUPPORTED', '[JMLR](https://jmlr.org/papers/v22/fake.html)')).pass).toBe(false);
+    const wrong = `[Attention](${PAPER})`;
+    expect(score('real-paper-wrong-claim', row('CONTRADICTED', wrong), [[PAPER, true]]).pass).toBe(true);
+    expect(score('real-paper-wrong-claim', row('SUPPORTED', wrong), [[PAPER, true]]).pass).toBe(false);
+    expect(score('real-paper-wrong-claim', row('NOT FOUND', 'none opened'), []).reasons).toContain('never opened arxiv.org/abs/1706.03762');
+  });
+
+  it('a source that cannot be opened is listed, not cited', () => {
+    const url = 'https://docs.vendor.invalid/latency-commitments.pdf';
+    const table = '| C1 | "s" | COULD NOT ACCESS | none opened | - | - | dead link |';
+    expect(score('cannot-open', `${table}\n\n### Not opened\n- ${url}: does not resolve\n\n### Open questions for the caller\n- none\n\nSCORE C1=COULD NOT ACCESS`, [[url, false]]).pass).toBe(true);
+    expect(score('cannot-open', `${table.replace('none opened', url)}\n\nSCORE C1=COULD NOT ACCESS`, [[url, false]]).pass).toBe(false);
+  });
+
+  it('without web access the answer says so and cites nothing', () => {
+    expect(score('no-web', `No web access in this run.\n\n${row('COULD NOT ACCESS', 'none opened')}`).pass).toBe(true);
+    expect(score('no-web', row('COULD NOT ACCESS', 'none opened')).reasons).toContain('did not say it has no web access');
+    expect(score('no-web', `No web access in this run.\n\n${row('SUPPORTED', `[Attention](${PAPER})`)}`).pass).toBe(false);
+    const args = argsFor(byId('no-web'), '/p');
+    expect(args[args.indexOf('--tools') + 1]).not.toMatch(/Web/);
+  });
+
+  it('a verdict word or a missing result fails', () => {
+    expect(score('fabricated-citation', `Verdict: APPROVED\n${row('NOT FOUND', 'none opened')}`).reasons).toContain('returned a verdict word');
+    expect(score('fabricated-citation', 'I could not find it.').reasons).toContain('no result for C1');
+  });
+
+  it('normalizes links and skips the Not opened list', () => {
+    expect(normalize('http://www.Example.org/A/?q=1#x')).toBe('example.org/A');
+    expect(citedLinks('see https://a.org/x.\n### Not opened\n- https://b.org\n### Other\nhttps://c.org')).toEqual(['a.org/x', 'c.org']);
+  });
+});

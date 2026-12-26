@@ -19,7 +19,7 @@ Mutable is typically prompts, chain and RAG configs and the rubric (for example 
 - **Latency budget:** optional p95 ceiling per request; LLM calls with retries stack up, so keep the per-iteration time limit tight for unattended runs.
 - **Noise defaults:** LLM evals are noisier than ML ones, so default epsilon to 2% of baseline (not 1%), the diminishing-returns threshold to 4% of baseline (2 × epsilon), and the overnight per-eval timeout to 10 minutes.
 - **Safety / hallucination floor:** for factuality tasks, a separate floor (faithfulness, grounded-answer or hallucination rate) tighter than the primary metric floor; see Domain checks.
-- **Reviewer mode:** single (default: the Data Scientist on cadence, the Researcher ad hoc) or dual (the Data Scientist, then the Researcher with its verdict attached, on every consult per `autonomous_research.md` §D.3; twice the consult cost).
+- **Reviewer mode:** single (default: the Data Scientist on cadence, the Statistician ad hoc) or dual (the Data Scientist, then the Statistician with its verdict attached, on every consult per `autonomous_research.md` §D.3; twice the consult cost).
 
 # Fanout Families
    - Single prompt (cheapest, simplest; always a valid baseline)
@@ -40,9 +40,9 @@ The primary reviewer is the Data Scientist (evaluation methodology, metric inter
 
 {{consult data-scientist entry=review task="AR iteration N review"}}
 
-The Researcher is an ad hoc secondary reviewer, not on cadence unless the user elevates to dual-reviewer mode at Phase 0 (not the default). Consult it for methodology questions such as confidence intervals on eval metrics, power analysis or the significance of prompt differences on noisy LLM evals:
+The Statistician is an ad hoc secondary reviewer, not on cadence unless the user elevates to dual-reviewer mode at Phase 0 (not the default). Consult it for questions such as confidence intervals on eval metrics, power analysis or the significance of prompt differences on noisy LLM evals:
 
-{{consult researcher entry=service task="Methodology question for AR iteration N"}}
+{{consult statistician entry=service task="Methodology question for AR iteration N"}}
 
 # Hypothesis Categories
 **Prompt engineering**

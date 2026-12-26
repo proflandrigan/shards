@@ -54,6 +54,8 @@ const ENTRY_DEFAULTS = {
   code_review: 'reviews a code change and returns a verdict',
   design_review: 'reviews a design document before approval',
   final_review: 'final review of a finished project',
+  find: 'finds sources on a question and reports what they say',
+  check: 'checks statements against sources',
   arbiter: 'compares branch results and picks a winner',
 };
 const displayName = (a) => (a.doc && a.doc.display_name) || a.id;

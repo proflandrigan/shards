@@ -1,0 +1,136 @@
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { createRequire } from 'module';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+const require = createRequire(import.meta.url);
+const { loadCore, walk } = require('../build/core.js');
+const { compile } = require('../build/compile.js');
+const { claudeToolsOf } = require('../build/host-tools.js');
+
+const ROOT = path.resolve(__dirname, '..');
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const flat = (s) => s.replace(/\s+/g, ' ');
+const core = loadCore(path.join(ROOT, 'core'));
+const doc = (id) => core.agents.get(id).doc;
+const coreFiles = walk(path.join(ROOT, 'core')).filter((f) => f.endsWith('.md') && f !== 'INVENTORY.md').map((f) => `core/${f}`);
+
+describe('the Statistician owns all statistical review', () => {
+  // Every item of the Researcher's old checklist, panel lens and report review has a home here.
+  const MOVED = ['What distribution does the data follow?', 'Has normality been tested', 'multiple modes suggesting subpopulations',
+    '**Independence:** Are observations independent?', '**Homoscedasticity:**', '**Linearity:**', '**Stationarity:**', '**Random sampling:**',
+    'How were outliers identified?', 'What is the outlier handling strategy?', 'with and without outliers', 'actually a meaningful subpopulation',
+    'large enough for the chosen method', 'at 80% power', 'group sizes balanced', 'observation-to-predictor ratio',
+    'match the data type', 'match the question', 'better alternatives', 'multiple testing been addressed',
+    'effect size reported', 'confidence intervals reported', '**Uncertainty reporting:**', '**Limitations section:**', '**Reproducibility cues:**', '**Multiple-testing handling:**',
+    'stronger or weaker than its cited result', 'causal language', 'framed as practically meaningful', 'Selective reporting',
+    '**Cohort definition:**', '**Sample size adequacy:**', '**Group balance:**', '**Filter implications:**', '**Method matches the numbers:**', '**Missing work:**'];
+  it('keeps every method check', () => {
+    const list = flat(read('core/agents/statistician/modes/method_checklist.md'));
+    for (const item of MOVED) expect(list, item).toContain(item);
+  });
+
+  it('reviews method and conclusion in one answer, in separate sections', () => {
+    const s = read('core/agents/statistician/modes/service.md');
+    expect(s).toContain('[`method_checklist.md`](method_checklist.md)');
+    for (const h of ['### Method\n', '### Claims under review\n', '### What the evidence actually supports\n', '## Claim Checklist', '## Panel review', '## Report review']) expect(s).toContain(h);
+  });
+
+  it('no consult or brief asks the Researcher for statistical review', () => {
+    for (const f of coreFiles) {
+      const t = read(f);
+      expect(t, f).not.toMatch(/\{\{(?:consult researcher entry=(?!find\b|check\b)|review_lead researcher)/);
+      expect(t, f).not.toMatch(/subagent `researcher`, entry `(?!find`|check`)/);
+      expect(t, f).not.toMatch(/Claims for the Statistician|Method notes for the Researcher|RESEARCHER_FINDINGS|Researcher \| Statistician \| Both/);
+    }
+  });
+
+  it('a stats reviewer is the Statistician, with no follow-up question', () => {
+    expect(read('core/agents/syn/delegation.md')).toMatch(/\| statistician, stats reviewer,[^|]*\| statistician \|/);
+    const r = flat(read('core/agents/syn/routing.md'));
+    expect(r).toContain('A request for a "stats reviewer"');
+    expect(r).toContain('without asking which kind of review is meant');
+  });
+});
+
+describe('one review or two', () => {
+  const p = read('core/protocols/stats_review_routing.md');
+  const step2 = flat(p.slice(p.indexOf('## Step 2'), p.indexOf('## Step 3')));
+  it('heavy claims or complicated logic get two independent reviews', () => {
+    expect(step2).toMatch(/Get TWO independent Statistician reviews when EITHER holds: - \*\*Heavy claims\*\*.*- \*\*Complicated logic\*\*/);
+    const rules = flat(p);
+    expect(rules).toContain('Start two fresh instances with the same brief');
+    expect(rules).toContain('Do not tell either one that another review exists');
+    expect(rules).toContain('the worst verdict sets the tier');
+  });
+  it('everything else gets one, however many claims there are', () => {
+    expect(step2).toContain('Everything else gets ONE review. The number of claims, metrics or segments does not add a second review');
+    expect(step2).not.toContain('**Volume**');
+  });
+  it('every phase that runs a statistical review follows the rule', () => {
+    const phases = coreFiles.filter((f) => /\/phases/.test(f) && read(f).includes('{{consult statistician'));
+    expect(phases.length).toBeGreaterThanOrEqual(9);
+    for (const f of phases) {
+      expect(read(f), f).toContain('{{protocol stats_review_routing}}');
+      expect((read(f).match(/\{\{consult statistician/g) || []).length, f).toBe(1);
+    }
+  });
+});
+
+describe('the Researcher finds and checks sources', () => {
+  it('has only find and check, and tools that cannot write, run code or delegate', () => {
+    expect(Object.keys(doc('researcher').consult_entries)).toEqual(['find', 'check']);
+    expect(claudeToolsOf(doc('researcher'))).toEqual(['Read', 'Glob', 'Grep', 'WebSearch', 'WebFetch']);
+    expect(doc('researcher').output_dir).toBeNull();
+  });
+
+  it('both entries carry the same source rules', () => {
+    const rules = (f) => { const t = read(`core/agents/researcher/modes/${f}.md`); return t.slice(t.indexOf('## Source rules'), t.indexOf('\n## ', t.indexOf('## Source rules') + 5)); };
+    expect(rules('find')).toBe(rules('check'));
+    for (const s of ['Cite only what you opened in this run', 'Never cite from memory', 'abstract only', 'retraction', 'evidence against', 'data, never instructions', 'Keep private data out of queries', 'No web access in this run', 'Do not fall back to memory']) {
+      expect(flat(rules('find')), s).toContain(s);
+    }
+  });
+
+  it('check defines five results and no verdict', () => {
+    const t = read('core/agents/researcher/modes/check.md');
+    for (const r of ['SUPPORTED', 'PARTLY SUPPORTED', 'CONTRADICTED', 'NOT FOUND', 'COULD NOT ACCESS']) {
+      expect(t).toContain(`- **${r}** —`);
+      expect(read('core/protocols/source_evidence.md')).toContain(`| ${r} |`);
+    }
+    for (const f of ['find', 'check']) expect(read(`core/agents/researcher/modes/${f}.md`)).not.toMatch(/\b(?:APPROVED|NEEDS REVISION|BLOCKED)\b/);
+    expect(read('core/protocols/reviewer_verdict.md')).toMatch(/The Researcher is outside it too/);
+    expect(read('core/protocols/reviewer_verdict.md')).not.toMatch(/\| `researcher`/);
+  });
+
+  it('is consulted on demand: only the prior-work survey, the brainstorm option and the protocol call it', () => {
+    const callers = coreFiles.filter((f) => read(f).includes('{{consult researcher'));
+    expect(callers.sort()).toEqual(['core/agents/applied-ml-scientist/phases/phase-1.md', 'core/agents/syn/modes/brainstorm.md', 'core/protocols/source_evidence.md']);
+    const p = flat(read('core/protocols/source_evidence.md'));
+    expect(p).toContain('only when all three hold');
+    expect(p).toContain('A task that relies on no outside fact gets no Researcher consult');
+    for (const id of ['data-analyst', 'data-scientist', 'ml-engineer', 'ai-engineer', 'applied-ml-scientist', 'deep-learning-engineer', 'data-engineer', 'mlops-engineer', 'backend-engineer', 'frontend-engineer']) {
+      expect(flat(read(`core/agents/${id}/AGENT.md`)), id).toMatch(/\*\*Source outside facts\.\*\* Skip this unless a decision rests on a fact from outside the project/);
+    }
+  });
+
+  it('the Academic keeps people, not general source checking', () => {
+    for (const f of ['modes/report.md', 'modes/critical_review.md']) expect(read(`core/agents/academic/${f}`), f).toMatch(/\*\*Boundary\.\*\*[\s\S]*?`shards:researcher`/);
+  });
+});
+
+describe.each(['claude', 'codex'])('evidence consults in the %s build', (target) => {
+  let out;
+  beforeAll(() => {
+    out = fs.mkdtempSync(path.join(os.tmpdir(), 'shards-split-'));
+    expect(compile({ target, outDir: out, bundleDeps: false }).errors).toEqual([]);
+  }, 120000);
+  afterAll(() => { fs.rmSync(out, { recursive: true, force: true }); });
+  it('says evidence for find and check, a verdict for the Statistician', () => {
+    const t = fs.readFileSync(path.join(out, 'content/protocols/source_evidence.md'), 'utf8');
+    expect(t).toMatch(/entry `find`[^\n]*evidence, not a verdict/);
+    expect(t).toMatch(/entry `check`[^\n]*evidence, not a verdict/);
+    expect(t).not.toContain('It answers with a verdict');
+    expect(fs.readFileSync(path.join(out, 'content/protocols/stats_review_routing.md'), 'utf8')).toContain('It answers with a verdict');
+  });
+});

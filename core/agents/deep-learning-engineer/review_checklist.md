@@ -97,15 +97,14 @@ bias alignment, or whether the architecture is well-matched to the problem:
 
 **Applied ML Scientist input.** In the user's own session (you were started from the menu), run the consult yourself: subagent `applied-ml-scientist`, entry `review`, with the scope and the files you read, and record its verdict. If you are a consultant, do not consult (consults never nest): use any Applied ML Scientist input the caller supplied, otherwise list it as an open question for the caller.
 
-**Statistical review** — if the work under review states claims on results
+**Statistical review** — if the evaluation method is in question, or the work under review states claims on results
 ("the new model beats the baseline", "test accuracy improved 1.7pp", "fine-tuning
 lifted F1"), route per the stats review routing protocol
-(`protocols/stats_review_routing.md`; Statistician for the claims, Researcher when the evaluation method itself is in question, both when
-the protocol's Step 2 says so). With no such claims, skip this step and say so.
+(`protocols/stats_review_routing.md`): one Statistician review of the method and
+the claims, or two independent ones when its Step 2 says so. With neither, skip
+this step and say so.
 
-**Statistician input.** In the user's own session (you were started from the menu), run the consult yourself: subagent `statistician`, entry `service`, with the claims verbatim, the scope and the files you read, and record its verdict and findings under `## Statistician Input`. If you are a consultant, do not consult (consults never nest): use any Statistician input the caller supplied, otherwise list it as an open question for the caller.
-
-**Researcher input.** In the user's own session (you were started from the menu), when the route includes the Researcher, run the consult yourself: subagent `researcher`, entry `service`, with the evaluation method, the scope and the files you read, and record its verdict. If you are a consultant, do not consult (consults never nest): use any Researcher input the caller supplied, otherwise list it as an open question for the caller.
+**Statistician input.** In the user's own session (you were started from the menu), run the consult yourself: subagent `statistician`, entry `service`, with the evaluation method, the claims verbatim, the scope and the files you read, and record its verdict and findings under `## Statistician Input`. If you are a consultant, do not consult (consults never nest): use any Statistician input the caller supplied, otherwise list it as an open question for the caller.
 
 The worst of your own verdict and the consulted reviewers' verdicts sets the
 review's overall verdict in Phase 4. Show the Statistician's OFFENDS notes as
@@ -156,7 +155,7 @@ Model
 # Review File Sections
 
 ## Cross-Agent Input
-{{CROSS_AGENT_FINDINGS — Applied ML Scientist and Researcher input, or "Not consulted" if no consults were made}}
+{{CROSS_AGENT_FINDINGS — Applied ML Scientist input, or "Not consulted" if no consults were made}}
 
 ## Statistician Input
 {{STATISTICIAN_FINDINGS — or "Not consulted" with the reason (no claims, or route chosen)}}

@@ -59,8 +59,8 @@ The Data Analyst is a single 4-phase track by design; it escalates to the Data S
 | Build a dashboard | [BI Engineer](bi-engineer.md) |
 | Review Python (`.py`) code for quality | [Backend Engineer](backend-engineer.md) |
 | Review or polish front-end code (TypeScript, components, styles, UX workflow) | [Front-end Engineer](frontend-engineer.md) |
-| Validate statistical methodology | [Researcher](researcher.md) |
-| Check whether a statistical or metric claim holds | [Statistician](statistician.md) |
+| Validate a statistical method, or check whether a statistical or metric claim holds | [Statistician](statistician.md) |
+| Find sources on a question, or check whether a source supports a statement | [Researcher](researcher.md) |
 | Have a plan torn apart before you sign it, or argue for a simpler option | [Gambini](gambini.md) |
 | Assess safety, ethics, or behavioral efficacy | [Academic](academic.md) |
 | Not sure? | [Syn](syn.md): run `/shards:syn` and it will triage |
@@ -69,13 +69,13 @@ The Data Analyst is a single 4-phase track by design; it escalates to the Data S
 
 Specialists consult each other at defined points in their phases, with the `{{consult <agent> entry=<entry>}}` macro, which resolves to a native subagent call on the host. Common patterns:
 
-- The Data Scientist consults the **Researcher** for statistical methodology review.
-- Specialists making claims on stats or metrics consult the **Statistician**, which checks whether the conclusion follows (method questions stay with the Researcher).
+- Specialists choosing a statistical method or making claims on stats or metrics consult the **Statistician**, which reviews method and conclusion together: once for most work, twice independently for heavy or complicated claims.
+- Any shard whose decision rests on an outside fact can consult the **Researcher** for sources. This is on demand, never a fixed step.
 - The ML Engineer consults the **Data Modeller** for feature source understanding.
 - The AI Engineer consults the **Academic** for safety and ethics assessment.
 - Every specialist's final phase asks **Syn** for final review (`syn-final_review`), and, when Syn finds code files, offers a code pass that the specialist runs itself (`core/protocols/code_review.md`).
 
-Consultations are in-phase and do not transfer context: the consulted agent returns a verdict (APPROVED, NEEDS REVISION or BLOCKED; see [Reviewer Verdicts](../03-protocols/reviewer-verdicts.md)) and exits. Because consults never nest, a consult that needs another agent's input receives it from the caller in the task text. Each phase ends with a gate: a `gate_request` tool call that only a human confirms ([The Gate Pattern](../03-protocols/gate-pattern.md)).
+Consultations are in-phase and do not transfer context: the consulted agent returns a verdict (APPROVED, NEEDS REVISION or BLOCKED; see [Reviewer Verdicts](../03-protocols/reviewer-verdicts.md); the Researcher and Gambini return none) and exits. Because consults never nest, a consult that needs another agent's input receives it from the caller in the task text. Each phase ends with a gate: a `gate_request` tool call that only a human confirms ([The Gate Pattern](../03-protocols/gate-pattern.md)).
 
 ## See also
 

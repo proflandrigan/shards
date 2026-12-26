@@ -26,7 +26,7 @@ const HOST_TOOLS = { claude: CLAUDE_TOOLS };
 // Claude subagent tool allowlist for an agent.yaml document. `delegate` (Task) is kept for builders that have their
 // own workers (activation includes fanout_worker: a workstream lead spawns same-specialist workers, depth 2) and for
 // reviewers with a review or service entry (a review lead spawns verifiers, depth 2). Other agents (the orchestrator,
-// specialists without workers) have no workers, so Task is dropped for them. Consult entries and workers never get
+// specialists without workers, reviewers that only find or check sources) have no workers, so Task is dropped for them. Consult entries and workers never get
 // Task (the caller strips it). An explicit but fully-dropped list yields [] (no tools key); an absent list yields the default.
 function claudeToolsOf(doc) {
   const caps = doc && Array.isArray(doc.capabilities) ? doc.capabilities : null;

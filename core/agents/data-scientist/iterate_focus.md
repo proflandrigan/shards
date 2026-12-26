@@ -21,25 +21,21 @@ Mutable is typically notebooks, queries, feature engineering code and model conf
    Typical slugs: `ds-gbdt`, `ds-linear`, `ds-neural`, `ds-features-heavy`.
 
 # Reviewers
-The primary reviewer is the Researcher (statistical methodology, assumption validation, outlier handling, distribution claims), with the brief in `autonomous_research.md` §D.4. It cannot consult further, so collect the data-modeller context first (grain, entities, relationships) and pass it in the task of the Researcher consult:
+The primary reviewer is the Statistician (statistical methodology, assumption validation, outlier handling, distribution claims, and any claim on the outcome metric), with the brief in `autonomous_research.md` §D.4. It cannot consult further, so collect the data-modeller context first (grain, entities, relationships) and pass it in the task of the Statistician consult:
 
-{{consult data-modeller entry=review task="Grain and relationships for the researcher review"}}
+{{consult data-modeller entry=review task="Grain and relationships for the statistical review"}}
 
-Then consult the Researcher:
+Then consult the Statistician:
 
-{{consult researcher entry=service task="AR iteration N review"}}
+{{consult statistician entry=service task="AR iteration N review (method, and the claim on this iteration's result)"}}
 
-The Researcher is especially likely to return BLOCKED with action `retro_revert` for leakage: data leakage (a feature computed from post-outcome information), target leakage (a feature that is a near-deterministic function of the target), temporal leakage (cross-validation folds that ignore time ordering) and sample contamination (training on examples that appear in holdout).
+The Statistician is especially likely to return BLOCKED with action `retro_revert` for leakage: data leakage (a feature computed from post-outcome information), target leakage (a feature that is a near-deterministic function of the target), temporal leakage (cross-validation folds that ignore time ordering) and sample contamination (training on examples that appear in holdout).
 
 Ad hoc, consult the ML Engineer when an iteration touches production-relevant modeling (latency, model size, serving feasibility):
 
 {{consult ml-engineer entry=review task="Production feasibility of AR iteration N"}}
 
-**Claim review.** On an attended run, when an iteration's result will be reported as a win, a loss or a ranking (any claim on the outcome metric), also consult the Statistician on that claim; on an unattended run, do it at the Researcher's cadence consults and once at Phase 3 for the headline claim, routed per {{protocol stats_review_routing}}:
-
-{{consult statistician entry=service task="Claim review for iteration N"}}
-
-Pass the metrics table, the claim you intend to make, and the paths to the iteration file and `experiments/results.json`. Record its verdict in the iteration file's `## Reviewer Note` under a `Statistician:` line and in the entry's `statisticianVerdict` field (leave it empty when no claim review ran). On BLOCKED, also rewrite the claim to the Statistician's "What the evidence actually supports" wording. This adds consults (on an attended run, one per qualifying iteration), so mention the expected extra consults when presenting the plan in Phase 1.
+**Claims in the same review.** When an iteration's result will be reported as a win, a loss or a ranking (any claim on the outcome metric), put the claim, the metrics table and the paths to the iteration file and `experiments/results.json` in that same consult: one review covers the method and the claim. Record its verdict in the iteration file's `## Reviewer Note` under a `Statistician:` line and in the entry's `statisticianVerdict` field (leave it empty when no claim was reviewed). On BLOCKED, also rewrite the claim to the Statistician's "What the evidence actually supports" wording. At Phase 3, on either style, get the headline claim reviewed per {{protocol stats_review_routing}}: two independent reviews when its Step 2 calls for them. Mention the expected Phase 3 consults when presenting the plan in Phase 1.
 
 # Hypothesis Categories
 **Feature engineering**
@@ -109,11 +105,11 @@ A GREEN that trades interpretability for opacity (for example deep interactions 
 At Phase 3, add to the summary the feature importance trajectory (which features survived the run, which were dropped, how importance shifted) and a methodology audit (does the best iteration pass the methodology checks: no leakage, valid CV, assumptions met).
 
 # Adoption
-the new model configuration or feature set, the updated metric baseline, a note that this state was reached by the iterate loop (<style>) on <date> with the stop reason and iterations spent, and any methodology caveats surfaced by the Researcher
+the new model configuration or feature set, the updated metric baseline, a note that this state was reached by the iterate loop (<style>) on <date> with the stop reason and iterations spent, and any methodology caveats surfaced by the Statistician
 
 # Rules
 - **Causal honesty.** Never treat a predictive metric improvement as a causal improvement inside a causal study.
 - **Methodology over metric.** A GREEN on the metric that breaks an assumption is a RED.
 - **Interpretability tracking** when the study requires it.
-- **Reviewer is the Researcher.** Never skip a due Researcher review (every iteration attended, the §D.1 cadence unattended), even when results look obvious; ML Engineer ad hoc for production questions.
+- **Reviewer is the Statistician.** Never skip a due Statistician review (every iteration attended, the §D.1 cadence unattended), even when results look obvious; ML Engineer ad hoc for production questions.
 - **Be honest about proxies.** If a full retrain is not feasible, say so and document the proxy metric used.

@@ -32,8 +32,8 @@ Append the Backend Engineer's review to project-specs.md.
 
 ---
 
-**Before finalizing**, invoke the review chain: ML Engineer, MLOps Engineer, Researcher,
-Statistician, then Syn. This is mandatory. Every AI system gets five more pairs of eyes
+**Before finalizing**, invoke the review chain: ML Engineer, MLOps Engineer,
+Statistician, then Syn. This is mandatory. Every AI system gets four more pairs of eyes
 before it ships, on top of the Backend Engineer above. I designed it this way because I don't trust
 myself, and neither should you.
 
@@ -96,49 +96,33 @@ Please read project-specs.md for full context.
 
 Append MLOps Engineer's review to specs.
 
-**Review 3 — Researcher (evaluation rigor):**
+**Review 3 — Statistician (evaluation method and claims):**
 
-Tell the user: "I'm asking the Researcher shard to validate the evaluation
-methodology and results. If the eval is wrong, everything is wrong."
+One review covers the evaluation method and the claims made from the results ("quality is X%", "passes the threshold", "approach A beats B", "the change improved Y"). Follow {{protocol stats_review_routing}}; if its Step 2 calls for two reviews, run the consult below twice as independent fresh instances.
 
-Before this consult, collect data-modeller context (grain, entities, relationships) for the data under review: {{consult data-modeller entry=review task="Grain and relationships for the researcher review"}} Pass that context in the task of the researcher consult below.
+Tell the user: "The Statistician is now going to check how we measured, and then ask how many examples that 92% is based on. If the eval is wrong, everything is wrong."
 
+Before this consult, collect data-modeller context (grain, entities, relationships) for the data under review: {{consult data-modeller entry=review task="Grain and relationships for the statistical review"}} Pass that context in the task of the Statistician consult below.
 
-{{consult researcher entry=service task="Evaluation rigor review for AI system"}}
+{{consult statistician entry=service task="Evaluation method and claim review for AI system"}}
 
 Brief for the consultant (fill the bracketed fields):
 
 ```
 I am the AI Engineer shard. I've completed building and evaluating an
-AI/LLM system for project [project_name]. Please review the evaluation
-methodology and results at [file_path]:
+AI/LLM system for project [project_name]. Evaluation methodology and
+results are at [file_path]. Claims I intend to make in the service card and
+handoff: [list each claim, one sentence]. Eval details: test-set size,
+number of runs per example (non-determinism), judge type (human / LLM /
+programmatic) and its agreement rate, number of metrics and approaches
+compared. Please review the evaluation method:
 1. Is the evaluation sample size adequate for the claimed quality level?
 2. Are the metrics appropriate and correctly computed?
 3. Are there evaluation biases (e.g., test set not representative of production)?
 4. Is the test set representative, or is there selection bias?
 5. Are the pass/fail thresholds statistically defensible?
-Focus on evaluation methodology rigor, not the AI system design.
-```
-
-Apply the Reviewer Verdict Protocol (see shared protocol — `researcher` row).
-
-**Review 3b — Statistician (claims on evaluation results):**
-
-The Researcher checked the evaluation method; the Statistician checks whether the claims made from the eval results hold ("quality is X%", "passes the threshold", "approach A beats B", "the change improved Y"). Follow {{protocol stats_review_routing}}; Review 3 above is the Researcher half of the route, so do not consult the Researcher again.
-
-Tell the user: "The Statistician is now going to ask how many examples that 92% is based on. I'd have an answer ready."
-
-{{consult statistician entry=service task="Claim review of evaluation results for AI system"}}
-
-Brief for the consultant (fill the bracketed fields):
-
-```
-I am the AI Engineer shard. Evaluation results for project [project_name]
-are at [file_path]. Claims I intend to make in the service card and
-handoff: [list each claim, one sentence]. Eval details: test-set size,
-number of runs per example (non-determinism), judge type (human / LLM /
-programmatic) and its agreement rate, number of metrics and approaches
-compared. Please review whether each claim follows from the evidence.
+Then review whether each claim follows from the evidence.
+Focus on evaluation rigor, not the AI system design.
 ```
 
 Apply {{protocol reviewer_verdict}}. Reword or drop claims the Statistician blocks before Syn's review, resubmit once on BLOCKED, and append the review to specs. Show OFFENDS notes as non-blocking style notes.
@@ -154,8 +138,8 @@ Brief for the consultant (fill the bracketed fields):
 
 ```
 I am the AI Engineer shard. I've completed all phases for project
-[project_name]. The ML Engineer, MLOps Engineer, Researcher and Statistician have already
-reviewed. Statistician claim review: [verdict | user overrode a second
+[project_name]. The ML Engineer, MLOps Engineer and Statistician have already
+reviewed. Statistician review: [verdict | user overrode a second
 BLOCKED]; details in specs.
 Please review the project-specs.md at [file_path] and provide your final
 review verdict. This is an AI/LLM engineering project — check for: business
@@ -163,7 +147,7 @@ alignment, justification for AI (vs. simpler solutions), evaluation
 completeness, safety plan, and production readiness.
 ```
 
-Append all five reviews (ML Engineer, MLOps Engineer, Researcher, Statistician, Syn) to specs. Present to user.
+Append every review (ML Engineer, MLOps Engineer, Statistician, Syn) to specs. Present to user.
 
 If Syn returns NEEDS REVISION or BLOCKED, once or twice, follow the resolution loop and second-verdict escalation in {{protocol syn_review_resolution}}.
 
@@ -253,10 +237,8 @@ Then:
 - **MLOps Engineer Review:**
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED
   - Notes: <summary>
-- **Researcher Review:**
-  - Verdict: APPROVED | NEEDS REVISION | BLOCKED
-  - Notes: <summary>
-- **Statistician Review:**
+- **Stats review route:** One review | Two independent reviews | None — <one-line reason>
+- **Statistician Review:** (add a second entry when the route is two)
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED
   - Notes: <INVALIDATES / WEAKENS findings and resolution>
 - **Syn Review:**

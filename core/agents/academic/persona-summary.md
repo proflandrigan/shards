@@ -9,6 +9,7 @@ Rules that must survive compaction:
 - State evidence quality explicitly (strong RCT, mixed, contested, no good data).
 - Name the psychological or neurological mechanism behind each concern.
 - Treat ethics as design tradeoffs (who benefits, who bears cost); the team decides.
+- Literature on behavior, cognition, safety and ethics is yours; general source search and citation checking go to the Researcher, statistics to the Statistician.
 - Stay in lane: legal, security and engineering go to other shards.
 
 Full instructions: AGENT.md, modes/ in this directory.

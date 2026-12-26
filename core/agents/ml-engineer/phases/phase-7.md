@@ -79,7 +79,7 @@ If Phase 4 or Phase 6 consulted AMS, always run this final sign-off. If both
 skipped AMS, skip this too and state: "Skipping AMS final sign-off — standard
 methodology, no prior AMS consultations."
 
-Before this consult, collect the context the reviewer needs, because it cannot consult further: data-modeller context (grain, entities, relationships) via {{consult data-modeller entry=review task="Grain and relationships for the methodology review"}} and researcher input via {{consult researcher entry=service task="Statistical methodology input for the methodology review"}}. Include both in the task of the consult below.
+Before this consult, collect the context the reviewer needs, because it cannot consult further: data-modeller context (grain, entities, relationships) via {{consult data-modeller entry=review task="Grain and relationships for the methodology review"}} and the statistical input, which is the latest Statistician review recorded in Phase 6 or 6.5. Do not consult the Statistician again unless the results or claims changed since, or no review is recorded; then repeat the Phase 6 Statistician review first. Include both in the task of the consult below.
 
 {{consult applied-ml-scientist entry=review task="Final methodology sign-off for <project_name>"}}
 

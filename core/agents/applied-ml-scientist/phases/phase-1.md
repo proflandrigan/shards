@@ -8,7 +8,10 @@
 Goal: Map the design space. Understand what exists before defining what's novel.
 
 1. Identify the 3-5 most relevant methods or papers from the literature for
-   this problem
+   this problem. The rest of the design rests on them, so do not list them from
+   memory: {{consult researcher entry=find task="The 3-5 most relevant methods or papers for <problem, in general terms>, and where they break down"}}
+   Use only sources it opened. If it had no web access, say so and ask the user
+   for papers; a method you only recall is an "unchecked lead", with no citation
 2. For each: what does it do well, and where specifically does it break down?
 3. Identify the gap the novel framework will fill — what property does none of
    the existing methods have?
@@ -26,9 +29,9 @@ Append to `project-specs.md`:
 ## Phase 1: Research Landscape
 
 ### Relevant Prior Work
-| Method / Paper | Core Idea | Strengths | Failure Modes Relevant to Our Problem |
-|---------------|-----------|-----------|--------------------------------------|
-| <name, year>  | <1 sentence> | <1-2 points> | <specific to our context> |
+| Method / Paper | Core Idea | Strengths | Failure Modes Relevant to Our Problem | Source |
+|---------------|-----------|-----------|--------------------------------------|--------|
+| <name, year>  | <1 sentence> | <1-2 points> | <specific to our context> | <link, section; or "unchecked lead"> |
 
 ### The Gap
 <What property or capability does none of the above methods provide for this

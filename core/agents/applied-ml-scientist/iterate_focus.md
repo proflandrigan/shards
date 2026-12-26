@@ -32,9 +32,9 @@ First the Deep Learning Engineer (architecture and implementation correctness, t
 
 {{consult deep-learning-engineer entry=review task="AR iteration N review (technical)"}}
 
-Then the Researcher (methodology soundness, statistical validity of metric comparisons, assumption validation), with the Deep Learning Engineer verdict attached as input:
+Then the Statistician (methodology soundness, statistical validity of metric comparisons, assumption validation), with the Deep Learning Engineer verdict attached as input:
 
-{{consult researcher entry=service task="AR iteration N review (methodology; DLE verdict attached)"}}
+{{consult statistician entry=service task="AR iteration N review (methodology; DLE verdict attached)"}}
 
 Dual review costs 2x per consult (every iteration on an attended run, each cadence hit on an unattended one): factor it into the wall-clock budget. The Deep Learning Engineer is especially useful for diagnosing numerical-stability failures.
 
