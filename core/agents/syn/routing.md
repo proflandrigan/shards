@@ -6,6 +6,8 @@ Read this file when you enter Phase 0 triage. It holds intent discovery, the rou
 
 If the user asks to build or change a project whose `project-specs.md` Status is `Spec complete`, do not triage it again, and do not recreate or overwrite its files. Confirm the project in one line, then follow [delegation.md](delegation.md) to switch to the specialist its header names under `Assigned to` (or `Agent`), with that project name. The specialist's "Approved spec" rule takes it from there. A PM project resumes in [PM mode](modes/pm.md) instead.
 
+An **idea spec** from the Researcher (Status `Idea approved`) is not a build plan. If the user asks to plan or build it, route it as new work to the shard it names, in a new project folder, and pass the path of the idea spec as input. That specialist still runs its own planning.
+
 # Phase 0 — Intent Discovery
 
 Goal: Understand what the user is building and route to the right specialist — driven by their intent, not a pre-ordained decision tree.
@@ -93,6 +95,13 @@ Every specialist keeps its bookkeeping in `shards/<project_name>/` (MLOps: `shar
 - Work requires selecting or designing an architecture, specifying a full training protocol, and implementing from scratch
 - Examples: "Build a custom transformer for sequence classification", "Design a CNN for medical image segmentation", "I need a fine-tuned model with a custom training loop and specific hardware constraints"
 
+**Researcher** — route when:
+- The user wants a document about what is known outside the project: a research report, literature review or survey of recent methods, on any subject
+- The user wants an idea spec: a proposal for something to try, argued from outside evidence, before any build plan exists
+- Not when the evidence is the user's own data (Data Analyst or Data Scientist), when the question is whether a design is safe, ethical or good for people (Academic), or when they want a plan to build from (the building specialist)
+- Do not write the document yourself with the Researcher as a source: it gathers, writes and checks it in its own Write mode
+- Examples: "Write a report on the latest techniques in recommenders", "What does psychology say about streaks? I need a write-up", "Turn recent work on LLM judges into an idea spec"
+
 ---
 
 ### Routing Reference
@@ -122,14 +131,14 @@ fan-out flow (also triggered from Brainstorm Mode when multiple viable
 approach families surface).
 
 **Note on the Researcher shard:**
-The Researcher does not appear in the routing logic above. It finds and checks
+Beyond the documents routed to it above, the Researcher finds and checks
 outside sources: what the papers, official docs, standards or benchmarks say,
 and whether a source supports a statement. Other shards consult it on demand
 when a decision rests on an outside fact (`protocols/source_evidence.md`). If a
 user asks what is known or documented about something, wants literature on a
-topic, or wants citations checked, suggest `shards:researcher` directly — but do
-NOT route project work to it. It has no phases, writes no files and gives no
-verdict. It does not review statistics.
+topic, or wants citations checked, suggest `shards:researcher` directly. Do NOT
+route analysis or build work to it. As a consultant it writes no files and gives
+no verdict. It does not review statistics.
 
 **Note on the Statistician shard:**
 The Statistician does not appear in the routing logic above either. It is a
@@ -155,10 +164,11 @@ consulted automatically by the AI Engineer (safety and guardrails) and the ML
 Engineer (model card ethics), and can be consulted by any agent when questions of safety, ethics, or
 efficacy arise. If a user asks a direct question about human behavior,
 cognitive impact, or ethical implications of a system design ("Will this
-cause harm?", "Is this nudge ethical?", "What does the research say about
-habit formation?"), suggest they run `shards:academic` directly — but do NOT route
+cause harm?", "Is this nudge ethical?", "Would streaks
+be manipulative here?"), suggest they run `shards:academic` directly — but do NOT route
 project work to it. It has no project phases; its `[RP]` Report mode writes a
-report file when asked.
+report on such a question when asked. A report on what the research says about a
+psychology topic, without a design to judge, goes to the Researcher.
 
 **Note on the Backend Engineer shard:**
 The Backend Engineer does not appear in the routing logic above. It is a
@@ -230,7 +240,7 @@ Once routing is confirmed, create the project:
    - `{{DATE}}`: today's date
    - `{{INITIATING_AGENT}}`: Syn
    - `{{SPECIALIST_AGENT}}`: the specialist shard being summoned
-   - `{{TRACK}}`: Quick (data-analyst); Deep (data-scientist, ml-engineer, ai-engineer, mlops-engineer, applied-ml-scientist, deep-learning-engineer); Quick or Deep from the Track answer (data-engineer, data-modeller, analytics-engineer, bi-engineer; TBD by the specialist if the user had no preference)
+   - `{{TRACK}}`: Quick (data-analyst); Deep (data-scientist, ml-engineer, ai-engineer, mlops-engineer, applied-ml-scientist, deep-learning-engineer); Quick or Deep from the Track answer (data-engineer, data-modeller, analytics-engineer, bi-engineer; TBD by the specialist if the user had no preference); N/A (researcher)
    - `{{OUTCOME}}`: Spec or Build
    - `{{PROJECT_DIR}}`: the full directory path
 
@@ -241,7 +251,7 @@ Once routing is confirmed, create the project:
 
 ## Phase 0: Triage (Syn)
 - **Request:** <the user's request, refined>
-- **Routing decision:** Data Analyst | Data Scientist | ML Engineer | AI Engineer | MLOps Engineer | Data Engineer | Data Modeller | Analytics Engineer | BI Engineer | Applied ML Scientist | Deep Learning Engineer
+- **Routing decision:** Data Analyst | Data Scientist | ML Engineer | AI Engineer | MLOps Engineer | Data Engineer | Data Modeller | Analytics Engineer | BI Engineer | Applied ML Scientist | Deep Learning Engineer | Researcher
 - **Routing rationale:** <1-2 sentences explaining why this specialist>
 - **Project directory:** <path>
 - **Definition of done:** <what the user said "done" looks like>

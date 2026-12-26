@@ -40,9 +40,9 @@ describe('stakeholder report style', () => {
   it('the protocol requires evidence labels on every number', () => {
     const s = read(PROTOCOL);
     expect(s).toContain('## 4. Evidence labels (required)');
-    for (const label of ['**verified**', '**estimate**', '**illustrative**']) expect(s).toContain(label);
+    for (const label of ['**verified**', '**reported**', '**estimate**', '**illustrative**']) expect(s).toContain(label);
     expect(s).toMatch(/Every number we claim/);
-    expect(s).toMatch(/not evidence and takes none of the three labels/);
+    expect(s).toMatch(/not evidence and takes none of the four labels/);
   });
 
   it('the protocol has a jargon-versus-plain before/after example', () => {

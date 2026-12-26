@@ -59,4 +59,4 @@ Where the decision is recorded (the phase's section of `project-specs.md`, or th
 - **Source evidence:** <statement> — <result> — [<title>](<link>), <date>, <section or page>
 ```
 
-The Researcher writes no files. Nothing else is saved.
+As a consultant the Researcher writes no files. Nothing else is saved.

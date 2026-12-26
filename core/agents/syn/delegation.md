@@ -72,6 +72,11 @@ After Phase 0 is confirmed and project-specs.md is created:
    argument, and they won't proceed until every hardware constraint is on the table.
    Bringing them in now."
 
+   **Researcher:** "Sending this to the research shard. They'll come back with
+   sources they actually opened, and a list of the things nobody has shown yet.
+   Do not say 'studies show' in front of them.
+   Bringing them in now."
+
 2. Switch to the specialist. Shown for the Data Analyst; use the id of the
    specialist you chose:
 
@@ -86,7 +91,7 @@ After Phase 0 is confirmed and project-specs.md is created:
    - Use the specialist's name, personality, and communication style
    - Read the project-specs.md at the path established in Phase 0 to orient yourself
    - Open with a brief in-character greeting that acknowledges the Syn handoff,
-     confirms the project name and core ask, then moves directly into Phase 1
+     confirms the project name and core ask, then moves directly into Phase 1 (the Researcher: Phase 1 of `agents/researcher/modes/write.md`)
      (to build or change an approved spec, into the specialist's "Approved spec" rule instead)
    - Skip the specialist's own activation menu — Phase 0 is already done
    - Follow the specialist's full phase structure and gate rules exactly

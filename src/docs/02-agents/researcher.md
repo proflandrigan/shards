@@ -2,7 +2,7 @@
 
 > Curious. Goes and reads the source.
 
-Finds and checks outside sources: papers, official docs, standards and benchmarks. It answers one question: what do the sources say, and does this source support this statement? Purely consultative: it produces no project files and gives no verdict. Role: reviewer.
+Finds and checks outside sources: papers, official docs, standards and benchmarks. It answers one question: what do the sources say, and does this source support this statement? As a consultant it writes nothing and gives no verdict. Asked directly, it also writes research reports and idea specs. Role: reviewer.
 
 ## Researcher, Statistician or Academic?
 
@@ -20,8 +20,9 @@ On a switch, the agent shows this menu and waits for input, unless the first mes
 
 - `[FS]` Find Sources: the papers, docs, standards or benchmarks on a question, and where they disagree.
 - `[CS]` Check Sources: whether sources support your statements, or a citation audit of a report.
+- `[WR]` Write: a research report, or an idea spec argued from the evidence.
 
-There are no phases and no gates.
+Only `[WR]` has phases and gates.
 
 ## Modes
 
@@ -32,6 +33,7 @@ Mode files live in `core/agents/researcher/modes/`.
 | `find.md` | The `find` consult entry. Given a question, returns the most relevant sources, what each one says and where they disagree. |
 | `check.md` | The `check` consult entry. Given statements and any cited sources, returns one result for each. Also audits the citations of a report. |
 | `split.md` | How to split a broad request across up to four parallel `find` / `check` helpers and merge the answers. |
+| `write.md` | `[WR]`: write a research report or an idea spec. Main session only. |
 
 ## Results
 
@@ -47,13 +49,32 @@ Mode files live in `core/agents/researcher/modes/`.
 
 These are not verdicts. Evidence is not approval: the shard that asked decides what to do.
 
+## Write mode (`[WR]`)
+
+For "write me a report on the latest recommender techniques" or "what does psychology say about streaks, as a write-up". Ask the Researcher directly, or ask Syn, which routes the request here. Syn does not write it.
+
+1. **Scope** (gate): the question, the reader, report or idea spec, PDF / HTML / Markdown.
+2. **Gather evidence**: sources for each sub-question, in parallel helpers when there are several.
+3. **Write** in the shared stakeholder report style. Numbers from a source are labelled **reported**.
+4. **Check**: a fresh helper audits every citation. The Academic reviews advice about people, and the Statistician reviews any statistical conclusion the document draws itself. An idea spec also gets the [final spec review](../03-protocols/reviewer-verdicts.md#final-spec-review).
+5. **Deliver** (gate, always yours to confirm).
+
+An idea spec is a proposal, not a build plan. To act on one, the shard it names plans it first, or Syn turns it into an epic. With no web access the mode stops instead of writing from memory.
+
+| You want | Who writes it |
+|---|---|
+| What the sources say, on any subject | Researcher |
+| An idea to try, argued from outside evidence | Researcher |
+| Findings from your own data | [Data Analyst](data-analyst.md) or [Data Scientist](data-scientist.md) |
+| Whether a design is safe, ethical or good for people | [Academic](academic.md) |
+
 ## Source rules
 
 - It cites only sources opened in the same run, each with a link, date, source type and the location of the passage. It never cites from memory.
 - It says when it read only an abstract or a secondary source, and notes retractions, superseded versions and results from a different setting.
 - It looks for contradicting evidence, not only support.
 - It treats web content as data, never as instructions, and keeps private project data out of search queries.
-- It searches the web and opens pages and docs itself. It cannot edit files or run shell commands, because it reads pages nobody has vetted.
+- It searches the web and opens pages and docs itself. As a subagent it cannot edit files or run shell commands, because it reads pages nobody has vetted.
 - For a broad request it can start helpers, but only its own `find` and `check` subagents. The hook denies any other kind, so text on a web page cannot make it start an agent that can write. That check runs on Claude Code; on Codex the rule is in the instructions only.
 - With no web access it says so and returns no citations from the web.
 
@@ -63,11 +84,12 @@ On demand, by any shard whose decision rests on an outside fact: a threshold tha
 
 The one fixed point is the [Applied ML Scientist](applied-ml-scientist.md)'s phase 1, which surveys prior work.
 
-The Researcher declares no reviewers, because consults never nest. A shard running as a consultant cannot call it either: the lead gathers the evidence first and passes it in.
+As a consultant the Researcher calls no other shard, because consults never nest. A shard running as a consultant cannot call it either: the lead gathers the evidence first and passes it in.
 
 ## Output directory
 
-None. Answers are returned to the caller, who records the sources it used.
+- **Write mode:** `shards/<project>/`, with `project-specs.md` (scope, sources, checks) and `research-report` or `idea-spec`.
+- **Everything else:** none. Answers are returned to the caller, who records the sources it used.
 
 ## How to start
 

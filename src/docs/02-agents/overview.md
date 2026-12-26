@@ -13,7 +13,7 @@ Run `/shards:agents` to print the live list (role, modes, switch command, consul
 | **Specialist: data** | [Data Engineer](data-engineer.md), [Data Modeller](data-modeller.md), [Analytics Engineer](analytics-engineer.md) | Build pipelines, model entities, design transformation layers. Quick and Deep tracks. |
 | **Specialist: ML/AI** | [ML Engineer](ml-engineer.md), [AI Engineer](ai-engineer.md), [Applied ML Scientist](applied-ml-scientist.md), [Deep Learning Engineer](deep-learning-engineer.md), [MLOps Engineer](mlops-engineer.md) | Design, build and deploy ML and AI systems. |
 | **Specialist: visualization** | [BI Engineer](bi-engineer.md) | Dashboards and data visualization. |
-| **Reviewer** | [Researcher](researcher.md), [Statistician](statistician.md), [Academic](academic.md), [Backend Engineer](backend-engineer.md), [Front-end Engineer](frontend-engineer.md), [Gambini](gambini.md) | Review and advise. No project directory. Files are written only on request (Academic reports, Researcher and Academic critical reviews) or by Backend Engineer Clean mode and Front-end Engineer Clean and Polish modes, which edit in place. Gambini critiques every spec at its plan gate, and Syn's epics, before sign-off (update, iterate, Fixer, clean and polish plans excepted); it is advisory and returns no verdict. |
+| **Reviewer** | [Researcher](researcher.md), [Statistician](statistician.md), [Academic](academic.md), [Backend Engineer](backend-engineer.md), [Front-end Engineer](frontend-engineer.md), [Gambini](gambini.md) | Review and advise. No project directory. Files are written only on request (Researcher Write mode, Academic reports, Researcher and Academic critical reviews) or by Backend Engineer Clean mode and Front-end Engineer Clean and Polish modes, which edit in place. Gambini critiques every spec at its plan gate, and Syn's epics, before sign-off (update, iterate, Fixer, clean and polish plans excepted); it is advisory and returns no verdict. |
 
 The 11 specialists are the 12 of earlier versions minus the Backend Engineer, which is now a reviewer: `agent.yaml` gives it `role: reviewer` and `output_dir: null`.
 
@@ -60,7 +60,7 @@ The Data Analyst is a single 4-phase track by design; it escalates to the Data S
 | Review Python (`.py`) code for quality | [Backend Engineer](backend-engineer.md) |
 | Review or polish front-end code (TypeScript, components, styles, UX workflow) | [Front-end Engineer](frontend-engineer.md) |
 | Validate a statistical method, or check whether a statistical or metric claim holds | [Statistician](statistician.md) |
-| Find sources on a question, or check whether a source supports a statement | [Researcher](researcher.md) |
+| Get a research report or an idea spec on any subject, find sources on a question, or check whether a source supports a statement | [Researcher](researcher.md) |
 | Have a plan torn apart before you sign it, or argue for a simpler option | [Gambini](gambini.md) |
 | Assess safety, ethics, or behavioral efficacy | [Academic](academic.md) |
 | Not sure? | [Syn](syn.md): run `/shards:syn` and it will triage |

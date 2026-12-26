@@ -81,7 +81,7 @@ describe('the Researcher finds and checks sources', () => {
   it('has only find and check, and tools that cannot write or run code', () => {
     expect(Object.keys(doc('researcher').consult_entries)).toEqual(['find', 'check']);
     expect(claudeToolsOf(doc('researcher'))).toEqual(['Read', 'Glob', 'Grep', 'WebSearch', 'WebFetch', 'Task']);
-    expect(doc('researcher').output_dir).toBeNull();
+    expect(doc('researcher').capabilities).not.toContain('write');
   });
 
   it('both entries carry the same source rules', () => {
@@ -103,15 +103,35 @@ describe('the Researcher finds and checks sources', () => {
     expect(read('core/protocols/reviewer_verdict.md')).not.toMatch(/\| `researcher`/);
   });
 
-  it('is consulted on demand: only the prior-work survey, the brainstorm option, the protocol and its own split call it', () => {
+  it('is consulted on demand: only the prior-work survey, the brainstorm option, the protocol and its own modes call it', () => {
     const callers = coreFiles.filter((f) => read(f).includes('{{consult researcher'));
-    expect(callers.sort()).toEqual(['core/agents/applied-ml-scientist/phases/phase-1.md', 'core/agents/researcher/modes/split.md', 'core/agents/syn/modes/brainstorm.md', 'core/protocols/source_evidence.md']);
+    expect(callers.sort()).toEqual(['core/agents/applied-ml-scientist/phases/phase-1.md', 'core/agents/researcher/modes/split.md', 'core/agents/researcher/modes/write.md', 'core/agents/syn/modes/brainstorm.md', 'core/protocols/source_evidence.md']);
     const p = flat(read('core/protocols/source_evidence.md'));
     expect(p).toContain('only when all three hold');
     expect(p).toContain('A task that relies on no outside fact gets no Researcher consult');
     for (const id of ['data-analyst', 'data-scientist', 'ml-engineer', 'ai-engineer', 'applied-ml-scientist', 'deep-learning-engineer', 'data-engineer', 'mlops-engineer', 'backend-engineer', 'frontend-engineer']) {
       expect(flat(read(`core/agents/${id}/AGENT.md`)), id).toMatch(/\*\*Source outside facts\.\*\* Skip this unless a decision rests on a fact from outside the project/);
     }
+  });
+
+  it('Write mode is for the main session, gathers before it drafts and checks before it delivers', () => {
+    const w = read('core/agents/researcher/modes/write.md');
+    const order = ['**Main session only.**', 'id=researcher-write-phase-1', '## Phase 2 — Gather evidence', '{{protocol report_style}}',
+      '{{consult researcher entry=check', '{{consult academic entry=service', '{{protocol stats_review_routing}}', '{{protocol spec_review}}', 'kind=final phase=5 id=researcher-write-phase-5 requires_human=true'];
+    const at = order.map((s) => w.indexOf(s));
+    expect(at.every((i) => i >= 0), JSON.stringify(at)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    expect(flat(w)).toContain('Do not draft from memory');
+    // consultants never reach it
+    for (const e of ['find', 'check']) expect(read(`core/agents/researcher/modes/${e}.md`)).not.toContain('write.md');
+  });
+
+  it('Syn routes reports and idea specs to the Researcher instead of writing them', () => {
+    const r = flat(read('core/agents/syn/routing.md'));
+    expect(r).toMatch(/\*\*Researcher\*\* — route when:/);
+    expect(r).toContain('Do not write the document yourself with the Researcher as a source');
+    expect(r).toContain('Status `Idea approved`) is not a build plan');
+    expect(read('core/agents/syn/delegation.md')).toMatch(/\*\*Researcher:\*\*/);
   });
 
   it('the Academic keeps people, not general source checking', () => {
