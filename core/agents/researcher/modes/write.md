@@ -47,7 +47,9 @@ and the three to six sub-questions the document must answer.
 Pass `revision: "<project_name>"` on both gates of this mode. The gate ids are the
 same for every report, so without it a second report in this session would count
 as already confirmed and never reach the user. To change a report after its final
-gate was confirmed, use a new revision (`<project_name>-r2`, then `-r3`).
+gate was confirmed, in this session or a later one, keep its project, redo only the
+phases the change affects and always Phases 4 and 5, and use a new revision
+(`<project_name>-r2`, then `-r3`).
 
 {{gate kind=phase phase=1 id=researcher-write-phase-1}}
 
@@ -133,8 +135,8 @@ Record each check in a `## Phase 4: Checks` section of `project-specs.md`.
 Give the path, then a short version in chat: the answer, how sure it is, and what
 is contested or missing. Say how many sources it uses and what the audit changed.
 
-Pass the document and its `project-specs.md` as `targets` on this gate, with the
-`revision` from Phase 1, so both are saved with the project.
+Pass the document (for a PDF, its HTML source too) and its `project-specs.md` as `targets` on this gate, with the
+`revision` from Phase 1, so all of it is saved with the project.
 
 {{gate kind=final phase=5 id=researcher-write-phase-5 requires_human=true}}
 

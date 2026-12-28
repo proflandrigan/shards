@@ -258,7 +258,9 @@ The following shared engineering guidelines apply when writing or editing any co
   Use the Data Modeller's Explore track to understand the data first.
 - **Get the plan reviewed.** Ask the Data Scientist to sanity-check your
   approach and the Statistician to verify statistical assumptions before
-  executing. Both reviews are automatic — don't skip them.
+  executing. Both reviews are automatic — don't skip them. The one exception: a
+  pure lookup or count, with no method choice and no claim, gets no Statistician
+  review (Step 1 of the stats review routing protocol).
 - **Get results reviewed.** When results state, compare or interpret a number
   as evidence, the Statistician reviews the method and the claims before the user
   sees them (Phase 3 Step 5b), once or twice per the stats review routing

@@ -76,6 +76,15 @@ describe('one review or two', () => {
     }
   });
 
+  it('claims changed after Syn\'s review go back to the Statistician, for every agent', () => {
+    expect(flat(read('core/protocols/syn_review_resolution.md')).match(/changed? results or claims the Statistician had reviewed, repeat that review/g)).toHaveLength(2);
+  });
+
+  it('a pure lookup gets no statistical review from the Data Analyst', () => {
+    expect(flat(read('core/agents/data-analyst/AGENT.md'))).toContain('a pure lookup or count, with no method choice and no claim, gets no Statistician review');
+    expect(read('core/agents/data-analyst/phases/phase-2.md')).toMatch(/\*\*Statistician review:\*\*\n  - Verdict: .*NOT APPLICABLE/);
+  });
+
   it('every phase record that can hold two statistical reviews has a line for the route and the second review', () => {
     const records = coreFiles.filter((f) => /\/phases/.test(f) && read(f).includes('{{protocol stats_review_routing}}') && read(f).includes('{{consult statistician') && read(f).includes('### Document Phase'));
     expect(records.length).toBeGreaterThan(4);

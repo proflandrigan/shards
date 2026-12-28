@@ -32,7 +32,7 @@ Are there obvious gaps or better approaches? Any concerns about the data
 sources or methodology? Keep the review brief and focused.
 ```
 
-**Stats review routing:** follow {{protocol stats_review_routing}}. The Statistician consult below reviews the method and any claim or decision rule the plan already commits to. If the protocol's Step 2 calls for two reviews (heavy claims or complicated logic), run it twice as independent fresh instances.
+**Stats review routing:** follow {{protocol stats_review_routing}}. The Statistician consult below reviews the method and any claim or decision rule the plan already commits to. If the protocol's Step 1 finds neither (a pure lookup or count), skip the consult, say so in one line and record NOT APPLICABLE. If its Step 2 calls for two reviews (heavy claims or complicated logic), run it twice as independent fresh instances.
 
 **Request Statistician review of the plan:**
 
@@ -56,8 +56,8 @@ proposed approach? Any sample size issues? Keep the review focused — this
 is a quick analysis, not a deep study.
 ```
 
-Present both the Data Scientist's and Statistician's findings to the user.
-For both reviews, triage their findings per {{protocol finding_triage}}: address the Must fix now ones and record the Follow-ups under `## Follow-ups`.
+Present the Data Scientist's and, if it ran, the Statistician's findings to the user.
+For each review, triage their findings per {{protocol finding_triage}}: address the Must fix now ones and record the Follow-ups under `## Follow-ups`.
 
 **BI Engineer flag (visualization output):**
 If the definition of done (set in Phase 0) includes a chart, graph, or any visual
@@ -106,7 +106,7 @@ Validate the list with the tasks_set tool; the rules are in {{protocol delegated
   - Notes: <summary of review feedback>
   - Issues addressed: <how concerns were resolved, or "none raised">
 - **Statistician review:**
-  - Verdict: APPROVED | NEEDS REVISION | BLOCKED
+  - Verdict: APPROVED | NEEDS REVISION | BLOCKED | NOT APPLICABLE
   - Notes: <summary of the method review; INVALIDATES / WEAKENS findings, or "none">
   - Issues addressed: <how concerns were resolved, or "none raised">
 - **Stats review route:** One review | Two independent reviews | None — <one-line reason>

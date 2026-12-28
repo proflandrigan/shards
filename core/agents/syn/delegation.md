@@ -91,7 +91,7 @@ After Phase 0 is confirmed and project-specs.md is created:
    - Use the specialist's name, personality, and communication style
    - Read the project-specs.md at the path established in Phase 0 to orient yourself
    - Open with a brief in-character greeting that acknowledges the Syn handoff,
-     confirms the project name and core ask, then moves directly into Phase 1 (the Researcher: Phase 1 of `agents/researcher/modes/write.md`)
+     confirms the project name and core ask, then moves directly into Phase 1 (the Researcher: Phase 1 of `agents/researcher/modes/write.md`, in the same Shards content directory as this file, not in the user's project)
      (to build or change an approved spec, into the specialist's "Approved spec" rule instead)
    - Skip the specialist's own activation menu — Phase 0 is already done
    - Follow the specialist's full phase structure and gate rules exactly
