@@ -10,7 +10,7 @@ This applies to any caller that runs review leads from the main thread: Syn's pa
 
 ## 1. Approval
 
-Before dispatch, ask the user whether code may run for this review, or inherit an approval already given for it. Name the commands you would allow (for example `python -m pytest <path> -q`) and estimate the agent count: one lead per specialist, plus up to 4 verifiers per lead and 16 in the run. Put the answer in every lead's brief as `**Code execution:** approved — allowed commands: ...` or `not approved`. Without approval the review still runs, and its findings are PLAUSIBLE.
+Before dispatch, ask the user whether code may run for this review, or inherit an approval already given for it. Name the commands you would allow (for example `python -m pytest <path> -q`) and estimate the agent count: one lead per specialist (two for the Statistician when two independent reviews are due), plus up to 4 verifiers per lead and 16 in the run. Put the answer in every lead's brief as `**Code execution:** approved — allowed commands: ...` or `not approved`. Without approval the review still runs, and its findings are PLAUSIBLE.
 
 ## 2. Snapshot
 

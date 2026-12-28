@@ -106,8 +106,9 @@ Writing rules:
    {{consult researcher entry=check task="Citation audit of the draft at <path>"}}
    Give it only the path. A long draft has more statements than one helper can
    check: when the answer lists any it left out, send those, numbered, to further
-   `check` helpers (in groups, as [`split.md`](split.md) describes) until every
-   sourced statement has a result. Correct or cut every statement that is not SUPPORTED:
+   `check` helpers, at most four at a time, until every sourced statement has a
+   result. Give each statement with the title and link behind its source id: these
+   helpers do not see the draft. Correct or cut every statement that is not SUPPORTED:
    narrow a PARTLY SUPPORTED one to what the passage says, and never keep a
    CONTRADICTED, NOT FOUND or COULD NOT ACCESS one as fact.
 2. **People, when it applies.** If the document gives advice about how people

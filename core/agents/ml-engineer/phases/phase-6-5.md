@@ -185,6 +185,7 @@ Append to `project-specs.md`:
     - `<branch-slug>`: <converged metric value> — <winner | runner-up>
 - **Infrastructure trade-off (if applicable):** <metric winner fails <dim> — user accepted | chose next-best | revisited Phase 2 budgets>
 - **Statistician claim review:** <verdict on the new claim | Phase 6 claim review stands>
+- **Second Statistician review:** <verdict> — <summary> (only when a repeat review ran and its route is two)
 - **eval-results.json bestCandidate:** Locked | Skipped — bestCandidate left as-is
 - **Leaderboard:** <experiments/leaderboard.md — approaches compared: <N>> | N/A — Single approach plan
 

@@ -73,8 +73,9 @@ review recorded in Phase 6 or 6.5 (for example a code-review fix moved the
 metrics), or a required one is missing, repeat the Phase 6 Statistician claim
 review on the current claims, apply its verdict the same way and update the
 `Statistician claim review` row in `## Validation`. Otherwise reuse the recorded
-review. If a later review in this phase makes you change the results or claims,
-run this check again before the Syn brief.
+review. If anything later in this phase changes the results or claims (another
+review, a fix Syn asked for, the code pass), run this check again before the next
+step that states them: the Syn brief, the model card or the report.
 
 ---
 
@@ -270,6 +271,7 @@ Then:
 - **Backend Engineer Review (.py scripts):** <summary or N/A — list files reviewed, overall verdict>
 - **Data Scientist Review (.ipynb notebooks):** <summary or N/A — list notebooks reviewed, overall verdict>
 - **Statistician claim review:** Phase <6 | 6.5> review stands | Re-reviewed in Phase 7 — <what changed, verdict, findings and resolution> | NOT APPLICABLE
+- **Second Statistician review:** <verdict> — <summary> (only when a repeat review ran and its route is two)
 - **Applied ML Scientist final sign-off:** <summary if consulted> | Skipped — Phase 4 and Phase 6 AMS reviews both skipped per standard-tabular criteria
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED
   - Tier: Proceed | Proceed with caveats | Halt

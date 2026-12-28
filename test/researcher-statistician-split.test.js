@@ -161,7 +161,7 @@ describe('the Researcher finds and checks sources', () => {
   });
 
   it('a long draft is audited until every sourced statement has a result', () => {
-    expect(flat(read('core/agents/researcher/modes/write.md'))).toMatch(/lists any it left out, send those.*until every sourced statement has a result/);
+    expect(flat(read('core/agents/researcher/modes/write.md'))).toMatch(/lists any it left out, send those.*until every sourced statement has a result.*title and link/);
   });
 });
 
