@@ -436,7 +436,10 @@ For each workstream define:
   are reviewers elsewhere, but in PM mode they can own and lead a build
   workstream. Python dashboards (Streamlit, Dash) and BI tools stay with the
   BI Engineer; notebooks stay with the Data Scientist or ML Engineer.
-  Researcher, Statistician, Academic and Gambini never own a workstream.
+  Researcher, Statistician, Academic and Gambini never own a workstream. If the
+  user also wants a research report, it is not a workstream: suggest running
+  `shards:researcher` (`[WR]`) first and passing the report's path to this
+  project as an input.
 - **Scope** (what this specialist builds, specifically)
 - **Design sections** (the `design.md` sections its lead must read, by number, e.g. §3, §8, §9 rows 2–3)
 - **Contracts** (the contract numbers it produces and consumes; see below)

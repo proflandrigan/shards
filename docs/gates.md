@@ -315,7 +315,8 @@ still keeps unbound subagents out of fan-out slices and stops them while a gate 
 | Outward or hard-to-reverse actions: `git push`, package installs and publishes (`npm install`, `pip install`, `dbt deps`, ...), a `prod` target, network and remote tools (`curl`, `wget`, `ssh`, `docker`, `kubectl`, `aws`, `gcloud`, `gh`, ...), sockets under `/dev/tcp` | deny |
 | Links (`ln`, `cp`/`mv` link flags), write targets the shell would expand (`$`, braces, globs, `~`), unknown write targets, writes outside its own paths | deny |
 | Any other Bash | deny |
-| Other tools (`Agent`, `TodoWrite`, `Skill`, non-Shards MCP tools) | host settings (rule 0 still guards declared MCP write tools) |
+| `Agent` / `Task` from a Researcher subagent | allow for `shards:researcher-find`, `-check` and `-consult` when the caller is the general `shards:researcher`; deny anything else, and deny every spawn by a helper |
+| Other tools (`Agent` from any other subagent, `TodoWrite`, `Skill`, non-Shards MCP tools) | host settings (rule 0 still guards declared MCP write tools) |
 
 A deny tells the subagent to put the action under "Open questions for the caller" (or `open_questions` in a worker
 result) and return; the caller runs it in the main thread, where the user's normal permission settings apply. Other

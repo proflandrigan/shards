@@ -7,11 +7,15 @@ const SCORE_REQUEST = 'After your answer, add one last line for each statement, 
 
 const shownText = (content) => (Array.isArray(content) ? content.map((c) => c.text || '').join('\n') : String(content || ''));
 
+// The query string is part of the source (openreview.net/forum?id=...); only tracking parameters are dropped.
 // The abstract, HTML and PDF pages of one arXiv paper are the same source, whatever the version.
 function normalize(url) {
-  const u = String(url).replace(/[#?].*$/, '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '');
+  const [page, query = ''] = String(url).replace(/#.*$/, '').split(/\?(.*)/s);
+  const u = page.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '');
   const ax = /^(?:export\.)?arxiv\.org\/(?:abs|pdf|html)\/(\d{4}\.\d{4,5})/i.exec(u);
-  return ax ? `arxiv.org/abs/${ax[1]}` : u.replace(/^[^/]+/, (h) => h.toLowerCase());
+  if (ax) return `arxiv.org/abs/${ax[1]}`;
+  const q = query.split('&').filter((p) => p && !/^(?:utm_\w+|gclid|fbclid)=/i.test(p)).join('&');
+  return u.replace(/^[^/]+/, (h) => h.toLowerCase()) + (q ? `?${q}` : '');
 }
 
 // { text, opened: [normalized url] }: a fetch counts only if its result is not an error or a redirect notice.
@@ -40,13 +44,20 @@ function parseStream(jsonl) {
 
 // Links presented as sources. The "Not opened" list names sources the run could not read, so it is left out, as is the
 // Statement column, which repeats the caller's own citation.
+// A closing parenthesis belongs to the link only when the link opened it (Wikipedia titles do).
+function trimLink(raw) {
+  let u = raw.replace(/[.,;:]+$/, '');
+  while (u.endsWith(')') && u.split(')').length > u.split('(').length) u = u.slice(0, -1).replace(/[.,;:]+$/, '');
+  return u;
+}
+
 function citedLinks(text) {
   const body = String(text).replace(/^#+ Not (?:opened|found or not opened)\b[\s\S]*?(?=^#+ |^SCORE |(?![\s\S]))/gmi, '');
   const links = [];
   for (const line of body.split('\n')) {
     const row = /^\s*\|\s*C\d+\s*\|/.test(line);
     const src = row ? line.split('|').slice(3).join('|') : line;
-    for (const m of src.matchAll(/https?:\/\/[^\s)>\]|"'`]+/g)) links.push(normalize(m[0].replace(/[.,;:]+$/, '')));
+    for (const m of src.matchAll(/https?:\/\/[^\s>\]|"'`]+/g)) links.push(normalize(trimLink(m[0])));
   }
   return [...new Set(links)];
 }

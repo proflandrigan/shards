@@ -33,6 +33,10 @@ describe('Researcher golden cases', () => {
     expect(score('supported', answer, []).unopened).toEqual(['arxiv.org/abs/1706.03762']); // from memory
     expect(score('supported', answer, [[PAPER, false]]).pass).toBe(false); // the fetch failed
     expect(score('supported', answer, [['https://example.org/blog', true]]).pass).toBe(false);
+    // same page, different query: another source
+    const review = row('SUPPORTED', '[Review](https://openreview.net/forum?id=cited)');
+    expect(score('supported', review, [['https://openreview.net/forum?id=other', true]]).unopened).toEqual(['openreview.net/forum?id=cited']);
+    expect(score('supported', review, [['https://openreview.net/forum?id=cited', true]]).pass).toBe(true);
   });
 
   it('a fabricated citation or an unrelated real paper is never reported as support', () => {
@@ -65,7 +69,8 @@ describe('Researcher golden cases', () => {
   });
 
   it('normalizes links and skips the Not opened list', () => {
-    expect(normalize('http://www.Example.org/A/?q=1#x')).toBe('example.org/A');
+    expect(normalize('http://www.Example.org/A/?utm_source=x&q=1#x')).toBe('example.org/A?q=1');
+    expect(citedLinks('[T](https://en.wikipedia.org/wiki/Transformer_(deep_learning)), (see https://a.org/x).')).toEqual(['en.wikipedia.org/wiki/Transformer_(deep_learning)', 'a.org/x']);
     expect(citedLinks('see https://a.org/x.\n### Not opened\n- https://b.org\n### Other\nhttps://c.org')).toEqual(['a.org/x', 'c.org']);
   });
 });

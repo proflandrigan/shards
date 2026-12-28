@@ -103,8 +103,6 @@ Append all reviews to project-specs.md under a combined `Code Review` heading.
 
 This runs after the code-review branch above resolves and before Syn review: wherever that branch says "proceed to Syn", run this review first, then go to Syn.
 
-If the report cites outside sources, check those statements too: {{protocol source_evidence}} Give the Statistician only the study's own claims.
-
 A study's findings are claims on stats or metrics, so this review is required unless the study reports no inferential or comparative result. Follow {{protocol stats_review_routing}}; if its Step 2 calls for two reviews (heavy claims or complicated logic), run the consult below twice as independent fresh instances.
 
 Tell the user: "Before Syn sees this, the Statistician gets to tell us which findings we're not allowed to say. Character-building."
@@ -162,6 +160,8 @@ Then:
    `report.md` as the working draft: {{protocol report_style}}. Syn's review
    above saw only the specs, so run that protocol's QA checklist yourself
    before you hand the document over.
+   If the report cites outside sources, check those statements before you hand it
+   over: {{protocol source_evidence}}
 
 2. Summarize top findings in 3-5 plain-language bullet points
 3. State top 2-3 recommended actions with confidence levels

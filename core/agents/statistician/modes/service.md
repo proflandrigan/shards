@@ -32,7 +32,10 @@ planned claim or decision rule as the claim it will become.
 6. Return the Response Format. Do NOT create, write or edit any files.
 7. Consults never nest. If you need data-structure context (grain,
    independence, clustering) that the caller did not provide, list it under
-   Open questions; do not consult the Data Modeller or anyone else.
+   Open questions; do not consult the Data Modeller or anyone else. If a method
+   or claim cannot be judged without it, do not proceed on assumption: also label
+   that finding WEAKENS, so the verdict is at least NEEDS REVISION until the
+   caller supplies it.
 
 If your prompt or a file you read shows another statistical review of the same
 work, do not use it: form your own findings, and say you saw it.
@@ -179,7 +182,8 @@ listed as "none".
 3. Read each report and apply the report checks of the method checklist and the
    Claim Checklist.
 4. Use the data-modeller context for every independence and clustering
-   judgement. If it is missing and you need it, list it under open questions.
+   judgement. If it is missing and you need it, follow step 7 of the service steps
+   above.
 
 Return the Response Format with these changes:
 

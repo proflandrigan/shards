@@ -64,6 +64,9 @@ For every user request, pick the cheapest correct path:
      follow {{protocol plan_drift}}. There is no closing phase
      gate: when the tasks are verified, report the evidence table to the user
      in chat.
+   - **A research report or literature review:** the Researcher writes it in its
+     own Write mode, which needs the main session. Do not dispatch it to workers
+     or write it yourself from a consult. Offer to switch: {{switch researcher}}
    Either way it is a bounded task — do NOT route it through the full shards
    phase workflow.
 3. **Spawn any other locally-installed agent or skill** when the user names one

@@ -254,8 +254,12 @@ Before this consult, collect the context the reviewer needs, because it cannot c
 
    Apply the Reviewer Verdict Protocol. Append the review to project-specs.md
    under Phase 6 and record its verdict in `## Validation`.
-   If this review leads you to change the results or the claims, send the changed
-   claims back to the Statistician once before documenting the phase.
+   If this review leads you to change the results or the claims, repeat the
+   Statistician claim review above on the changed claims before documenting the
+   phase (same brief, routed per the stats review routing protocol). It is a fresh
+   review of new claims, not the resubmission of the earlier one, and it runs once:
+   if it returns BLOCKED, take it to the user. Append it and update the
+   `Statistician claim review` row in `## Validation` to the new verdict.
 
 ### Document Phase 6
 

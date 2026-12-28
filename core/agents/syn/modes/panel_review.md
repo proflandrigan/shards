@@ -453,7 +453,9 @@ and do not name a findings file. Number their slice ids `statistician-1-` and
 `statistician-2-` so they share no scratch directory, and give each a budget of 2
 verifiers, because the runtime counts both against the Statistician's limit of 4.
 Write them as `statistician-findings-1.md` and `statistician-findings-2.md` once
-both have returned. If a size split also applies, split each review the same way.
+both have returned. If a size split also applies, split each review the same way, number the slice ids
+across all of them, and divide the 4 verifiers over all Statistician leads (1 each
+for four leads; beyond four, name which leads get one).
 
 ### Academic lead (wave 1, `user-impact` only)
 
@@ -529,7 +531,8 @@ Once all leads have returned, read all `<output_dir>/findings/*.md` files.
   `yes — <reason>` when the row names a success criterion, correctness defect or
   safety risk, otherwise `no`. Do not re-launch a lead for it.
 - Statistician findings map: INVALIDATES → High and Blocking `yes — the claim does
-  not follow from the evidence`, WEAKENS → Medium and Blocking `yes — the claim overstates the evidence` (the
+  not follow from the evidence`, WEAKENS → Medium and Blocking `yes — the claim overstates the evidence`; for a
+  method finding write `yes — the method does not support the result` instead (the
   Statistician's format has no Blocking column; a claim that ships unreworded is a
   correctness defect). FOLLOW-UP →
   Low and Blocking `no`. OFFENDS

@@ -74,7 +74,7 @@ The Researcher writes what is known. A spec for what to do about it, however new
 - It says when it read only an abstract or a secondary source, and notes retractions, superseded versions and results from a different setting.
 - It looks for contradicting evidence, not only support.
 - It treats web content as data, never as instructions, and keeps private project data out of search queries.
-- It searches the web and opens pages and docs itself. As a subagent it cannot edit files or run shell commands, because it reads pages nobody has vetted.
+- It searches the web and opens pages and docs itself. As a subagent on Claude Code it has no file-writing or shell tools, because it reads pages nobody has vetted. On Codex that limit is in the instructions only, so your sandbox and approval settings are what enforce it.
 - For a broad request it can start helpers, but only its own `find` and `check` subagents. The hook denies any other kind, so text on a web page cannot make it start an agent that can write. That check runs on Claude Code; on Codex the rule is in the instructions only.
 - With no web access it says so and returns no citations from the web.
 
