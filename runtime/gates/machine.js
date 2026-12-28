@@ -46,6 +46,8 @@ async function requestGate(session, req) {
   let result; let entry;
   await state.update('gates', (cur) => {
     const gates = cur.gates = cur.gates || {};
+    // `move`: this request also sets the frame's project (runtime/project.js). Same update, so a refusal undoes it.
+    if (req.move) require('../project').moveGates(gates, req.move.from, req.move.project);
     let existing = gates[id];
     const project = req.project !== undefined ? req.project : (frame.project || null);
     const track = req.track !== undefined ? req.track : (frame.track || null);
@@ -58,7 +60,9 @@ async function requestGate(session, req) {
     const runChanged = !!(existing && same && existing.status === 'confirmed'
       && ((req.plan_run && existing.plan_run !== req.plan_run) || (req.revision && existing.revision !== req.revision)));
     if (existing && !same && (existing.status === 'pending' || existing.status === 'suspended')) {
-      throw new Error(`gate ${id} is already ${existing.status} for ${existing.agent}${existing.project ? ` (project ${existing.project})` : ''}; resolve it or use a different gate id`);
+      const below = existing.frame !== frame.id && existing.agent !== frame.agent && (state.read('frames').frames || []).some((f) => f.id === existing.frame);
+      const how = below ? `it belongs to an agent below you on the stack: call return(to="${existing.agent}"), then gate_request there to ask the user again` : 'resolve it or use a different gate id';
+      throw new Error(`gate ${id} is already ${existing.status} for ${existing.agent}${existing.project ? ` (project ${existing.project})` : ''}; ${how}`);
     }
     if (existing && existing.status === 'confirmed' && same && !runChanged) { result = 'already_confirmed'; entry = existing; return cur; }
     if (existing && (!same || runChanged)) {
@@ -71,7 +75,7 @@ async function requestGate(session, req) {
     if (other) throw new Error(`Frame ${frame.id} already has ${other.status} gate ${other.id}; resolve it before requesting ${id}`);
     const ts = now();
     const stack = (state.read('frames').frames || []).map((f) => f.id);
-    const rehome = (e) => { if (e.frame !== frame.id && !stack.includes(e.frame)) e.frame = frame.id; };
+    const rehome = (e) => { if (e.frame !== frame.id && !stack.includes(e.frame)) { e.frame = frame.id; e.homed_at = ts; } };
     if (existing && existing.status === 'pending') {
       rehome(existing);
       if (req.summary !== undefined) existing.summary = req.summary;
@@ -246,7 +250,7 @@ const resumeGate = async (s, id, { proof, frame } = {}) => {
   const entry = await setSuspension(s, id, proof, 'suspended', 'pending', 'resumeGate', frame ? (g, all) => {
     const other = Object.values(all).find((o) => o && o.id !== id && o.frame === frame && (o.status === 'pending' || o.status === 'suspended'));
     if (other) throw new Error(`Frame ${frame} already has ${other.status} gate ${other.id}; resolve it before resuming ${id}`);
-    g.frame = frame;
+    g.frame = frame; g.homed_at = now();
   } : undefined);
   // E11.5: a chat reply sent while suspended can never confirm; move the high-water mark.
   await require('./tier3').markRequest(s, id);
@@ -284,6 +288,8 @@ function formatConfirmedMessage(entry) {
 function skippedCommitWarning(entry) {
   const c = (entry && entry.commit) || {};
   if (c.outcome !== 'skipped' || c.reason !== 'no_output_dirs' || !require('../project').needsProject(entry.agent)) return '';
+  // Adopted later (runtime/project.js): the project is known now.
+  if (entry.project) return `WARNING: nothing was committed for gate ${entry.id}, because it was confirmed before the project was known. The next gate you commit covers the whole project folder.`;
   return `WARNING: nothing was committed for gate ${entry.id}, because no project is set. Tell the user, and pass project="<name>" on your next gate_request: its commit then covers the whole project folder.`;
 }
 

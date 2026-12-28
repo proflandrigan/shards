@@ -15,34 +15,40 @@ function needsProject(agentId) {
 }
 
 // The project folder a record sits in, per the agent's output_dir template (shards/{project}/...), or null.
-function projectFromRecord(agentId, recordRef) {
+function projectFromRecord(agentId, recordRef, root) {
   if (!needsProject(agentId)) return null;
   const prefix = String(loadAgents().get(agentId).output_dir).split('{project}')[0];
-  const rel = path.posix.normalize(String(recordRef || '').split('#')[0].replace(/\\/g, '/'));
+  let ref = String(recordRef || '').split('#')[0];
+  if (root && path.isAbsolute(ref)) ref = path.relative(path.resolve(root), ref);
+  const rel = path.posix.normalize(ref.replace(/\\/g, '/'));
   if (!rel.startsWith(prefix)) return null;
   const parts = rel.slice(prefix.length).split('/');
   if (parts.length < 2 || !parts[1]) return null; // a file directly under shards/ names no project
   return PROJECT_RE.test(parts[0]) && !SHARED.includes(parts[0].toLowerCase()) ? parts[0] : null;
 }
 
-// Set the project of a frame. A frame that had none also hands its earlier gates over, so phases confirmed
-// before the project was known still count. Changing a known project is refused while the frame has an open gate.
-async function setFrameProject(state, frame, project) {
-  if (!PROJECT_RE.test(project)) throw new Error(`Invalid project name ${JSON.stringify(project)}: must match ${PROJECT_RE}`);
-  if ((frame.project || null) === project) return frame;
+// Frame ids can repeat after a pop: only gates requested, or moved to this frame (homed_at), since it opened are its own.
+function ownsGate(frame, g) {
+  return !!g && g.frame === frame.id && (!frame.opened_at || String(g.homed_at || g.requested_at || '') >= frame.opened_at);
+}
+
+// Gate half of a project change, run inside a `gates` update so a throw changes nothing. A frame that had no
+// project hands its earlier gates over, so phases confirmed before the project was known still count. Changing a
+// known project is refused while the frame has an open gate.
+function moveGates(gatesObj, frame, project) {
   const from = frame.project || null;
-  await state.update('gates', (cur) => {
-    // Frame ids can repeat after a pop: only gates requested since this frame opened are its own.
-    const own = Object.values(cur.gates || {}).filter((g) => g && g.frame === frame.id && (!frame.opened_at || String(g.requested_at || '') >= frame.opened_at));
-    if (from) {
-      const open = own.find((g) => g.status === 'pending' || g.status === 'suspended');
-      if (open) throw new Error(`Cannot change the project from ${from} to ${project}: gate ${open.id} is ${open.status}. Resolve it first.`);
-    } else {
-      // project_adopted lets a commit still queued under "no project" find its gate (runtime/git entryMatches).
-      for (const g of own) if (!g.project) { g.project = project; g.project_adopted = true; }
-    }
-    return cur;
-  });
+  const own = Object.values(gatesObj || {}).filter((g) => ownsGate(frame, g));
+  if (from) {
+    const open = own.find((g) => g.status === 'pending' || g.status === 'suspended');
+    if (open) throw new Error(`Cannot change the project from ${from} to ${project}: gate ${open.id} is ${open.status}. Resolve it first.`);
+  } else {
+    // project_adopted lets a commit still queued under "no project" find its gate (runtime/git entryMatches).
+    for (const g of own) if (!g.project) { g.project = project; g.project_adopted = true; }
+  }
+}
+
+// Frame half of a project change.
+async function saveFrameProject(state, frame, project) {
   let out = null;
   await state.update('frames', (cur) => ({
     ...cur,
@@ -52,4 +58,4 @@ async function setFrameProject(state, frame, project) {
   return out;
 }
 
-module.exports = { PROJECT_RE, needsProject, projectFromRecord, setFrameProject };
+module.exports = { PROJECT_RE, needsProject, projectFromRecord, ownsGate, moveGates, saveFrameProject };

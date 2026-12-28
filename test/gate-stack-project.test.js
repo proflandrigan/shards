@@ -15,6 +15,7 @@ const G = require('../runtime/gates');
 const { startFanout } = require('../runtime/fanout');
 const { projectFromRecord } = require('../runtime/project');
 const { handler: preHook } = require('../hooks/pre-tool-use');
+const { handler: promptHook } = require('../hooks/user-prompt-submit');
 
 const KEY = '55555555-5555-4555-8555-555555555555';
 let root; let st; let reg; let policy;
@@ -55,6 +56,29 @@ describe('#73 pending gate below the active frame', () => {
     await expect(startFanout(sess(), { agent: 'data-engineer', slices: [{ id: 'a', paths: ['a'] }] })).rejects.toThrow(/data-analyst, below the active frame, has a pending gate/);
     await confirm(1); // no need to return to the parent first
     expect(await write()).toBeNull();
+  });
+  it('the chat reply confirms it from the agent above; a late reply says how to ask again', async () => {
+    await sw('data-analyst', 'churn');
+    await req(1, 'shards/churn/project-specs.md');
+    await sw('researcher');
+    const exec = await preHook({ sessionId: KEY, toolName: 'Bash', toolInput: { command: 'npm test' }, host: 'claude-code', cwd: root }, root);
+    expect(JSON.parse(exec).hookSpecificOutput.permissionDecision).toBe('deny');
+    expect((await write()).permissionDecisionReason).toContain('return to data-analyst and call gate_request again');
+    const again = await req(1, 'shards/churn/project-specs.md');
+    expect(again.err).toBe(true);
+    expect(again.text).toContain('return(to="data-analyst")');
+    await promptHook({ sessionId: KEY, prompt: 'approved, go on', host: 'claude-code', cwd: root }, root);
+    const c = await call('gate_confirm', { id: 'data-analyst-phase-1', decision: 'confirmed', user_reply: 'approved, go on' });
+    expect(c.text).toContain('already confirmed');
+    expect(c.err).toBe(false);
+    expect(await write()).toBeNull();
+  });
+  it('header and block message name the same gate when two are pending below', async () => {
+    await sw('data-analyst', 'churn'); await req(1, 'shards/churn/project-specs.md');
+    await sw('data-scientist', 'ltv');
+    await call('gate_request', { id: 'data-scientist-phase-1', kind: 'phase', phase: 1, summary: 's', record_ref: 'shards/ltv/project-specs.md' });
+    expect((await sw('researcher')).text).toContain('gate=data-scientist-phase-1');
+    expect((await write()).permissionDecisionReason).toContain('data-scientist-phase-1');
   });
   it('a suspended gate below does not block', async () => {
     await sw('data-analyst', 'churn');
@@ -106,6 +130,58 @@ describe('#74 project of a directly started agent', () => {
     expect(r.text).toContain('project="ltv"');
     expect((await req(1, 'shards/ltv/project-specs.md', { project: 'ltv' })).text).toContain('"result": "opened"');
     expect(gate(1).project).toBe('ltv');
+  });
+  it('the project argument beats the record folder', async () => {
+    await sw('data-analyst');
+    expect((await req(1, 'shards/ltv/project-specs.md', { project: 'churn' })).err).toBe(false);
+    expect(frame().project).toBe('churn'); expect(gate(1).project).toBe('churn');
+  });
+  it('reads the project from an absolute record path inside the root', async () => {
+    await sw('data-analyst');
+    await call('gate_request', { id: 'data-analyst-phase-1', kind: 'phase', phase: 1, summary: 's', record_ref: path.join(root, spec('shards/churn/project-specs.md')) });
+    expect(gate(1).project).toBe('churn');
+  });
+  it('a refused request changes neither the project nor the earlier gates', async () => {
+    await sw('data-analyst');
+    await req(1, 'notes/specs.md'); await confirm(1);
+    const bad = await call('gate_request', { id: 'data-analyst-phase-2', kind: 'phase', phase: 2, summary: 's', record_ref: 'shards/chrun/missing.md', validates: 'data-analyst' });
+    expect(bad.err).toBe(true);
+    expect(frame().project).toBeNull(); expect(gate(1).project).toBeNull();
+    await req(2, 'notes/specs.md'); // now an open gate makes the state machine refuse
+    expect((await req(3, 'shards/chrun/project-specs.md')).err).toBe(true);
+    expect(frame().project).toBeNull(); expect(gate(1).project).toBeNull(); expect(gate(2).project).toBeNull();
+  });
+  it('a gate confirmed without a project counts when it is re-requested with one', async () => {
+    await sw('data-analyst');
+    await req(1, 'notes/specs.md'); await confirm(1);
+    const r = await req(1, 'shards/churn/project-specs.md');
+    expect(r.text).toContain('already_confirmed');
+    expect(r.text).not.toContain('no project is set');
+    expect(frame().project).toBe('churn'); expect(gate(1).project).toBe('churn');
+    expect((await call('load_phase', { agent: 'data-analyst', n: 2 })).err).toBe(false);
+  });
+  it('a resumed gate takes the project of the new frame', async () => {
+    await sw('syn'); await sw('data-analyst');
+    await req(1, 'notes/specs.md');
+    await G.suspendGate(sess(), 'data-analyst-phase-1', { proof: { tier: 'test' } });
+    await call('return');
+    await new Promise((r) => setTimeout(r, 5));
+    await sw('data-analyst');
+    expect((await call('gate_resume', { id: 'data-analyst-phase-1' })).err).toBe(false);
+    expect((await req(1, 'shards/churn/project-specs.md')).text).toContain('already_pending');
+    expect((await confirm(1)).commit.outcome).toBe('committed');
+    expect((await call('load_phase', { agent: 'data-analyst', n: 2 })).err).toBe(false);
+  });
+  it('a commit queued before the project was known still finds its gate', async () => {
+    await sw('data-analyst');
+    await req(1, 'notes/specs.md', { targets: ['notes/specs.md'] });
+    fs.writeFileSync(path.join(root, '.git', 'MERGE_HEAD'), git('rev-parse', 'HEAD')); // a merge in progress queues the commit
+    expect((await confirm(1)).commit.outcome).toBe('commit_pending');
+    await req(2, 'shards/churn/project-specs.md');
+    expect(gate(1)).toMatchObject({ project: 'churn', project_adopted: true });
+    fs.rmSync(path.join(root, '.git', 'MERGE_HEAD'));
+    await require('../runtime/git').replayPending(root, { force: true });
+    expect(gate(1).commit.outcome).toBe('committed');
   });
   it('does not adopt gates of an earlier frame that had the same id', async () => {
     await sw('syn'); await sw('data-analyst');

@@ -50,9 +50,11 @@ function headerInfoFromStore(store) {
       if (pending) info.gate = pending[1].id || pending[0];
       else {
         // A gate still pending lower on the stack keeps blocking writes, so show it.
-        const ids = new Set(frames.map((f) => f.id));
-        const below = Object.values(gates).find((g) => g && g.status === 'pending' && ids.has(g.frame));
-        if (below) info.gate = below.id;
+        // Nearest frame first, like pendingOnStack, so the header and the block message name the same gate.
+        for (let i = frames.length - 2; i >= 0; i--) {
+          const below = Object.values(gates).find((g) => g && g.status === 'pending' && g.frame === frames[i].id);
+          if (below) { info.gate = below.id; break; }
+        }
       }
     }
   } catch (_) { /* ignore */ }

@@ -103,21 +103,30 @@ module.exports = defineTool({
     const phase = normPhase(args.phase);
     const targets = normTargets(args.targets);
     // An agent started directly has no project until its first gate; without one the gate cannot commit (#74).
-    const recordProject = projects.projectFromRecord(frame.agent, args.record_ref);
+    const recordProject = projects.projectFromRecord(frame.agent, args.record_ref, ctx.root);
     // Never guess between two projects: the gate would count for, and commit, the wrong folder.
     if (!args.project && frame.project && recordProject && recordProject !== frame.project) {
       throw new Error(`gate_request refused: the record is in the folder of project "${recordProject}" but the current project is "${frame.project}". Call it again with project="${recordProject}" if you moved on to that project, or project="${frame.project}" to stay.`);
     }
+    // The new project takes effect only when the request is accepted, so a refused one moves nothing.
     const project = args.project || (frame.project ? null : recordProject);
-    if (project) frame = await projects.setFrameProject(ctx.state, frame, project);
+    const move = project && project !== frame.project ? { from: frame, project } : null;
+    if (move) frame = { ...frame, project };
     const cq = copyNote(session);
     const both = (text, data) => bothBase([text, cq.text].filter(Boolean).join('\n'), { ...data, copy_queue: cq.queue, ...(cq.stuck.length ? { copy_stuck: cq.stuck } : {}) });
 
     // A confirmed gate only counts for the same agent/project/track (ids like `<agent>-phase-1` repeat).
-    const existing = gates.getGate(session, args.id);
+    let existing = gates.getGate(session, args.id);
     // A plan approval for a different run, or an approval of a different revision, is a fresh gate (machine.requestGate archives the old one).
     const newRun = !!(existing && ((args.plan_approval && existing.plan_run !== args.plan_approval) || (args.revision && existing.revision !== args.revision)));
-    if (existing && existing.status === 'confirmed' && gates.sameScope(existing, frame) && !newRun) {
+    // A gate this frame confirmed without a project is about to move to the new one, so it counts too.
+    const adopts = !!(move && existing && !move.from.project && !existing.project && existing.agent === frame.agent && projects.ownsGate(move.from, existing));
+    if (existing && existing.status === 'confirmed' && (gates.sameScope(existing, frame) || adopts) && !newRun) {
+      if (move) {
+        await ctx.state.update('gates', (cur) => { projects.moveGates(cur.gates, move.from, project); return cur; });
+        frame = await projects.saveFrameProject(ctx.state, move.from, project);
+        existing = gates.getGate(session, args.id);
+      }
       return both(`${gates.formatConfirmedMessage(existing)}${targets !== undefined ? '\nThe targets you passed were NOT recorded: this gate is already confirmed. Pass the updated list on your next gate.' : ''}`, { result: 'already_confirmed', gate_id: existing.id, kind: existing.kind, phase: existing.phase, status: 'confirmed', commit: existing.commit || null });
     }
 
@@ -129,12 +138,13 @@ module.exports = defineTool({
     }
 
     const { result, entry } = await gates.requestGate(session, {
-      frame, id: args.id, kind: args.kind, phase, summary: args.summary, record_ref: args.record_ref,
+      frame, move, id: args.id, kind: args.kind, phase, summary: args.summary, record_ref: args.record_ref,
       validates: args.validates || null, targets,
       ...(args.plan_approval ? { plan_run: args.plan_approval } : {}),
       ...(args.revision ? { revision: args.revision } : {}),
       ...(args.requires_human ? { requires_human: true } : {}),
     });
+    if (move) frame = await projects.saveFrameProject(ctx.state, move.from, project);
 
     let replayed = null;
     try {

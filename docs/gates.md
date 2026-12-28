@@ -43,6 +43,7 @@ Stored at `<root>/.shards/state/sessions/<sessionKey>/gates.json` as `{gates: {<
 | `validates` | `gate_request` | String checklist name matching the schema pattern. Stored as given. The machine does not validate it. |
 | `targets` | `gate_request` | Optional. Array of up to 100 unique root-relative paths (1 to 512 characters each) where the agent's deliverables land. Absolute, drive-prefixed (`C:`), `..`-escaping, root (`.`), `.git/` and `.shards/` paths are rejected, as are a leading `:` (pathspec magic), blank paths and control characters. Targets are literal paths: `*`, `?` and `[ ]` are ordinary characters (for example `app/[id]/page.tsx`). Backslashes are treated as separators; trailing slashes and duplicates are collapsed. Unset when omitted. Passing it replaces the confirmed list; `[]` clears it. Added to the commit paths (section 6). |
 | `requested_at`, `updated_at` | machine | ISO timestamps. |
+| `homed_at` | machine | When the gate last moved to another frame (`gate_resume`, or a re-request after its frame was popped). Absent if it never moved. |
 | `decided_at`, `decision` | `confirmGate` | `decision` is `confirmed` or `changes_requested`. |
 | `note` | `confirmGate` | Set only when a note is given (`--changes`). |
 | `proof` | `confirmGate`, suspend, resume | Object with a non-empty string `tier`. Interim CLI writes `{tier, user, ts}`. |
@@ -109,9 +110,10 @@ Refusals (tool errors, gate not opened):
 - No frame on the stack: `gate_request refused: no active frame ... Activate an agent with mode=switch first.` Consult workers never hold gates.
 - `targets` containing an absolute path, a path escaping the root, the root itself, a path inside `.git/` or `.shards/`, a path starting with `:`, a drive-prefixed path, or a blank or control-character path.
 - `validates` set and the record is missing, outside the project root, or fails validation. The record must be inside the project root, and the error names the checklist as `<validates>/validation_checklist.md`.
-
 - The record sits in another project's folder than the frame's project and no `project` was passed. Pass `project` to say which one is meant.
 - `project` would change the frame's project while the frame has a pending or suspended gate.
+
+A refused request leaves the frame's project and its gates as they were.
 
 **Project of a frame** (`runtime/project.js`). An agent started directly (`/shards:<id>`) has no project. Its first `gate_request` sets it: from `project` if passed, else from `record_ref` when the record is inside the agent's `output_dir` (`shards/<project>/...`; the shared folders `brainstorm`, `fixes`, `panels` and `academic_reports` never count). Gates this frame confirmed earlier without a project move to it, so finished phases still count. If the project stays unknown and the gate has no `targets`, its commit is skipped with `no_output_dirs`, and the reply carries a `WARNING` saying that nothing was committed.
 

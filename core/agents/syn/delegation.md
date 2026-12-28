@@ -160,8 +160,10 @@ short clarifying question naming the likeliest candidates. Never guess.
 - Only switch to an agent whose activation modes include switch; if it cannot,
   offer a consult instead and say why.
 - Never switch or return while a gate is pending in the current frame without
-  first telling the user which gate is open and that leaving abandons or
-  postpones it; proceed only if they confirm. The runtime may also refuse.
+  first telling the user which gate is open and that leaving postpones it:
+  the next agent can read but not write until that gate is confirmed or
+  suspended. Proceed only if they confirm. The runtime refuses a return while
+  the gate is pending.
 - Do not switch to the agent that is already on top of the stack; say so.
 - Report the runtime's refusal or error verbatim in plain words; do not retry
   with a different agent.
