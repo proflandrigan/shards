@@ -57,7 +57,7 @@ describe('#73 pending gate below the active frame', () => {
     await confirm(1); // no need to return to the parent first
     expect(await write()).toBeNull();
   });
-  it('the chat reply confirms it from the agent above; a late reply says how to ask again', async () => {
+  it('the chat reply confirms it from the agent above; the block and a repeated request say how to go back', async () => {
     await sw('data-analyst', 'churn');
     await req(1, 'shards/churn/project-specs.md');
     await sw('researcher');
@@ -90,8 +90,11 @@ describe('#73 pending gate below the active frame', () => {
     const say = (prompt) => promptHook({ sessionId: KEY, prompt, host: 'claude-code', cwd: root }, root);
     const relay = () => call('gate_confirm', { id: 'data-analyst-phase-1', decision: 'confirmed', user_reply: 'approved' });
     for (const p of ['question one', 'question two', 'question three', 'approved']) await say(p);
-    expect((await relay()).err).toBe(true);
+    const late = await relay();
+    expect(late.err).toBe(true);
+    expect(late.text).toContain('call return once, then call gate_request again');
     await call('return');
+    expect((await relay()).text).toContain('If outside that window, call gate_request again'); // already back: no return
     await req(1, 'shards/churn/project-specs.md');
     await say('approved');
     expect((await relay()).err).toBe(false);
@@ -110,6 +113,22 @@ describe('#73 pending gate below the active frame', () => {
     await confirm(1);
     const ok = await call('task_dispatch', { ids: ['a'] });
     expect(ok.err, ok.text).toBe(false);
+  });
+  it('a late reply names the gate in between that blocks the way back', async () => {
+    await sw('data-analyst', 'churn'); await req(1, 'shards/churn/project-specs.md');
+    await sw('data-scientist', 'ltv');
+    await call('gate_request', { id: 'data-scientist-phase-1', kind: 'phase', phase: 1, summary: 's', record_ref: 'shards/ltv/project-specs.md' });
+    for (const p of ['one', 'two', 'three', 'suspend it']) await promptHook({ sessionId: KEY, prompt: p, host: 'claude-code', cwd: root }, root);
+    const r = await call('gate_suspend', { id: 'data-analyst-phase-1', user_reply: 'suspend it' });
+    expect(r.err).toBe(true);
+    expect(r.text).toContain('resolve or suspend data-scientist-phase-1, call return once, then call gate_request again');
+  });
+  it('task_dispatch is refused for the active agent\'s own pending gate too', async () => {
+    await sw('data-analyst', 'churn'); await req(1, 'shards/churn/project-specs.md');
+    const d = await call('task_dispatch', { ids: ['a'] });
+    expect(d.err).toBe(true);
+    expect(d.text).toContain('task_dispatch refused: the active frame has a pending gate (data-analyst-phase-1)');
+    expect(d.text).not.toContain('call return');
   });
   it('the way back is right when the same agent is on the stack twice', async () => {
     await sw('data-analyst', 'churn'); await req(1, 'shards/churn/project-specs.md');
@@ -150,6 +169,14 @@ describe('#74 project of a directly started agent', () => {
     const r = await req(1, 'notes/specs.md');
     expect(r.text).toContain('notice recorded');
     expect(r.text).toContain('WARNING: nothing was committed');
+  });
+  it('gate_confirm warns when nothing was committed', async () => {
+    await sw('data-analyst');
+    await req(1, 'notes/specs.md');
+    await promptHook({ sessionId: KEY, prompt: 'approved', host: 'claude-code', cwd: root }, root);
+    const r = await call('gate_confirm', { id: 'data-analyst-phase-1', decision: 'confirmed', user_reply: 'approved' });
+    expect(r.err, r.text).toBe(false);
+    expect(r.text).toContain('WARNING: nothing was committed for gate data-analyst-phase-1');
   });
   it('warns when nothing was committed; a later project adopts the earlier gate', async () => {
     await sw('data-analyst');
