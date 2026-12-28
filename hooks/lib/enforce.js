@@ -247,8 +247,8 @@ async function enforceRules(n, root, env) {
     }
     const g = pendingGate(session);
     if (g) {
-      const top = (session.state.read('frames').frames || []).slice(-1)[0];
-      const below = top && g.frame !== top.id ? `. The user can confirm it from here; if their reply is refused as too late, return to ${g.agent} and call gate_request again` : '';
+      const back = require('../../runtime/gates/machine').returnsTo(session.state.read('frames').frames, g.frame);
+      const below = back ? `. The user can confirm it from here; if their reply is refused as too late, ${back} and call gate_request again` : '';
       const tgt = w.paths.length ? ` (target: ${w.paths.map((p) => path.relative(root, p) || p).join(', ')})` : '';
       return { deny: `shards: gate ${g.id} is pending${g.agent ? ` for ${g.agent}` : ''}; write/exec tools are blocked until it is confirmed${tgt} (a subagent needs a fanout_claim lease binding to keep working)${below}` };
     }

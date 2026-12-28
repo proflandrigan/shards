@@ -63,10 +63,10 @@ describe('#73 pending gate below the active frame', () => {
     await sw('researcher');
     const exec = await preHook({ sessionId: KEY, toolName: 'Bash', toolInput: { command: 'npm test' }, host: 'claude-code', cwd: root }, root);
     expect(JSON.parse(exec).hookSpecificOutput.permissionDecision).toBe('deny');
-    expect((await write()).permissionDecisionReason).toContain('return to data-analyst and call gate_request again');
+    expect((await write()).permissionDecisionReason).toContain('call return once and call gate_request again');
     const again = await req(1, 'shards/churn/project-specs.md');
     expect(again.err).toBe(true);
-    expect(again.text).toContain('return(to="data-analyst")');
+    expect(again.text).toContain('call return once, then gate_request');
     await promptHook({ sessionId: KEY, prompt: 'approved, go on', host: 'claude-code', cwd: root }, root);
     const c = await call('gate_confirm', { id: 'data-analyst-phase-1', decision: 'confirmed', user_reply: 'approved, go on' });
     expect(c.text).toContain('already confirmed');
@@ -79,6 +79,14 @@ describe('#73 pending gate below the active frame', () => {
     await call('gate_request', { id: 'data-scientist-phase-1', kind: 'phase', phase: 1, summary: 's', record_ref: 'shards/ltv/project-specs.md' });
     expect((await sw('researcher')).text).toContain('gate=data-scientist-phase-1');
     expect((await write()).permissionDecisionReason).toContain('data-scientist-phase-1');
+  });
+  it('the way back is right when the same agent is on the stack twice', async () => {
+    await sw('data-analyst', 'churn'); await req(1, 'shards/churn/project-specs.md');
+    await sw('researcher'); await sw('data-analyst', 'ltv');
+    expect((await write()).permissionDecisionReason).toContain('call return 2 times');
+    expect((await req(1, 'shards/ltv/project-specs.md')).text).toContain('call return 2 times');
+    await call('return'); await call('return');
+    expect((await req(1, 'shards/churn/project-specs.md')).text).toContain('already_pending');
   });
   it('a suspended gate below does not block', async () => {
     await sw('data-analyst', 'churn');
@@ -171,6 +179,28 @@ describe('#74 project of a directly started agent', () => {
     expect((await req(1, 'shards/churn/project-specs.md')).text).toContain('already_pending');
     expect((await confirm(1)).commit.outcome).toBe('committed');
     expect((await call('load_phase', { agent: 'data-analyst', n: 2 })).err).toBe(false);
+  });
+  it('a resumed gate takes the project its new frame was activated with', async () => {
+    await sw('syn'); await sw('data-analyst');
+    await req(1, 'notes/specs.md');
+    await G.suspendGate(sess(), 'data-analyst-phase-1', { proof: { tier: 'test' } });
+    await call('return'); await sw('data-analyst', 'churn');
+    await call('gate_resume', { id: 'data-analyst-phase-1' });
+    expect((await req(1, 'shards/churn/project-specs.md')).text).toContain('already_pending');
+    expect((await confirm(1)).commit.outcome).toBe('committed');
+  });
+  it('a gate reopened in a later frame still takes its project', async () => {
+    await sw('syn'); await sw('data-analyst');
+    await req(1, 'notes/specs.md');
+    await G.suspendGate(sess(), 'data-analyst-phase-1', { proof: { tier: 'test' } });
+    await call('gate_resume', { id: 'data-analyst-phase-1' });
+    await G.confirmGate(sess(), 'data-analyst-phase-1', { decision: 'changes_requested', note: 'n', proof: { tier: 'test' } });
+    await call('return');
+    await new Promise((r) => setTimeout(r, 5));
+    await sw('data-analyst');
+    expect((await req(1, 'notes/specs.md')).text).toContain('reopened');
+    expect((await req(1, 'shards/churn/project-specs.md')).text).toContain('already_pending');
+    expect(gate(1).project).toBe('churn');
   });
   it('a commit queued before the project was known still finds its gate', async () => {
     await sw('data-analyst');

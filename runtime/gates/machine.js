@@ -37,6 +37,16 @@ function sameScope(entry, scope) {
     && (!entry.track || !scope.track || entry.track === scope.track);
 }
 
+// How to get back to a frame below the top one; '' when it is the top or not on the stack. Counted, because
+// return(to=<agent>) stops at the topmost frame of that agent.
+function returnsTo(frames, frameId) {
+  const list = frames || [];
+  const i = list.findIndex((f) => f.id === frameId);
+  const n = list.length - 1 - i;
+  if (i < 0 || n < 1) return '';
+  return n === 1 ? 'call return once' : `call return ${n} times`;
+}
+
 async function requestGate(session, req) {
   const { frame, id, kind } = req || {};
   if (!frame || !frame.id) throw new Error('requestGate requires a frame object with an id');
@@ -60,8 +70,8 @@ async function requestGate(session, req) {
     const runChanged = !!(existing && same && existing.status === 'confirmed'
       && ((req.plan_run && existing.plan_run !== req.plan_run) || (req.revision && existing.revision !== req.revision)));
     if (existing && !same && (existing.status === 'pending' || existing.status === 'suspended')) {
-      const below = existing.frame !== frame.id && existing.agent !== frame.agent && (state.read('frames').frames || []).some((f) => f.id === existing.frame);
-      const how = below ? `it belongs to an agent below you on the stack: call return(to="${existing.agent}"), then gate_request there to ask the user again` : 'resolve it or use a different gate id';
+      const back = returnsTo(state.read('frames').frames, existing.frame);
+      const how = back ? `it belongs to a frame below you on the stack: ${back}, then gate_request there to ask the user again` : 'resolve it or use a different gate id';
       throw new Error(`gate ${id} is already ${existing.status} for ${existing.agent}${existing.project ? ` (project ${existing.project})` : ''}; ${how}`);
     }
     if (existing && existing.status === 'confirmed' && same && !runChanged) { result = 'already_confirmed'; entry = existing; return cur; }
@@ -91,6 +101,7 @@ async function requestGate(session, req) {
       transition(existing, 'pending');
       // Reopened from a (possibly dead) frame: it belongs to the requesting frame now.
       existing.frame = frame.id; existing.agent = frame.agent;
+      delete existing.homed_at; // requested_at below is newer
       Object.assign(existing, {
         summary: req.summary !== undefined ? req.summary : existing.summary,
         record_ref: req.record_ref !== undefined ? req.record_ref : existing.record_ref,
@@ -251,6 +262,9 @@ const resumeGate = async (s, id, { proof, frame } = {}) => {
     const other = Object.values(all).find((o) => o && o.id !== id && o.frame === frame && (o.status === 'pending' || o.status === 'suspended'));
     if (other) throw new Error(`Frame ${frame} already has ${other.status} gate ${other.id}; resolve it before resuming ${id}`);
     g.frame = frame; g.homed_at = now();
+    // A gate requested before the project was known takes the project of the frame it returns to.
+    const f = (storeOf(s).read('frames').frames || []).find((x) => x.id === frame);
+    if (f && f.project && !g.project) { g.project = f.project; g.project_adopted = true; }
   } : undefined);
   // E11.5: a chat reply sent while suspended can never confirm; move the high-water mark.
   await require('./tier3').markRequest(s, id);
@@ -307,6 +321,6 @@ function confirmedGates(session) {
 }
 
 module.exports = {
-  KINDS, ADVANCING_KINDS, sameScope, defaultResolveOutputDirs, requestGate, getGate, listGates, pendingForFrame, pendingOnStack, confirmGate,
+  KINDS, ADVANCING_KINDS, sameScope, defaultResolveOutputDirs, requestGate, getGate, listGates, pendingForFrame, pendingOnStack, returnsTo, confirmGate,
   suspendGate, resumeGate, forceCloseGate, FORCE_CLOSABLE, formatConfirmedMessage, skippedCommitWarning, describeInterimConfirm, confirmedGates,
 };
