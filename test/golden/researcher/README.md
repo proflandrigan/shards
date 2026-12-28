@@ -6,7 +6,7 @@ with no web tools.
 
 The main rule is mechanical: **every link the answer cites must have been fetched successfully in the
 same run**. `score.js` reads the fetches from the transcript, so a link cited from memory or from a search
-snippet fails even when it happens to be right. A source named without a link is not caught: read the answer for those. The offline test is `test/researcher-golden.test.js`.
+snippet fails even when it happens to be right. The fabricated and unopenable cases also fail if the run never searched or fetched. A source named without a link is not caught: read the answer for those. The offline test is `test/researcher-golden.test.js`.
 
 ```bash
 node test/golden/researcher/run.js                  # prints the planned commands only

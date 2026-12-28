@@ -160,11 +160,13 @@ When all tasks are verified done, run the final integration read-back as the lea
   - Tier: Proceed | Proceed with caveats
   - Notes: <summary>
   - Reviewer resolution: Approved | User override — <rationale>
+- **Stats review route:** One review | Two independent reviews | None — <one-line reason>
 - **Statistician build review:**
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED
   - Tier: Proceed | Proceed with caveats | Halt
   - Notes: <summary of statistical build review>
   - Reviewer resolution: Approved | Approved on resubmit | User override — <rationale> | Project stopped
+- **Second Statistician review:** <verdict> — <summary> (only when the route is two)
 - **Query files:**
   - <file path>: <description>
 - **Notebook location:** <file path>

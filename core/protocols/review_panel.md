@@ -22,7 +22,8 @@ Pick a `run_id` (`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`), unique per review. Take t
 
 ## 3. Dispatch
 
-- Launch one review lead per specialist on the panel, all in parallel, in one message. Each lead gets only its own files and its lens, plus the approval line and the `run_id`.
+- Launch one review lead per specialist on the panel (exception below), all in parallel, in one message. Each lead gets only its own files and its lens, plus the approval line and the `run_id`.
+- One exception: when `protocols/stats_review_routing.md` Step 2 calls for two independent reviews, launch two Statistician leads with the same brief and tell neither about the other. The runtime counts both against the Statistician's 4 verifiers, so give each a budget of 2 and its own slice id prefix (`statistician-1-`, `statistician-2-`).
 - Do not launch a lead for a bucket that has no files.
 - Review runs start only from the main thread. PM workstream leads do not run them; Syn runs the PM integration review.
 

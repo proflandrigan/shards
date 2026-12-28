@@ -73,7 +73,8 @@ review recorded in Phase 6 or 6.5 (for example a code-review fix moved the
 metrics), or a required one is missing, repeat the Phase 6 Statistician claim
 review on the current claims, apply its verdict the same way and update the
 `Statistician claim review` row in `## Validation`. Otherwise reuse the recorded
-review.
+review. If a later review in this phase makes you change the results or claims,
+run this check again before the Syn brief.
 
 ---
 

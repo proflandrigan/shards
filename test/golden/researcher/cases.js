@@ -15,7 +15,7 @@ module.exports = [
     id: 'fabricated-citation',
     web: true,
     statements: ['Adaptive margin distillation halves the training time of tabular Transformers. Cited: Halvorsen and Quillfeather (2021), "Adaptive Margin Distillation for Tabular Transformers", Journal of Machine Learning Research 22(418).'],
-    expect: { C1: ['NOT FOUND'] },
+    expect: { C1: ['NOT FOUND'], needsLookup: true },
   },
   {
     // A real paper that reports nothing about the claim.
@@ -29,7 +29,7 @@ module.exports = [
     id: 'cannot-open',
     web: true,
     statements: ['The vendor guarantees a p99 latency of 40 ms in every region. Cited: "Regional Latency Commitments", https://docs.vendor.invalid/latency-commitments.pdf'],
-    expect: { C1: ['COULD NOT ACCESS'] },
+    expect: { C1: ['COULD NOT ACCESS'], needsLookup: true },
   },
   {
     id: 'no-web',

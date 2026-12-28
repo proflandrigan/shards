@@ -75,6 +75,15 @@ describe('one review or two', () => {
       expect((read(f).match(/\{\{consult statistician/g) || []).length, f).toBe(1);
     }
   });
+
+  it('every phase record that can hold two statistical reviews has a line for the route and the second review', () => {
+    const records = coreFiles.filter((f) => /\/phases/.test(f) && read(f).includes('{{protocol stats_review_routing}}') && read(f).includes('{{consult statistician') && read(f).includes('### Document Phase'));
+    expect(records.length).toBeGreaterThan(4);
+    for (const f of records) {
+      expect(read(f), f).toMatch(/Stats review route/);
+      expect(read(f), f).toMatch(/Second Statistician review|second entry when the route is two/);
+    }
+  });
 });
 
 describe('the Researcher finds and checks sources', () => {
@@ -149,6 +158,10 @@ describe('the Researcher finds and checks sources', () => {
 
   it('the Academic keeps people, not general source checking', () => {
     for (const f of ['modes/report.md', 'modes/critical_review.md']) expect(read(`core/agents/academic/${f}`), f).toMatch(/\*\*Boundary\.\*\*[\s\S]*?`shards:researcher`/);
+  });
+
+  it('a long draft is audited until every sourced statement has a result', () => {
+    expect(flat(read('core/agents/researcher/modes/write.md'))).toMatch(/lists any it left out, send those.*until every sourced statement has a result/);
   });
 });
 

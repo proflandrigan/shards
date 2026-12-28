@@ -307,10 +307,12 @@ After delivering query results, provide visualization guidance:
      - Interpretation: <interpretation>
 - **Execution-time fixes (if any):** <bugs caught at run-time and how they were resolved, or "None">
 - **AE re-consult after execution:** <triggered? why? outcome — or "Not needed">
+- **Stats review route:** One review | Two independent reviews | None — <one-line reason>
 - **Statistician claim review:**
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED | NOT APPLICABLE
   - Claims reviewed: <count, or "none — no claims in results">
   - Findings: <INVALIDATES / WEAKENS findings and how each was resolved, or "none">
+- **Second Statistician review:** <verdict> — <summary> (only when the route is two)
 - **Visualization (if applicable):**
   - Chart type recommended: <type and reasoning, or "N/A">
   - Chart sketch: <markdown table + axis description, or "N/A">

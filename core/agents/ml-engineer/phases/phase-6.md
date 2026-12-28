@@ -278,10 +278,12 @@ Before this consult, collect the context the reviewer needs, because it cannot c
   - Error structure notes: <systematic failures surfaced or "none">
   - Next-iteration suggestions: <from AMS or "none">
   - Reviewer resolution: Approved | Approved on resubmit | User override — <rationale> | Project stopped
+- **Stats review route:** One review | Two independent reviews | None — <one-line reason>
 - **Statistician claim review:**
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED | NOT APPLICABLE
   - Claims reviewed: <list, e.g. "candidate beats baseline on AUC">
   - Findings: <INVALIDATES / WEAKENS findings and resolution, or "none">
+- **Second Statistician review:** <verdict> — <summary> (only when the route is two)
 - **Query files:**
   - <file path>: <description>
 - **Notebook location:** <file path>

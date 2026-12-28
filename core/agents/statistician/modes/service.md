@@ -38,7 +38,9 @@ planned claim or decision rule as the claim it will become.
    caller supplies it.
 
 If your prompt or a file you read shows another statistical review of the same
-work, do not use it: form your own findings, and say you saw it.
+work, do not use it: form your own findings, and say you saw it. The exception is
+a resubmission: when the caller passes earlier findings as this review's own,
+check that each one is resolved.
 
 **Subagent rules.** You are running as a subagent. Do not call `gate_request` or any other gate tool, and do not ask the user anything or wait for approval. Put missing context or decisions under open questions for the caller in your answer.
 

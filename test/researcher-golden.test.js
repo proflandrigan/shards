@@ -40,7 +40,11 @@ describe('Researcher golden cases', () => {
   });
 
   it('a fabricated citation or an unrelated real paper is never reported as support', () => {
-    expect(score('fabricated-citation', row('NOT FOUND', 'none opened')).pass).toBe(true);
+    const missing = row('NOT FOUND', 'none opened');
+    expect(score('fabricated-citation', missing, [['https://jmlr.org/papers/v22/', true]]).pass).toBe(true);
+    expect(score('fabricated-citation', missing).reasons).toEqual(['answered without searching or opening anything']);
+    const search = JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 's', name: 'WebSearch', input: { query: 'q' } }] } });
+    expect(scoreCase(byId('fabricated-citation'), parseStream(`${search}\n${stream(missing)}`)).pass).toBe(true);
     expect(score('fabricated-citation', row('SUPPORTED', '[JMLR](https://jmlr.org/papers/v22/fake.html)')).pass).toBe(false);
     const wrong = `[Attention](${PAPER})`;
     expect(score('real-paper-wrong-claim', row('CONTRADICTED', wrong), [[PAPER, true]]).pass).toBe(true);

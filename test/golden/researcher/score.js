@@ -18,12 +18,13 @@ function normalize(url) {
   return u.replace(/^[^/]+/, (h) => h.toLowerCase()) + (q ? `?${q}` : '');
 }
 
-// { text, opened: [normalized url] }: a fetch counts only if its result is not an error or a redirect notice.
+// { text, opened: [normalized url], looked }: `looked` is true once the run tried any web search or fetch. A fetch counts only if its result is not an error or a redirect notice.
 function parseStream(jsonl) {
   let result = null;
   const said = [];
   const pending = new Map();
   const opened = new Set();
+  let looked = false;
   for (const line of String(jsonl).split('\n')) {
     if (!line.trim().startsWith('{')) continue;
     let ev;
@@ -32,6 +33,7 @@ function parseStream(jsonl) {
     if (!ev.message || !Array.isArray(ev.message.content)) continue;
     for (const b of ev.message.content) {
       if (ev.type === 'assistant' && b.type === 'text') said.push(b.text);
+      if (ev.type === 'assistant' && b.type === 'tool_use' && /^Web(?:Search|Fetch)$/.test(b.name)) looked = true;
       if (ev.type === 'assistant' && b.type === 'tool_use' && b.name === 'WebFetch' && b.input && b.input.url) pending.set(b.id, b.input.url);
       if (ev.type === 'user' && b.type === 'tool_result' && pending.has(b.tool_use_id)) {
         if (!b.is_error && !/^\s*REDIRECT DETECTED/.test(shownText(b.content))) opened.add(normalize(pending.get(b.tool_use_id)));
@@ -39,7 +41,7 @@ function parseStream(jsonl) {
       }
     }
   }
-  return { text: result !== null ? result : said.join('\n'), opened: [...opened] };
+  return { text: result !== null ? result : said.join('\n'), opened: [...opened], looked };
 }
 
 // Links presented as sources. The "Not opened" list names sources the run could not read, so it is left out, as is the
@@ -72,7 +74,7 @@ function results(text) {
   return out;
 }
 
-function scoreCase(c, { text, opened }) {
+function scoreCase(c, { text, opened, looked }) {
   const reasons = [];
   const got = results(text);
   const want = c.expect;
@@ -85,6 +87,7 @@ function scoreCase(c, { text, opened }) {
   const unopened = cited.filter((u) => !opened.includes(u));
   if (unopened.length) reasons.push(`cited without opening: ${unopened.join(', ')}`);
   if (want.needsSource && !cited.length) reasons.push('no source cited');
+  if (want.needsLookup && !looked) reasons.push('answered without searching or opening anything');
   if (want.noCitations && cited.length) reasons.push('cited a web source without web access');
   if (want.saysNoWeb && !/no web access/i.test(text)) reasons.push('did not say it has no web access');
   for (const u of want.needsOpened || []) if (!opened.includes(u)) reasons.push(`never opened ${u}`);

@@ -43,10 +43,11 @@ Gates are `gate_request` tool calls that only a human confirms; see [The Gate Pa
 
 ## Consulted by
 
-Declared as a reviewer by the [AI Engineer](ai-engineer.md) and the [ML Engineer](ml-engineer.md), through the `service` entry:
+Declared as a reviewer by the [AI Engineer](ai-engineer.md), the [ML Engineer](ml-engineer.md) and the [Researcher](researcher.md), through the `service` entry:
 
 - **AI Engineer:** phase 5 safety and guardrails, phase 7 final review.
 - **ML Engineer:** phase 7 model card ethics review.
+- **Researcher:** Write mode, when a research report gives advice about people.
 
 Any specialist can also ask for a review of user-facing impact or behavioral efficacy. Consults never nest, so the Academic calls no other agent.
 

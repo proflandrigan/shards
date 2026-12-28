@@ -185,7 +185,9 @@ Then:
 - **Backend Engineer Review (.py scripts):** <summary or N/A — list files reviewed, overall verdict>
 - **ML Engineer Review (.ipynb notebooks):** <summary or N/A — list notebooks reviewed, overall verdict>
 - **Analytics Engineer Review (.sql queries):** <summary or N/A — list files reviewed, overall verdict, LIMIT 100 validation findings (row counts / fan-out / null anomalies)>
+- **Stats review route:** One review | Two independent reviews | None — <one-line reason>
 - **Statistician Review (claims):** <verdict, count of claims reviewed, INVALIDATES / WEAKENS findings and resolution — or NOT APPLICABLE: no inferential claims>
+- **Second Statistician review:** <verdict> — <summary> (only when the route is two)
 - **Syn Review:** <included above>
 - **Syn review resolution:** Approved | Approved on resubmit | User override — <rationale> | Project stopped
 - **Report location:** <file path>
