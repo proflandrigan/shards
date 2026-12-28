@@ -44,10 +44,11 @@ function parseStream(jsonl) {
 
 // Links presented as sources. The "Not opened" list names sources the run could not read, so it is left out, as is the
 // Statement column, which repeats the caller's own citation.
-// A closing parenthesis belongs to the link only when the link opened it (Wikipedia titles do).
+// Markdown emphasis and punctuation after a link are not part of it. A closing parenthesis belongs to the link only when the link opened it (Wikipedia titles do).
 function trimLink(raw) {
-  let u = raw.replace(/[.,;:]+$/, '');
-  while (u.endsWith(')') && u.split(')').length > u.split('(').length) u = u.slice(0, -1).replace(/[.,;:]+$/, '');
+  const tail = /[.,;:!?*_…]+$/;
+  let u = raw.replace(tail, '');
+  while (u.endsWith(')') && u.split(')').length > u.split('(').length) u = u.slice(0, -1).replace(tail, '');
   return u;
 }
 
@@ -56,7 +57,10 @@ function citedLinks(text) {
   const links = [];
   for (const line of body.split('\n')) {
     const row = /^\s*\|\s*C\d+\s*\|/.test(line);
-    const src = row ? line.split('|').slice(3).join('|') : line;
+    const cells = line.split('|');
+    // In a row without a result from a source, the last column only says where the run looked.
+    const none = row && /NOT FOUND|COULD NOT ACCESS/.test(cells[3] || '');
+    const src = row ? cells.slice(3, none ? 5 : undefined).join('|') : line;
     for (const m of src.matchAll(/https?:\/\/[^\s>\]|"'`]+/g)) links.push(normalize(trimLink(m[0])));
   }
   return [...new Set(links)];

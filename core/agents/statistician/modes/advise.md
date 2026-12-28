@@ -26,8 +26,9 @@ caller needs an answer, not a performance.
 - **Direct context:** otherwise you are talking to the user. Converse, and ask
   one sharp question at a time.
 
-If the prompt hands you a specific plan, method, or claims and evidence to review, that is a
-review, not advice: follow [`service.md`](service.md) instead.
+In consult context, if the prompt hands you a specific plan, method, or claims and evidence to review, that is a
+review, not advice: follow [`service.md`](service.md) instead. In direct context,
+use Method Review or Claim Review below.
 
 ## Playbook by topic
 

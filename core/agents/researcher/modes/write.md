@@ -32,7 +32,8 @@ Ask only for what is missing, in one message:
 2. PDF, HTML or Markdown. The kind is always a report, so when the stakeholder
    report style says to ask for kind and output, this answers both.
 3. Boundaries: time span, setting, sources to include or avoid, depth.
-4. Project name (snake_case), if there is no project yet.
+4. Project name (snake_case), unless Syn just handed you a project for this report.
+   Every new report gets its own: never reuse the project of an earlier report.
 
 Work in `shards/<project_name>/`. If Syn already created `project-specs.md`
 there, keep its header and add to it. Otherwise create it from

@@ -68,6 +68,14 @@ describe('Researcher golden cases', () => {
     expect(score('fabricated-citation', 'I could not find it.').reasons).toContain('no result for C1');
   });
 
+  it('ignores emphasis around a link and the looked-here note of a row without a result', () => {
+    expect(citedLinks('**[F](https://o.net/forum?id=abc)** and **https://d.org/p** and _https://b.org/q_')).toEqual(['o.net/forum?id=abc', 'd.org/p', 'b.org/q']);
+    const failed = (source) => `| C1 | "s" | COULD NOT ACCESS | ${source} | - | - | failed: https://x.invalid/a.pdf |`;
+    expect(citedLinks(failed('none opened'))).toEqual([]);
+    expect(citedLinks(failed('https://x.invalid/a.pdf'))).toEqual(['x.invalid/a.pdf']);
+    expect(citedLinks('| C1 | "s" | SUPPORTED | https://a.org/x | - | - | see https://c.org/y |')).toEqual(['a.org/x', 'c.org/y']);
+  });
+
   it('normalizes links and skips the Not opened list', () => {
     expect(normalize('http://www.Example.org/A/?utm_source=x&q=1#x')).toBe('example.org/A?q=1');
     expect(citedLinks('[T](https://en.wikipedia.org/wiki/Transformer_(deep_learning)), (see https://a.org/x).')).toEqual(['en.wikipedia.org/wiki/Transformer_(deep_learning)', 'a.org/x']);
