@@ -105,7 +105,7 @@ On the content side, PM mode launches each medium or large workstream with `{{le
 - `delegate: inline` in a phase that has more than 2 tasks.
 - Unknown worker agent, or a worker without the worker entry.
 
-`task_dispatch` refusal rules: unknown id, status other than `pending` or `failed` (so `blocked`, `dispatched`, `reported`, `done` and `paused` are refused), paused task, unmet dependency.
+`task_dispatch` refusal rules: unknown id, status other than `pending` or `failed` (so `blocked`, `dispatched`, `reported`, `done` and `paused` are refused), paused task, unmet dependency. The whole call is also refused while any frame on the stack has a pending gate (`task_dispatch refused: ... has a pending gate (<id>)`), so workers cannot be started past a gate the user has not answered. Workers dispatched before the gate opened keep running (ADR 0011).
 
 Each non-inline card carries a `lease_id` for its task lease. The worker's first call is `fanout_claim(lease_id, slice_id=<card id>)`, which binds it to the task's owned paths. The stored acceptance command is returned in the claim. A bound task worker gets the rule 6 and rule 7 decisions in `gates.md` section 8b (in-slice edits and writes, the acceptance command, tests and scripts, read-only commands allowed; outward actions denied), so it never stops at a host prompt. A refused claim does not stop the worker; it reports the refusal in `open_questions`.
 

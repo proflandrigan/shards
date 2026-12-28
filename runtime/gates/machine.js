@@ -70,8 +70,12 @@ async function requestGate(session, req) {
     const runChanged = !!(existing && same && existing.status === 'confirmed'
       && ((req.plan_run && existing.plan_run !== req.plan_run) || (req.revision && existing.revision !== req.revision)));
     if (existing && !same && (existing.status === 'pending' || existing.status === 'suspended')) {
-      const back = returnsTo(state.read('frames').frames, existing.frame);
-      const how = back ? `it belongs to a frame below you on the stack: ${back}, then gate_request there to ask the user again` : 'resolve it or use a different gate id';
+      const onStack = state.read('frames').frames || [];
+      const back = returnsTo(onStack, existing.frame);
+      // `return` is refused while a frame it pops has a pending gate of its own.
+      const above = back ? onStack.slice(onStack.findIndex((f) => f.id === existing.frame) + 1).map((f) => f.id) : [];
+      const first = Object.values(gates).filter((g) => g && g.status === 'pending' && above.includes(g.frame)).map((g) => g.id);
+      const how = back ? `it belongs to a frame below you on the stack: ${first.length ? `resolve or suspend ${first.join(', ')}, ` : ''}${back}, then gate_request there to ask the user again` : 'resolve it or use a different gate id';
       throw new Error(`gate ${id} is already ${existing.status} for ${existing.agent}${existing.project ? ` (project ${existing.project})` : ''}; ${how}`);
     }
     if (existing && existing.status === 'confirmed' && same && !runChanged) { result = 'already_confirmed'; entry = existing; return cur; }
@@ -148,6 +152,16 @@ function pendingOnStack(session, frames) {
     if (g) return g;
   }
   return null;
+}
+
+// Refuse to start workers while a gate on the stack is pending: they would write past it (fanout_start, task_dispatch).
+function refuseWhilePending(session, what, action) {
+  const frames = storeOf(session).read('frames').frames || [];
+  const p = pendingOnStack(session, frames);
+  if (!p) return;
+  const back = returnsTo(frames, p.frame);
+  const who = back ? `${p.agent}, below the active frame,` : 'the active frame';
+  throw new Error(`${what} refused: ${who} has a pending gate (${p.id}). Resolve the pending gate before ${action}.${back ? ` The user can confirm it from here; if their reply is refused as too late, ${back} and call gate_request again.` : ''}`);
 }
 
 function defaultResolveOutputDirs(root, entry, session) {
@@ -321,6 +335,6 @@ function confirmedGates(session) {
 }
 
 module.exports = {
-  KINDS, ADVANCING_KINDS, sameScope, defaultResolveOutputDirs, requestGate, getGate, listGates, pendingForFrame, pendingOnStack, returnsTo, confirmGate,
+  KINDS, ADVANCING_KINDS, sameScope, defaultResolveOutputDirs, requestGate, getGate, listGates, pendingForFrame, pendingOnStack, refuseWhilePending, returnsTo, confirmGate,
   suspendGate, resumeGate, forceCloseGate, FORCE_CLOSABLE, formatConfirmedMessage, skippedCommitWarning, describeInterimConfirm, confirmedGates,
 };

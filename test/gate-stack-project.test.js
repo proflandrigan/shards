@@ -79,6 +79,37 @@ describe('#73 pending gate below the active frame', () => {
     await call('gate_request', { id: 'data-scientist-phase-1', kind: 'phase', phase: 1, summary: 's', record_ref: 'shards/ltv/project-specs.md' });
     expect((await sw('researcher')).text).toContain('gate=data-scientist-phase-1');
     expect((await write()).permissionDecisionReason).toContain('data-scientist-phase-1');
+    const s = await sw('data-analyst', 'ltv'); // same agent as the lowest frame: still the nearest gate
+    expect(s.text).toContain('gate=data-scientist-phase-1');
+    // the gate in between must be resolved before the returns can work
+    expect((await req(1, 'shards/ltv/project-specs.md')).text).toContain('resolve or suspend data-scientist-phase-1, call return 3 times');
+  });
+  it('a reply after the window is refused; returning and asking again works', async () => {
+    await sw('data-analyst', 'churn'); await req(1, 'shards/churn/project-specs.md');
+    await sw('researcher');
+    const say = (prompt) => promptHook({ sessionId: KEY, prompt, host: 'claude-code', cwd: root }, root);
+    const relay = () => call('gate_confirm', { id: 'data-analyst-phase-1', decision: 'confirmed', user_reply: 'approved' });
+    for (const p of ['question one', 'question two', 'question three', 'approved']) await say(p);
+    expect((await relay()).err).toBe(true);
+    await call('return');
+    await req(1, 'shards/churn/project-specs.md');
+    await say('approved');
+    expect((await relay()).err).toBe(false);
+    expect(gate(1).status).toBe('confirmed');
+  });
+  it('task_dispatch starts no workers while a gate below is pending', async () => {
+    await sw('data-analyst', 'churn'); await req(1, 'shards/churn/project-specs.md');
+    await sw('data-engineer', 'etl');
+    const task = { id: 'a', goal: 'write a', plan_ref: 'shards/etl/project-specs.md', inputs: [], owned_paths: ['out/a'], acceptance: { command: 'node a.js', expected: 'ok' }, depends_on: [], worker: 'data-engineer', size: 10 };
+    const set = await call('tasks_set', { manifest: { version: 1, tasks: [task] } });
+    expect(set.err, set.text).toBe(false);
+    const d = await call('task_dispatch', { ids: ['a'] });
+    expect(d.err).toBe(true);
+    expect(d.text).toContain('task_dispatch refused: data-analyst, below the active frame, has a pending gate');
+    expect(d.text).toContain('call return once and call gate_request again');
+    await confirm(1);
+    const ok = await call('task_dispatch', { ids: ['a'] });
+    expect(ok.err, ok.text).toBe(false);
   });
   it('the way back is right when the same agent is on the stack twice', async () => {
     await sw('data-analyst', 'churn'); await req(1, 'shards/churn/project-specs.md');
@@ -112,6 +143,13 @@ describe('#74 project of a directly started agent', () => {
     const r = await req(1, 'shards/churn/project-specs.md');
     expect(r.text).toContain('notice recorded');
     expect(gate(1).commit.outcome).toBe('committed');
+  });
+  it('the advisory notice warns when nothing was committed', async () => {
+    policy = 'advisory';
+    await sw('data-analyst');
+    const r = await req(1, 'notes/specs.md');
+    expect(r.text).toContain('notice recorded');
+    expect(r.text).toContain('WARNING: nothing was committed');
   });
   it('warns when nothing was committed; a later project adopts the earlier gate', async () => {
     await sw('data-analyst');

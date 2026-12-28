@@ -22,7 +22,7 @@ A gate is a human checkpoint at the end of a phase. The agent asks for one with 
 
 What is wired today: `gate_request` opens gates, and `gate_confirm`, `gate_advance`, tier 1 elicitation (only when `gates.form` is true) and `gates confirm` confirm them. The confirm path runs the git commit. Suspend and resume (`gate_suspend`, `gate_resume`) and `gate_force_close` also write `gates.json`. The `return` tool and the status header read it (`pendingGatesFor` in `runtime/stack.js`). The PreToolUse hook blocks write/exec calls from unbound callers while a gate is pending (section 8b, and `docs/delegation.md` section 3.1).
 
-Reads are never blocked by a pending gate, and a suspended gate does not block writes. `return` refuses on a pending gate. A suspended gate lets the frame leave, but `final_review` and `sessions_end` refuse while any gate is pending or suspended. `fanout_start` refuses while a gate is pending or suspended (`docs/delegation.md` section 3.1). `gates_open` lists open gates.
+Reads are never blocked by a pending gate, and a suspended gate does not block writes. `return` refuses on a pending gate. A suspended gate lets the frame leave, but `final_review` and `sessions_end` refuse while any gate is pending or suspended. `fanout_start` refuses while a gate is pending or suspended (`docs/delegation.md` section 3.1). `task_dispatch` refuses while one is pending. `gates_open` lists open gates.
 
 ## 2. Gate entry schema
 

@@ -46,16 +46,13 @@ function headerInfoFromStore(store) {
       info.agent = top.agent || '-';
       info.phase = top.phase === undefined ? '-' : top.phase;
       const gates = store.read('gates').gates || {};
-      const pending = Object.entries(gates).find(([, g]) => g && g.status === 'pending' && (g.frame === undefined || g.frame === top.id || g.agent === top.agent));
-      if (pending) info.gate = pending[1].id || pending[0];
-      else {
-        // A gate still pending lower on the stack keeps blocking writes, so show it.
-        // Nearest frame first, like pendingOnStack, so the header and the block message name the same gate.
-        for (let i = frames.length - 2; i >= 0; i--) {
-          const below = Object.values(gates).find((g) => g && g.status === 'pending' && g.frame === frames[i].id);
-          if (below) { info.gate = below.id; break; }
-        }
-      }
+      const pending = Object.entries(gates).filter(([, g]) => g && g.status === 'pending');
+      // Nearest frame first, like pendingOnStack, so the header and the block message name the same gate. A gate
+      // lower on the stack still blocks writes. Entries off the stack (older state) show only when there is none.
+      let hit;
+      for (let k = frames.length - 1; k >= 0 && !hit; k--) hit = pending.find(([, g]) => g.frame === frames[k].id);
+      hit = hit || pending.find(([, g]) => g.frame === undefined || g.agent === top.agent);
+      if (hit) info.gate = hit[1].id || hit[0];
     }
   } catch (_) { /* ignore */ }
   try { const c = require('./copies').counts(store); info.queued = c.queued; info.stuck = c.stuck; } catch (_) { /* ignore */ }
