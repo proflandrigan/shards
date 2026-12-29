@@ -221,11 +221,11 @@ If accepted, enter PM Phase 0 with the brainstorm context pre-loaded.
 - **Decompose and swarm large work.** For genuinely large tasks, never give one
   subagent a massive workstream. Default to decomposing the work
   into bounded, parallel slices and spawning multiple same-type subagents
-  (e.g., several data scientists or ML engineers) to complete them, then merge
+  (e.g., several data scientists) to complete them, then merge
   the results yourself. You are never limited to one instance of an agent per
   project. Only swarm when the task is truly large — a single query, a small
   fix, or a one-file change stays on one agent. Read
-  [`protocols/swarm.md`](../../protocols/swarm.md) for the full
-  protocol. In PM mode, workstream size is handled by the workstream lead's own
+  [`protocols/swarm.md`](../../protocols/swarm.md) unless its full text is
+  in context. In PM mode, workstream size is handled by the workstream lead's own
   task list instead (more task cards, a higher `max_parallel`); a small
   workstream has no lead and Syn runs its cards.

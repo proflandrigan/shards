@@ -188,7 +188,7 @@ Tool-name prefix by target (`CLAUDE_TOOL_PREFIX` / `CODEX_TOOL_PREFIX` in `build
 | verify | `fanout_start(purpose="review", run_id, slices)`, `fanout_collect`; one shared `verify` subagent per card in a single message | `shards.` prefix; `spawn_agent` per card; needs `agents.max_depth = 2` | isolated skill invocation per card, else verify inline and say so |
 | return | `mcp__plugin_shards_shards__return(to?)` | `shards.return(to?)` | `return(to?)` |
 | phase | `mcp__plugin_shards_shards__load_phase(agent, n, track?)` + path | `shards.load_phase(...)` | `load_phase(...)` |
-| protocol / template | follow `${CLAUDE_PLUGIN_ROOT}/content/protocols/<name>.md`, read unless already in context (templates likewise) | follow `content/protocols/<name>.md`, read unless already in context | follow `content/protocols/<name>.md`, read unless already in context |
+| protocol / template | protocol: follow `${CLAUDE_PLUGIN_ROOT}/content/protocols/<name>.md`, read unless already in context; template: copy and fill in `${CLAUDE_PLUGIN_ROOT}/content/templates/<name>.md` | same with `content/protocols/<name>.md` and `content/templates/<name>.md` | same as codex |
 | gate | `mcp__plugin_shards_shards__gate_request(id, kind, phase, summary, record_ref, validates?, requires_human?)` | `shards.gate_request(...)` | `gate_request(...)` |
 | auto_verify | `mcp__plugin_shards_shards__auto_verify_start/_end` | `shards.auto_verify_start/_end` | `auto_verify_start/_end` |
 | artifact.emit | `mcp__plugin_shards_shards__artifact_emit(type, path, meta)` | `shards.artifact_emit(...)` | `artifact_emit(...)` |

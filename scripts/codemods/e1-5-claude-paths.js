@@ -3,7 +3,7 @@
 // E1.5 codemod: legacy `.claude/agents/specific_instructions/...` paths -> `{{protocol}}`, `{{phase}}`, relative links.
 // Deterministic; maps legacy paths through core/INVENTORY.md. Usage: node scripts/codemods/e1-5-claude-paths.js [--write]
 // Rules:
-//   `Read|Follow `<path>`` to a protocol  -> {{protocol <stem>}}      (verb consumed; the macro renders its own "Read ... now")
+//   `Read|Follow `<path>`` to a protocol  -> {{protocol <stem>}}      (verb consumed; the macro renders its own "Follow ... (read it now unless ...)")
 //   `Read|Follow `<path>`` to phase-N.md  -> {{phase N [track=..] [agent=..]}}
 //   any other occurrence                  -> markdown link to the new relative path (plain path inside code fences)
 // Anything it cannot map is reported (exceptions list), not touched.
