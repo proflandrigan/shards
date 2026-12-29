@@ -37,10 +37,10 @@ Each switchable agent gets a skill that switches the current session to that age
 | `/shards:bi-engineer` | BI Engineer | `shards/<project>/` |
 | `/shards:backend-engineer` | Backend Engineer | review only, no files |
 | `/shards:frontend-engineer` | Front-end Engineer | review only; Clean and Polish edit in place |
-| `/shards:researcher` | Researcher | review only, no files |
+| `/shards:researcher` | Researcher | `shards/<project>/` in Write mode; otherwise no files |
 | `/shards:statistician` | Statistician | review only, no files |
 | `/shards:gambini` | Gambini | critique only, no files |
-| `/shards:academic` | Academic | review only, no files |
+| `/shards:academic` | Academic | `shards/academic_reports/` for a report, or a critical review saved to a file; otherwise no files |
 
 Output directories come from each agent's `output_dir` in `core/agents/<id>/agent.yaml`; see the [directory map](../06-outputs/directory-map.md).
 

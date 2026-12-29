@@ -32,7 +32,7 @@ Reviews end in **APPROVED**, **NEEDS REVISION** or **BLOCKED**, per [Reviewer Ve
 
 ## Consulted by
 
-Syn's code review protocol and Panel Review (Front-end bucket), PM integration review, and PR review routing, through the `service` entry or as a review lead. It calls no other agent.
+Syn's code review protocol and Panel Review (Front-end bucket), PM integration review, and PR review routing, through the `service` entry or as a review lead. When consulted, it calls no other agent.
 
 ## Output directory
 

@@ -7,7 +7,8 @@ const { loadCore } = require('../build/core.js');
 
 // #120: review.md and advise.md moved from per-agent copies to shared templates (core/modes/) plus per-agent domain
 // files. The fixture holds every bullet, numbered item, ### heading and table row of the per-agent copies as they
-// were before the move; each must still appear in the rendered entry, so no domain check was lost.
+// were before the move; each must still appear in the rendered entry, so no domain check was lost. The "Researcher
+// consultation is mandatory" lines name the Statistician since statistical review moved there.
 const FIXTURE = JSON.parse(fs.readFileSync(path.resolve('test/fixtures/mode-domain-lines.json'), 'utf8'));
 
 // Skeleton lines deliberately reworded or dropped when the copies were templated (agent/mode -> lines): the

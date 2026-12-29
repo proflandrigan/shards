@@ -103,7 +103,7 @@ Append all reviews to project-specs.md under a combined `Code Review` heading.
 
 This runs after the code-review branch above resolves and before Syn review: wherever that branch says "proceed to Syn", run this review first, then go to Syn.
 
-A study's findings are claims on stats or metrics, so this review is required unless the study reports no inferential or comparative result. Follow {{protocol stats_review_routing}}; if its Step 2 says both (heavy claims, complicated logic, or many claims), also run the Researcher consult it names.
+A study's findings are claims on stats or metrics, so this review is required unless the study reports no inferential or comparative result. Follow {{protocol stats_review_routing}}; if its Step 2 calls for two reviews (heavy claims or complicated logic), run the consult below twice as independent fresh instances.
 
 Tell the user: "Before Syn sees this, the Statistician gets to tell us which findings we're not allowed to say. Character-building."
 
@@ -114,13 +114,13 @@ Brief for the consultant (fill the bracketed fields):
 ```
 SERVICE MODE — REPORT REVIEW
 I am the Data Scientist shard. Study [study_name] is complete.
-Report: [report path]. Notebooks: [paths]. Top findings and recommended
+Report: [path, or "not written yet"]. Findings: [project-specs.md path]. Notebooks: [paths]. Top findings and recommended
 actions I intend to state: [list]. Grain and clustering context: [from
-data-modeller context in specs]. Please review whether each claim follows
-from the evidence.
+data-modeller context in specs]. Please review the method as executed and whether
+each claim follows from the evidence.
 ```
 
-Apply {{protocol reviewer_verdict}}. Fix BLOCKED and NEEDS REVISION findings in the report (reword the claim to what the evidence supports, add intervals or caveats). A Statistician NEEDS REVISION needs no gate of its own: list its fixes in the code-review re-gate if one is pending, otherwise in the Syn brief. Resubmit once on BLOCKED, and append the review to project-specs.md. Show OFFENDS notes to the user as non-blocking style notes.
+Apply {{protocol reviewer_verdict}}. Fix BLOCKED and NEEDS REVISION findings in project-specs.md, and in the report if it is already written (reword the claim to what the evidence supports, add intervals or caveats). A Statistician NEEDS REVISION needs no gate of its own: list its fixes in the code-review re-gate if one is pending, otherwise in the Syn brief. Resubmit once on BLOCKED, and append the review to project-specs.md. Show OFFENDS notes to the user as non-blocking style notes.
 
 ---
 
@@ -154,12 +154,17 @@ Then:
 1. **Write the report** to `shards/<project_name>/report.md` using the report template.
    Include: executive summary, background, methodology, key findings,
    recommendations with confidence levels, caveats, and next steps.
+   State findings as the Statistician's review left them. A claim it did not see
+   gets a new review of that claim first (not a resubmission), per
+   {{protocol stats_review_routing}}.
    If the report goes to stakeholders outside the team, ask report-or-spec and
    PDF / HTML / Markdown, and wait for the answer before you go on to step 2.
    Then deliver it in the stakeholder style, with
    `report.md` as the working draft: {{protocol report_style}}. Syn's review
    above saw only the specs, so run that protocol's QA checklist yourself
    before you hand the document over.
+   If the report cites outside sources, check those statements before you hand it
+   over: {{protocol source_evidence}}
 
 2. Summarize top findings in 3-5 plain-language bullet points
 3. State top 2-3 recommended actions with confidence levels
@@ -183,7 +188,9 @@ Then:
 - **Backend Engineer Review (.py scripts):** <summary or N/A — list files reviewed, overall verdict>
 - **ML Engineer Review (.ipynb notebooks):** <summary or N/A — list notebooks reviewed, overall verdict>
 - **Analytics Engineer Review (.sql queries):** <summary or N/A — list files reviewed, overall verdict, LIMIT 100 validation findings (row counts / fan-out / null anomalies)>
+- **Stats review route:** One review | Two independent reviews | None — <one-line reason>
 - **Statistician Review (claims):** <verdict, count of claims reviewed, INVALIDATES / WEAKENS findings and resolution — or NOT APPLICABLE: no inferential claims>
+- **Second Statistician review:** <verdict> — <summary> (only when the route is two)
 - **Syn Review:** <included above>
 - **Syn review resolution:** Approved | Approved on resubmit | User override — <rationale> | Project stopped
 - **Report location:** <file path>

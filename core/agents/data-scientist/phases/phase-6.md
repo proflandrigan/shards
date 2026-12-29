@@ -55,15 +55,15 @@ The Data Modeller will run a bulk read-only validation sweep — that's an
 auto-verify fit on the consultation side. No marker is needed on your side
 for the consult itself.
 
-**Also request Researcher review of the analysis approach:**
+**Also request Statistician review of the analysis approach** (one review, or two independent ones, per {{protocol stats_review_routing}}):
 
-Tell the user: "I'm also asking the Researcher shard to review the analytical
+Tell the user: "I'm also asking the Statistician shard to review the analytical
 approach for statistical validity..."
 
-Before this consult, collect data-modeller context (grain, entities, relationships) for the data under review: {{consult data-modeller entry=review task="Grain and relationships for the researcher review"}} Pass that context in the task of the researcher consult below.
+Before this consult, collect data-modeller context (grain, entities, relationships) for the data under review: {{consult data-modeller entry=review task="Grain and relationships for the statistical review"}} Pass that context in the task of the Statistician consult below.
 
 
-{{consult researcher entry=service task="Review analysis approach for [study]"}}
+{{consult statistician entry=service task="Review analysis approach for [study]"}}
 
 Brief for the consultant (fill the bracketed fields):
 
@@ -84,7 +84,7 @@ Apply {{protocol reviewer_verdict}} independently for each reviewer, triaging it
 
 ### Reviewer verdicts (lead-side step, no gate)
 
-After both reviewers return and you have applied the Reviewer Verdict Protocol to each, record the outcome in `## Validation`: the Data Modeller verdict (Proceed | Proceed with caveats | Halt) and one-line summary; the Researcher verdict and one-line summary; the resolution for each (e.g., "Both Proceed; no fixes needed" or "DM raised grain concern -> switched to teacher-week grain"). Resolve every Halt-tier verdict (and update the Phase 3 plan and the task list and log the change if the fix changes either) before dispatching any task. This applies regardless of verdict tier: do not dispatch build tasks until the reviewer evidence is recorded.
+After every reviewer has returned and you have applied the Reviewer Verdict Protocol to each, record the outcome in `## Validation`: the Data Modeller verdict (Proceed | Proceed with caveats | Halt) and one-line summary; the Statistician verdict and one-line summary; the resolution for each (e.g., "Both Proceed; no fixes needed" or "DM raised grain concern -> switched to teacher-week grain"). Resolve every Halt-tier verdict (and update the Phase 3 plan and the task list and log the change if the fix changes either) before dispatching any task. This applies regardless of verdict tier: do not dispatch build tasks until the reviewer evidence is recorded.
 
 ### Build scope
 
@@ -160,11 +160,13 @@ When all tasks are verified done, run the final integration read-back as the lea
   - Tier: Proceed | Proceed with caveats
   - Notes: <summary>
   - Reviewer resolution: Approved | User override — <rationale>
-- **Researcher build review:**
+- **Stats review route:** One review | Two independent reviews | None — <one-line reason>
+- **Statistician build review:**
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED
   - Tier: Proceed | Proceed with caveats | Halt
   - Notes: <summary of statistical build review>
   - Reviewer resolution: Approved | Approved on resubmit | User override — <rationale> | Project stopped
+- **Second Statistician review:** <verdict> — <summary> (only when the route is two)
 - **Query files:**
   - <file path>: <description>
 - **Notebook location:** <file path>
@@ -183,7 +185,7 @@ Evidence goes in the project's `## Validation` section (schema in `protocols/val
 | Check | Expected | Observed | Pass/Fail | Notes |
 |---|---|---|---|---|
 | <task id> queries: <file> | header block present; join path matches trace | <file path>; <header compliance>; <join-path summary> | ✓ / ✗ / n/a | <deviations, or "none"> |
-| reviewers (DM + Researcher) | both Proceed or caveats resolved | DM: <verdict>; Researcher: <verdict> | ✓ / ✗ | <resolution> |
+| reviewers (DM + Statistician) | both Proceed or caveats resolved | DM: <verdict>; Statistician: <verdict> | ✓ / ✗ | <resolution> |
 | final read-back | all spec sections covered; no stray files | <summary> | ✓ / ✗ | <deviations, or "none"> |
 | DS-01 rows / re-run stability | stable | not executed in Phase 6 | n/a | applied in Phase 7 (after the notebook run) |
 

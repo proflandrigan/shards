@@ -33,7 +33,7 @@ Phase bodies are served one at a time by the `load_phase` tool, which refuses un
 
 1. **Research landscape**: map prior work and define the gap.
 2. **Framework architecture**: the novel design and core hypothesis.
-3. **Implementation blueprint**: data, evaluation, ablation plan; Data Modeller and Researcher review.
+3. **Implementation blueprint**: data, evaluation, ablation plan; Data Modeller and Statistician review.
 4. **Execute** (validated): build the prototype and produce results; build work can be delegated.
 5. **Review and handoff**: Deep Learning Engineer and Backend Engineer reviews, research report, Syn sign-off.
 
@@ -41,7 +41,7 @@ Phase bodies are served one at a time by the `load_phase` tool, which refuses un
 
 Consults are isolated subagents that answer one question and return a verdict (APPROVED, NEEDS REVISION or BLOCKED; see [Reviewer Verdicts](../03-protocols/reviewer-verdicts.md)). They never nest.
 
-- **Calls out to:** Researcher and Data Modeller (phase 3), Deep Learning Engineer and Backend Engineer (phase 5), Syn (phase 5).
+- **Calls out to:** Researcher (phase 1, and on demand), Statistician and Data Modeller (phase 3), Deep Learning Engineer and Backend Engineer (phase 5), Syn (phase 5).
 - **Declared reviewers** (`agent.yaml`): Researcher, Deep Learning Engineer, Backend Engineer, Data Modeller, Statistician, Gambini, Syn.
 - **Consulted by (reverse of declared reviewers):** [Deep Learning Engineer](deep-learning-engineer.md), [ML Engineer](ml-engineer.md), [Syn](syn.md).
 
@@ -65,6 +65,6 @@ Reference material is reached through the `knowledge` job; see [Knowledge](../03
 
 - [Deep Learning Engineer](deep-learning-engineer.md)
 - [ML Engineer](ml-engineer.md)
-- [Researcher](researcher.md)
+- [Researcher](researcher.md) and [Statistician](statistician.md)
 - [Autonomous Research](../03-protocols/autonomous-research.md)
 - Source: `core/agents/applied-ml-scientist/AGENT.md`, `core/agents/applied-ml-scientist/agent.yaml`

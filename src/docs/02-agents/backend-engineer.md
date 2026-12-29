@@ -30,7 +30,7 @@ Reviews end in **APPROVED**, **NEEDS REVISION** or **BLOCKED**, per [Reviewer Ve
 
 ## Consulted by
 
-Declared as a reviewer by the [AI Engineer](ai-engineer.md), [Applied ML Scientist](applied-ml-scientist.md), [Data Scientist](data-scientist.md), [Deep Learning Engineer](deep-learning-engineer.md), [ML Engineer](ml-engineer.md) and [Syn](syn.md), through the `service` entry. It is called from the final phase of those specialists and from Syn's code review when `.py` artifacts are present. It calls no other agent.
+Declared as a reviewer by the [AI Engineer](ai-engineer.md), [Applied ML Scientist](applied-ml-scientist.md), [Data Scientist](data-scientist.md), [Deep Learning Engineer](deep-learning-engineer.md), [ML Engineer](ml-engineer.md) and [Syn](syn.md), through the `service` entry. It is called from the final phase of those specialists and from Syn's code review when `.py` artifacts are present. When consulted, it calls no other agent.
 
 ## Output directory
 

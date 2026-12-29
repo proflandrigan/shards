@@ -5,7 +5,7 @@ An agent can be activated in three ways, plus a build pattern that uses the thir
 | Mode | What happens | Gates | Depth |
 |---|---|---|---|
 | **Switch** | The agent's persona becomes the active frame on a session stack. You talk to it directly. | Owns them until it returns. | The main session. |
-| **Consult** | An isolated subagent answers one question and returns a verdict. | Never holds gates. | One level. A consult entry cannot consult, switch or fan out. A reviewer's lead can, see Review leads. |
+| **Consult** | An isolated subagent answers one question and returns a verdict, or evidence from the Researcher. | Never holds gates. | One level. A consult entry cannot consult, switch or fan out. A reviewer's lead can, see Review leads. |
 | **Fan-out** | The lead launches parallel workers under a lease, one slice each. | Never hold gates. | Workers and verifiers never delegate. |
 
 ## Switch
@@ -14,7 +14,7 @@ An agent can be activated in three ways, plus a build pattern that uses the thir
 
 ## Consult
 
-A consult is a native subagent (`<id>`, or `<id>-<entry>` for entries such as `review`, `advise`, `service`, `final_review`; an opt-in merged build uses one `<id>-consult` instead, see `docs/activation.md`). Specialists use consults at defined checkpoints, for example the Researcher for methodology or Syn for final sign-off. The reviewer returns APPROVED, NEEDS REVISION or BLOCKED (see [Reviewer Verdicts](reviewer-verdicts.md)). The build fails if a consult entry expands another consult, fan-out or switch, so depth stays 1. Entries written for a user at the keyboard (`review`, `advise`) start with a pointer to `core/protocols/consult_mode.md`: as a consultant the agent asks you nothing, raises no gates, writes no files, lists any further consults as open questions for the caller, and answers in one message.
+A consult is a native subagent (`<id>`, or `<id>-<entry>` for entries such as `review`, `advise`, `service`, `final_review`; an opt-in merged build uses one `<id>-consult` instead, see `docs/activation.md`). Specialists use consults at defined checkpoints, for example the Statistician for methodology or Syn for final sign-off. The reviewer returns APPROVED, NEEDS REVISION or BLOCKED (see [Reviewer Verdicts](reviewer-verdicts.md)); the Researcher's `find` and `check` entries return evidence instead. The build fails if a consult entry expands another consult, fan-out or switch, so depth stays 1. Entries written for a user at the keyboard (`review`, `advise`) start with a pointer to `core/protocols/consult_mode.md`: as a consultant the agent asks you nothing, raises no gates, writes no files, lists any further consults as open questions for the caller, and answers in one message.
 
 ## Fan-out
 

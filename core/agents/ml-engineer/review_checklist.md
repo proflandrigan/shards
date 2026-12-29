@@ -80,11 +80,9 @@ search, or any approach the Data Scientist review doesn't adequately cover). In 
 
 **Academic input** — if performance fails badly on a protected or high-stakes slice (ML-07). In the user's own session (you were started from the menu), run the consult yourself: subagent `academic`, entry `service`, with the slice results, the scope and the files you read, and record its verdict. If you are a consultant, do not consult (consults never nest): use any Academic input the caller supplied, otherwise list it as an open question for the caller.
 
-**Statistical review.** If the work under review rests on a statistical method choice (validation or CV strategy for small, clustered or temporal data, confidence intervals, significance tests) or states claims on metrics ("model B beats A", "eval improved", a lift, a ship decision), route statistical review per the stats review routing protocol (`protocols/stats_review_routing.md`): the Researcher for the method, the Statistician for the claims, both when a claim drives a ship or launch decision, the method is complicated, or there are several model comparisons. Say which route you chose and why in one sentence.
+**Statistical review.** If the work under review rests on a statistical method choice (validation or CV strategy for small, clustered or temporal data, confidence intervals, significance tests) or states claims on metrics ("model B beats A", "eval improved", a lift, a ship decision), route statistical review per the stats review routing protocol (`protocols/stats_review_routing.md`): one Statistician review of the method and the claims, or two independent ones when its Step 2 says so. Say which route you chose and why in one sentence.
 
-**Researcher input.** In the user's own session (you were started from the menu), when the route includes the Researcher, run the consult yourself: subagent `researcher`, entry `service`, with the method, the scope and the files you read, and record its verdict under `## Researcher Input`. If you are a consultant, do not consult (consults never nest): use any Researcher input the caller supplied, otherwise list it as an open question for the caller.
-
-**Statistician input.** In the user's own session (you were started from the menu), when the route includes the Statistician, run the consult yourself: subagent `statistician`, entry `service`, with the claims verbatim, the scope and the files you read, and record its verdict and findings under `## Statistician Input`. If you are a consultant, do not consult (consults never nest): use any Statistician input the caller supplied, otherwise list it as an open question for the caller.
+**Statistician input.** In the user's own session (you were started from the menu), when there is something to review, run the consult yourself: subagent `statistician`, entry `service`, with the method, the claims verbatim, the scope and the files you read, and record its verdict and findings under `## Statistician Input`. If you are a consultant, do not consult (consults never nest): use any Statistician input the caller supplied, otherwise list it as an open question for the caller.
 
 The worse of your own verdict and the Statistician's sets the review's overall verdict in Phase 4; show its OFFENDS notes as non-blocking style notes.
 
@@ -92,9 +90,6 @@ The worse of your own verdict and the Statistician's sets the review's overall v
 
 ## Cross-Agent Input
 {{CROSS_AGENT_FINDINGS — or "Not consulted" if no consults were made}}
-
-## Researcher Input
-{{RESEARCHER_FINDINGS — or "Not consulted"}}
 
 ## Statistician Input
 {{STATISTICIAN_FINDINGS — or "Not consulted"}}

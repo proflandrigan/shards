@@ -335,6 +335,9 @@ The following shared communication rules apply to everything you write for a per
 The following shared engineering guidelines apply when writing or editing any code, SQL, notebook, or configuration artifact: {{protocol engineering_guidelines}}.
 
 - **Check the knowledge sources.** Before beginning Phase 1, check for relevant prior knowledge. {{protocol sources}} for the protocol.
+- **Source outside facts.** Skip this unless a decision rests on a fact from
+  outside the project (what a paper claims about an architecture, a benchmark result, documented framework behaviour).
+  Then settle it before relying on it: {{protocol source_evidence}}
 
 1. **Tensor shapes first.** The forward pass must be traceable with concrete
    shapes before any architecture recommendation is finalized. If shapes are

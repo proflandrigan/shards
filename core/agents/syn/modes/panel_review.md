@@ -27,8 +27,8 @@ directory prefix.
   (`analytics-engineer`, `data-modeller`, `data-engineer`, `backend-engineer`,
   `frontend-engineer`, `data-scientist`, `ml-engineer`, `ai-engineer`,
   `applied-ml-scientist`, `deep-learning-engineer`, `mlops-engineer`, `bi-engineer`, `data-analyst`).
-- **Lens-only reviewers** — `researcher` (statistical method), `statistician`
-  (statistical and metric claims) and `academic` (safety, ethics, efficacy for
+- **Lens-only reviewers** — `statistician` (statistical method, and statistical
+  and metric claims) and `academic` (safety, ethics, efficacy for
   people affected). They review and never own or apply fixes.
 - **Review leads** — each panel specialist, launched as a depth-1 review lead
   (it follows `protocols/review_lead_contract.md`; that contract governs the lead,
@@ -173,7 +173,8 @@ Each file lands in exactly one bucket:
   that is configuration (not data: skip JSON under `data/`, fixtures, or over
   ~200 KB, and say so in the notes).
 - **Markdown reports:** `*-report.md`, `study-report.md`, `analysis-report.md`,
-  model cards, and `project-specs.md` when it records results (a shards project
+  model cards, a Researcher's `research-report.*` in any format (its HTML is not
+  front-end code), and `project-specs.md` when it records results (a shards project
   or an analysis/study/research directory). Other markdown (READMEs, docs) is
   context, not a bucket.
 
@@ -193,10 +194,10 @@ then de-dupe.
 | SQL | `analytics-engineer` (grain, joins, performance, dbt tests) | `data-modeller` (entity relationships, conformance) |
 | Python | `backend-engineer` (Python structure, FastAPI, Pydantic, performance) | (tag-driven — see below) |
 | Front-end | `frontend-engineer` (TypeScript, components, styling and design system, accessibility, UX workflow) | `backend-engineer` (request and response shapes match the Python API's models) when the front end calls a Python API in the same repo; otherwise tag-driven |
-| Notebooks | notebook-primary tiebreaker below | `researcher` (statistical method) when a notebook fits, tests or compares anything; `statistician` when a notebook states claims (Step 1d) |
+| Notebooks | notebook-primary tiebreaker below | `statistician` when a notebook fits, tests or compares anything, or states claims (Step 1d) |
 | Config/infra | `mlops-engineer` (deployment, monitoring) | `backend-engineer` (config schemas, secrets handling) |
 | Dashboard | `bi-engineer` | `data-analyst` (metric correctness) |
-| Markdown reports | report-primary tiebreaker below | `researcher` (method) and `statistician` (claims) when the tags include `statistical-analysis`, `novel-research`, `ml-model`, `dl-model` or `llm-ai` and the report states results |
+| Markdown reports | report-primary tiebreaker below | `statistician` when the tags include `statistical-analysis`, `novel-research`, `ml-model`, `dl-model` or `llm-ai` and the report states results |
 
 **Notebook-primary tiebreaker** (pick the highest-priority match):
 - `dl-model` → `deep-learning-engineer`
@@ -217,6 +218,11 @@ primary reviews the reports and owns their fixes:
 - otherwise → leave primary unset; findings on these reports are `unowned` and
   the user assigns an owner at the Phase 4 gate.
 
+A Researcher's `research-report.*` gets the same reviewers as the other reports, but
+no one on the panel fixes it: its findings are `unowned` and stay out of the fix plan
+(Phase 4), because a change to what it states needs its citation audit and human gate
+again.
+
 **Tag-driven additions (overlay onto baseline):**
 
 | Tag | Adds reviewer to these buckets |
@@ -224,8 +230,8 @@ primary reviews the reports and owns their fixes:
 | `ml-model` | `ml-engineer` → Python, Notebooks |
 | `llm-ai` | `ai-engineer` → Python, Notebooks, Config |
 | `data-pipeline` | `data-engineer` → SQL, Python, Config (orchestration) |
-| `statistical-analysis` | `researcher` → Notebooks, SQL, Reports; `statistician` → Notebooks, SQL, Reports (when they state claims) |
-| `novel-research` | `applied-ml-scientist` → Python, Notebooks; `researcher`, `statistician` → Reports |
+| `statistical-analysis` | `statistician` → Notebooks, SQL, Reports |
+| `novel-research` | `applied-ml-scientist` → Python, Notebooks; `statistician` → Reports |
 | `dl-model` | `deep-learning-engineer` → Python, Notebooks, Config |
 | `production-service` | `mlops-engineer` → Python, Config |
 | `dashboard` | (already in baseline for Streamlit/Dash); `bi-engineer` → Front-end (chart design and metric display when the dashboard is a TypeScript/JavaScript app) |
@@ -248,10 +254,15 @@ for claims: a number stated, compared or interpreted as evidence (p-values,
 confidence intervals, "significant", lift, uplift, "% increase/decrease",
 "improved", "outperforms", "caused", "drove", eval scores compared across
 versions). Record the claims verbatim with file and cell/section; they go into
-the Statistician's brief. Then apply Step 1 and Step 2 of
-{{protocol stats_review_routing}} (Researcher for method, Statistician for
-claims, both when heavy) and record the route in one sentence. No claims found →
-no Statistician; say so.
+the Statistician's brief. Also note every file that fits, tests or compares
+anything: that is a statistical method to review, with or without a claim. A Python
+script counts when a test, estimate or model comparison in it supports a
+conclusion: list those scripts in the Statistician's brief. The Statistician
+then joins the Python bucket for the listed scripts only, and its coverage is checked
+against that list. Then apply Step 1 and Step 2 of
+{{protocol stats_review_routing}} (one Statistician lead, or two independent
+ones for heavy claims or complicated logic) and record the route in one sentence.
+No statistical method and no claims → no Statistician; say so.
 
 ### Step 1e: Present panel composition
 
@@ -268,12 +279,12 @@ Append a `## Phase 1 — Panel Composition` section to `panel-report.md`:
 | Bucket | Files (count) | Sample | Primary | Secondary | Tag-driven additions | Notes |
 |---|---|---|---|---|---|---|
 | Python | 12 | train.py, serve.py | backend-engineer | — | ml-engineer (from `ml-model`) | — |
-| Notebooks | 4 | eda.ipynb, model.ipynb | ml-engineer | researcher, statistician | — | 3 claims found |
-| SQL | 3 | cohort.sql | analytics-engineer | data-modeller | researcher (from `statistical-analysis`) | — |
+| Notebooks | 4 | eda.ipynb, model.ipynb | ml-engineer | statistician | — | 3 claims found |
+| SQL | 3 | cohort.sql | analytics-engineer | data-modeller | statistician (from `statistical-analysis`) | — |
 | Config/infra | 5 | Dockerfile, serving.yaml | mlops-engineer | backend-engineer | — | — |
 
 ### Stats review route
-<Researcher | Statistician | Both | none> — <one-line reason>
+<One review | Two independent reviews | none> — <one-line reason>
 
 ### Panel roster (de-duplicated)
 - analytics-engineer: 1 bucket (3 files)
@@ -295,8 +306,9 @@ ask:
 
 > Allow reviewers to run code for this panel? Default is no. If yes, name the exact
 > commands they may run (for example `python -m pytest <path> -q`). Agent count
-> estimate: one review lead per specialist on the panel (N leads), up to 4 verifiers
-> per lead, 16 in the run.
+> estimate: one review lead per specialist on the panel, two for the Statistician when
+> two independent reviews are due (N leads), up to 4 verifiers per specialist, 16 in
+> the run.
 
 Record the answer in the Phase 1 section as `**Code execution:** approved — allowed
 commands: <list>` or `not approved`. That line goes into every lead brief, so the
@@ -333,13 +345,12 @@ as `<reviewer>-findings-<n>.md`. Tell part n to start its slice ids with
 Run the leads in **two waves**, each wave as parallel calls in a single message:
 
 - **Wave 1** — every domain reviewer lead, the Academic lead (if on the panel) and,
-  when the Researcher or Statistician is on the panel and the target holds SQL or
+  when the Statistician is on the panel and the target holds SQL or
   notebooks that query data, a data-modeller context consult (below). If the
   data-modeller is already a panel reviewer, its panel brief asks for the context
   section instead of a separate consult.
-- **Wave 2** — the Researcher and the Statistician leads, with the data-modeller
-  context from wave 1 in their briefs. With neither on the panel there is no
-  wave 2. Do not hold wave 1 findings back while waiting: write each as it
+- **Wave 2** — the Statistician lead or leads, with the data-modeller context from
+  wave 1 in the brief. With no Statistician on the panel there is no wave 2. Do not hold wave 1 findings back while waiting: write each as it
   returns.
 
 After every lead has returned, run the snapshot check if you took one (section 2
@@ -407,7 +418,7 @@ Your job here is review only — do not apply any fixes.
 When needed (see wave 1) and the data-modeller is not already a panel
 reviewer:
 
-{{consult data-modeller entry=service task="Explore grain, entities and relationships behind the SQL and notebooks in <target_dir> (Exploration; context for the Researcher and Statistician)"}}
+{{consult data-modeller entry=service task="Explore grain, entities and relationships behind the SQL and notebooks in <target_dir> (Exploration; context for the Statistician)"}}
 
 Brief: the SQL files and notebook paths, and the question "for each table or
 query result these artifacts use: grain (one row per what), the entities and
@@ -416,14 +427,16 @@ known quality issues". When the data-modeller *is* a panel reviewer, append to
 its panel brief: *"Also return a `### Grain & relationships context` section
 covering the same questions for every SQL file and notebook query in scope."*
 
-### Researcher lead (wave 2)
+### Statistician lead (wave 2)
 
-{{review_lead researcher task="Panel review for <dirname>"}}
+Only when Step 1d found a statistical method or claims.
 
-Brief for the Researcher lead (fill the bracketed fields):
+{{review_lead statistician task="Panel review of statistics for <dirname>"}}
+
+Brief for the Statistician lead (fill the bracketed fields):
 
 ```
-PANEL REVIEW. Statistical methodology review.
+PANEL REVIEW. Statistical review: method and claims.
 
 **Run ID:** <run_id>
 **Code execution:** <approved — allowed commands: <list> | not approved>
@@ -431,49 +444,31 @@ PANEL REVIEW. Statistical methodology review.
 **Content tags declared by user:** <tag list>
 **Project context:** <one-paragraph summary>
 **Data-modeller context (grain, entities, clustering):** <from wave 1, or "not collected — no data artifacts">
+**Claims to review (verbatim, with file and cell/section):** <list from Step 1d, or "none found">
 **Notebooks (.ipynb) to review:** <list, or "none">
 **Analysis SQL (.sql) to review:** <list, or "none">
+**Scripts with statistics to review:** <list from Step 1d, or "none">
 **Reports & specs to review:** <list, or "none">
 
-Read the existing review_checklist.md and apply it to the listed artifacts.
-Return your usual structured review, plus the Per-notebook, Per-SQL and
-Per-report subsections for the artifact types listed, every finding with
-High/Medium/Low severity and a location. End with a Coverage list (every
-listed file, reviewed or not, with reason).
-
-Stay in your statistical lane — sampling, distributions, assumptions, outliers,
-power, multiple-testing, independence, group construction. Do NOT review grain,
-joins, dbt structure, performance, or Python style — those are other reviewers'
-lanes. Claims whose conclusions you doubt go under "Claims for the
-Statistician". Review only — do not apply any fixes.
+Follow the "Panel review" section of your service-mode file. Review the method
+in every listed file (sampling, distributions, assumptions, outliers, power,
+multiple testing, independence, group construction) and whether each claim
+follows from the evidence. Give every finding a label, a severity and a
+location, and end with the Coverage list. Do NOT review grain, joins, dbt
+structure, performance or Python style: those are other reviewers' lanes.
+Review only — do not apply any fixes.
 ```
 
-### Statistician lead (wave 2)
-
-Only when Step 1d found claims. The Statistician reviews the claims, the
-Researcher keeps the method; follow Step 3 of
-`protocols/stats_review_routing.md` for both leads.
-
-{{review_lead statistician task="Panel review of claims for <dirname>"}}
-
-Brief for the Statistician lead (fill the bracketed fields):
-
-```
-PANEL REVIEW. Review of statistical and metric claims.
-
-**Run ID:** <run_id>
-**Code execution:** <approved — allowed commands: <list> | not approved>
-**Target directory:** <target_dir>
-**Content tags declared by user:** <tag list>
-**Data-modeller context (grain, entities, clustering):** <from wave 1, or "not collected">
-**Claims to review (verbatim, with file and cell/section):** <list from Step 1d>
-**Notebooks (.ipynb) holding the evidence:** <list, or "none">
-**Analysis SQL (.sql) holding the evidence:** <list, or "none">
-**Reports & specs holding the claims:** <list, or "none">
-
-Return your usual structured review, with the file and cell/section of every
-claim in the findings table. Review only — do not apply any fixes.
-```
+**Two independent reviews.** When the route is two, launch two Statistician leads
+in the same message with this same brief. Do not tell either lead about the other,
+and do not name a findings file. Number their slice ids `statistician-1-` and
+`statistician-2-` so they share no scratch directory, and give each a budget of 2
+verifiers, because the runtime counts both against the Statistician's limit of 4.
+Write them as `statistician-findings-1.md` and `statistician-findings-2.md` once
+both have returned. If a size split also applies, split each review the same way, write
+each part as `statistician-findings-<review>-<part>.md`, number the slice ids
+across all of them, and divide the 4 verifiers over all Statistician leads (1 each
+for four leads; beyond four, name which leads get one).
 
 ### Academic lead (wave 1, `user-impact` only)
 
@@ -543,24 +538,26 @@ Once all leads have returned, read all `<output_dir>/findings/*.md` files.
   their repro paths. They are still logged.
 - **Unverified High.** A High finding that is not CONFIRMED shows as `High (unverified)`
   in the Severity column. Medium and Low keep their severity and status as returned.
-- Domain reviewer and Researcher findings keep their High/Medium/Low severity.
+- Domain reviewer findings keep their High/Medium/Low severity.
 - **Blocking.** Keep each lead's Blocking value. For a row with no Blocking value,
   assign one yourself with the Must fix now test of {{protocol finding_triage}}:
   `yes — <reason>` when the row names a success criterion, correctness defect or
   safety risk, otherwise `no`. Do not re-launch a lead for it.
 - Statistician findings map: INVALIDATES → High and Blocking `yes — the claim does
-  not follow from the evidence`, WEAKENS → Medium and Blocking `yes — the claim overstates the evidence` (the
+  not follow from the evidence`, WEAKENS → Medium and Blocking `yes — the claim overstates the evidence`; for a
+  method finding write `yes — the method does not support the result` instead (the
   Statistician's format has no Blocking column; a claim that ships unreworded is a
-  correctness defect). OFFENDS
+  correctness defect). FOLLOW-UP →
+  Low and Blocking `no`. OFFENDS
   findings are non-blocking: list them under "Statistician style notes
   (non-blocking)" and keep them out of the findings table unless the user asks.
   For an INVALIDATES or WEAKENS claim, the suggested fix is the Statistician's
-  "What the evidence actually supports" wording.
-- Statistician "Method notes for the Researcher" and Researcher "Claims for the
-  Statistician" follow Step 4 of `protocols/stats_review_routing.md`: when the
-  other reviewer was not on the panel and a note could change a result, consult
-  it now (`service` entry, with the note and the files it concerns) and add its
-  findings; otherwise record the note as a caveat row.
+  "What the evidence actually supports" wording; for a method finding, its
+  recommended fix.
+- With two Statistician reviews, merge per Step 4 of
+  `protocols/stats_review_routing.md`: the same problem becomes one row marked
+  "both Statistician reviews", every other finding is kept, and a contradiction
+  is a `contradiction-<n>` pair.
 - Academic concerns keep their severity; the suggested fix is the mitigation.
 - Open questions from all reviewers are gathered into one "Open questions"
   list for the Phase 4 gate.
@@ -580,9 +577,9 @@ Once all leads have returned, read all `<output_dir>/findings/*.md` files.
    verbatim to the user at the Phase 4 gate with a one-sentence summary of the
    conflict. Neither is scheduled until the user picks (multi-reviewer
    arbitration, reviewer verdict protocol).
-4. **Lens-only findings on the same file as a domain finding** (Researcher,
-   Statistician, Academic) → separate rows. They describe different concerns
-   (method, claims, people) even on the same lines.
+4. **Lens-only findings on the same file as a domain finding** (Statistician,
+   Academic) → separate rows. They describe different concerns
+   (statistics, people) even on the same lines.
 5. **Caveats** (type `caveat`) appear in the table but never in the sequencing
    plan.
 6. **Follow-ups.** Triage the merged rows per {{protocol finding_triage}}. A
@@ -596,6 +593,8 @@ Once all leads have returned, read all `<output_dir>/findings/*.md` files.
 ### Step 3d: Assign the owning specialist
 
 For each fix-type row:
+- The file is a Researcher's `research-report.*` → `unowned`, whoever raised it. If the row also
+  names another file, split it first: one row for the report, one for the other file with its own owner.
 - One domain reviewer raised it → that reviewer.
 - Several domain reviewers → the one whose lens the issue belongs to (Python
   structure → backend-engineer; front-end structure, accessibility or UX →
@@ -638,7 +637,7 @@ Append a `## Phase 3 — Coalesced Findings` section to `panel-report.md`:
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | F1 | High | yes — wrong result | fix | CONFIRMED | `pytest -p no:cacheprovider .shards/review/<run_id>/f1-…/test_repro.py` exit 1; repro `.shards/review/<run_id>/f1-…/test_repro.py` | `train.py:42-58` | backend-engineer, ml-engineer | <issue> | Both flagged this section | <fix> | ml-engineer | — |
 | F2 | High (unverified) | yes — broken contract | fix | PLAUSIBLE | code execution not approved | `cohort.sql` | analytics-engineer | <issue> | — | <fix> | analytics-engineer | cg-1 |
-| F3 | Medium | no | fix | PLAUSIBLE | repro could not run (timeout) | `cohort.sql` | researcher | <statistical issue> | — | <fix recommendation> | analytics-engineer (Researcher does not apply fixes) | cg-1 |
+| F3 | Low | no | fix | PLAUSIBLE | repro could not run (timeout) | `cohort.sql` | statistician | <statistical issue> | — | <fix recommendation> | analytics-engineer (Statistician does not apply fixes) | cg-1 |
 
 ### Follow-ups
 
@@ -656,13 +655,9 @@ ticket title | Size), or "None". Not scheduled unless promoted at Phase 4.>
 
 - backend-engineer: Delegation: <verifiers launched (n), consults (ids), fallback or none>
 
-### Methodological Concerns (Researcher's lens)
+### Statistical review (Statistician's lens)
 
-<Researcher's Per-notebook, Per-SQL and Per-report subsections, or "Researcher did not participate" / "Researcher found no methodological concerns">
-
-### Claim review (Statistician's lens)
-
-<Statistician verdict, INVALIDATES/WEAKENS findings with the supported wording, or "Statistician did not participate">
+<Statistician verdict (one line per review when there were two), the Method section, INVALIDATES/WEAKENS findings with the supported wording, or "Statistician did not participate">
 
 ### Statistician style notes (non-blocking)
 
@@ -684,7 +679,10 @@ No gate after Phase 3 — move directly into Phase 4.
 ## Phase 4 — Sequencing Plan
 
 Build a fix-dependency DAG over the Blocking fix-type findings (not caveats, not
-Follow-ups the user has not moved into the plan, not contradictions awaiting a decision) and group them into execution groups.
+Follow-ups the user has not moved into the plan, not contradictions awaiting a decision, not findings on a Researcher's
+`research-report.*`) and group them into execution groups. If nothing is left to fix, write the plan with 0 fixes. At
+the gate, still ask the other questions; if the plan stays empty, ask to close instead of asking to apply fixes, then go
+to Phase 6.
 
 ### Merge first
 
@@ -751,7 +749,7 @@ structured as:
 ### Group 1 (parallel)
 - **F1** (ml-engineer) — `train.py:42-58` — extract feature builder — accept: `pytest tests/test_train.py`
 - **F4** (analytics-engineer) — `revenue.sql` — null handling — accept: `dbt compile -s revenue`
-- **F7** (researcher → data-scientist) — `eda.ipynb` cell 12 — add normality check before t-test — accept: cell 12 runs
+- **F7** (statistician → data-scientist) — `eda.ipynb` cell 12 — add normality check before t-test — accept: cell 12 runs
 
 ### Group 2 (blocks on Group 1)
 - **F2+F3** (analytics-engineer) — `cohort.sql` — refund attribution + cohort filter
@@ -778,7 +776,9 @@ group counts and a pointer to `sequencing-plan.md`.
 
 Gate readback (pass this as the `summary`): read the coalesced findings and the
 sequencing plan back to the user. Then:
-- list `unowned` findings in the plan (Blocking or promoted) and ask the user to assign a specialist or skip them;
+- list `unowned` findings in the plan (Blocking or promoted) and ask the user to assign a specialist or skip them.
+  Findings on a Researcher's `research-report.*` are never assigned or promoted: list them under Unowned findings, and
+  suggest `shards:researcher` (`[WR]`) with the report's path and these findings;
 - list any `snapshot` rows and ask whether to rerun the review on the current tree;
 - list contradictions and ask which recommendation to keep;
 - list the Follow-ups (ID, severity, one line each) and ask which, if any, to
@@ -863,8 +863,8 @@ acceptance output in findings.
 
 For a fix raised by a lens-only reviewer, replace the Issue and Suggested fix
 lines with the reviewer's finding and recommendation **verbatim**, introduced as
-"The Researcher (statistical methodology shard) flagged a methodological issue",
-"The Statistician (statistical claims shard) found this claim is not supported;
+"The Statistician (statistical review shard) flagged a methodological issue",
+"The Statistician (statistical review shard) found this claim is not supported;
 the supported wording is: …" or "The Academic (safety, ethics and efficacy
 shard) raised this concern", and add: *"You are the domain owner of this
 artifact. If you disagree with the recommendation on technical grounds, do not
@@ -946,7 +946,7 @@ Append a `## Phase 6 — Summary` section to `panel-report.md`:
 - **Reviewers convened:** <comma-separated list>
 - **Reviewer verdicts:** <reviewer: verdict, ...>
 - **Total findings:** N (fixes N, caveats N)
-- **Triage:** N fix-type findings: B in the plan (Blocking or promoted), U follow-ups not promoted (listed in the Follow-ups section, not fixed)
+- **Triage:** N fix-type findings: B in the plan (Blocking or promoted), U follow-ups not promoted (listed in the Follow-ups section, not fixed; leave out those on a Researcher's report), R on a Researcher's report (Blocking or not; passed to the Researcher, not fixed)
 - **Findings by severity:** High <n>, Medium <n>, Low <n>
 - **Fixes applied:** N of M approved
 - **Fixes by specialist:**
@@ -999,7 +999,7 @@ follow-up panel on the unresolved items.
 - **Sequential dispatch between Phase 5 groups.** Wait for group N to fully
   return and its leases to be collected before dispatching group N+1. This is
   the race-prevention invariant.
-- **Lens-only reviewers do not apply fixes.** Researcher, Statistician and
+- **Lens-only reviewers do not apply fixes.** Statistician and
   Academic recommendations route to the owning domain specialist via Syn's
   fan-out dispatch.
 - **Syn never edits the target directory's files.** Owning specialists apply

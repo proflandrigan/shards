@@ -80,7 +80,7 @@ and Section E.
 
 Run this section after each experiment's results are written (after updating
 `<output_dir>/experiments/results.json` and writing the experiment result file), and before
-consulting the reviewer (Data Scientist or Researcher).
+consulting the reviewer (Data Scientist or Statistician).
 
 ### If versioning mode is `none`:
 

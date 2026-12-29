@@ -291,10 +291,23 @@ describe('rule 7: approved Shards subagents get allow or deny, never a host prom
   });
 
   it('the shared verifier and merged consult subagents get the consultant write scope', async () => {
-    for (const S of [{ agent_id: 'v1', agent_type: 'shards:verify' }, { agent_id: 'm1', agent_type: 'shards:ml-engineer-consult' }]) {
+    for (const S of [{ agent_id: 'v1', agent_type: 'shards:verify' }, { agent_id: 'm1', agent_type: 'shards:ml-engineer-consult' },
+      { agent_id: 'f1', agent_type: 'shards:researcher-find' }, { agent_id: 'k1', agent_type: 'shards:researcher-check' }]) {
       expect(allowed(await call('Write', { file_path: path.join(tmp, '.shards/review/r1/s1/repro.py'), content: 'x' }, S))).toBe(true);
       expect(denied(await call('Write', { file_path: path.join(tmp, 'models/x.py'), content: 'x' }, S))).toBe(true);
     }
+  });
+
+  it('the Researcher starts only its own helpers, and a helper starts nothing', async () => {
+    const R = { agent_id: 'r1', agent_type: 'shards:researcher' };
+    for (const t of ['shards:researcher-find', 'shards:researcher-check']) expect(allowed(await call('Agent', { subagent_type: t, prompt: 'x' }, R)), t).toBe(true);
+    for (const t of ['shards:researcher', 'shards:data-engineer', 'general-purpose', undefined]) expect(denied(await call('Task', { subagent_type: t, prompt: 'x' }, R)), String(t)).toBe(true);
+    for (const h of ['find', 'check', 'consult']) {
+      expect(denied(await call('Agent', { subagent_type: 'shards:researcher-find', prompt: 'x' }, { agent_id: 'h1', agent_type: `shards:researcher-${h}` })), h).toBe(true);
+    }
+    // the main session and other leads keep the host's own settings
+    expect(await call('Agent', { subagent_type: 'general-purpose', prompt: 'x' })).toBeNull();
+    expect(await call('Agent', { subagent_type: 'general-purpose', prompt: 'x' }, { agent_id: 'l1', agent_type: 'shards:ml-engineer' })).toBeNull();
   });
 
   it('a lead subagent (bare agent name) writes its deliverables in the project, never Shards internals', async () => {

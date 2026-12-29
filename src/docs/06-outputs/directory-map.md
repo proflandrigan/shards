@@ -19,7 +19,9 @@ The `shards/` folder holds bookkeeping: `project-specs.md`, `tasks.yaml` and `TA
 | Deep Learning Engineer | `shards/<project>/` |
 | MLOps Engineer | `shards/<project>/mlops/` |
 | BI Engineer | `shards/<project>/` |
-| Researcher, Statistician, Academic | none (review only) |
+| Researcher | `shards/<project>/` for a research report; otherwise none |
+| Statistician | none (review only) |
+| Academic | `shards/academic_reports/` for a report, or a critical review saved to a file; otherwise none |
 | Backend Engineer | none (review only; Clean edits in place). As a Syn PM workstream lead: `shards/<workstream>/` (`project-specs.md`, `tasks.yaml`; its workers write the code) |
 | Front-end Engineer | none (review only; Clean and Polish edit in place, summaries in `reviews/<dir>/`). As a Syn PM workstream lead: `shards/<workstream>/` (`project-specs.md`, `tasks.yaml`; its workers write the code) |
 

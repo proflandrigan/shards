@@ -67,6 +67,28 @@ Append both reviews to project-specs.md under a combined `Code Review` heading.
 
 ---
 
+**Statistical review still current?** Always check this, even when the sign-off
+below is skipped. Take the first case that fits:
+
+1. The results or claims changed since the latest Statistician review recorded in any
+   phase, this one included (for example a code-review fix moved the metrics; rewording
+   a claim as that review asked is not a change), or no required review ran: repeat the Phase 6 Statistician claim review on the current
+   claims, routed again.
+2. The claims are unchanged and had one review, but now need two: run only the
+   second one, as an independent fresh instance with the Phase 6 brief. Skip this if the
+   record says it cannot run on this host.
+3. Otherwise reuse the recorded review.
+
+To route, ask now, if you do not know, whether the report will go outside the team or
+to leadership: its claims are then heavy and need two reviews. Two reviews of the same
+claims count together: merge them per Step 4 of `protocols/stats_review_routing.md`, and
+the worst verdict is the one you apply, put in the `Statistician claim review` row in
+`## Validation` and give to Syn. If anything later in this phase changes the results or
+claims (another review, a fix Syn asked for, the code pass), run this check again before
+the next step that states them: the Syn brief, the model card or the report.
+
+---
+
 **Applied ML Scientist final methodology sign-off:**
 
 Tell the user: "Before Syn signs off, I'm asking the Applied ML Scientist for a
@@ -79,7 +101,7 @@ If Phase 4 or Phase 6 consulted AMS, always run this final sign-off. If both
 skipped AMS, skip this too and state: "Skipping AMS final sign-off — standard
 methodology, no prior AMS consultations."
 
-Before this consult, collect the context the reviewer needs, because it cannot consult further: data-modeller context (grain, entities, relationships) via {{consult data-modeller entry=review task="Grain and relationships for the methodology review"}} and researcher input via {{consult researcher entry=service task="Statistical methodology input for the methodology review"}}. Include both in the task of the consult below.
+Before this consult, collect the context the reviewer needs, because it cannot consult further: data-modeller context (grain, entities, relationships) via {{consult data-modeller entry=review task="Grain and relationships for the methodology review"}} and the statistical input, which is the current Statistician review, or both when two ran (see the check above; do not consult the Statistician again here). Include both in the task of the consult below.
 
 {{consult applied-ml-scientist entry=review task="Final methodology sign-off for <project_name>"}}
 
@@ -164,8 +186,8 @@ I am the ML Engineer shard. I've completed all phases for project
 your final review verdict. This is an ML engineering project — check for:
 business alignment, methodology soundness, infrastructure readiness,
 monitoring plan, and rollback strategy. The Statistician reviewed the
-evaluation claims in Phase 6 (re-run in Phase 6.5 if the winner changed); its
-verdict is in specs.
+evaluation claims; the current verdict (the worst one when two reviews ran), from Phase <6 | 6.5 | 7>, is in specs:
+[verdict | not applicable | user overrode a second BLOCKED].
 ```
 
 Append Syn's review to specs. Present to user.
@@ -231,6 +253,11 @@ Then:
    - Deployment checklist: what needs to happen to go live
    - Risks and mitigations
 
+   If the report goes to stakeholders outside the team, ask report-or-spec and
+   PDF / HTML / Markdown, and wait for the answer before step 3. Then deliver it in
+   the stakeholder style, with `report.md` as the working draft: {{protocol report_style}}. Run
+   that protocol's QA checklist yourself before you hand the document over.
+
 3. Summarize top findings in 3-5 bullet points
 4. Present deployment checklist
 5. Flag risks, open questions, and dependencies
@@ -253,6 +280,9 @@ Then:
 ## Phase 7: Review and Handoff (ML Engineer)
 - **Backend Engineer Review (.py scripts):** <summary or N/A — list files reviewed, overall verdict>
 - **Data Scientist Review (.ipynb notebooks):** <summary or N/A — list notebooks reviewed, overall verdict>
+- **Statistician claim review:** Phase <6 | 6.5> review stands | Re-reviewed in Phase 7 — <what changed, verdict, findings and resolution> | NOT APPLICABLE
+- **Stats review route:** Phase <6 | 6.5> route stands | One review | Two independent reviews — <one-line reason>
+- **Second Statistician review:** <verdict> — <summary> (only when a second review ran in this phase)
 - **Applied ML Scientist final sign-off:** <summary if consulted> | Skipped — Phase 4 and Phase 6 AMS reviews both skipped per standard-tabular criteria
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED
   - Tier: Proceed | Proceed with caveats | Halt

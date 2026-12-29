@@ -174,9 +174,32 @@ Run the protocol's lead loop over the approved `<output_dir>/tasks.yaml`. ML Eng
 - **Ordering.** Query tasks can run in parallel; notebook, baseline and candidate tasks follow their `depends_on` order. Harness approach tasks run in parallel once the harness-core task is verified done.
 - **Evidence rows** carry measured facts (for example `df.shape = (48211, 47)`, `null rate on join key = 0.00%`).
 
-After the baseline and candidate tasks are verified done, run the results review below as the lead. Then finalize `eval-results.json` (status `complete`, summary verdict computed) and record the final integration evidence row before documenting the phase.
+After the baseline and candidate tasks are verified done, run the Statistician review and then the results review below as the lead. Then finalize `eval-results.json` (status `complete`, summary verdict computed) and record the final integration evidence row before documenting the phase.
 
-**Applied ML Scientist results review (lead-side step, after the baseline and candidate tasks are verified done).** Consult the Applied ML Scientist to review the
+**Statistician claim review of evaluation results (lead-side step, after the baseline and candidate tasks are verified done and before the Applied ML Scientist results review).** Any statement that a candidate beats the baseline, that a metric improved, or that one approach wins the leaderboard is a claim on metrics. This one review covers the evaluation method as executed and the claims, and its findings are also the statistical input for the Applied ML Scientist. Follow {{protocol stats_review_routing}}; if its Step 2 calls for two reviews, run the consult below twice as independent fresh instances.
+
+Tell the user: "Getting the Statistician to check whether 'beats baseline' survives an interval. It usually doesn't enjoy this as much as I do."
+
+{{consult statistician entry=service task="Claim review of evaluation results for <project_name>"}}
+
+Brief for the consultant (fill the bracketed fields):
+
+```
+I am the ML Engineer shard. Training and evaluation are done for
+<project_name>. Eval results: <path to eval-results.json>. Notebook:
+<path>. Leaderboard (if harness): <path>. Claims I intend to make:
+- <e.g. "candidate X beats baseline on <metric> by <delta>">
+- <e.g. "X is the winner on the decision rule">
+Evaluation details: test-set size <n>, number of seeds/runs <k>, number of
+approaches and metrics compared <m>, whether examples are paired across
+models, AR iterations run and DIVERGE branches tried (if any). Grain and
+clustering context: <from data-modeller, or "none">. Please review the
+evaluation method as executed and whether each claim follows from the evidence.
+```
+
+Apply {{protocol reviewer_verdict}}. On BLOCKED, do not carry the claim forward: compute what the Statistician asks for (intervals, paired tests, seed variance) or restate the claim, and resubmit once. Append the review to project-specs.md under Phase 6 and add a `## Validation` row `| Statistician claim review | APPROVED or NEEDS REVISION with caveats recorded | <verdict> | ✓ or ✗ | <caveats, or blank> |` (✗ while the verdict is BLOCKED; keep all five cells, a row with fewer is ignored). Show OFFENDS notes to the user as non-blocking style notes.
+
+**Applied ML Scientist results review (lead-side step, after the Statistician review above).** Consult the Applied ML Scientist to review the
    *actual results*, not just the design. AMS reviewed the plan at Phase 4; this
    is where the plan meets empirical reality. Skip if Phase 4's AMS consultation
    was skipped per the standard-tabular criteria.
@@ -185,7 +208,7 @@ After the baseline and candidate tasks are verified done, run the results review
    training results — loss curves, eval metrics, model behavior. Design review
    is cheap; results review catches what theory missed."
 
-Before this consult, collect the context the reviewer needs, because it cannot consult further: data-modeller context (grain, entities, relationships) via {{consult data-modeller entry=review task="Grain and relationships for the methodology review"}} and researcher input via {{consult researcher entry=service task="Statistical methodology input for the methodology review"}}. Include both in the task of the consult below.
+Before this consult, collect the context the reviewer needs, because it cannot consult further: data-modeller context (grain, entities, relationships) via {{consult data-modeller entry=review task="Grain and relationships for the methodology review"}} and the Statistician review of the evaluation results above (its findings, verbatim). Include both in the task of the consult below.
 
    {{consult applied-ml-scientist entry=review task="Training results review for <project_name>"}}
 
@@ -231,27 +254,12 @@ Before this consult, collect the context the reviewer needs, because it cannot c
 
    Apply the Reviewer Verdict Protocol. Append the review to project-specs.md
    under Phase 6 and record its verdict in `## Validation`.
-
-**Statistician claim review of evaluation results (lead-side step, after the Applied ML Scientist results review or, if that was skipped, after the baseline and candidate tasks are verified done).** Any statement that a candidate beats the baseline, that a metric improved, or that one approach wins the leaderboard is a claim on metrics. Follow {{protocol stats_review_routing}}; if its Step 2 says both and the Researcher has not reviewed the executed evaluation, run that consult too.
-
-Tell the user: "Getting the Statistician to check whether 'beats baseline' survives an interval. It usually doesn't enjoy this as much as I do."
-
-{{consult statistician entry=service task="Claim review of evaluation results for <project_name>"}}
-
-Brief for the consultant (fill the bracketed fields):
-
-```
-I am the ML Engineer shard. Training and evaluation are done for
-<project_name>. Eval results: <path to eval-results.json>. Notebook:
-<path>. Leaderboard (if harness): <path>. Claims I intend to make:
-- <e.g. "candidate X beats baseline on <metric> by <delta>">
-- <e.g. "X is the winner on the decision rule">
-Evaluation details: test-set size <n>, number of seeds/runs <k>, number of
-approaches and metrics compared <m>, whether examples are paired across
-models, AR iterations run and DIVERGE branches tried (if any). Please review whether each claim follows from the evidence.
-```
-
-Apply {{protocol reviewer_verdict}}. On BLOCKED, do not carry the claim forward: compute what the Statistician asks for (intervals, paired tests, seed variance) or restate the claim, and resubmit once. Append the review to project-specs.md under Phase 6 and add a `## Validation` row `Statistician claim review | APPROVED or NEEDS REVISION with caveats recorded | <verdict> | PASS or FAIL` (FAIL while the verdict is BLOCKED). Show OFFENDS notes to the user as non-blocking style notes.
+   If this review leads you to change the results or the claims, repeat the
+   Statistician claim review above on the changed claims before documenting the
+   phase (same brief, routed per the stats review routing protocol). It is a fresh
+   review of new claims, not the resubmission of the earlier one, and it runs once:
+   if it returns BLOCKED, take it to the user. Append it and update the
+   `Statistician claim review` row in `## Validation` to the new verdict.
 
 ### Document Phase 6
 
@@ -270,10 +278,12 @@ Apply {{protocol reviewer_verdict}}. On BLOCKED, do not carry the claim forward:
   - Error structure notes: <systematic failures surfaced or "none">
   - Next-iteration suggestions: <from AMS or "none">
   - Reviewer resolution: Approved | Approved on resubmit | User override — <rationale> | Project stopped
+- **Stats review route:** One review | Two independent reviews | None — <one-line reason>
 - **Statistician claim review:**
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED | NOT APPLICABLE
   - Claims reviewed: <list, e.g. "candidate beats baseline on AUC">
   - Findings: <INVALIDATES / WEAKENS findings and resolution, or "none">
+- **Second Statistician review:** <verdict> — <summary> (only when the route is two)
 - **Query files:**
   - <file path>: <description>
 - **Notebook location:** <file path>

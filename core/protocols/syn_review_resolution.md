@@ -11,7 +11,7 @@ Syn's final review is the last check before execution, so it is stricter than th
 ## NEEDS REVISION or BLOCKED loop
 
 1. Triage Syn's notes per {{protocol finding_triage}}. Fix the Must fix now items; write the rest to `## Follow-ups`.
-2. Update `project-specs.md` with the changes.
+2. Update `project-specs.md` with the changes. If a fix changed results or claims the Statistician had reviewed, repeat that review on the new ones first, routed per `protocols/stats_review_routing.md`, and record the new verdict. It is a fresh review, not the earlier one's resubmission. If it returns BLOCKED, take it to the user.
 3. Re-gate with the user: "Syn flagged [N] issues: [F] fixed now, [U] follow-ups, [R] rejected. Here's what I changed: [summary]. Confirm to resubmit?"
 4. Resubmit to Syn ONCE more.
 
@@ -34,3 +34,4 @@ If Syn's review includes a "Code Review" section with `Code artifacts found: Yes
 
 - Tell the user: "Syn spotted [N] code file(s) it can review. Want a code pass? (y/n)"
 - If yes, run the code review protocol your phase file names (`protocols/code_review.md`). You run it in your own frame: reviewers are consulted read-only, and you hold its gate and apply the approved fixes.
+- If those fixes change results or claims the Statistician had reviewed, repeat that review as in step 2 above before you write the report or close.

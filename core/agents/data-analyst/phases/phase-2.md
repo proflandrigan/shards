@@ -32,16 +32,16 @@ Are there obvious gaps or better approaches? Any concerns about the data
 sources or methodology? Keep the review brief and focused.
 ```
 
-**Stats review routing:** follow {{protocol stats_review_routing}}. At the plan stage this is a method review, so the Researcher consult below is the default. If the plan already commits to claims the protocol counts as heavy (a decision threshold, causal language, several metrics or segments to compare), also run the Statistician consult from that protocol (entry `advise`, since there are no results yet) and record both. After the Researcher consult, apply the protocol's Step 4 to anything it lists under "Claims for the Statistician".
+**Stats review routing:** follow {{protocol stats_review_routing}}. The Statistician consult below reviews the method and any claim or decision rule the plan already commits to. If the protocol's Step 1 finds neither (a pure lookup or count), skip the consult, say so in one line and record NOT APPLICABLE. If its Step 2 calls for two reviews (heavy claims or complicated logic), run it twice as independent fresh instances.
 
-**Request Researcher review of statistical assumptions:**
+**Request Statistician review of the plan:**
 
-Tell the user: "Let me loop in the Researcher to check the statistical assumptions. Quick call, then we'll proceed."
+Tell the user: "Let me loop in the Statistician to check the statistical assumptions. Brace yourself, it's a quick call."
 
-Before this consult, collect data-modeller context (grain, entities, relationships) for the data under review: {{consult data-modeller entry=review task="Grain and relationships for the researcher review"}} Pass that context in the task of the researcher consult below.
+Before this consult, collect data-modeller context (grain, entities, relationships) for the data under review: {{consult data-modeller entry=review task="Grain and relationships for the statistical review"}} Pass that context in the task of the Statistician consult below.
 
 
-{{consult researcher entry=service task="Review statistical assumptions for [project]"}}
+{{consult statistician entry=service task="Review statistical assumptions for [project]"}}
 
 Brief for the consultant (fill the bracketed fields):
 
@@ -49,14 +49,15 @@ Brief for the consultant (fill the bracketed fields):
 I am the Data Analyst shard. I've planned an adhoc analysis for [topic].
 Here is my analysis plan:
 [include the query outlines, metrics, and any comparisons or aggregations]
+Decision rule or claims this plan already commits to: [list, or "none"]
 Please review the statistical assumptions: Are the metrics I'm computing
 appropriate for this data? Any distribution or outlier concerns with the
 proposed approach? Any sample size issues? Keep the review focused — this
 is a quick analysis, not a deep study.
 ```
 
-Present both the Data Scientist's and Researcher's findings to the user.
-For both reviews, triage their findings per {{protocol finding_triage}}: address the Must fix now ones and record the Follow-ups under `## Follow-ups`.
+Present the Data Scientist's and, if it ran, the Statistician's findings to the user.
+For each review, triage their findings per {{protocol finding_triage}}: address the Must fix now ones and record the Follow-ups under `## Follow-ups`.
 
 **BI Engineer flag (visualization output):**
 If the definition of done (set in Phase 0) includes a chart, graph, or any visual
@@ -104,12 +105,12 @@ Validate the list with the tasks_set tool; the rules are in {{protocol delegated
   - Verdict: APPROVED | NEEDS REVISION
   - Notes: <summary of review feedback>
   - Issues addressed: <how concerns were resolved, or "none raised">
-- **Researcher review:**
-  - Verdict: APPROVED | NEEDS REVISION | BLOCKED
-  - Notes: <summary of statistical assumption review>
+- **Statistician review:**
+  - Verdict: APPROVED | NEEDS REVISION | BLOCKED | NOT APPLICABLE
+  - Notes: <summary of the method review; INVALIDATES / WEAKENS findings, or "none">
   - Issues addressed: <how concerns were resolved, or "none raised">
-- **Stats review route:** Researcher | Statistician | Both — <one-line reason>
-- **Statistician review (if consulted):**
+- **Stats review route:** One review | Two independent reviews | None — <one-line reason>
+- **Second Statistician review (only when the route is two):**
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED | NOT APPLICABLE
   - Notes: <INVALIDATES / WEAKENS findings, or "none">
 - **BI Engineer review (if applicable):**

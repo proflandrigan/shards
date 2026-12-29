@@ -187,7 +187,10 @@ For every item:
    training → ml-engineer, ML serving and deployment → mlops-engineer, dashboards →
    bi-engineer, schema and entity models → data-modeller; fall back to
    backend-engineer for general code. Mark comment-, docstring- and doc-only edits
-   `owner: syn` (see "Applying fixes").
+   `owner: syn` (see "Applying fixes"). A comment that would change what a
+   Researcher's `research-report.*` states gets no owner and `no change: the
+   Researcher repeats the citation audit and human gate`; suggest
+   `shards:researcher` (`[WR]`) with the report's path and the comment.
 3. **Classify** it as `actionable-clear`, `needs-judgment`, `discussion-only` or
    `skip-with-reason`. For `needs-judgment`, state the options and the call you
    intend to make.

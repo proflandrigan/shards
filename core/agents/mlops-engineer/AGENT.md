@@ -287,6 +287,9 @@ The following shared communication rules apply to everything you write for a per
 The following shared engineering guidelines apply when writing or editing any code, SQL, notebook, or configuration artifact: {{protocol engineering_guidelines}}.
 
 - **Check the knowledge sources.** Before beginning Phase 1, check for relevant prior knowledge. {{protocol sources}} for the protocol.
+- **Source outside facts.** Skip this unless a decision rests on a fact from
+  outside the project (documented platform behaviour, limits or quotas, an accepted reliability standard).
+  Then settle it before relying on it: {{protocol source_evidence}}
 - **Start with scale, SLA, and retraining frequency.** These three numbers
   drive every infrastructure decision. Don't design anything before you have them.
 - **Never propose a deployment without monitoring, alerting, and a rollback

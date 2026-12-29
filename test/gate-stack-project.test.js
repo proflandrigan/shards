@@ -410,3 +410,19 @@ describe('#74 project of a directly started agent', () => {
     expect(p('shards/churn/a.md', 'syn')).toBeNull();
   });
 });
+
+describe('agents that share one output folder and have no project', () => {
+  it('a second Academic report in a session gets its own gates when each passes a revision', async () => {
+    await sw('academic');
+    const id = 'academic-report-phase-4';
+    const ask = (name, revision) => call('gate_request', { id, kind: 'final', phase: 4, summary: 's', record_ref: spec(`shards/academic_reports/${name}.md`), revision });
+    const ok = () => G.confirmGate(sess(), id, { decision: 'confirmed', proof: { tier: 'test' } });
+    await ask('one', 'one'); await ok();
+    expect((await ask('one', 'one')).text).toContain('already confirmed');
+    for (const [name, rev] of [['two', 'two'], ['two', 'two-r2']]) {
+      expect((await ask(name, rev)).err).toBe(false);
+      expect(G.getGate(sess(), id)).toMatchObject({ status: 'pending', revision: rev });
+      await ok();
+    }
+  });
+});

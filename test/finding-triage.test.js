@@ -284,10 +284,9 @@ describe('round 8: reviewer vocabularies agree with triage', () => {
     expect(read('core/agents/statistician/modes/service.md')).toMatch(/Blocking findings:\*\* <S-ids labelled INVALIDATES or WEAKENS/);
   });
 
-  it('Academic and Researcher consult formats carry the label', () => {
+  it('the Academic consult format carries the label', () => {
     expect(read('core/agents/academic/modes/service.md')).toMatch(/Key points:\*\* <ordered by importance, each tagged `\[Blocking/);
     expect(read('core/agents/academic/modes/service.md')).not.toContain('but nothing that should block the work');
-    expect(read('core/agents/researcher/modes/service.md')).toMatch(/Key concerns:\*\* <list of issues, ordered by severity, each tagged `\[Blocking/);
   });
 });
 
@@ -308,7 +307,7 @@ describe('round 9: writeback, delivery re-check and critical review labels', () 
   });
 
   it('critical review modes tag findings Blocking or Follow-up', () => {
-    for (const f of ['core/agents/academic/modes/critical_review.md', 'core/agents/researcher/modes/critical_review.md']) {
+    for (const f of ['core/agents/academic/modes/critical_review.md']) {
       expect(read(f), f).toMatch(/Severity tagging is mandatory.*`\[Blocking/);
       expect(read(f), f).toMatch(/- \*\*High:\*\* \{\{\.\.\. each ending `\[Blocking/);
     }

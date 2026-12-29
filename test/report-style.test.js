@@ -26,6 +26,9 @@ const WIRED = [
   'core/agents/syn/modes/final_review.md',
   'core/agents/data-scientist/modes/explain.md',
   'core/agents/data-analyst/modes/explain.md',
+  'core/agents/researcher/modes/write.md',
+  'core/agents/academic/modes/report.md',
+  'core/agents/ml-engineer/phases/phase-7.md',
 ];
 
 describe('stakeholder report style', () => {
@@ -40,9 +43,9 @@ describe('stakeholder report style', () => {
   it('the protocol requires evidence labels on every number', () => {
     const s = read(PROTOCOL);
     expect(s).toContain('## 4. Evidence labels (required)');
-    for (const label of ['**verified**', '**estimate**', '**illustrative**']) expect(s).toContain(label);
+    for (const label of ['**verified**', '**reported**', '**estimate**', '**illustrative**']) expect(s).toContain(label);
     expect(s).toMatch(/Every number we claim/);
-    expect(s).toMatch(/not evidence and takes none of the three labels/);
+    expect(s).toMatch(/not evidence and takes none of the four labels/);
   });
 
   it('the protocol has a jargon-versus-plain before/after example', () => {
@@ -181,10 +184,34 @@ describe('stakeholder report style', () => {
     for (const ph of md.match(/\{\{[^}]*\}\}/g) || []) expect(ph).toMatch(/^\{\{[A-Z0-9_]+\}\}$/);
   });
 
-  it.each(['core/agents/data-scientist/phases/phase-7.md', 'core/agents/data-analyst/phases/phase-4.md'])(
+  it.each(['core/agents/data-scientist/phases/phase-7.md', 'core/agents/data-analyst/phases/phase-4.md', 'core/agents/ml-engineer/phases/phase-7.md'])(
     '%s self-checks the stakeholder document, since Syn reviewed only the specs',
     (rel) => {
       expect(read(rel)).toMatch(/report_style\}\}\.[\s\S]{0,300}?QA checklist/);
+    },
+  );
+
+  it('Researcher write mode names the project and revision on its gates, so a second report in a session gets its own', () => {
+    const t = read('core/agents/researcher/modes/write.md');
+    expect(t).toContain('Pass `project: "<project_name>"` and `revision: "<project_name>"` on both gates');
+  });
+  it.each([['report', '<report_name>'], ['critical_review', '<report-slug>']])('Academic %s mode names a revision on both gates', (mode, rev) => {
+    const t = read(`core/agents/academic/modes/${mode}.md`);
+    expect(t).toContain(`Pass \`revision: "${rev}"\` on both gates`);
+    expect(t.indexOf('Pass the current `revision`')).toBeGreaterThan(t.indexOf('kind=phase'));
+    expect(t.indexOf('Pass the current `revision`')).toBeLessThan(t.indexOf('{{gate kind=final'));
+  });
+  it('a critical review is named after the folder and filename, since every research report has the same filename', () => {
+    expect(read('core/agents/academic/modes/critical_review.md')).toContain('academic-critical-review-of-onboarding-study-report.md');
+  });
+  it.each(['core/agents/researcher/modes/write.md', 'core/agents/academic/modes/report.md'])(
+    '%s always uses the shared style and template, and runs the QA checklist before delivery',
+    (rel) => {
+      const t = read(rel).replace(/\s+/g, ' ');
+      expect(t).toMatch(/do not make up another layout/);
+      expect(t).toMatch(/Run the QA checklist of the report style/);
+      expect(t.indexOf('QA checklist')).toBeGreaterThan(t.indexOf('{{protocol report_style}}'));
+      expect(t.indexOf('QA checklist')).toBeLessThan(t.indexOf('{{gate kind=final'));
     },
   );
 

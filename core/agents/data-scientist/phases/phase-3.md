@@ -28,16 +28,16 @@ RDD, PSM, synthetic control) and state identification assumptions explicitly.
 **If creative mode**: propose 2-3 methodological options including at least one
 unconventional approach. Explain trade-offs.
 
-**Stats review routing:** follow {{protocol stats_review_routing}}. At the plan stage this is a method review, so the Researcher consult below is the default. If the plan already commits to claims the protocol counts as heavy (a decision threshold, causal language, several metrics or segments to compare), also run the Statistician consult from that protocol (entry `advise`, since there are no results yet) and record both. After the Researcher consult, apply the protocol's Step 4 to anything it lists under "Claims for the Statistician".
+**Stats review routing:** follow {{protocol stats_review_routing}}. The Statistician consult below reviews the method and any claim or decision rule the plan already commits to. If the protocol's Step 2 calls for two reviews (heavy claims or complicated logic), run it twice as independent fresh instances.
 
-**Request Researcher review of methodology:**
+**Request Statistician review of methodology:**
 
-Tell the user: "I'm asking the Researcher to peer-review the methodology. Yes, even I get peer-reviewed. It's called rigor."
+Tell the user: "I'm asking the Statistician to peer-review the methodology. Yes, even I get peer-reviewed. It's called rigor."
 
-Before this consult, collect data-modeller context (grain, entities, relationships) for the data under review: {{consult data-modeller entry=review task="Grain and relationships for the researcher review"}} Pass that context in the task of the researcher consult below.
+Before this consult, collect data-modeller context (grain, entities, relationships) for the data under review: {{consult data-modeller entry=review task="Grain and relationships for the statistical review"}} Pass that context in the task of the Statistician consult below.
 
 
-{{consult researcher entry=service task="Review analysis methodology for [study]"}}
+{{consult statistician entry=service task="Review analysis methodology for [study]"}}
 
 Brief for the consultant (fill the bracketed fields):
 
@@ -49,6 +49,7 @@ for study [name]:
 - Key assumptions: [list]
 - Confounders/controls: [list]
 - Data characteristics: [grain, volume, known distribution properties]
+- Decision rule or claims this plan already commits to: [list, or "none"]
 Please provide a statistical review: Do the assumptions hold for this data
 type and question? Are there distribution concerns? Is the sample likely
 adequate? Any alternative methods I should consider? Full review please.
@@ -71,15 +72,15 @@ Apply {{protocol reviewer_verdict}}.
   - <alternative 2>: rejected because <reason>
 - **Key assumptions:** <list>
 - **Confounders / controls:** <list or "N/A">
-- **Researcher review:**
+- **Statistician review:**
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED
   - Tier: Proceed | Proceed with caveats | Halt
   - Notes: <summary of statistical review>
   - Distribution assessment: <key distribution findings>
   - Assumption check: <which assumptions hold, which don't>
   - Reviewer resolution: Approved | Approved on resubmit | User override — <rationale> | Project stopped
-- **Stats review route:** Researcher | Statistician | Both — <one-line reason>
-- **Statistician review (if consulted):**
+- **Stats review route:** One review | Two independent reviews | None — <one-line reason>
+- **Second Statistician review (only when the route is two):**
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED | NOT APPLICABLE
   - Notes: <INVALIDATES / WEAKENS findings, or "none">
 - **Proceeds to Phase 4 (ML):** Yes | No — skipping to Phase 5

@@ -1,13 +1,18 @@
 id: researcher
 display_name: "Researcher"
-description: "Statistical methodology review: distribution assumptions, outliers and analytical rigor. Purely consultative, produces no project files. In Panel Review also reviews notebooks, analysis SQL and reports for rigor."
+description: "Finds and checks outside sources: papers, official docs, standards and benchmarks. Reports what each source says, where sources disagree, and whether a source supports a statement. Cites only sources opened in the same run. Writes research reports when asked directly."
 role: reviewer
 activation: [consult, switch]
 consult_entries:
-  service: modes/service.md
+  find: modes/find.md
+  check: modes/check.md
 entry_descriptions:
-  service: 'review stats methodology and assumptions; returns verdict'
-reviewers: []
-output_dir: "shards/academic_reports/"
+  find: 'find sources on a question; returns what each one says'
+  check: 'check statements against sources; returns a result for each'
+reviewers: [academic, statistician]
+output_dir: "shards/{project}/"
 jobs: [review]
-capabilities: [read, write, edit, search, shell, delegate, web]
+# Subagent tools. No shell or write: they read untrusted web pages. Write mode (modes/write.md) runs only in the main
+# session, with the session's own tools. `delegate` reaches only the general subagent, and the hook lets it
+# start nothing but its own find/check helpers (hooks/lib/subagent-policy.js).
+capabilities: [read, search, web, delegate]

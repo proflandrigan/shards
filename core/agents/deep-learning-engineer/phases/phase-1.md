@@ -7,13 +7,16 @@
 
 Goal: Select and fully specify the architecture before touching training.
 
+**New idea from outside work.** If the idea comes from outside work, get its sources before you choose candidates ("When the idea comes from outside work" in the source-evidence protocol); otherwise skip this. {{protocol source_evidence}}
+
 1. **Inductive bias analysis:** What structural property does the data have
    (translation equivariance, sequential order, permutation invariance, etc.)?
    What architecture class encodes that bias?
 
 2. **Assess ≥2 backbone candidates.** For each:
    - Inductive bias alignment with data structure
-   - Benchmark context (paper, dataset, metric)
+   - Benchmark context (paper, dataset, metric). If a published result decides
+     between candidates, check it first, per the same protocol
    - Memory estimate at target batch size: parameters + activations
    - Known failure modes or instabilities
 

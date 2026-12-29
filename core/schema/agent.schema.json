@@ -31,6 +31,8 @@
         "design_review": { "$ref": "#/$defs/relpath" },
         "arbiter": { "$ref": "#/$defs/relpath" },
         "code_review": { "$ref": "#/$defs/relpath" },
+        "find": { "$ref": "#/$defs/relpath" },
+        "check": { "$ref": "#/$defs/relpath" },
         "worker": { "$ref": "#/$defs/relpath" }
       }
     },
@@ -46,6 +48,8 @@
         "design_review": { "$ref": "#/$defs/entryDescription" },
         "arbiter": { "$ref": "#/$defs/entryDescription" },
         "code_review": { "$ref": "#/$defs/entryDescription" },
+        "find": { "$ref": "#/$defs/entryDescription" },
+        "check": { "$ref": "#/$defs/entryDescription" },
         "worker": { "$ref": "#/$defs/entryDescription" }
       }
     },

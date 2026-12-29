@@ -19,7 +19,7 @@ Panel review had one pass per specialist. Its High findings were never tested, s
 
 ## Consequences
 
-- The "subagents cannot spawn subagents" claim in 0002 is outdated. "Consult entries never nest" still holds: only the general subagent (the lead) has `Task`.
+- The "subagents cannot spawn subagents" claim in 0002 is outdated. "Consult entries never nest" still holds: only the general subagent (the lead) has `Task`. The general `researcher` subagent uses the same depth for its own `find` and `check` helpers, and the PreToolUse hook denies it any other agent type.
 - A bound verifier is exempt from the pending-gate block, as fan-out workers are (ADR 0011). Its exec calls are not checked against its slice, so a repro test can write anywhere the user account can.
 - Nested reviewers (for example a workstream lead's review inside PM mode) are told to verify nothing by spawning. That rule lives in the protocol text, not in the runtime.
 - Repro tests stay under `.shards/review/<run_id>/` unless the user asks for them in the project suite.

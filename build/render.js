@@ -33,6 +33,9 @@ function toolArgs(m) {
 // Subagent name for a consult entry: split -> <agent>-<entry>; merged -> <agent>-consult (worker keeps <agent>-worker).
 const entrySubagent = (agent, entry, consultLayout) => (consultLayout === 'merged' && entry !== 'worker' ? `${agent}-consult` : `${agent}-${entry}`);
 
+// Entries that return sources or a result per statement instead of a verdict (core/protocols/source_evidence.md).
+const EVIDENCE_ENTRIES = new Set(['find', 'check']);
+
 // consultLayout: 'split' (one subagent per consult entry) or 'merged' (one <id>-consult per agent).
 function render(m, target, { consultLayout = 'split' } = {}) {
   const T = (t) => `\`${tool(target, t)}\``;
@@ -44,7 +47,8 @@ function render(m, target, { consultLayout = 'split' } = {}) {
     case 'consult': {
       const file = contentPath(target, `agents/${m.agent}/${m.file}`);
       const task = m.task ? ` Task: ${m.task}.` : '';
-      const tail = 'Give it only the task and the record sections it needs. It answers with a verdict (see the reviewer-verdict protocol), holds no gates and consults no one further. Continue with its result.';
+      const answer = EVIDENCE_ENTRIES.has(m.entry) ? 'It answers with evidence, not a verdict (see the source-evidence protocol)' : 'It answers with a verdict (see the reviewer-verdict protocol)';
+      const tail = `Give it only the task and the record sections it needs. ${answer}, holds no gates and consults no one further. Continue with its result.`;
       const echo = consultLayout === 'merged' ? ` Its reply starts with "Entry: ${m.entry}"; if it does not, run it once more with the same prompt.` : '';
       if (target === 'claude') return `Consult \`${m.agent}\` (entry \`${m.entry}\`): run the \`${entrySubagent(m.agent, m.entry, consultLayout)}\` subagent by name. Start its prompt with "Entry ${m.entry}: read ${file} first".${echo}${task} ${tail}`;
       if (target === 'codex') return `Consult \`${m.agent}\` (entry \`${m.entry}\`): spawn the \`${entrySubagent(m.agent, m.entry, consultLayout)}\` agent with spawn_agent. Start its message with "Entry ${m.entry}: read ${file} first".${echo}${task} ${tail}`;

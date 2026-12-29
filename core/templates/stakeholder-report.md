@@ -1,5 +1,5 @@
 <!--
-Fill every upper-case placeholder in double curly braces. Follow the stakeholder report style protocol (report_style): label every claimed number verified, estimate or illustrative; cross-reference section numbers, never page numbers; a report may fold sections 6-7 into "Recommendations and next steps", a spec keeps all; drop a section only when empty, and say so in one line. S1 and B1 are example task IDs: use your own prefixes, one row per task.
+Fill every upper-case placeholder in double curly braces. Follow the stakeholder report style protocol (report_style): label every claimed number verified, reported, estimate or illustrative; cross-reference section numbers, never page numbers; a report may fold sections 6-7 into "Recommendations and next steps", a spec keeps all; drop a section only when empty, and say so in one line. S1 and B1 are example task IDs: use your own prefixes, one row per task.
 -->
 
 {{KICKER}}
@@ -72,7 +72,7 @@ Fill every upper-case placeholder in double curly braces. Follow the stakeholder
 
 > **Key point**
 >
-> **verified**: we queried or measured it, and the source is named. **estimate**: we reasoned it out, and the basis is given. **illustrative**: made up to explain, never to be read as data.
+> **verified**: we queried or measured it, and the source is named. **reported**: a published source we opened says it, and it is cited. **estimate**: we reasoned it out, and the basis is given. **illustrative**: made up to explain, never to be read as data.
 
 ## 6. Staged plan
 

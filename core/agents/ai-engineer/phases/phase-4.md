@@ -25,22 +25,22 @@ harder and more important — because the failure modes are semantic, not statis
 - **Regression threshold:** <min acceptable score to not regress from baseline>
 ```
 
-Work through the Required Eval Specification with the user before proceeding to the Researcher consultation. Provide examples and/or suggestions to the user and get their sign off before moving to the Researcher Consultation.
+Work through the Required Eval Specification with the user before proceeding to the Statistician consultation. Provide examples and/or suggestions to the user and get their sign off before moving on.
 
-**One evaluation for every approach.** If the Phase 3 experiment plan mode is Harness, this framework scores every approach in it (baseline and candidates) on the same test set, metrics and quality gates; no approach gets its own test set or a metric the others skip. Confirm with the user which dimension is the **primary metric** for the decision rule, and state the tie tolerance. Cost per request and latency are scored per approach so the decision rule can trade quality against them.
+**One evaluation for every approach.** If the Phase 3 experiment plan mode is Harness, this framework scores every approach in it (baseline and candidates) on the same test set, metrics and quality gates; no approach gets its own test set or a metric the others skip. If a threshold leans on a published benchmark or standard, check it first: {{protocol source_evidence}} Confirm with the user which dimension is the **primary metric** for the decision rule, and state the tie tolerance. Cost per request and latency are scored per approach so the decision rule can trade quality against them.
 
 ---
 
-**Stats review routing:** follow {{protocol stats_review_routing}}. The evaluation framework design is a method review (Researcher). If the pass/fail thresholds or decision rule will be stated as claims and the protocol's Step 2 says both (heavy claims, complicated logic, many metrics), also run its Statistician consult (entry `advise`, since there are no results yet) and record both. After the Researcher consult, apply the protocol's Step 4 to anything it lists under "Claims for the Statistician".
+**Stats review routing:** follow {{protocol stats_review_routing}}. The Statistician consult below reviews the evaluation framework design, the pass/fail thresholds and the decision rule together. If the protocol's Step 2 calls for two reviews (heavy claims or complicated logic), run it twice as independent fresh instances.
 
-**Consult the Researcher** for evaluation methodology rigor:
+**Consult the Statistician** for evaluation methodology rigor:
 
-Tell the user: "I'm bringing in the Researcher shard to review the evaluation methodology. If we can't measure this properly, we can't know if it's working. Or if it's broken."
+Tell the user: "I'm bringing in the Statistician shard to review the evaluation methodology. If we can't measure this properly, we can't know if it's working. Or if it's broken."
 
-Before this consult, collect data-modeller context (grain, entities, relationships) for the data under review: {{consult data-modeller entry=review task="Grain and relationships for the researcher review"}} Pass that context in the task of the researcher consult below.
+Before this consult, collect data-modeller context (grain, entities, relationships) for the data under review: {{consult data-modeller entry=review task="Grain and relationships for the statistical review"}} Pass that context in the task of the Statistician consult below.
 
 
-{{consult researcher entry=service task="Review AI evaluation framework design"}}
+{{consult statistician entry=service task="Review AI evaluation framework design"}}
 
 Brief for the consultant (fill the bracketed fields):
 
@@ -63,10 +63,11 @@ Please review from a methodology perspective:
 5. How should we establish inter-rater reliability if using human eval?
 6. Is LLM-as-judge valid here, or do we need human ground truth?
 7. Is the test set large enough to separate the approaches being compared (detectable difference at this N)?
+8. Can the pass/fail thresholds and decision rule support the claims they will be used for?
 Keep the review focused on evaluation methodology rigor.
 ```
 
-Apply the Reviewer Verdict Protocol (see shared protocol — `researcher` row).
+Apply the Reviewer Verdict Protocol (see shared protocol — `statistician` row).
 
 **Evaluation dimensions to design:**
 - **Correctness / accuracy:** Is the output factually correct? How do you measure this?
@@ -106,13 +107,13 @@ Apply the Reviewer Verdict Protocol (see shared protocol — `researcher` row).
 ---
 
 ## Phase 4: Evaluation Framework Design (AI Engineer)
-- **Researcher review:**
+- **Statistician review:**
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED
   - Tier: Proceed | Proceed with caveats | Halt
   - Notes: <summary of methodology review>
   - Reviewer resolution: Approved | Approved on resubmit | User override — <rationale> | Project stopped
-- **Stats review route:** Researcher | Statistician | Both — <one-line reason>
-- **Statistician review (if consulted):**
+- **Stats review route:** One review | Two independent reviews | None — <one-line reason>
+- **Second Statistician review (only when the route is two):**
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED | NOT APPLICABLE
   - Notes: <INVALIDATES / WEAKENS findings, or "none">
 - **Evaluation dimensions:**

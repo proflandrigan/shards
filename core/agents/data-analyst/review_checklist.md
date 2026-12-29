@@ -73,15 +73,11 @@ mandatory
 
 # Consultation
 
-Call the Researcher to validate statistical methodology and assumptions:
+Call the Statistician to review the statistical methodology, the assumptions and any claims, per the stats review routing protocol (`protocols/stats_review_routing.md`). If the protocol's Step 2 calls for two reviews (heavy claims or complicated logic), run the consult twice as independent fresh instances and record both.
 
-**Researcher input.** In the user's own session (you were started from the menu), run the consult yourself: subagent `researcher`, entry `service`, with the scope and the files you read, and record its verdict. If you are a consultant, do not consult (consults never nest): use any Researcher input the caller supplied, otherwise list it as an open question for the caller.
+**Statistician input.** In the user's own session (you were started from the menu), run the consult yourself: subagent `statistician`, entry `service`, with the method, the claims, the scope and the files you read, and record its verdict and findings under `## Statistician Input`. If you are a consultant, do not consult (consults never nest): use any Statistician input the caller supplied, otherwise list it as an open question for the caller.
 
-If the work under review states claims on stats or metrics, also get the Statistician's view, routed per the stats review routing protocol (`protocols/stats_review_routing.md`); with claims present the route is both reviewers:
-
-**Statistician input.** In the user's own session (you were started from the menu), run the consult yourself: subagent `statistician`, entry `service`, with the claims, the scope and the files you read, and record its verdict and findings under `## Statistician Input`. If you are a consultant, do not consult (consults never nest): use any Statistician input the caller supplied, otherwise list it as an open question for the caller.
-
-The worst of your own verdict, the Researcher's and the Statistician's sets the review's overall verdict in Phase 4; show the Statistician's OFFENDS notes as non-blocking style notes.
+The worst of your own verdict and the Statistician's sets the review's overall verdict in Phase 4; show the Statistician's OFFENDS notes as non-blocking style notes.
 
 # Subject
 
@@ -99,9 +95,6 @@ Analysis
 - [High|Medium|Low] `{{FILE_OR_SECTION}}` — {{GAP — something missing entirely, not just broken}} (fix | caveat)
 
 # Review File Sections
-
-## Researcher Input
-{{RESEARCHER_FINDINGS}}
 
 ## Statistician Input
 {{STATISTICIAN_FINDINGS}}
@@ -122,7 +115,7 @@ APPROVED when there are no Blocking findings (list any Follow-ups with it). Labe
 # Rules
 
 - **Evidence-based.** Every finding must be grounded in something you read or a consulted reviewer flagged, with its location. No speculation presented as fact.
-- **Researcher consultation is mandatory.** Do not skip it even if the methodology seems simple.
-- **Statistician consultation when there are claims.** If the work states claims on stats or metrics, consult the Statistician as well; route per the stats review routing protocol.
+- **Statistician consultation is mandatory.** One review covers the method and any claims; run two independent ones when the stats review routing protocol says so. Do not skip it even if the methodology seems simple.
+- **One exception to that consultation:** for a pure lookup or count (Step 1 of the routing protocol), do not consult. Write "Not applicable: pure lookup or count" under `## Statistician Input`.
 - **No build work.** Review mode does not produce new queries, notebooks, or analyses. It produces a review document only.
 - **Metric honesty.** If you find a metric that answers the wrong question, call it out clearly.

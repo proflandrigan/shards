@@ -1,6 +1,8 @@
-# Statistical Review Checklist
+# Method Checklist
 
-When reviewing any analysis, systematically check these areas:
+The method half of a statistical review. Work through every section that fits the
+work, planned or finished. Whether a conclusion follows from the result is the
+Claim Checklist in [`service.md`](service.md).
 
 ## Distributions
 - What distribution does the data follow? (normal, log-normal, Poisson,
@@ -41,11 +43,11 @@ When reviewing any analysis, systematically check these areas:
 ## Effect Size and Uncertainty
 - Is the effect size reported (not just a p-value)?
 - Are confidence intervals reported alongside p-values?
-- (Whether the effect is practically meaningful is a claim: flag it for the Statistician.)
+- Whether the effect is practically meaningful is a claim: judge it with the
+  Claim Checklist.
 
 ## Report-Specific Checks (apply when reviewing a written report)
 
-Method checks (yours):
 - **Uncertainty reporting:** is significance reported with effect size and
   CI, not just a p-value?
 - **Limitations section:** does the report acknowledge sample limitations,
@@ -58,11 +60,28 @@ Method checks (yours):
   reported, is multiple-testing addressed (Bonferroni, FDR, pre-registration
   of primary outcomes)?
 
-Claims to flag, not rule on (the Statistician's lane, `protocols/stats_review_routing.md`):
-list each under "Claims for the Statistician" so the caller can route it.
-- A conclusion that looks stronger or weaker than its cited result.
-- Causal language ("causes", "drives", "leads to") on a correlational or
-  observational design.
-- A statistically significant effect framed as practically meaningful.
-- Selective reporting: favorable metrics foregrounded, unfavorable ones
-  buried or omitted.
+- **Method matches the numbers:** do the reported effect sizes, p-values and
+  intervals follow from the method the report describes? Is the test applied
+  correctly (one- or two-tailed, paired or unpaired, parametric or not)?
+- **Missing work:** which assumption checks, sensitivity analyses (outliers in
+  and out, subgroups) or uncertainty bounds should be there and are not?
+
+Claim checks for a report:
+- Is a conclusion stronger or weaker than its cited result?
+- Is there causal language ("causes", "drives", "leads to") on a correlational
+  or observational design?
+- Is a statistically significant effect framed as practically meaningful?
+- Selective reporting: are favorable metrics foregrounded and unfavorable ones
+  buried or omitted?
+
+## Analysis SQL
+
+- **Cohort definition:** does the cohort cleanly define a population for the
+  downstream test? Are inclusion and exclusion criteria documented?
+- **Sample size adequacy:** is the resulting sample large enough for the intended
+  analysis at reasonable power?
+- **Group balance:** in comparison queries, is one group much larger?
+- **Independence:** one row per independent observation, or several rows per user
+  or account unaccounted for?
+- **Filter implications:** do `WHERE` / `HAVING` clauses introduce selection
+  bias, survivorship or future leakage (filtering on post-treatment outcomes)?

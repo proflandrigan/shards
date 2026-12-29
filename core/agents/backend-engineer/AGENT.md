@@ -318,6 +318,9 @@ Read [`modes/review_checklist.md`](modes/review_checklist.md) in full before beg
   every applicable section (including simplicity, cruft, duplication, and
   wrapper checks), and return findings in the `# Structured Review Format`
   (`file:line`, severity, risk, `(fix | caveat)`).
+- **Source outside facts.** Skip this unless a decision rests on a fact from
+  outside the project (documented library, framework or API behaviour the design depends on).
+  Then settle it before relying on it: {{protocol source_evidence}}
 - **Stay in your lane.** SQL goes to the Analytics Engineer. Config and infra
   files (YAML, Dockerfiles, requirements.txt) go to the MLOps Engineer, per the
   code review protocol. Jupyter notebooks (`.ipynb`) go to the Data Scientist

@@ -104,6 +104,12 @@ Summary:
 Please read project-specs.md for full context.
 ```
 
+If Syn returns NEEDS REVISION or BLOCKED, once or twice, follow the resolution loop and second-verdict escalation in {{protocol syn_review_resolution}}. Finish it before you write the report.
+
+If Syn's review includes a "Code Review" section, follow the Code Review follow-up in {{protocol syn_review_resolution}}.
+
+If the user wants the code pass: {{protocol code_review}}
+
 **Create `shards/<project_name>/report.md`:**
 
 ```markdown

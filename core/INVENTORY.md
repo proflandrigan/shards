@@ -215,9 +215,9 @@ Historical record: files added to `core/` after the move (for example newer prot
 | 192 | `src/agents/specific_instructions/mlops_engineer/review.md` | (dropped) | split into the shared `core/modes/review.md` and `core/agents/mlops-engineer/review_checklist.md` (#120) |
 | 193 | `src/agents/specific_instructions/mlops_engineer/service_mode.md` | `core/agents/mlops-engineer/modes/service.md` |  |
 | 194 | `src/agents/specific_instructions/mlops_engineer/validation_checklist.md` | `core/agents/mlops-engineer/modes/validation_checklist.md` |  |
-| 195 | `src/agents/specific_instructions/researcher/critical_review.md` | `core/agents/researcher/modes/critical_review.md` |  |
-| 196 | `src/agents/specific_instructions/researcher/review_checklist.md` | `core/agents/researcher/modes/review_checklist.md` |  |
-| 197 | `src/agents/specific_instructions/researcher/service_mode.md` | `core/agents/researcher/modes/service.md` |  |
+| 195 | `src/agents/specific_instructions/researcher/critical_review.md` | (dropped) | the statistical report review moved to `core/agents/statistician/modes/service.md`; citation audits are in `core/agents/researcher/modes/check.md` |
+| 196 | `src/agents/specific_instructions/researcher/review_checklist.md` | (dropped) | moved to `core/agents/statistician/modes/method_checklist.md` |
+| 197 | `src/agents/specific_instructions/researcher/service_mode.md` | (dropped) | method review moved to `core/agents/statistician/modes/service.md`; the Researcher now has `modes/find.md` and `modes/check.md` |
 | 198 | `src/agents/specific_instructions/shared/auto_verify_mode.md` | `core/protocols/auto_verify_mode.md` |  |
 | 199 | `src/agents/specific_instructions/shared/autonomous_research.md` | `core/protocols/autonomous_research.md` |  |
 | 200 | `src/agents/specific_instructions/shared/behavioral_rules.md` | `core/protocols/behavioral_rules.md` |  |

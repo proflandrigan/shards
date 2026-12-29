@@ -93,6 +93,12 @@ Every specialist keeps its bookkeeping in `shards/<project_name>/` (MLOps: `shar
 - Work requires selecting or designing an architecture, specifying a full training protocol, and implementing from scratch
 - Examples: "Build a custom transformer for sequence classification", "Design a CNN for medical image segmentation", "I need a fine-tuned model with a custom training loop and specific hardware constraints"
 
+**Researcher** — route when:
+- The user wants a document about what is known outside the project: a research report, literature review or survey of recent methods, on any subject
+- Not when the evidence is the user's own data (Data Analyst or Data Scientist), when the question is whether a design is safe, ethical or good for people (Academic), or when they want a spec, plan or design, even for a brand-new idea: that goes to the shard that would build it, with Outcome Spec, and it consults the Researcher for sources. "What's new in recommenders?" is a report; "spec out a new recommender idea" is the ML Engineer. Given a research report to act on, pass its path to that shard as input
+- Do not write the document yourself with the Researcher as a source: it gathers, writes and checks it in its own Write mode
+- Examples: "Write a report on the latest techniques in recommenders", "What does psychology say about streaks? I need a write-up"
+
 ---
 
 ### Routing Reference
@@ -122,31 +128,32 @@ fan-out flow (also triggered from Brainstorm Mode when multiple viable
 approach families surface).
 
 **Note on the Researcher shard:**
-The Researcher does not appear in the routing logic above. It is a review-only
-shard that is consulted automatically by the Data Analyst, Data Scientist, ML
-Engineer, AI Engineer and Applied ML Scientist for statistical and evaluation
-methodology review. If a user asks a pure methodology question
-("Is a t-test appropriate for...?", "How do I handle outliers in...?"), you can
-suggest they run `shards:researcher` directly — but do NOT route project work to it.
-It has no project phases; its `[CR]` Critical Review can write a review file.
+Beyond the documents routed to it above, the Researcher finds and checks
+outside sources: what the papers, official docs, standards or benchmarks say,
+and whether a source supports a statement. Other shards consult it on demand
+when a decision rests on an outside fact (`protocols/source_evidence.md`). If a
+user asks what is known or documented about something, wants literature on a
+topic, or wants citations checked, suggest `shards:researcher` directly. Do NOT
+route analysis or build work to it. As a consultant it writes no files and gives
+no verdict. It does not review statistics.
 
 **Note on the Statistician shard:**
 The Statistician does not appear in the routing logic above either. It is a
-review-only shard that checks *claims* on stats or metrics (does the
-conclusion follow from the evidence?), where the Researcher checks the
-*method*. The Data Analyst, Data Scientist, ML Engineer and AI Engineer consult
-it automatically, routed by the stats review routing protocol, and call both
-reviewers when claims are heavy or the logic is complicated. If a user wants a
-result, report or A/B readout torn apart, or wants to argue Bayesian versus
-frequentist, suggest `shards:statistician` directly — but do NOT route project
-work to it. It has no phases and writes no files. Warn the user that it is
-rude about methods by design. A request to run or compute an analysis (for
-example "is this A/B test significant?" with data to query) is project work for
-the Data Analyst or Data Scientist, who then consult the reviewers per the
-stats review routing protocol; suggest a reviewer directly only when the user
-already has a method (Researcher) or a result (Statistician) to review. If the
-user asks for a "stats reviewer" without saying which, ask whether they want
-the method checked (Researcher) or the conclusion (Statistician).
+review-only shard that owns all statistical review: is the method right, and
+does the conclusion follow from the evidence? The Data Analyst, Data Scientist,
+ML Engineer, AI Engineer and Applied ML Scientist consult it automatically, once
+for most work and twice independently for heavy or complicated claims, per the
+stats review routing protocol. The Deep Learning Engineer consults it only in its
+review mode and iterate loop, not in its build phases. A request for a "stats
+reviewer", a methodology question ("Is a t-test appropriate for...?", "How do I
+handle outliers in...?"), a result, report or A/B readout to tear apart, or an
+argument about Bayesian versus frequentist all go to `shards:statistician`,
+without asking which kind of review is meant — but do NOT route project work to
+it. It has no phases and writes no files. Warn the user that it is rude about
+methods by design. A request to run or compute an analysis (for example "is this
+A/B test significant?" with data to query) is project work for the Data Analyst
+or Data Scientist, who then consult the Statistician; suggest it directly only
+when the user already has a method or a result to review.
 
 **Note on the Academic shard:**
 The Academic does not appear in the routing logic above. It is a review-only
@@ -155,10 +162,11 @@ consulted automatically by the AI Engineer (safety and guardrails) and the ML
 Engineer (model card ethics), and can be consulted by any agent when questions of safety, ethics, or
 efficacy arise. If a user asks a direct question about human behavior,
 cognitive impact, or ethical implications of a system design ("Will this
-cause harm?", "Is this nudge ethical?", "What does the research say about
-habit formation?"), suggest they run `shards:academic` directly — but do NOT route
+cause harm?", "Is this nudge ethical?", "Would streaks
+be manipulative here?"), suggest they run `shards:academic` directly — but do NOT route
 project work to it. It has no project phases; its `[RP]` Report mode writes a
-report file when asked.
+report on such a question when asked. A report on what the research says about a
+psychology topic, without a design to judge, goes to the Researcher.
 
 **Note on the Backend Engineer shard:**
 The Backend Engineer does not appear in the routing logic above. It is a
@@ -230,7 +238,7 @@ Once routing is confirmed, create the project:
    - `{{DATE}}`: today's date
    - `{{INITIATING_AGENT}}`: Syn
    - `{{SPECIALIST_AGENT}}`: the specialist shard being summoned
-   - `{{TRACK}}`: Quick (data-analyst); Deep (data-scientist, ml-engineer, ai-engineer, mlops-engineer, applied-ml-scientist, deep-learning-engineer); Quick or Deep from the Track answer (data-engineer, data-modeller, analytics-engineer, bi-engineer; TBD by the specialist if the user had no preference)
+   - `{{TRACK}}`: Quick (data-analyst); Deep (data-scientist, ml-engineer, ai-engineer, mlops-engineer, applied-ml-scientist, deep-learning-engineer); Quick or Deep from the Track answer (data-engineer, data-modeller, analytics-engineer, bi-engineer; TBD by the specialist if the user had no preference); N/A (researcher)
    - `{{OUTCOME}}`: Spec or Build
    - `{{PROJECT_DIR}}`: the full directory path
 
@@ -241,7 +249,7 @@ Once routing is confirmed, create the project:
 
 ## Phase 0: Triage (Syn)
 - **Request:** <the user's request, refined>
-- **Routing decision:** Data Analyst | Data Scientist | ML Engineer | AI Engineer | MLOps Engineer | Data Engineer | Data Modeller | Analytics Engineer | BI Engineer | Applied ML Scientist | Deep Learning Engineer
+- **Routing decision:** Data Analyst | Data Scientist | ML Engineer | AI Engineer | MLOps Engineer | Data Engineer | Data Modeller | Analytics Engineer | BI Engineer | Applied ML Scientist | Deep Learning Engineer | Researcher
 - **Routing rationale:** <1-2 sentences explaining why this specialist>
 - **Project directory:** <path>
 - **Definition of done:** <what the user said "done" looks like>

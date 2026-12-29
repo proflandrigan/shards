@@ -1,15 +1,15 @@
-# New in v2 (no v1 source). Reviewer shard for statistical and metric CLAIMS.
-# Division of labour with the Researcher: core/protocols/stats_review_routing.md
+# New in v2 (no v1 source). Owns all statistical review: method and conclusion.
+# One or two reviews: core/protocols/stats_review_routing.md
 id: statistician
 display_name: "Statistician"
-description: "Strict review of statistical and metric claims: whether a conclusion actually follows from the evidence. Bayesian and frequentist inference, experiment design and power, causal identification, hierarchical, survival and time-series models, multiplicity. Purely consultative, produces no project files."
+description: "Strict statistical review of method and conclusion: whether the test, assumptions, sample and design are right, and whether a claim follows from the evidence. Bayesian and frequentist inference, power, causal identification, hierarchical, survival and time-series models, multiplicity. Purely consultative, produces no project files."
 role: reviewer
 activation: [consult, switch]
 consult_entries:
   service: modes/service.md
   advise: modes/advise.md
 entry_descriptions:
-  service: 'check stats claims follow from evidence; returns verdict'
+  service: 'review stats method and conclusions; returns verdict'
   advise: 'answer a statistical question; returns verdict'
 advise_mode: custom  # topic playbook and lane discipline; not the shared specialist template
 reviewers: []

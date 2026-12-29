@@ -62,12 +62,13 @@ Cross-reference **section numbers, never page numbers**. Page numbers drift when
 Every number we claim in a stakeholder document carries one label:
 
 - **verified**: we queried or measured it; name the source.
+- **reported**: a published source we opened says it; cite the source. We did not check it ourselves.
 - **estimate**: we reasoned it out; give the basis.
 - **illustrative**: made up to explain; never to be read as data.
 
 A table may label a whole column or the table caption instead of each cell. An unlabelled claimed number is a defect the reviewer flags.
 
-A number we choose rather than claim (a pass/fail bar, a budget, a deadline, a target) is not evidence and takes none of the three labels; say in words that it is a target or limit we set, as the staged plan's column heading does.
+A number we choose rather than claim (a pass/fail bar, a budget, a deadline, a target) is not evidence and takes none of the four labels; say in words that it is a target or limit we set, as the staged plan's column heading does.
 
 ## 5. Rendering by output
 
@@ -81,7 +82,7 @@ A number we choose rather than claim (a pass/fail bar, a budget, a deadline, a t
 
 - Page 6.6 x 8.8 in (3:4); fits e-ink and laptops.
 - Black and white only. No colour or grey shading carries meaning.
-- Emphasis comes from borders: solid box `.box` for key points, heavier left rule `.box.key` for the main takeaway, dashed box `.ex` for EXAMPLE blocks, inverted tag `.tag.inv` for the verified label, outlined `.tag` for estimate and illustrative.
+- Emphasis comes from borders: solid box `.box` for key points, heavier left rule `.box.key` for the main takeaway, dashed box `.ex` for EXAMPLE blocks, inverted tag `.tag.inv` for the verified label, outlined `.tag` for reported, estimate and illustrative.
 - Fonts: serif body (Charter or Georgia, 11pt, line height about 1.4); Helvetica for headings, table headers and labels.
 - Tables use black rules only and rows never split across pages. Right-align numbers: give every numeric column `class="num"` (the template marks Value and Size); drop it from a column you fill with words.
 - Force page breaks only before major sections (`section.pb`): the template breaks before the contents, section 1 and Appendix A. Short sections run on; never give a one-paragraph section its own page.

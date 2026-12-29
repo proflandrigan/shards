@@ -54,6 +54,8 @@ const ENTRY_DEFAULTS = {
   code_review: 'reviews a code change and returns a verdict',
   design_review: 'reviews a design document before approval',
   final_review: 'final review of a finished project',
+  find: 'finds sources on a question and reports what they say',
+  check: 'checks statements against sources',
   arbiter: 'compares branch results and picks a winner',
 };
 const displayName = (a) => (a.doc && a.doc.display_name) || a.id;
@@ -176,7 +178,9 @@ function emitTarget({ target, core, rendered, agentBodies, report, dev, outDir, 
     if (!consultable(a) || (target !== 'claude' && target !== 'codex')) continue;
     const tools = claudeToolsOf(a.doc); // host-neutral capabilities -> Claude tool names (build/host-tools.js)
     const entryTools = tools.filter((t) => t !== 'Task'); // consult entries and workers never delegate; only the general subagent (the lead) keeps Task
-    const general = target === 'claude' && tools.includes('Task') ? [...tools, ...mcpTools(GENERAL_MCP_TOOLS)] : tools;
+    // The fan-out, task and loop tools serve leads with workers or verifiers; the Researcher's helpers need none of them.
+    const leads = (a.doc.activation || []).includes('fanout_worker') || hasVerifier(a);
+    const general = target === 'claude' && tools.includes('Task') && leads ? [...tools, ...mcpTools(GENERAL_MCP_TOOLS)] : tools;
     const subs = [{ name: id, description, prompt: generalPrompt(a, target, optIn && id === 'syn'), main: id === 'syn', tools: general }];
     const merged = consultLayout === 'merged';
     for (const entry of Object.keys(a.doc.consult_entries || {}).sort()) {

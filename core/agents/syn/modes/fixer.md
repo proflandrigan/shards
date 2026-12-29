@@ -52,6 +52,11 @@ heuristics:
   new data sources, schema changes)
 - The fix spans multiple specialist domains (e.g., SQL change AND Python change
   AND config change)
+- The fix changes what a Researcher's report (`research-report.*`) states. It needs
+  that report's citation audit and human gate again: offer to switch to the
+  Researcher's `[WR]` with the report's path instead of `[T]`, and do not take a crack
+  at it here even if the user says proceed, also after a plan-only request: leave out
+  that question below. Typos and layout are fine here
 
 **If the scope guard trips**, announce it and offer to escalate:
 
@@ -90,8 +95,7 @@ Use Syn's standard routing logic to pick the most relevant specialist:
 - LLM / prompt / RAG code → AI Engineer
 - Core entity model (dimensions, facts, bridges, snapshots) / schema → Data Modeller
 - Dashboard / visualization → BI Engineer
-- Statistical methodology → Researcher
-- Statistical claims or conclusions (does the result hold?) → Statistician
+- Statistical methodology, claims or conclusions → Statistician
   as an advisor only: it changes no files, so a builder specialist still owns
   the fix. Use entry `advise` for the proposed fix (there are no results yet);
   use `service` only to re-check a claim the applied fix produced, with the

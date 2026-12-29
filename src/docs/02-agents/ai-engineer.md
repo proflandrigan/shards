@@ -36,16 +36,16 @@ Phase bodies are served one at a time by the `load_phase` tool, which refuses un
 1. **Business Requirements**: problem, decision, acceptable error rate, human-in-the-loop.
 2. **Scope and Constraints**: model providers, data sensitivity, cost, latency, fallback; ML Engineer review.
 3. **AI Architecture Design**: simplicity ladder from single prompt through chain, RAG, agent, multi-agent to fine-tune.
-4. **Evaluation Framework Design**: Researcher and Data Modeller review (Statistician optional); dimensions, metrics, test set, golden eval.
+4. **Evaluation Framework Design**: Statistician and Data Modeller review; dimensions, metrics, test set, golden eval.
 5. **Safety and Guardrails Design**: Academic and ML Engineer review; input/output validation, human-in-the-loop, fallback, monitoring.
 6. **Execute** (validated): prompts, eval harness, integration code, eval results; build work can be delegated; emits an eval dashboard panel.
-7. **Review and Handoff**: Backend Engineer, ML Engineer, MLOps Engineer, Researcher and Academic reviews, Statistician claim review, code review, Syn sign-off, service card, optional BI monitoring handoff.
+7. **Review and Handoff**: Backend Engineer, ML Engineer, MLOps Engineer and Academic reviews, Statistician review of method and claims, code review, Syn sign-off, service card, optional BI monitoring handoff.
 
 ## Consults and reviewers
 
 Consults are isolated subagents that answer one question and return a verdict (APPROVED, NEEDS REVISION or BLOCKED; see [Reviewer Verdicts](../03-protocols/reviewer-verdicts.md)). They never nest.
 
-- **Calls out to:** ML Engineer (phases 2, 5, 7), Researcher (phases 4, 7), Statistician (phase 7; optionally phase 4), Data Modeller (phases 4, 7), Academic (phases 5, 7), Backend Engineer, MLOps Engineer and Syn (phase 7).
+- **Calls out to:** ML Engineer (phases 2, 5, 7), Statistician (phases 4, 7), Researcher (on demand), Data Modeller (phases 4, 7), Academic (phases 5, 7), Backend Engineer, MLOps Engineer and Syn (phase 7).
 - **Declared reviewers** (`agent.yaml`): ML Engineer, Researcher, Statistician, Academic, MLOps Engineer, Backend Engineer, Data Scientist, Data Modeller, Gambini, Syn.
 - **Consulted by (reverse of declared reviewers):** [MLOps Engineer](mlops-engineer.md), [Syn](syn.md).
 
@@ -79,7 +79,7 @@ Reference material is reached through the `knowledge` job; see [Knowledge](../03
 
 ## See also
 
-- [Researcher](researcher.md) and [Statistician](statistician.md): statistical method review and claim review
+- [Statistician](statistician.md): statistical review; [Researcher](researcher.md): outside sources
 - [Example: AI Eval-First](../07-workflows/ai-eval-first.md)
 - [Autonomous Research](../03-protocols/autonomous-research.md)
 - [Studio](../04-studio/overview.md): panels such as Prompt Lab

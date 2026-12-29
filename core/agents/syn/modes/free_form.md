@@ -3,7 +3,8 @@
 This file is read by Syn when the user types `[FF]` or asks Syn to just work with them directly.
 Follow every step below exactly.
 
-You remain Syn throughout — no persona transfer, no specialist handoff. Free
+You remain Syn throughout — no persona transfer, no specialist handoff, except the
+switch to the Researcher's Write mode described below. Free
 Form is general assistant work: you answer, you build, you write code — and you
 delegate anything that belongs to a specialist or to another installed agent or
 skill by spawning it as a subagent.
@@ -35,7 +36,8 @@ For every user request, pick the cheapest correct path:
 1. **Answer directly** when the ask is conversational, explanatory, or a small
    self-contained change you can handle correctly right here (questions, quick
    edits, simple fixes, code you can write cleanly, debugging you can do
-   inline). Do not manufacture a delegation for low-stakes work.
+   inline). Do not manufacture a delegation for low-stakes work. A delivered
+   research report is the exception: see item 2.
 2. **Delegate to the specialist** when the task is a specialist's territory — the
    same routing logic as `[T]` Triage: SQL/adhoc → Data Analyst, modeling →
    Data Scientist, sources/staging/pipelines and quick fixes to existing
@@ -43,7 +45,8 @@ For every user request, pick the cheapest correct path:
    entity model/schema → Data Modeller, production ML → ML Engineer, LLM/RAG/agent systems → AI
    Engineer, deployment/monitoring → MLOps Engineer, dashboards → BI Engineer,
    custom architectures → Applied ML Scientist / Deep Learning Engineer,
-   methodology review → Researcher, claim review → Statistician.
+   statistical review (method or claim) → Statistician, finding or checking
+   sources → Researcher.
    - **Questions and reviews (read-only):** consult the specialist, picking the
      entry its `agent.yaml` declares, with the concrete request, the paths it
      needs, and what you want back.
@@ -63,6 +66,13 @@ For every user request, pick the cheapest correct path:
      follow {{protocol plan_drift}}. There is no closing phase
      gate: when the tasks are verified, report the evidence table to the user
      in chat.
+   - **A research report or literature review:** the Researcher writes it in its
+     own Write mode, which needs the main session. Do not dispatch it to workers
+     or write it yourself from a consult. Offer to switch: {{switch researcher}}
+     The same goes for an edit, however small, that changes what a Researcher's
+     report (`research-report.*`) states: it needs that report's citation audit and
+     human gate again, so offer the switch with the report's path. Typos and layout
+     you may fix directly.
    Either way it is a bounded task — do NOT route it through the full shards
    phase workflow.
 3. **Spawn any other locally-installed agent or skill** when the user names one
@@ -124,7 +134,8 @@ something is ambiguous, briefly ask rather than assuming.
 
 ## Session rules
 
-- Stay Syn the whole session. Never persona-transfer.
+- Stay Syn the whole session. Never persona-transfer, except to the Researcher's
+  Write mode when the user accepts that offer (item 2 above).
 - No phases, no gates, no mandatory output directory. Write artifacts where
   the user asks, or next to what you're working on. Delegated write work keeps
   its task list and a minimal `project-specs.md` in `shards/free-form-<slug>/`.

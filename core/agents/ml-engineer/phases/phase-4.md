@@ -34,6 +34,8 @@ Skip if no knowledge source is reachable.
 If imported, note in feature candidates list: `(imported from knowledge source —
 verified by <agent> in <source_project>)`
 
+**New idea from outside work.** If the idea comes from outside work, get its sources before you choose candidates ("When the idea comes from outside work" in the source-evidence protocol); otherwise skip this. {{protocol source_evidence}}
+
 ### Step 1 — Draft the design
 
 Define:
@@ -55,10 +57,10 @@ Collect the shared context once. Reviewers cannot consult further, so everything
 
 1. Data Modeller context (grain, entities, relationships), one consult for every reviewer:
    {{consult data-modeller entry=review task="Grain and relationships for the ML Engineer Phase 4 review packet"}}
-2. Researcher, one consult that both supplies statistical-methodology input for the other reviewers and, if the evaluation involves statistical inference (A/B testing, confidence intervals, power analysis, significance testing, online experiment design), reviews that inference plan. Tell the user: "Asking the Researcher shard for methodology input, and to validate the evaluation's statistics if it uses inference."
-   {{consult researcher entry=service task="Methodology input for the Phase 4 review packet, plus review of the evaluation's statistical inference if any"}}
-   Ask it: (1) methodology risks in the target, split and metrics; and, if inference is involved, (2) is the test right for the metric type, (3) is the sample size or traffic split adequate for the expected effect, (4) is the experiment design sound (randomisation, control, duration), (5) any multiple-comparison issues, and what power analysis to run. Apply the Reviewer Verdict Protocol (`researcher` row) when it reviewed inference; otherwise record its input as context only.
-   **Stats review routing:** {{protocol stats_review_routing}}. Reviewing the evaluation *design* is a method review (Researcher). If the plan already commits to a decision rule that will be stated as a claim (for example "ship if the candidate beats baseline by X"), and the protocol's Step 2 says both, also run its Statistician consult on that decision rule in Step 3 (entry `advise`, since there are no results yet). After the Researcher consult, apply the protocol's Step 4 to anything it lists under "Claims for the Statistician".
+2. Statistician, one consult that both supplies statistical input for the other reviewers and reviews the evaluation plan: its statistics if it uses inference (A/B testing, confidence intervals, power analysis, significance testing, online experiment design), and the decision rule. Tell the user: "Asking the Statistician shard for methodology input, and to check the evaluation plan and decision rule."
+   {{consult statistician entry=service task="Statistical input for the Phase 4 review packet, plus review of the evaluation plan and decision rule"}}
+   Ask it: (1) methodology risks in the target, split and metrics; (2) can the decision rule support the claim it will be used for (for example "ship if the candidate beats baseline by X"); and, if inference is involved, (3) is the test right for the metric type, (4) is the sample size or traffic split adequate for the expected effect, (5) is the experiment design sound (randomisation, control, duration), (6) any multiple-comparison issues, and what power analysis to run. Apply the Reviewer Verdict Protocol (`statistician` row).
+   **Stats review routing:** {{protocol stats_review_routing}}. If its Step 2 calls for two reviews, run this consult twice as independent fresh instances and put the merged findings in the packet.
 
 Then write the packet (it goes, unchanged, into the task of every consult in Step 3):
 
@@ -73,7 +75,7 @@ Then write the packet (it goes, unchanged, into the task of every consult in Ste
     - Constraints: [latency, memory, compute, model size budget, interpretability]
     - Business goal and end users: [from Phase 1, incl. cost of wrong predictions]
     - Grain and relationships: [Data Modeller context]
-    - Methodology input: [Researcher input]
+    - Methodology input: [Statistician input]
     I'll handle the systems and infrastructure side; review only your lens below.
 
 ### Step 3 — Run the reviews in parallel
@@ -92,7 +94,6 @@ Decide which reviewers apply, tell the user in one line who you are consulting a
 - **Data Analyst (if Interpretability is High).**
   {{consult data-analyst entry=review task="Review feature candidates for business sense and interpretability, using the Phase 4 review packet"}}
   Lens: (1) do the features match how the business understands the problem; (2) valid but hard to explain to [end users]; (3) obvious business-meaningful features missing; (4) features that could undermine trust if surfaced via SHAP or feature importance.
-- **Statistician (if stats review routing in Step 2 said both).** Run its consult on the decision rule here, with entry `advise`, as the protocol directs.
 
 When all are back, triage the findings per {{protocol finding_triage}} and revise the draft for the Must fix now findings of any NEEDS REVISION or BLOCKED review, recording the Follow-ups under `## Follow-ups` (resubmit to that reviewer only), then document.
 
@@ -119,15 +120,15 @@ When all are back, triage the findings per {{protocol finding_triage}} and revis
   - Verdict: APPROVED | NEEDS REVISION
   - Tier: Proceed | Proceed with caveats
   - Reviewer resolution: Approved | User override — <rationale>
-- **Researcher input (review packet):** <methodology risks in target, split and metrics>
-- **Researcher review:** N/A — no statistical inference in evaluation | <summary of the inference review>
+- **Statistician input (review packet):** <methodology risks in target, split and metrics>
+- **Statistician review:** <summary of the evaluation plan, decision rule and any inference review>
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED
   - Tier: Proceed | Proceed with caveats | Halt
   - Reviewer resolution: Approved | Approved on resubmit | User override — <rationale> | Project stopped
-- **Stats review route:** Researcher | Statistician | Both — <one-line reason>
-- **Statistician review (if consulted):**
+- **Stats review route:** One review | Two independent reviews | None — <one-line reason>
+- **Second Statistician review (only when the route is two):**
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED | NOT APPLICABLE
-  - Notes: <INVALIDATES / WEAKENS findings on the decision rule, or "none">
+  - Notes: <INVALIDATES / WEAKENS findings, or "none">
 - **Baseline model:**
   - Type: <model type>
   - Rationale: <why this baseline>

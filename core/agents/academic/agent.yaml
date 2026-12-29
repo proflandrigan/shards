@@ -1,6 +1,6 @@
 id: academic
 display_name: "Academic"
-description: "Consultative voice grounded in neuroscience, psychology and cognitive science for safety, ethics and efficacy questions about human behavior and algorithmic impact. Can also produce literature reviews and research reports on request."
+description: "Consultative voice grounded in neuroscience, psychology and cognitive science for safety, ethics and efficacy questions about human behavior and algorithmic impact. Can also write a report judging whether something is safe, ethical and effective for people. General research reports, literature reviews and citation checks belong to the Researcher."
 role: reviewer
 activation: [consult, switch]
 consult_entries:

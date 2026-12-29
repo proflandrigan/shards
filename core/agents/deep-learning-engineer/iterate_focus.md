@@ -34,9 +34,9 @@ First the Applied ML Scientist (theoretical soundness, inductive bias alignment,
 
 {{consult applied-ml-scientist entry=review task="AR iteration N review (theory)"}}
 
-Then the Researcher (methodology, statistical validity of metric comparisons), with the Applied ML Scientist verdict attached as input:
+Then the Statistician (methodology, statistical validity of metric comparisons), with the Applied ML Scientist verdict attached as input:
 
-{{consult researcher entry=service task="AR iteration N review (methodology; AMLS verdict attached)"}}
+{{consult statistician entry=service task="AR iteration N review (methodology; AMLS verdict attached)"}}
 
 Dual review costs 2x per consult (every iteration on an attended run, each cadence hit on an unattended one): factor it into the wall-clock budget.
 

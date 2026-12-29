@@ -98,10 +98,10 @@ describe('E7.3 release consult subagents', () => {
       expect(f.name).toBe(n);
       expect(String(f.description).length).toBeGreaterThan(0);
       expect('model' in f).toBe(false);
-      // Only a general subagent keeps Task: builders with workers, and reviewers that can lead a review.
+      // Only a general subagent keeps Task: builders with workers, reviewers that can lead a review, and the Researcher (its own helpers).
       const lead = agents.some((x) => x.id === n && (x.y.capabilities || []).includes('delegate')
         && (x.y.activation.includes('fanout_worker') || (x.y.role === 'reviewer' && !!((x.y.consult_entries || {}).review || (x.y.consult_entries || {}).service))));
-      if (!lead) expect(String(f.tools || '').split(',').map((s) => s.trim())).not.toContain('Task');
+      if (!lead && n !== 'researcher') expect(String(f.tools || '').split(',').map((s) => s.trim())).not.toContain('Task');
       expect(String(f.tools || '').split(',').map((s) => s.trim())).not.toContain('Agent');
     }
   });

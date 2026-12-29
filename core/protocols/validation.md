@@ -113,7 +113,7 @@ Mode selects *which row of the checklist's Track Calibration table* applies with
 
 **Not validation-eligible:**
 - Review / Advise / Explain modes — no new artifacts produced.
-- Review-only agents (Researcher, Statistician, Academic) — no artifacts produced.
+- Review-only agents (Researcher, Statistician, Academic) — no build artifacts; their reports have their own checks.
 - Planning / exploration phases that produce only specs or research notes.
 
 **A phase is validation-eligible** if it writes, modifies, or regenerates a durable artifact that downstream consumers depend on.
