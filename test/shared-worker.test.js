@@ -94,4 +94,26 @@ describe('shared worker template', () => {
       expect(gen).not.toContain('{{WORKER_RULES}}');
     }
   });
+
+  it('real core: workers get the short evidence rules, not the lead validation protocol', () => {
+    const core = loadCore(path.resolve('core'));
+    const workers = [...core.agents.values()].filter((a) => a.doc.consult_entries && a.doc.consult_entries.worker);
+    expect(workers.length).toBeGreaterThanOrEqual(13);
+    for (const a of workers) {
+      const gen = a.generated['modes/worker.md'];
+      expect(gen).not.toContain('{{protocol validation}}');
+      expect(gen).not.toContain('protocols/validation.md');
+      expect(gen).toContain('Evidence is measured output, not a claim');
+      expect(gen).toContain('A test that would pass against a broken implementation proves nothing');
+      expect(gen).toContain('Never write it.');
+      expect(gen).toContain('validation_checklist.md');
+    }
+    for (const file of [
+      'protocols/delegated_build.md',
+      'agents/backend-engineer/modes/build.md',
+      'agents/frontend-engineer/modes/build.md',
+    ]) {
+      expect(read(path.resolve('core'), file)).toContain('{{protocol validation}}');
+    }
+  });
 });
