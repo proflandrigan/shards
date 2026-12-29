@@ -68,17 +68,23 @@ Append both reviews to project-specs.md under a combined `Code Review` heading.
 ---
 
 **Statistical review still current?** Always check this, even when the sign-off
-below is skipped. Ask now, if you do not know, whether the report will go outside the
-team or to leadership: its claims are then heavy and need two independent reviews. If
-only one is recorded, run the second as an independent fresh instance, apply its
-verdict and record it. If the results or claims changed since the latest Statistician
-review recorded in Phase 6 or 6.5 (for example a code-review fix moved the
-metrics), or a required one is missing, repeat the Phase 6 Statistician claim
-review on the current claims, apply its verdict the same way and update the
-`Statistician claim review` row in `## Validation`. Otherwise reuse the recorded
-review. If anything later in this phase changes the results or claims (another
-review, a fix Syn asked for, the code pass), run this check again before the next
-step that states them: the Syn brief, the model card or the report.
+below is skipped. Take the first case that fits:
+
+1. The results or claims changed since the latest Statistician review recorded in
+   Phase 6 or 6.5 (for example a code-review fix moved the metrics), or a required
+   one is missing: repeat the Phase 6 Statistician claim review on the current
+   claims, routed again.
+2. The claims are unchanged and had one review, but now need two: run only the
+   second one, as an independent fresh instance with the Phase 6 brief.
+3. Otherwise reuse the recorded review.
+
+To route, ask now, if you do not know, whether the report will go outside the team or
+to leadership: its claims are then heavy and need two reviews. Two reviews of the same
+claims count together: merge them per Step 4 of `protocols/stats_review_routing.md`, and
+the worst verdict is the one you apply, put in the `Statistician claim review` row in
+`## Validation` and give to Syn. If anything later in this phase changes the results or
+claims (another review, a fix Syn asked for, the code pass), run this check again before
+the next step that states them: the Syn brief, the model card or the report.
 
 ---
 
@@ -179,7 +185,7 @@ I am the ML Engineer shard. I've completed all phases for project
 your final review verdict. This is an ML engineering project — check for:
 business alignment, methodology soundness, infrastructure readiness,
 monitoring plan, and rollback strategy. The Statistician reviewed the
-evaluation claims; the latest verdict, from Phase <6 | 6.5 | 7>, is in specs:
+evaluation claims; the current verdict (the worst one when two reviews ran), from Phase <6 | 6.5 | 7>, is in specs:
 [verdict | not applicable | user overrode a second BLOCKED].
 ```
 
@@ -274,6 +280,7 @@ Then:
 - **Backend Engineer Review (.py scripts):** <summary or N/A — list files reviewed, overall verdict>
 - **Data Scientist Review (.ipynb notebooks):** <summary or N/A — list notebooks reviewed, overall verdict>
 - **Statistician claim review:** Phase <6 | 6.5> review stands | Re-reviewed in Phase 7 — <what changed, verdict, findings and resolution> | NOT APPLICABLE
+- **Stats review route:** Phase <6 | 6.5> route stands | One review | Two independent reviews — <one-line reason>
 - **Second Statistician review:** <verdict> — <summary> (only when a second review ran in this phase)
 - **Applied ML Scientist final sign-off:** <summary if consulted> | Skipped — Phase 4 and Phase 6 AMS reviews both skipped per standard-tabular criteria
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED
