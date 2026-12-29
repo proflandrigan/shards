@@ -26,6 +26,13 @@ Ask the user:
 5. PDF, HTML or Markdown? (The kind is a report, so this also answers the
    ask-first step of the report style.)
 
+Choose a `<report_name>` (snake_case) that no file in `shards/academic_reports/`
+uses yet. Pass `revision: "<report_name>"` on both gates of this mode. The gate ids
+are the same for every report, so without it a second report in this session would
+count as already confirmed and never reach the user. To change a report after its
+final gate was confirmed, keep its name, redo the phases the change affects and
+always Phase 4, and use a new revision (`<report_name>-r2`, then `-r3`).
+
 {{gate kind=phase phase=1 id=academic-report-phase-1}}
 Summarize the scope and the key themes you'll explore. Follow the gate result.
 
@@ -76,6 +83,8 @@ Cover these parts inside that structure:
 
 Run the QA checklist of the report style on the document, fix what fails, and say
 which items you could not check. Then read the report back to the user in full.
+
+Pass the `revision` from Phase 1 on this gate.
 
 Gate readback (pass this as the `summary`):
 

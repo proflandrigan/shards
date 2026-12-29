@@ -192,8 +192,14 @@ describe('stakeholder report style', () => {
   );
 
   it('Researcher write mode names the project and revision on its gates, so a second report in a session gets its own', () => {
-    const t = fs.readFileSync(path.join(ROOT, 'core/agents/researcher/modes/write.md'), 'utf8');
+    const t = read('core/agents/researcher/modes/write.md');
     expect(t).toContain('Pass `project: "<project_name>"` and `revision: "<project_name>"` on both gates');
+  });
+  it.each([['report', '<report_name>'], ['critical_review', '<report-slug>']])('Academic %s mode names a revision on both gates', (mode, rev) => {
+    const t = read(`core/agents/academic/modes/${mode}.md`);
+    expect(t).toContain(`Pass \`revision: "${rev}"\` on both gates`);
+    expect(t.indexOf('Pass the `revision` from Phase 1')).toBeGreaterThan(t.indexOf('kind=phase'));
+    expect(t.indexOf('Pass the `revision` from Phase 1')).toBeLessThan(t.indexOf('{{gate kind=final'));
   });
   it.each(['core/agents/researcher/modes/write.md', 'core/agents/academic/modes/report.md'])(
     '%s always uses the shared style and template, and runs the QA checklist before delivery',

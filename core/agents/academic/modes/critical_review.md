@@ -58,6 +58,12 @@ Ask the user, in a single message:
 
 Verify the report path exists. If not, halt and re-prompt.
 
+Pass `revision: "<report-slug>"` on both gates of this mode (the slug is defined in
+Phase 5). The gate ids are the same for every review, so without it a second review
+in this session would count as already confirmed and never reach the user. When you
+review the same report again, or change a review after its final gate was confirmed,
+use a new revision (`<report-slug>-r2`, then `-r3`).
+
 {{gate kind=phase phase=1 id=academic-critical-review-phase-1}}
 
 Summarize the scope, the lens(es) you'll apply, the audience context, and
@@ -229,6 +235,8 @@ If inline mode: present the review in chat.
 If the review file was written outside `shards/academic_reports/` (a directory the user named), pass its path as `targets` on this gate so it is committed.
 
 This final gate stays on purpose, unlike review and advise modes: in file mode, confirming it commits the review file.
+
+Pass the `revision` from Phase 1 on this gate.
 
 Gate readback (pass this as the `summary`):
 
