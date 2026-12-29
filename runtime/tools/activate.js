@@ -3,7 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const { defineTool } = require('../registry');
 const { coreDir, loadAgents, readPersonaSummary } = require('../agents');
-const { pushFrame, stackNames, fmtStack } = require('../stack');
+const { pushFrame, parkedElsewhere, stackNames, fmtStack } = require('../stack');
+const { wayToProject } = require('../gates/machine');
 
 const { PROJECT_RE } = require('../project');
 
@@ -78,8 +79,9 @@ module.exports = defineTool({
     } catch (_) { /* reground is best-effort */ }
     // Re-entry: suspended gates left behind by an earlier frame of this agent reappear here.
     // Only those of this project can be resumed here (gate_resume refuses the others).
-    const suspended = Object.values(ctx.state.read('gates').gates || {}).filter((g) => g && g.status === 'suspended' && g.agent === agent.id);
-    const elsewhere = suspended.filter((g) => g.project && frame.project && g.project !== frame.project);
+    const gatesObj = ctx.state.read('gates').gates || {};
+    const suspended = Object.values(gatesObj).filter((g) => g && g.status === 'suspended' && g.agent === agent.id);
+    const elsewhere = suspended.filter((g) => parkedElsewhere(g, frame));
     const suspendedGates = suspended.filter((g) => !elsewhere.includes(g)).map((g) => g.id);
     const data = {
       agent: agent.id, mode: 'switch', frame,
@@ -89,10 +91,15 @@ module.exports = defineTool({
     if (suspendedGates.length) {
       data.suspended_gates = suspendedGates;
       data.state_summary = { agent: agent.id, suspended_gates: suspendedGates };
-      data.note = `Suspended gate(s) ${suspendedGates.join(', ')} belong to this agent: call gate_resume(id) for each before continuing; a fresh user confirmation message is then required.`;
+      // Resuming a gate gives a frame without a project the gate's, so only one project's gates can be resumed here.
+      const here = suspended.filter((g) => suspendedGates.includes(g.id));
+      const choose = !frame.project && new Set(here.map((g) => g.project).filter(Boolean)).size > 1;
+      data.note = choose
+        ? `Suspended gates of several projects belong to this agent: ${here.map((g) => `${g.id} (${g.project ? `project ${g.project}` : 'no project'})`).join(', ')}. Ask the user which project to work on, then call gate_resume(id) for its gate: that sets your project. A fresh user confirmation message is then required.`
+        : `Suspended gate(s) ${suspendedGates.join(', ')} belong to this agent: call gate_resume(id) for each before continuing; a fresh user confirmation message is then required.`;
     }
     if (elsewhere.length) {
-      data.note = `${data.note ? `${data.note} ` : ''}Suspended gate(s) ${elsewhere.map((g) => `${g.id} (project ${g.project})`).join(', ')} belong to this agent in another project: tell the user. They can be resumed only after activating ${agent.id} with that project.`;
+      data.note = [data.note, ...elsewhere.map((g) => `Suspended gate ${g.id} belongs to this agent in project ${g.project}: tell the user. To resume it, ${wayToProject(frames, gatesObj, g)}.`)].filter(Boolean).join(' ');
     }
     if (outputDirTemplate) data.output_dir_template = outputDirTemplate;
     return { data };

@@ -23,15 +23,19 @@ function frameNum(f) {
 function stackNames(frames) { return frames.map((f) => f.agent); }
 function fmtStack(frames) { return `[${stackNames(frames).join(' > ')}]`; }
 
+// A suspended gate of another project is parked: it is not this frame's, even when the frame reuses the id of the
+// popped frame that held it. gate_resume refuses it here (runtime/gates/machine.js).
+function parkedElsewhere(g, frame) {
+  return !!(g && frame && g.status === 'suspended' && g.project && frame.project && g.project !== frame.project);
+}
+
 function gatesWithStatus(gatesObj, frames, status) {
-  const ids = new Set(frames.map((f) => f.id));
-  const agents = new Set(frames.map((f) => f.agent));
-  const owned = new Set(frames.flatMap((f) => f.gates || []));
   const out = [];
   for (const [key, g] of Object.entries(gatesObj || {})) {
     if (!g || g.status !== status) continue;
     const gid = g.id || key;
-    if ((g.frame !== undefined && ids.has(g.frame)) || (g.frame === undefined && agents.has(g.agent)) || owned.has(gid) || owned.has(key)) out.push(gid);
+    const holds = (f) => (g.frame !== undefined ? g.frame === f.id : g.agent === f.agent) || (f.gates || []).some((x) => x === gid || x === key);
+    if (frames.some((f) => holds(f) && !parkedElsewhere(g, f))) out.push(gid);
   }
   return out;
 }
@@ -89,4 +93,4 @@ async function popFrames(state, { to, popBase } = {}) {
   return { popped, frames: remaining };
 }
 
-module.exports = { pushFrame, popFrames, pendingGatesFor, suspendedGatesFor, stackNames, fmtStack };
+module.exports = { pushFrame, popFrames, pendingGatesFor, suspendedGatesFor, parkedElsewhere, stackNames, fmtStack };

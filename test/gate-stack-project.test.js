@@ -260,7 +260,8 @@ describe('#74 project of a directly started agent', () => {
     await G.suspendGate(sess(), id, { proof: { tier: 'test' } });
     await call('return');
     const other = await sw('data-analyst', 'ltv');
-    expect(other.text).toContain(`Suspended gate(s) ${id} (project churn) belong to this agent in another project`);
+    expect(other.text).toContain(`Suspended gate ${id} belongs to this agent in project churn`);
+    expect(other.text).toContain('To resume it, call return, then activate data-analyst (mode=switch) with project=');
     expect(other.text).not.toContain('call gate_resume(id) for each before continuing');
     const r = await call('gate_resume', { id });
     expect(r.err).toBe(true);
@@ -297,6 +298,43 @@ describe('#74 project of a directly started agent', () => {
     expect(frame().project).toBe('churn');
     expect((await confirm(1)).commit.outcome).toBe('committed');
     expect((await call('load_phase', { agent: 'data-analyst', n: 2 })).err).toBe(false);
+  });
+  it('a gate parked in another project does not hold up a new frame that reuses its frame id', async () => {
+    await sw('researcher'); await sw('data-analyst', 'churn'); await req(1, 'shards/churn/project-specs.md');
+    await G.suspendGate(sess(), 'data-analyst-phase-1', { proof: { tier: 'test' } });
+    const id = frame().id;
+    await call('return'); await sw('data-analyst', 'ltv');
+    expect(frame().id).toBe(id);
+    await expect(startFanout(sess(), { agent: 'data-engineer', slices: [{ id: 'a', paths: ['a'], acceptance: 'ok' }] })).resolves.toBeTruthy();
+    await sw('researcher');
+    const back = await call('return');
+    expect(back.text).not.toContain('back in scope');
+    expect(back.text).toContain('"suspended_gates": []');
+    const r = await req(2, 'shards/ltv/project-specs.md');
+    expect(r.err, r.text).toBe(false);
+    expect((await confirm(2)).commit.outcome).toBe('committed');
+  });
+  it('a suspended gate of the same project still holds its frame', async () => {
+    await sw('data-analyst', 'churn'); await req(1, 'shards/churn/project-specs.md');
+    await G.suspendGate(sess(), 'data-analyst-phase-1', { proof: { tier: 'test' } });
+    expect((await req(2, 'shards/churn/project-specs.md')).text).toContain('already has suspended gate data-analyst-phase-1');
+    await expect(startFanout(sess(), { agent: 'data-engineer', slices: [{ id: 'a', paths: ['a'] }] })).rejects.toThrow(/a gate is suspended/);
+    await sw('researcher');
+    expect((await call('return')).text).toContain('back in scope');
+  });
+  it('without a project, suspended gates of several projects are offered as a choice', async () => {
+    await sw('syn');
+    for (const [n, p] of [[1, 'churn'], [2, 'ltv']]) {
+      await sw('data-analyst', p); await req(n, `shards/${p}/project-specs.md`);
+      await G.suspendGate(sess(), `data-analyst-phase-${n}`, { proof: { tier: 'test' } });
+      await call('return');
+    }
+    const s = await sw('data-analyst');
+    expect(s.text).toContain('data-analyst-phase-1 (project churn), data-analyst-phase-2 (project ltv)');
+    expect(s.text).toContain('Ask the user which project to work on');
+    expect(s.text).not.toContain('for each before continuing');
+    expect((await call('gate_resume', { id: 'data-analyst-phase-2' })).err).toBe(false);
+    expect(frame().project).toBe('ltv');
   });
   it('a gate reopened in a later frame still takes its project', async () => {
     await sw('syn'); await sw('data-analyst');

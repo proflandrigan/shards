@@ -5,6 +5,7 @@
 const path = require('path');
 const { StateStore } = require('../state/store');
 const { operatorConfirmLines } = require('./confirm-command');
+const { parkedElsewhere } = require('../stack');
 
 const KINDS = ['phase', 'final', 'execute', 'handoff', 'checkpoint', 'confirm'];
 const ADVANCING_KINDS = ['phase', 'final', 'execute', 'handoff'];
@@ -91,7 +92,7 @@ async function requestGate(session, req) {
       existing = null;
     }
     if (existing && existing.status === 'suspended') throw new Error(`gate ${id} is suspended; resume it first`);
-    const other = Object.values(gates).find((g) => g && g.id !== id && g.frame === frame.id && (g.status === 'pending' || g.status === 'suspended'));
+    const other = Object.values(gates).find((g) => g && g.id !== id && g.frame === frame.id && (g.status === 'pending' || g.status === 'suspended') && !parkedElsewhere(g, frame));
     if (other) throw new Error(`Frame ${frame.id} already has ${other.status} gate ${other.id}; resolve it before requesting ${id}`);
     const ts = now();
     const stack = (state.read('frames').frames || []).map((f) => f.id);
@@ -276,7 +277,7 @@ async function setSuspension(session, id, proof, from, to, what, check) {
   return entry;
 }
 const suspendGate = (s, id, { proof } = {}) => setSuspension(s, id, proof, 'pending', 'suspended', 'suspendGate');
-// How to reach the project of a suspended gate from the active frame, for the resumeGate refusal.
+// How to reach the project of a suspended gate from the active frame (resumeGate refusal, activate note).
 function wayToProject(frames, gatesObj, g) {
   const own = frames.find((f) => f.id === g.frame && f.agent === g.agent && f.project === g.project);
   const back = own ? wayBack(frames, gatesObj, own.id) : '';
@@ -288,10 +289,11 @@ function wayToProject(frames, gatesObj, g) {
 const resumeGate = async (s, id, { proof, frame } = {}) => {
   let adopt = null;
   const entry = await setSuspension(s, id, proof, 'suspended', 'pending', 'resumeGate', frame ? (g, all) => {
-    const other = Object.values(all).find((o) => o && o.id !== id && o.frame === frame && (o.status === 'pending' || o.status === 'suspended'));
-    if (other) throw new Error(`Frame ${frame} already has ${other.status} gate ${other.id}; resolve it before resuming ${id}`);
     const frames = storeOf(s).read('frames').frames || [];
     const f = frames.find((x) => x.id === frame);
+    const target = f && { ...f, project: f.project || g.project }; // the project the frame has once this gate is resumed
+    const other = Object.values(all).find((o) => o && o.id !== id && o.frame === frame && (o.status === 'pending' || o.status === 'suspended') && !parkedElsewhere(o, target));
+    if (other) throw new Error(`Frame ${frame} already has ${other.status} gate ${other.id}; resolve it before resuming ${id}`);
     if (f && f.project && g.project && f.project !== g.project) {
       throw new Error(`Gate ${id} belongs to project ${g.project}, but the active project is ${f.project}. To resume it, ${wayToProject(frames, all, g)}.`);
     }
@@ -358,5 +360,5 @@ function confirmedGates(session) {
 
 module.exports = {
   KINDS, ADVANCING_KINDS, sameScope, defaultResolveOutputDirs, requestGate, getGate, listGates, pendingForFrame, pendingOnStack, refuseWhilePending, returnsTo, wayBack, confirmGate,
-  suspendGate, resumeGate, forceCloseGate, FORCE_CLOSABLE, formatConfirmedMessage, skippedCommitWarning, describeInterimConfirm, confirmedGates,
+  suspendGate, resumeGate, wayToProject, forceCloseGate, FORCE_CLOSABLE, formatConfirmedMessage, skippedCommitWarning, describeInterimConfirm, confirmedGates,
 };
