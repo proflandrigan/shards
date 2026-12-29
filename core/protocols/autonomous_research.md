@@ -167,7 +167,7 @@ Attended: every iteration. Unattended: the first iteration; every K-th; after a 
 
 ### D.2 Verdicts
 
-Reviewers answer per {{protocol reviewer_verdict}}. In the loop: **APPROVED** — proceed (optional suggestion for the next hypothesis). **NEEDS REVISION** — proceed on the reviewer's redirect; the next iteration's source is `reviewer-suggested`; on an attended run, record the finding as a caveat on the iteration. **BLOCKED** names one action: `pause` (attended: halt and go to Phase 3 with the concern; unattended: defer, §B.14) or `retro_revert` (§C.4).
+Reviewers answer per {{protocol reviewer_verdict}}. In the loop: **APPROVED** — proceed (optional suggestion for the next hypothesis). **NEEDS REVISION** — proceed on the reviewer's redirect; the next iteration's source is `reviewer-suggested`; on an attended run, record the finding as a caveat on the iteration. **BLOCKED** names one action: `pause` (attended: halt and go to Phase 3 with the concern; unattended: defer, §B.14) or `retro_revert` (§C.4). One exception: when every INVALIDATES finding of a Statistician BLOCKED is about a claim and none about the method, rewrite the claim to its "What the evidence actually supports" wording and treat the verdict as NEEDS REVISION: no pause, no `retro_revert`, and the runtime's keep or revert decision stands.
 
 ### D.3 Two reviewers
 

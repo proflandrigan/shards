@@ -68,7 +68,10 @@ Append both reviews to project-specs.md under a combined `Code Review` heading.
 ---
 
 **Statistical review still current?** Always check this, even when the sign-off
-below is skipped. If the results or claims changed since the latest Statistician
+below is skipped. Ask now, if you do not know, whether the report will go outside the
+team or to leadership: its claims are then heavy and need two independent reviews. If
+only one is recorded, run the second as an independent fresh instance, apply its
+verdict and record it. If the results or claims changed since the latest Statistician
 review recorded in Phase 6 or 6.5 (for example a code-review fix moved the
 metrics), or a required one is missing, repeat the Phase 6 Statistician claim
 review on the current claims, apply its verdict the same way and update the
@@ -244,9 +247,7 @@ Then:
    - Risks and mitigations
 
    If the report goes to stakeholders outside the team, ask report-or-spec and
-   PDF / HTML / Markdown, and wait for the answer before step 3. Claims that leave the
-   team are heavy claims: if only one Statistician review is recorded for them, run the
-   second, independent one before you deliver ({{protocol stats_review_routing}}). Then deliver it in
+   PDF / HTML / Markdown, and wait for the answer before step 3. Then deliver it in
    the stakeholder style, with `report.md` as the working draft: {{protocol report_style}}. Run
    that protocol's QA checklist yourself before you hand the document over.
 
@@ -273,7 +274,7 @@ Then:
 - **Backend Engineer Review (.py scripts):** <summary or N/A — list files reviewed, overall verdict>
 - **Data Scientist Review (.ipynb notebooks):** <summary or N/A — list notebooks reviewed, overall verdict>
 - **Statistician claim review:** Phase <6 | 6.5> review stands | Re-reviewed in Phase 7 — <what changed, verdict, findings and resolution> | NOT APPLICABLE
-- **Second Statistician review:** <verdict> — <summary> (only when a repeat review ran and its route is two)
+- **Second Statistician review:** <verdict> — <summary> (only when a second review ran in this phase)
 - **Applied ML Scientist final sign-off:** <summary if consulted> | Skipped — Phase 4 and Phase 6 AMS reviews both skipped per standard-tabular criteria
   - Verdict: APPROVED | NEEDS REVISION | BLOCKED
   - Tier: Proceed | Proceed with caveats | Halt
