@@ -84,6 +84,14 @@ describe('a pending gate with a lost or damaged frames.json', () => {
     expect((await relay('approved')).err).toBe(false);
     expect(await write()).toBeNull();
   });
+  it('a gate without a project can be asked again by its agent in a project', async () => {
+    await st.update('gates', (cur) => { cur.gates[ID].project = null; return cur; });
+    damage('frames', null);
+    await call('activate', { agent: 'data-analyst', mode: 'switch', project: 'ltv' });
+    const r = await ask({ record_ref: 'shards/ltv/project-specs.md' });
+    expect(r.text).toContain('already_pending');
+    expect(G.getGate({ root, sessionKey: KEY, state: st }, ID)).toMatchObject({ project: 'ltv', project_adopted: true });
+  });
   it('a late reply with a corrupt frames.json is refused, not crashed', async () => {
     for (const p of ['one', 'two', 'three', 'approved']) await say(p);
     damage('frames', '{');
@@ -129,6 +137,13 @@ describe('a pending gate with other damaged state', () => {
     expect(d && d.permissionDecision).toBe('deny');
     expect(d.permissionDecisionReason).toContain(ID);
     expect(await hook('Read', { file_path: path.join(root, 'x.txt') })).toBeNull();
+  });
+  it('a corrupt frames.json and leases.json together still block', async () => {
+    damage('frames', '{'); damage('leases', '{');
+    expect((await write()).permissionDecisionReason).toContain(`gate ${ID} is pending`);
+  });
+  it('a state file that is JSON but not an object reads as corrupt', () => {
+    for (const text of ['5', '"x"', 'null', 'true']) { damage('session', text); expect(() => st.read('session'), text).toThrow(/Corrupt state file .*session\.json/); }
   });
   it('the block names the nearest gate, like the header, when the check itself fails', async () => {
     await call('activate', { agent: 'data-scientist', mode: 'switch', project: 'ltv' });

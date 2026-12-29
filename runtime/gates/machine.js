@@ -93,6 +93,9 @@ async function requestGate(session, req) {
     // Phase gate ids (`<agent>-phase-N`) repeat across runs: a closed gate only counts for the same
     // agent/project/track. Otherwise the id starts over as a fresh gate (old one kept in `previous`).
     let previous;
+    // Lost stack: a pending gate without a project takes the requesting frame's, like a resumed one.
+    if (existing && existing.status === 'pending' && !existing.project && project && existing.agent === frame.agent
+      && !(state.read('frames').frames || []).some((f) => f.id === existing.frame)) { existing.project = project; existing.project_adopted = true; }
     const same = existing && sameScope(existing, { agent: frame.agent, project, track });
     // A plan approval is per run: a confirmed gate re-requested for a different run starts over.
     // So is an approval of one revision of a record.
