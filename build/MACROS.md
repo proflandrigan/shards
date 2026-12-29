@@ -91,7 +91,7 @@ Compiles to runtime `load_phase(agent, n, track?)`, which refuses until the prev
 
 Example: `{{protocol validation}}`
 Args: `name` (positional; file stem under `core/protocols/`). Validation: `core/protocols/<name>.md` exists.
-Renders as an instruction to read `content/protocols/<name>.md` now and follow it.
+Renders as an instruction to follow the protocol at `content/protocols/<name>.md`, reading it now unless its full text is already in the agent's context. A first use, a fresh subagent and a protocol lost in a compaction therefore still read the file; a repeated mention does not.
 
 ### 3.7 `{{template <name>}}`
 
@@ -188,7 +188,7 @@ Tool-name prefix by target (`CLAUDE_TOOL_PREFIX` / `CODEX_TOOL_PREFIX` in `build
 | verify | `fanout_start(purpose="review", run_id, slices)`, `fanout_collect`; one shared `verify` subagent per card in a single message | `shards.` prefix; `spawn_agent` per card; needs `agents.max_depth = 2` | isolated skill invocation per card, else verify inline and say so |
 | return | `mcp__plugin_shards_shards__return(to?)` | `shards.return(to?)` | `return(to?)` |
 | phase | `mcp__plugin_shards_shards__load_phase(agent, n, track?)` + path | `shards.load_phase(...)` | `load_phase(...)` |
-| protocol / template | read `${CLAUDE_PLUGIN_ROOT}/content/protocols/<name>.md` (templates likewise) | read `content/protocols/<name>.md` | read `content/protocols/<name>.md` |
+| protocol / template | follow `${CLAUDE_PLUGIN_ROOT}/content/protocols/<name>.md`, read unless already in context (templates likewise) | follow `content/protocols/<name>.md`, read unless already in context | follow `content/protocols/<name>.md`, read unless already in context |
 | gate | `mcp__plugin_shards_shards__gate_request(id, kind, phase, summary, record_ref, validates?, requires_human?)` | `shards.gate_request(...)` | `gate_request(...)` |
 | auto_verify | `mcp__plugin_shards_shards__auto_verify_start/_end` | `shards.auto_verify_start/_end` | `auto_verify_start/_end` |
 | artifact.emit | `mcp__plugin_shards_shards__artifact_emit(type, path, meta)` | `shards.artifact_emit(...)` | `artifact_emit(...)` |

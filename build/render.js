@@ -138,7 +138,7 @@ function render(m, target, { consultLayout = 'split' } = {}) {
       return `Load phase ${m.n}${m.track ? ` (${m.track} track)` : ''}: call ${T('load_phase')}(agent=${q(m.agent)}, n=${q(m.n)}${tr}) and follow the phase text it returns. The tool is refused until the preceding phase's gate is confirmed; do not read phase files directly.`;
     }
     case 'protocol':
-      return `Read the \`${m.name}\` protocol now and follow it: ${contentPath(target, `protocols/${m.file}`)}`;
+      return `Follow the \`${m.name}\` protocol (read it now unless its full text is already in your context): ${contentPath(target, `protocols/${m.file}`)}`;
     case 'template':
       if (m.file.endsWith('.schema.json')) return `Read the field reference (a JSON Schema, not a file to copy) at ${contentPath(target, `templates/${m.file}`)}`;
       return `Copy and fill in the template ${contentPath(target, `templates/${m.file}`)}`;
