@@ -276,16 +276,32 @@ async function setSuspension(session, id, proof, from, to, what, check) {
   return entry;
 }
 const suspendGate = (s, id, { proof } = {}) => setSuspension(s, id, proof, 'pending', 'suspended', 'suspendGate');
-// `frame`: re-home the gate to that frame in the same update, refusing if it already has an open gate.
+// How to reach the project of a suspended gate from the active frame, for the resumeGate refusal.
+function wayToProject(frames, gatesObj, g) {
+  const own = frames.find((f) => f.id === g.frame && f.agent === g.agent && f.project === g.project);
+  const back = own ? wayBack(frames, gatesObj, own.id) : '';
+  if (back) return `${back}, then gate_resume`;
+  return `call return${frames.length === 1 ? ' with pop_base=true' : ''}, then activate ${g.agent} (mode=switch) with project="${g.project}", then gate_resume`;
+}
+// `frame`: re-home the gate to that frame in the same update, refusing if it already has an open gate or works on
+// another project (the gate would count for, and be re-requested in, the wrong one).
 const resumeGate = async (s, id, { proof, frame } = {}) => {
+  let adopt = null;
   const entry = await setSuspension(s, id, proof, 'suspended', 'pending', 'resumeGate', frame ? (g, all) => {
     const other = Object.values(all).find((o) => o && o.id !== id && o.frame === frame && (o.status === 'pending' || o.status === 'suspended'));
     if (other) throw new Error(`Frame ${frame} already has ${other.status} gate ${other.id}; resolve it before resuming ${id}`);
+    const frames = storeOf(s).read('frames').frames || [];
+    const f = frames.find((x) => x.id === frame);
+    if (f && f.project && g.project && f.project !== g.project) {
+      throw new Error(`Gate ${id} belongs to project ${g.project}, but the active project is ${f.project}. To resume it, ${wayToProject(frames, all, g)}.`);
+    }
+    // A frame without a project works on the gate's from here on, with the gates it already had.
+    if (f && !f.project && g.project) { require('../project').moveGates(all, f, g.project); adopt = { frame: f, project: g.project }; }
     g.frame = frame; g.homed_at = now();
     // A gate requested before the project was known takes the project of the frame it returns to.
-    const f = (storeOf(s).read('frames').frames || []).find((x) => x.id === frame);
     if (f && f.project && !g.project) { g.project = f.project; g.project_adopted = true; }
   } : undefined);
+  if (adopt) await require('../project').saveFrameProject(storeOf(s), adopt.frame, adopt.project);
   // E11.5: a chat reply sent while suspended can never confirm; move the high-water mark.
   await require('./tier3').markRequest(s, id);
   return entry;

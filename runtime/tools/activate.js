@@ -77,8 +77,10 @@ module.exports = defineTool({
       reground = (r && r.text) || '';
     } catch (_) { /* reground is best-effort */ }
     // Re-entry: suspended gates left behind by an earlier frame of this agent reappear here.
-    const suspendedGates = Object.values(ctx.state.read('gates').gates || {})
-      .filter((g) => g && g.status === 'suspended' && g.agent === agent.id).map((g) => g.id);
+    // Only those of this project can be resumed here (gate_resume refuses the others).
+    const suspended = Object.values(ctx.state.read('gates').gates || {}).filter((g) => g && g.status === 'suspended' && g.agent === agent.id);
+    const elsewhere = suspended.filter((g) => g.project && frame.project && g.project !== frame.project);
+    const suspendedGates = suspended.filter((g) => !elsewhere.includes(g)).map((g) => g.id);
     const data = {
       agent: agent.id, mode: 'switch', frame,
       persona_summary: { path: agent.personaSummaryPath, content: readPersonaSummary(agent) },
@@ -88,6 +90,9 @@ module.exports = defineTool({
       data.suspended_gates = suspendedGates;
       data.state_summary = { agent: agent.id, suspended_gates: suspendedGates };
       data.note = `Suspended gate(s) ${suspendedGates.join(', ')} belong to this agent: call gate_resume(id) for each before continuing; a fresh user confirmation message is then required.`;
+    }
+    if (elsewhere.length) {
+      data.note = `${data.note ? `${data.note} ` : ''}Suspended gate(s) ${elsewhere.map((g) => `${g.id} (project ${g.project})`).join(', ')} belong to this agent in another project: tell the user. They can be resumed only after activating ${agent.id} with that project.`;
     }
     if (outputDirTemplate) data.output_dir_template = outputDirTemplate;
     return { data };

@@ -254,6 +254,50 @@ describe('#74 project of a directly started agent', () => {
     expect((await req(1, 'shards/churn/project-specs.md')).text).toContain('already_pending');
     expect((await confirm(1)).commit.outcome).toBe('committed');
   });
+  it('a gate is not resumed into another project; the refusal says how to get back to its own', async () => {
+    const id = 'data-analyst-phase-1';
+    await sw('syn'); await sw('data-analyst', 'churn'); await req(1, 'shards/churn/project-specs.md');
+    await G.suspendGate(sess(), id, { proof: { tier: 'test' } });
+    await call('return');
+    const other = await sw('data-analyst', 'ltv');
+    expect(other.text).toContain(`Suspended gate(s) ${id} (project churn) belong to this agent in another project`);
+    expect(other.text).not.toContain('call gate_resume(id) for each before continuing');
+    const r = await call('gate_resume', { id });
+    expect(r.err).toBe(true);
+    expect(r.text).toContain('call return, then activate data-analyst (mode=switch) with project="churn", then gate_resume');
+    expect(gate(1).status).toBe('suspended');
+    expect(await write()).toBeNull(); // still parked, so it blocks nothing
+    await call('return'); // follow the advice
+    expect((await sw('data-analyst', 'churn')).text).toContain('call gate_resume(id) for each before continuing');
+    expect((await call('gate_resume', { id })).err).toBe(false);
+    expect((await req(1, 'shards/churn/project-specs.md')).text).toContain('already_pending');
+    expect((await confirm(1)).commit.outcome).toBe('committed');
+    expect((await call('load_phase', { agent: 'data-analyst', n: 2 })).err).toBe(false);
+  });
+  it('the way back to the gate\'s project works from the base frame and to a frame lower on the stack', async () => {
+    const id = 'data-analyst-phase-1';
+    await sw('data-analyst', 'churn'); await req(1, 'shards/churn/project-specs.md');
+    await G.suspendGate(sess(), id, { proof: { tier: 'test' } });
+    await sw('researcher'); await sw('data-analyst', 'ltv');
+    expect((await call('gate_resume', { id })).text).toContain('call return 2 times, then gate_resume');
+    await call('return'); await call('return');
+    expect((await call('return', { pop_base: true })).err).toBe(false);
+    await sw('data-analyst', 'ltv');
+    expect((await call('gate_resume', { id })).text).toContain('call return with pop_base=true, then activate data-analyst');
+    expect((await call('return', { pop_base: true })).err).toBe(false);
+    await sw('data-analyst', 'churn');
+    expect((await call('gate_resume', { id })).err).toBe(false);
+  });
+  it('a frame without a project takes the project of the gate it resumes', async () => {
+    const id = 'data-analyst-phase-1';
+    await sw('syn'); await sw('data-analyst', 'churn'); await req(1, 'shards/churn/project-specs.md');
+    await G.suspendGate(sess(), id, { proof: { tier: 'test' } });
+    await call('return'); await sw('data-analyst');
+    expect((await call('gate_resume', { id })).err).toBe(false);
+    expect(frame().project).toBe('churn');
+    expect((await confirm(1)).commit.outcome).toBe('committed');
+    expect((await call('load_phase', { agent: 'data-analyst', n: 2 })).err).toBe(false);
+  });
   it('a gate reopened in a later frame still takes its project', async () => {
     await sw('syn'); await sw('data-analyst');
     await req(1, 'notes/specs.md');
