@@ -54,7 +54,8 @@ heuristics:
   AND config change)
 - The fix changes what a Researcher's report (`research-report.*`) states. It needs
   that report's citation audit and human gate again: offer to switch to the
-  Researcher's `[WR]` with the report's path instead of `[T]`. Typos and layout are fine here
+  Researcher's `[WR]` with the report's path instead of `[T]`, and do not take a crack
+  at it here even if the user says proceed. Typos and layout are fine here
 
 **If the scope guard trips**, announce it and offer to escalate:
 

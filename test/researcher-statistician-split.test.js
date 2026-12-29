@@ -84,11 +84,18 @@ describe('one review or two', () => {
     for (const f of callers) expect(read(f), f).toContain('{{protocol syn_review_resolution}}');
   });
 
-  it('Fixer, Free Form and Panel Review never change what a delivered research report states', () => {
-    for (const m of ['fixer', 'free_form']) expect(flat(read(`core/agents/syn/modes/${m}.md`)), m).toMatch(/`research-report\.\*`\) states[.:] ?It needs that report's citation audit and human gate again/i);
-    const panel = flat(read('core/agents/syn/modes/panel_review.md'));
-    expect(panel).toContain('a Researcher\'s report (`research-report.*`), whatever the tags → leave primary unset');
-    expect(panel).toContain('Findings on a Researcher\'s `research-report.*` are never assigned or promoted');
+  it('no Syn mode changes what a delivered research report states', () => {
+    const syn = (rel) => flat(read(`core/agents/syn/${rel}`));
+    // Every activation returns this summary, so the rule holds in all modes.
+    expect(syn('persona-summary.md')).toMatch(/In every mode, neither you nor a worker or fix agent changes what a delivered `research-report\.\*` states, even when the user approves/);
+    // The modes whose own rules would otherwise allow the edit.
+    expect(syn('modes/fixer.md')).toContain('do not take a crack at it here even if the user says proceed');
+    expect(syn('modes/free_form.md')).toMatch(/Never persona-transfer, except to the Researcher's Write mode/);
+    expect(syn('modes/pr_review.md')).toMatch(/`research-report\.\*` states gets no owner and `no change:/);
+    const panel = syn('modes/panel_review.md');
+    expect(panel).toContain('gets the same reviewers as the other reports, but no one on the panel fixes it');
+    expect(panel).toMatch(/fix-dependency DAG over the Blocking fix-type findings \([^)]*not findings on a Researcher's `research-report\.\*`\)/);
+    expect(panel).toContain('are never assigned or promoted');
   });
 
   it('the ML Engineer claim review row survives the validation parser', () => {

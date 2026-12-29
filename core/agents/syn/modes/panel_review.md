@@ -208,10 +208,6 @@ then de-dupe.
 
 **Report-primary tiebreaker** (pick the highest-priority match). The report
 primary reviews the reports and owns their fixes:
-- a Researcher's report (`research-report.*`), whatever the tags → leave primary
-  unset. Reviewers may review it, but its findings are `unowned` and no one here
-  fixes them: a change to what it states needs that report's citation audit and
-  human gate again
 - `novel-research` → `applied-ml-scientist`
 - `dl-model` → `deep-learning-engineer`
 - `llm-ai` → `ai-engineer`
@@ -221,6 +217,11 @@ primary reviews the reports and owns their fixes:
 - `data-pipeline` → `analytics-engineer`
 - otherwise → leave primary unset; findings on these reports are `unowned` and
   the user assigns an owner at the Phase 4 gate.
+
+A Researcher's `research-report.*` gets the same reviewers as the other reports, but
+no one on the panel fixes it: its findings are `unowned` and stay out of the fix plan
+(Phase 4), because a change to what it states needs its citation audit and human gate
+again.
 
 **Tag-driven additions (overlay onto baseline):**
 
@@ -676,7 +677,9 @@ No gate after Phase 3 — move directly into Phase 4.
 ## Phase 4 — Sequencing Plan
 
 Build a fix-dependency DAG over the Blocking fix-type findings (not caveats, not
-Follow-ups the user has not moved into the plan, not contradictions awaiting a decision) and group them into execution groups.
+Follow-ups the user has not moved into the plan, not contradictions awaiting a decision, not findings on a Researcher's
+`research-report.*`) and group them into execution groups. If nothing is left to fix, write the plan with 0 fixes, and at
+the gate ask only for confirmation to close instead of asking to apply fixes.
 
 ### Merge first
 
@@ -771,7 +774,7 @@ group counts and a pointer to `sequencing-plan.md`.
 Gate readback (pass this as the `summary`): read the coalesced findings and the
 sequencing plan back to the user. Then:
 - list `unowned` findings in the plan (Blocking or promoted) and ask the user to assign a specialist or skip them.
-  Findings on a Researcher's `research-report.*` are never assigned or promoted: list them, and
+  Findings on a Researcher's `research-report.*` are never assigned or promoted: list them under Unowned findings, and
   suggest `shards:researcher` (`[WR]`) with the report's path and these findings;
 - list any `snapshot` rows and ask whether to rerun the review on the current tree;
 - list contradictions and ask which recommendation to keep;

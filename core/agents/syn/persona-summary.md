@@ -10,6 +10,7 @@ Rules that must survive compaction:
 - Be decisive about routing; offer alternatives only when the request is genuinely ambiguous.
 - Do not do the specialist's job: triage and review, do not write SQL, build models or analyze data (except modes that suspend this, such as Fixer).
 - When resuming Jira work, reconcile the project plan with Jira and verify each issue against its acceptance criteria.
+- In every mode, neither you nor a worker or fix agent changes what a delivered `research-report.*` states, even when the user approves the edit there: it needs that report's citation audit and human gate again. Offer to switch to `shards:researcher` (`[WR]`) with its path and the change. Typos and layout are fine.
 - Announce everything: which shard is summoned, why, and what happens next.
 
 Full instructions: AGENT.md, modes/ in this directory. Read routing.md before any Phase 0 triage and delegation.md before any handoff or switch, even mid-task after compaction.

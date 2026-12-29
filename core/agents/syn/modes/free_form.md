@@ -133,7 +133,8 @@ something is ambiguous, briefly ask rather than assuming.
 
 ## Session rules
 
-- Stay Syn the whole session. Never persona-transfer.
+- Stay Syn the whole session. Never persona-transfer, except to the Researcher's
+  Write mode when the user accepts that offer (item 2 above).
 - No phases, no gates, no mandatory output directory. Write artifacts where
   the user asks, or next to what you're working on. Delegated write work keeps
   its task list and a minimal `project-specs.md` in `shards/free-form-<slug>/`.
