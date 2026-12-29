@@ -314,6 +314,25 @@ describe('#74 project of a directly started agent', () => {
     expect(r.err, r.text).toBe(false);
     expect((await confirm(2)).commit.outcome).toBe('committed');
   });
+  it('asking for a gate id parked in another project points to that project, not to a frame that reuses the id', async () => {
+    const id = 'data-analyst-phase-1';
+    await sw('syn'); await sw('data-analyst', 'churn'); await req(1, 'shards/churn/project-specs.md');
+    await G.suspendGate(sess(), id, { proof: { tier: 'test' } });
+    await call('return'); await sw('data-analyst', 'ltv'); await sw('researcher'); await sw('data-analyst', 'ltv');
+    const r = await req(1, 'shards/ltv/project-specs.md');
+    expect(r.err).toBe(true);
+    expect(r.text).toContain('already suspended for data-analyst (project churn); to resume it, call return, then activate data-analyst (mode=switch) with project="churn", then gate_resume');
+    await call('return'); // follow it
+    expect((await sw('data-analyst', 'churn')).err).toBe(false);
+    expect((await call('gate_resume', { id })).err).toBe(false);
+  });
+  it('asking again for a suspended gate that has no project says to resume it here', async () => {
+    await sw('syn'); await sw('data-analyst'); await req(1, 'notes/specs.md');
+    await G.suspendGate(sess(), 'data-analyst-phase-1', { proof: { tier: 'test' } });
+    await call('return'); await sw('data-analyst', 'churn');
+    expect((await req(1, 'shards/churn/project-specs.md')).text).toContain('already suspended for data-analyst; call gate_resume first');
+    expect((await call('gate_resume', { id: 'data-analyst-phase-1' })).err).toBe(false);
+  });
   it('a suspended gate of the same project still holds its frame', async () => {
     await sw('data-analyst', 'churn'); await req(1, 'shards/churn/project-specs.md');
     await G.suspendGate(sess(), 'data-analyst-phase-1', { proof: { tier: 'test' } });

@@ -81,8 +81,11 @@ async function requestGate(session, req) {
     const runChanged = !!(existing && same && existing.status === 'confirmed'
       && ((req.plan_run && existing.plan_run !== req.plan_run) || (req.revision && existing.revision !== req.revision)));
     if (existing && !same && (existing.status === 'pending' || existing.status === 'suspended')) {
-      const back = wayBack(state.read('frames').frames || [], gates, existing.frame);
-      const how = back ? `it belongs to a frame below you on the stack: ${back}, then gate_request there to ask the user again` : 'resolve it or use a different gate id';
+      const onStack = state.read('frames').frames || [];
+      // A pending gate's frame is still on the stack. A suspended one's may be gone, its id reused by another frame.
+      const back = existing.status === 'pending' ? wayBack(onStack, gates, existing.frame) : '';
+      const parked = existing.agent !== frame.agent || parkedElsewhere(existing, frame);
+      const how = existing.status === 'suspended' ? (parked ? `to resume it, ${wayToProject(onStack, gates, existing)}` : 'call gate_resume first') : back ? `it belongs to a frame below you on the stack: ${back}, then gate_request there to ask the user again` : 'resolve it or use a different gate id';
       throw new Error(`gate ${id} is already ${existing.status} for ${existing.agent}${existing.project ? ` (project ${existing.project})` : ''}; ${how}`);
     }
     if (existing && existing.status === 'confirmed' && same && !runChanged) { result = 'already_confirmed'; entry = existing; return cur; }
@@ -282,7 +285,7 @@ function wayToProject(frames, gatesObj, g) {
   const own = frames.find((f) => f.id === g.frame && f.agent === g.agent && f.project === g.project);
   const back = own ? wayBack(frames, gatesObj, own.id) : '';
   if (back) return `${back}, then gate_resume`;
-  return `call return${frames.length === 1 ? ' with pop_base=true' : ''}, then activate ${g.agent} (mode=switch) with project="${g.project}", then gate_resume`;
+  return `call return${frames.length === 1 ? ' with pop_base=true' : ''}, then activate ${g.agent} (mode=switch)${g.project ? ` with project="${g.project}"` : ''}, then gate_resume`;
 }
 // `frame`: re-home the gate to that frame in the same update, refusing if it already has an open gate or works on
 // another project (the gate would count for, and be re-requested in, the wrong one).
