@@ -173,7 +173,8 @@ Each file lands in exactly one bucket:
   that is configuration (not data: skip JSON under `data/`, fixtures, or over
   ~200 KB, and say so in the notes).
 - **Markdown reports:** `*-report.md`, `study-report.md`, `analysis-report.md`,
-  model cards, and `project-specs.md` when it records results (a shards project
+  model cards, a Researcher's `research-report.*` in any format (its HTML is not
+  front-end code), and `project-specs.md` when it records results (a shards project
   or an analysis/study/research directory). Other markdown (READMEs, docs) is
   context, not a bucket.
 
@@ -207,6 +208,10 @@ then de-dupe.
 
 **Report-primary tiebreaker** (pick the highest-priority match). The report
 primary reviews the reports and owns their fixes:
+- a Researcher's report (`research-report.*`), whatever the tags → leave primary
+  unset. Reviewers may review it, but its findings are `unowned` and no one here
+  fixes them: a change to what it states needs that report's citation audit and
+  human gate again
 - `novel-research` → `applied-ml-scientist`
 - `dl-model` → `deep-learning-engineer`
 - `llm-ai` → `ai-engineer`
@@ -586,6 +591,7 @@ Once all leads have returned, read all `<output_dir>/findings/*.md` files.
 ### Step 3d: Assign the owning specialist
 
 For each fix-type row:
+- The file is a Researcher's `research-report.*` → `unowned`, whoever raised it.
 - One domain reviewer raised it → that reviewer.
 - Several domain reviewers → the one whose lens the issue belongs to (Python
   structure → backend-engineer; front-end structure, accessibility or UX →
@@ -764,7 +770,9 @@ group counts and a pointer to `sequencing-plan.md`.
 
 Gate readback (pass this as the `summary`): read the coalesced findings and the
 sequencing plan back to the user. Then:
-- list `unowned` findings in the plan (Blocking or promoted) and ask the user to assign a specialist or skip them;
+- list `unowned` findings in the plan (Blocking or promoted) and ask the user to assign a specialist or skip them.
+  Findings on a Researcher's `research-report.*` are never assigned or promoted: list them, and
+  suggest `shards:researcher` (`[WR]`) with the report's path and these findings;
 - list any `snapshot` rows and ask whether to rerun the review on the current tree;
 - list contradictions and ask which recommendation to keep;
 - list the Follow-ups (ID, severity, one line each) and ask which, if any, to

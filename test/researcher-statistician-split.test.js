@@ -84,8 +84,11 @@ describe('one review or two', () => {
     for (const f of callers) expect(read(f), f).toContain('{{protocol syn_review_resolution}}');
   });
 
-  it('neither Fixer nor Free Form changes what a delivered research report states', () => {
+  it('Fixer, Free Form and Panel Review never change what a delivered research report states', () => {
     for (const m of ['fixer', 'free_form']) expect(flat(read(`core/agents/syn/modes/${m}.md`)), m).toMatch(/`research-report\.\*`\) states[.:] ?It needs that report's citation audit and human gate again/i);
+    const panel = flat(read('core/agents/syn/modes/panel_review.md'));
+    expect(panel).toContain('a Researcher\'s report (`research-report.*`), whatever the tags → leave primary unset');
+    expect(panel).toContain('Findings on a Researcher\'s `research-report.*` are never assigned or promoted');
   });
 
   it('the ML Engineer claim review row survives the validation parser', () => {
