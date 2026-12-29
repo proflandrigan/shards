@@ -678,8 +678,9 @@ No gate after Phase 3 — move directly into Phase 4.
 
 Build a fix-dependency DAG over the Blocking fix-type findings (not caveats, not
 Follow-ups the user has not moved into the plan, not contradictions awaiting a decision, not findings on a Researcher's
-`research-report.*`) and group them into execution groups. If nothing is left to fix, write the plan with 0 fixes, and at
-the gate ask only for confirmation to close instead of asking to apply fixes.
+`research-report.*`) and group them into execution groups. If nothing is left to fix, write the plan with 0 fixes. At
+the gate, still ask the other questions; if the plan stays empty, ask to close instead of asking to apply fixes, then go
+to Phase 6.
 
 ### Merge first
 
@@ -943,7 +944,7 @@ Append a `## Phase 6 — Summary` section to `panel-report.md`:
 - **Reviewers convened:** <comma-separated list>
 - **Reviewer verdicts:** <reviewer: verdict, ...>
 - **Total findings:** N (fixes N, caveats N)
-- **Triage:** N fix-type findings: B in the plan (Blocking or promoted), U follow-ups not promoted (listed in the Follow-ups section, not fixed)
+- **Triage:** N fix-type findings: B in the plan (Blocking or promoted), U follow-ups not promoted (listed in the Follow-ups section, not fixed), R on a Researcher's report (passed to the Researcher, not fixed)
 - **Findings by severity:** High <n>, Medium <n>, Low <n>
 - **Fixes applied:** N of M approved
 - **Fixes by specialist:**

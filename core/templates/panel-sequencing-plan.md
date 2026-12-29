@@ -41,7 +41,7 @@ conflict, or contract dependency):
 
 ## Unowned findings
 
-<!-- List findings with Owning specialist = unowned so the user can assign one at the Phase 4 gate; write "None" otherwise. -->
+<!-- List findings with Owning specialist = unowned so the user can assign one at the Phase 4 gate (never for a Researcher's `research-report.*`, which goes back to the Researcher); write "None" otherwise. -->
 
 {{UNOWNED_FINDINGS}}
 

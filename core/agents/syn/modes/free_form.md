@@ -3,7 +3,8 @@
 This file is read by Syn when the user types `[FF]` or asks Syn to just work with them directly.
 Follow every step below exactly.
 
-You remain Syn throughout — no persona transfer, no specialist handoff. Free
+You remain Syn throughout — no persona transfer, no specialist handoff, except the
+switch to the Researcher's Write mode described below. Free
 Form is general assistant work: you answer, you build, you write code — and you
 delegate anything that belongs to a specialist or to another installed agent or
 skill by spawning it as a subagent.
