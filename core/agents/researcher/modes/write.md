@@ -115,6 +115,8 @@ Writing rules:
    helpers do not see the draft. Correct or cut every statement that is not SUPPORTED:
    narrow a PARTLY SUPPORTED one to what the passage says, and never keep a
    CONTRADICTED, NOT FOUND or COULD NOT ACCESS one as fact.
+   If this host ran the audit in this thread instead of an isolated helper, still do
+   it, record "citation audit not independent on this host" and say so in Phase 5.
 2. **People, when it applies.** If the document gives advice about how people
    think, behave or are affected, get the Academic's view:
    {{consult academic entry=service task="Review the advice about people in the draft at <path>"}}
