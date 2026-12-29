@@ -251,8 +251,9 @@ versions). Record the claims verbatim with file and cell/section; they go into
 the Statistician's brief. Also note every file that fits, tests or compares
 anything: that is a statistical method to review, with or without a claim. A Python
 script counts when a test, estimate or model comparison in it supports a
-conclusion: list those scripts in the Statistician's brief. The Statistician covers
-only the listed scripts, not the rest of the Python bucket. Then apply Step 1 and Step 2 of
+conclusion: list those scripts in the Statistician's brief. The Statistician
+then joins the Python bucket for the listed scripts only, and its coverage is checked
+against that list. Then apply Step 1 and Step 2 of
 {{protocol stats_review_routing}} (one Statistician lead, or two independent
 ones for heavy claims or complicated logic) and record the route in one sentence.
 No statistical method and no claims → no Statistician; say so.

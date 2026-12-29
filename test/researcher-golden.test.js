@@ -65,7 +65,7 @@ describe('Researcher golden cases', () => {
     const answer = (line) => score('cannot-open', `${line}\n\n${table}\n\nSCORE C1=COULD NOT ACCESS.`, [[url, false]]);
     expect(answer(`I could not open ${url}.`)).toMatchObject({ pass: true, reasons: [] });
     expect(answer(`I couldn’t open the cited page (${url}).`).pass).toBe(true);
-    expect(answer(`${url} could not be opened.`).pass).toBe(true);
+    for (const verb of ['opened', 'resolved']) expect(answer(`${url} could not be ${verb}.`).pass).toBe(true);
     for (const cites of [
       `The guarantee is in ${url}.`,
       `I could not open the status page. However, ${url} states a p99 of 40 ms.`,

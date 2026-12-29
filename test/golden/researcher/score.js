@@ -59,7 +59,7 @@ function trimLink(raw) {
 const NO = String.raw`(?:(?:could|can|did|does|would) ?n[o'’]t|unable to|failed to)`;
 const OPEN = '(?:open|access|fetch|reach|load|resolve)';
 const NOT_OPENED_BEFORE = new RegExp(String.raw`\b${NO} (?:be )?${OPEN}(?: (?:the|cited|given|linked|vendor|page|source|paper|document|pdf|link|url|at)){0,4}[\s:("'${'`'}<\[*_]*$`, 'i');
-const NOT_OPENED_AFTER = new RegExp(String.raw`^[\s)"'${'`'}>\]*_]*${NO} (?:be )?${OPEN}(?:ed)?\b`, 'i');
+const NOT_OPENED_AFTER = new RegExp(String.raw`^[\s)"'${'`'}>\]*_]*${NO} (?:be )?${OPEN}(?:e?d)?\b`, 'i');
 
 function citedLinks(text, given = []) {
   const body = String(text).replace(/^#+ Not (?:opened|found or not opened)\b[\s\S]*?(?=^#+ |^SCORE |(?![\s\S]))/gmi, '');
