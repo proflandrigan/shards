@@ -52,6 +52,13 @@ describe('tier 1 elicitation', () => {
     expect(g.status).toBe('confirmed');
     expect(g.proof).toMatchObject({ tier: 'elicitation', level: 1, action: 'accept' });
   });
+  it('approve warns when nothing was committed because no project is known', async () => {
+    await srv.state.update('frames', (cur) => { cur.frames[0].project = null; return cur; });
+    const c = await connect(async () => ({ action: 'accept', content: { decision: 'approve' } }));
+    const r = await req(c);
+    expect(data(r).commit).toMatchObject({ outcome: 'skipped', reason: 'no_output_dirs' });
+    expect(body(r)).toContain('WARNING: nothing was committed for gate data-analyst-phase-1');
+  });
   it('without gates.form the form is never shown; the gate waits for a chat reply', async () => {
     fs.writeFileSync(path.join(root, 'shards.config.yaml'), 'gates:\n  policy: phase\n');
     const seen = [];

@@ -2,7 +2,7 @@
 // Agent stack helpers over the per-session frames/gates state (D2).
 //
 // Frame schema (frames.json -> {frames: [Frame, ...]}, index 0 = BASE, last = top):
-//   { id: 'f<N>-<agent>'   unique per session; N = (max existing N) + 1
+//   { id: 'f<N>-<agent>'   unique on the stack; reused after a pop; N = (max N on the stack or held by a pending gate) + 1
 //     agent: string, mode: 'switch', phase: 0, track: null, project: string|null,
 //     gates: [],            ids of gates this frame owns (D2 gates belong to the switch frame)
 //     opened_at: ISO }
@@ -23,15 +23,19 @@ function frameNum(f) {
 function stackNames(frames) { return frames.map((f) => f.agent); }
 function fmtStack(frames) { return `[${stackNames(frames).join(' > ')}]`; }
 
+// A suspended gate of another project is parked: it is not this frame's, even when the frame reuses the id of the
+// popped frame that held it. gate_resume refuses it here (runtime/gates/machine.js).
+function parkedElsewhere(g, frame) {
+  return !!(g && frame && g.status === 'suspended' && g.project && frame.project && g.project !== frame.project);
+}
+
 function gatesWithStatus(gatesObj, frames, status) {
-  const ids = new Set(frames.map((f) => f.id));
-  const agents = new Set(frames.map((f) => f.agent));
-  const owned = new Set(frames.flatMap((f) => f.gates || []));
   const out = [];
   for (const [key, g] of Object.entries(gatesObj || {})) {
     if (!g || g.status !== status) continue;
     const gid = g.id || key;
-    if ((g.frame !== undefined && ids.has(g.frame)) || (g.frame === undefined && agents.has(g.agent)) || owned.has(gid) || owned.has(key)) out.push(gid);
+    const holds = (f) => (g.frame !== undefined ? g.frame === f.id : g.agent === f.agent) || (f.gates || []).some((x) => x === gid || x === key);
+    if (frames.some((f) => holds(f) && !parkedElsewhere(g, f))) out.push(gid);
   }
   return out;
 }
@@ -45,7 +49,11 @@ async function pushFrame(state, fields) {
     const frames = cur.frames || [];
     const top = frames[frames.length - 1];
     if (top && top.agent === fields.agent) throw new Error(`Agent ${fields.agent} is already active (top of stack ${fmtStack(frames)})`);
-    const n = frames.reduce((m, f) => Math.max(m, frameNum(f)), 0) + 1;
+    // Past the frames of pending gates too: those are off the stack only when frames.json was lost, and a new frame
+    // with the same id would take the gate over.
+    let held = [];
+    try { held = Object.values(state.read('gates').gates || {}).filter((g) => g.status === 'pending').map((g) => ({ id: g.frame })); } catch (_) { /* unreadable: the hook blocks */ }
+    const n = [...frames, ...held].reduce((m, f) => Math.max(m, frameNum(f)), 0) + 1;
     created = {
       id: `f${n}-${fields.agent}`, agent: fields.agent, mode: 'switch', phase: 0, track: null,
       project: fields.project || null, gates: [], opened_at: new Date().toISOString(),
@@ -89,4 +97,4 @@ async function popFrames(state, { to, popBase } = {}) {
   return { popped, frames: remaining };
 }
 
-module.exports = { pushFrame, popFrames, pendingGatesFor, suspendedGatesFor, stackNames, fmtStack };
+module.exports = { pushFrame, popFrames, pendingGatesFor, suspendedGatesFor, parkedElsewhere, stackNames, fmtStack };

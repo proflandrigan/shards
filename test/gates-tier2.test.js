@@ -46,6 +46,13 @@ describe('tier 2 gate_advance', () => {
     expect(text(r)).toContain('confirmed');
     expect(gates.getGate(session(), ID).proof).toMatchObject({ tier: 'host-prompt', level: 2, permission_mode: 'default' });
   });
+  it('warns when nothing was committed because no project is known', async () => {
+    await state.update('gates', (cur) => { cur.gates[ID].project = null; return cur; });
+    await setCalls(rec());
+    const r = await advance('claude-code');
+    expect(r.isError).toBeFalsy();
+    expect(text(r)).toContain(`WARNING: nothing was committed for gate ${ID}`);
+  });
   it('plan mode confirms', async () => {
     await setCalls(rec({ permission_mode: 'plan' }));
     expect((await advance('claude-code')).isError).toBeFalsy();

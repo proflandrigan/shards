@@ -38,22 +38,18 @@ async function autoVerify(n, root) {
   return JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'allow', permissionDecisionReason: `shards auto-verify: ${r.reason}` } });
 }
 
-// True when this is a write/exec call and the session has a gates.json that cannot be read or parsed
-// (and enforcement is on). Read-only calls are never blocked.
-function gateStateUnreadable(n, root, env = process.env) {
-  if (String(env.SHARDS_GATE_ENFORCE) === '0') return false;
+// After an internal error: the reason to deny this call, or null to let it through. Only write/exec calls of a
+// session with a gates.json are held, when a gate is pending or that file cannot be read (enforcement on).
+function heldAfterError(n, root, err, env = process.env) {
+  if (String(env.SHARDS_GATE_ENFORCE) === '0') return null;
   try {
     const w = require('./lib/writes').writesOf(n);
-    if (!w.write && !w.exec) return false;
+    if (!w.write && !w.exec) return null;
   } catch (_) { /* unclassifiable: fall through to the gate-state check */ }
-  try {
-    const key = host.toSessionKey(n.sessionId);
-    if (!key) return false;
-    const st = new StateStore(root, key);
-    if (!fs.existsSync(st.file('gates'))) return false;
-    st.read('gates');
-    return false;
-  } catch (_) { return true; }
+  const key = host.toSessionKey(n.sessionId);
+  if (!key) return null;
+  const st = new StateStore(root, key);
+  return fs.existsSync(st.file('gates')) ? require('./lib/enforce').holdOnError(st, err) : null;
 }
 
 // The hook's permission decision in an output string: 'deny' | 'ask' | 'allow', or null (no output: the host decides).
@@ -79,9 +75,10 @@ async function decideCall(n, root) {
       if (e && e.allow) return require('./lib/enforce').allowOutput(e.allow);
     } catch (e) {
       common.logError(root, 'pre-tool-use', e);
-      // Fail closed when gate state exists but is unreadable (corrupt gates.json, lock timeout): an unreadable
-      // state cannot prove no gate is pending. Unrelated internal errors with no gate state still fail open.
-      if (gateStateUnreadable(n, root)) return require('./lib/enforce').denyOutput(`shards: gate state could not be read (${String(e && e.message || e).split('\n')[0]}); blocking this call until it is fixed. Repair or delete the session's gates.json under .shards/state/, or set SHARDS_GATE_ENFORCE=0 to bypass.`);
+      // Fail closed when a gate is pending or gates.json is unreadable: a call that could not be checked must not
+      // pass a gate. Unrelated internal errors with no gate waiting still fail open.
+      const held = heldAfterError(n, root, e);
+      if (held) return require('./lib/enforce').denyOutput(held);
     }
     try { return await autoVerify(n, root); } catch (e) { common.logError(root, 'pre-tool-use', e); return ''; }
   }

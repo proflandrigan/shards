@@ -22,7 +22,7 @@ A gate is a human checkpoint at the end of a phase. The agent asks for one with 
 
 What is wired today: `gate_request` opens gates, and `gate_confirm`, `gate_advance`, tier 1 elicitation (only when `gates.form` is true) and `gates confirm` confirm them. The confirm path runs the git commit. Suspend and resume (`gate_suspend`, `gate_resume`) and `gate_force_close` also write `gates.json`. The `return` tool and the status header read it (`pendingGatesFor` in `runtime/stack.js`). The PreToolUse hook blocks write/exec calls from unbound callers while a gate is pending (section 8b, and `docs/delegation.md` section 3.1).
 
-Reads are never blocked by a pending gate, and a suspended gate does not block writes. `return` refuses on a pending gate. A suspended gate lets the frame leave, but `final_review` and `sessions_end` refuse while any gate is pending or suspended. `fanout_start` refuses while a gate is pending or suspended (`docs/delegation.md` section 3.1). `gates_open` lists open gates.
+Reads are never blocked by a pending gate, and a suspended gate does not block writes. `return` refuses on a pending gate. A suspended gate lets the frame leave, but `final_review` and `sessions_end` refuse while any gate is pending or suspended. `fanout_start` refuses while a gate is pending or suspended (`docs/delegation.md` section 3.1). `task_dispatch` refuses while one is pending. `gates_open` lists open gates.
 
 ## 2. Gate entry schema
 
@@ -35,7 +35,7 @@ Stored at `<root>/.shards/state/sessions/<sessionKey>/gates.json` as `{gates: {<
 | `kind` | `gate_request` | One of the six kinds (section 4). |
 | `phase` | `gate_request` | Schema allows an integer, or a string `N` or `N-M`. Pure digit strings are stored as numbers. Otherwise `frame.phase`, or `null`. |
 | `track` | machine | `frame.track` or `null`. `gate_request` does not pass a track. |
-| `project` | machine | `frame.project` or `null`. `gate_request` does not pass a project. |
+| `project` | machine | `frame.project` or `null`. The frame gets it from `activate`, or at its first gate from the `project` argument or the record's folder (section 5). |
 | `agent` | machine | `frame.agent`. |
 | `frame` | machine | `frame.id` of the switched-in frame that owns the gate. |
 | `summary` | `gate_request` | Required by the tool, max 2000 characters. |
@@ -43,6 +43,7 @@ Stored at `<root>/.shards/state/sessions/<sessionKey>/gates.json` as `{gates: {<
 | `validates` | `gate_request` | String checklist name matching the schema pattern. Stored as given. The machine does not validate it. |
 | `targets` | `gate_request` | Optional. Array of up to 100 unique root-relative paths (1 to 512 characters each) where the agent's deliverables land. Absolute, drive-prefixed (`C:`), `..`-escaping, root (`.`), `.git/` and `.shards/` paths are rejected, as are a leading `:` (pathspec magic), blank paths and control characters. Targets are literal paths: `*`, `?` and `[ ]` are ordinary characters (for example `app/[id]/page.tsx`). Backslashes are treated as separators; trailing slashes and duplicates are collapsed. Unset when omitted. Passing it replaces the confirmed list; `[]` clears it. Added to the commit paths (section 6). |
 | `requested_at`, `updated_at` | machine | ISO timestamps. |
+| `homed_at` | machine | When the gate last moved to another frame (`gate_resume`, or a re-request after its frame was popped). Absent if it never moved, or once the gate is reopened. |
 | `decided_at`, `decision` | `confirmGate` | `decision` is `confirmed` or `changes_requested`. |
 | `note` | `confirmGate` | Set only when a note is given (`--changes`). |
 | `proof` | `confirmGate`, suspend, resume | Object with a non-empty string `tier`. Interim CLI writes `{tier, user, ts}`. |
@@ -70,7 +71,8 @@ Rules enforced in code:
 - **Suspended gates block their id.** `requestGate` on a suspended id throws `gate <id> is suspended; resume it first`.
 - **Invalid transitions throw.** `confirmGate` on an unknown id, or on a gate that is not `pending` (other than the confirmed repeat above), throws.
 - **The state machine shape-checks proof only.** `requireProof` checks that `proof` is an object with a non-empty string `tier`; the machine does not verify the tier. Verification happens in the callers: tier 1 (`tier1.js`), tier 2 (`tier2.js`) and tier 3 (`tier3.js`) produce the proof for confirmation (section 8c below), and `gate_suspend` requires tier 1 or tier 3 proof. The interim operator CLI writes its own `{tier, user, ts}` proof.
-- **Suspend and resume are tools.** `gate_suspend` needs human proof (tier 1 form, else a verbatim chat reply via `user_reply`). `gate_resume` needs no human proof: its handler passes a self-supplied `proof: {tier: 'agent-resume'}` to `resumeGate`, so the agent can resume on its own once it has re-entered the owning agent (`activate` lists suspended gates for that agent and tells it to call `gate_resume`). The gate is re-homed to the current frame and returns to `pending`; confirming it afterwards needs a fresh user message (the tier 3 high-water mark is reset).
+- **Losing the stack does not lift a gate.** `return` never pops a frame with a pending gate, so a pending gate whose frame is not on the stack means `frames.json` was lost, reset or damaged. `pendingOnStack` still returns it, so writes, `fanout_start` and `task_dispatch` stay refused until the user answers. `gate_confirm` works without the stack. To ask again, activate the gate's agent with its project and call `gate_request`, which moves the gate to the new frame.
+- **Suspend and resume are tools.** `gate_suspend` needs human proof (tier 1 form, else a verbatim chat reply via `user_reply`). `gate_resume` needs no human proof: its handler passes a self-supplied `proof: {tier: 'agent-resume'}` to `resumeGate`, so the agent can resume on its own once it has re-entered the owning agent (`activate` lists suspended gates for that agent and tells it to call `gate_resume`). It refuses when the current frame works on another project than the gate, and says how to get to the right one; a frame without a project takes the gate's. `activate` names suspended gates of other projects separately, with the way back, and they do not count as the current frame's (for a new gate, `fanout_start`, auto-verify or `return`). The gate is re-homed to the current frame and returns to `pending`; confirming it afterwards needs a fresh user message (the tier 3 high-water mark is reset).
 
 ## 4. Kinds
 
@@ -100,6 +102,7 @@ Input (from `core/schema/gate-request.schema.json`, `additionalProperties: false
 | `record_ref` | yes | string |
 | `validates` | no | string checklist name |
 | `targets` | no | array of 0 to 100 unique strings (1 to 512 characters each), root-relative paths inside the project; `[]` clears the list |
+| `project` | no | string matching `^[A-Za-z0-9][A-Za-z0-9._-]*$`, up to 128 characters. Sets the active frame's project (see "Project of a frame" below) |
 | `revision` | no | string, up to 128 characters. Ties the approval to one revision of the record: a confirmed gate re-requested with a different value starts over as a fresh pending gate. Unlike `plan_approval` (`docs/config.md`), it does not relax any other gate |
 
 Refusals (tool errors, gate not opened):
@@ -108,6 +111,12 @@ Refusals (tool errors, gate not opened):
 - No frame on the stack: `gate_request refused: no active frame ... Activate an agent with mode=switch first.` Consult workers never hold gates.
 - `targets` containing an absolute path, a path escaping the root, the root itself, a path inside `.git/` or `.shards/`, a path starting with `:`, a drive-prefixed path, or a blank or control-character path.
 - `validates` set and the record is missing, outside the project root, or fails validation. The record must be inside the project root, and the error names the checklist as `<validates>/validation_checklist.md`.
+- The record sits in another project's folder than the frame's project and no `project` was passed. Pass `project` to say which one is meant.
+- `project` would change the frame's project while the frame has a pending or suspended gate.
+
+A refused request leaves the frame's project and its gates as they were.
+
+**Project of a frame** (`runtime/project.js`). An agent started directly (`/shards:<id>`) has no project. Its first `gate_request` sets it: from `project` if passed, else from `record_ref` when the record is inside the agent's `output_dir` (`shards/<project>/...`; the shared folders `brainstorm`, `fixes`, `panels` and `academic_reports` never count). Gates this frame confirmed earlier without a project move to it, so finished phases still count, and `gate_resume` gives a gate without a project the project of the frame it returns to. If the project stays unknown and the gate has no `targets`, its commit is skipped with `no_output_dirs`, and the reply carries a `WARNING` saying that nothing was committed.
 
 Only the last `## Validation` section of the record is checked. `checkValidation` returns a list of coded errors, and each is printed with its description from `ERROR_DESCRIPTIONS`. The positive path (a valid record) has not been exercised in a smoke test. Read by code only.
 
@@ -118,7 +127,7 @@ Response: a text block holding the prose, followed by a JSON block. The JSON is 
 | `opened` | New gate | `gate_id, kind, phase, status: pending, frame, copy_queue: [], confirm: {milestone: 'A', how}` |
 | `reopened` | `changes_requested` gate is pending again | Same as `opened`. The earlier note is included in the prose. |
 | `already_pending` | Gate is still pending | Same as `opened`. |
-| `already_confirmed` | Gate is confirmed | `gate_id, kind, phase, status: confirmed, commit`. The prose is `Gate <id> already confirmed (<sha7> or commit_pending), continue.` When the commit is still in progress, the text reads `commit in progress`. |
+| `already_confirmed` | Gate is confirmed | `gate_id, kind, phase, status: confirmed, commit`. The prose is `Gate <id> already confirmed (<sha7>, nothing committed or commit_pending), continue.` When the commit is still in progress, the text reads `commit in progress`. |
 
 The prose for a pending gate says to stop and wait, and gives the interim `gates confirm` command. Calls that open, reopen or find a pending gate also run a best-effort `replayPending`, so pending commits can replay here. An `already_confirmed` reply returns before the replay runs.
 
@@ -277,7 +286,7 @@ Exit codes: 0 success, 1 gate or confirm error, 2 usage error.
 | Suspended gates and frame `return`. Only `pending` gates block a pop (`runtime/stack.js`); a suspended gate does not, by design (`gate_suspend` exists to allow leaving). | As designed | |
 | `load_phase` compaction and version-change re-ground | Not built. Only `activate` and `load_phase` return a re-ground block. | `TODO(E11.7)` (section 9) |
 | Copy queue (`copy_report`, `copy_queue`/`copy_stuck` in `gate_request`). The re-ground block does not include it. | Done (E6.8) | |
-| Hook enforcement (block tool calls while a gate is pending). `hooks/lib/enforce.js` denies write/exec calls from unbound callers while the top frame has a pending gate. Bound fan-out workers and review verifiers are exempt (`docs/delegation.md` sections 3.1 and 3.2). | Partly done (E5.9) | `TODO(E11.6)` for the remainder |
+| Hook enforcement (block tool calls while a gate is pending). `hooks/lib/enforce.js` denies write/exec calls from unbound callers while the top frame, or any frame below it, has a pending gate, so switching agents does not lift the block (#73). Bound fan-out workers and review verifiers are exempt (`docs/delegation.md` sections 3.1 and 3.2). | Partly done (E5.9) | `TODO(E11.6)` for the remainder |
 | Lease exclusion. `getLeasedPaths` returns active lease paths, and `commitGate` excludes them. | Done (E5.9) | |
 | Replay at session end | Not implemented. `shards doctor` exists (`docs/doctor.md`); `doctor --fix` replays stuck records. | `TODO(owner: proflandrigan)` |
 | Recovery for `stuck` records and `commit_error` gaps | Partly: `doctor --fix` force-replays stuck records. `commit_error` has no recovery. | `TODO(owner: proflandrigan)` |

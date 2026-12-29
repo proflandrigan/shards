@@ -105,7 +105,7 @@ On the content side, PM mode launches each medium or large workstream with `{{le
 - `delegate: inline` in a phase that has more than 2 tasks.
 - Unknown worker agent, or a worker without the worker entry.
 
-`task_dispatch` refusal rules: unknown id, status other than `pending` or `failed` (so `blocked`, `dispatched`, `reported`, `done` and `paused` are refused), paused task, unmet dependency.
+`task_dispatch` refusal rules: unknown id, status other than `pending` or `failed` (so `blocked`, `dispatched`, `reported`, `done` and `paused` are refused), paused task, unmet dependency. The whole call is also refused while any frame on the stack has a pending gate (`task_dispatch refused: ... has a pending gate (<id>)`), so workers cannot be started past a gate the user has not answered. Workers dispatched before the gate opened keep running (ADR 0011).
 
 Each non-inline card carries a `lease_id` for its task lease. The worker's first call is `fanout_claim(lease_id, slice_id=<card id>)`, which binds it to the task's owned paths. The stored acceptance command is returned in the claim. A bound task worker gets the rule 6 and rule 7 decisions in `gates.md` section 8b (in-slice edits and writes, the acceptance command, tests and scripts, read-only commands allowed; outward actions denied), so it never stops at a host prompt. A refused claim does not stop the worker; it reports the refusal in `open_questions`.
 
@@ -121,7 +121,7 @@ A fan-out is one `fanout`-owned lease over N worker slices, opened by the lead (
 
 `fanout_start` refusals. Each is a thrown error and no lease is opened:
 
-- The top frame of the session has a pending gate: `fanout_start refused: the active frame has a pending gate (<id>)`. The check uses `pendingForFrame`, which matches a gate of any kind.
+- Any frame on the session's stack has a pending gate: `fanout_start refused: the active frame has a pending gate (<id>)`, or `<agent>, below the active frame, has ...`. The check uses `pendingOnStack`, which matches a gate of any kind, also one whose frame is no longer on the stack because `frames.json` was lost: `<agent>, no longer on the stack, has ...`.
 - A gate owned by any frame on the stack is suspended: `fanout_start refused: a gate is suspended (<ids>)`. Resume and resolve it, or force-close it, first (S5F).
 - Unknown agent, or the agent's `activation` does not include `fanout_worker` (`fix`) or `consult` or `fanout_worker` (`review`).
 - `purpose` is not `fix` or `review`; `run_id` is missing for `review` or given for `fix`; or a review slice breaks the rules in section 3.2 (path outside `.shards/review/<run_id>/`, more than 4 slices in the call, or more than 16 for the run).
@@ -150,13 +150,13 @@ PreToolUse write rules (`hooks/lib/enforce.js`). They apply to non-gate tools. W
 
 1. Bound caller (`agent_id` bound to a slice of an active lease). Writes must resolve inside one of that slice's paths. Other writes are denied, and the reason lists the allowed paths. A write whose target cannot be determined is denied. Bound callers (fan-out workers and review verifiers) are exempt from the pending-gate check in rule 3 (policy: ADR 0011). Their exec calls (tests, scripts) are not checked against the slice, so rule 1 limits only write tools and detected shell writes.
 2. `fanout_claim` binds (above). This runs even when a gate is pending.
-3. Unbound caller (no `agent_id` bound to a lease: the lead or an unleased subagent). (a) If the top frame has a pending gate, every write or exec call is denied. (b) Otherwise a write whose target is inside, or contains, an active fan-out slice path is denied (`do not edit it from the lead`). Review slices do not count here, so the lead may write inside `.shards/review/`.
+3. Unbound caller (no `agent_id` bound to a lease: the lead or an unleased subagent). (a) If any frame on the stack has a pending gate, or a pending gate's frame was lost with `frames.json`, every write or exec call is denied. (b) Otherwise a write whose target is inside, or contains, an active fan-out slice path is denied (`do not edit it from the lead`). Review slices do not count here, so the lead may write inside `.shards/review/`.
 
 Any caller, ahead of rules 1 and 3: while a gate is pending or suspended, a Bash call that runs the operator confirm or force-close (`runtime/gates/confirm-cli.js <id>`, `shards gates confirm|force-close`) is denied. Those commands are the user's; without this an agent could confirm a pending gate itself.
 
 `SHARDS_GATE_ENFORCE=0` turns off every deny in rules 1 and 3, the operator-command deny and the claim refusal. Binding still records when it succeeds.
 
-Fail-open. An exception in the enforcement step is logged to `<root>/.shards/state/hook-errors.log`, and the call goes ahead. The hook exits 0 in all cases. One exception: an error while binding a `fanout_claim` (including a state I/O error) is turned into a deny, unless `SHARDS_GATE_ENFORCE=0`.
+Internal errors. An exception in the enforcement step is logged to `<root>/.shards/state/hook-errors.log`, and the call goes ahead, unless it is a write or exec call while a gate is pending or `gates.json` is unreadable: then it is denied. The hook exits 0 in all cases. Also, an error while binding a `fanout_claim` (including a state I/O error) is turned into a deny, unless `SHARDS_GATE_ENFORCE=0`.
 
 Codex. Codex 0.169.0 sends `agent_id` and `agent_type` on PreToolUse inside a subagent (live-verified payload, compat CX-6), and the hook fires (CX-7), so Codex workers bind through `fanout_claim` like Claude workers. The Codex binding path itself is unit-tested only; a live Codex fan-out run is still open.
 

@@ -7,6 +7,7 @@
 const fs = require('fs');
 const { StateStore } = require('../state/store');
 const { isAutoApprovable } = require('../lib/auto-allowlist');
+const { parkedElsewhere } = require('../stack');
 
 const NAME = 'auto-verify';
 const BUDGET = { min: 1, max: 200 };
@@ -25,7 +26,7 @@ function topFrame(store) {
 function openGateOnFrame(store, frame) {
   if (!frame) return null;
   const gates = store.read('gates').gates || {};
-  return Object.values(gates).find((g) => g && g.frame === frame.id && (g.status === 'pending' || g.status === 'suspended')) || null;
+  return Object.values(gates).find((g) => g && g.frame === frame.id && (g.status === 'pending' || g.status === 'suspended') && !parkedElsewhere(g, frame)) || null;
 }
 
 function expired(st, now) { return Number.isFinite(st.expires_at) && now >= st.expires_at; }

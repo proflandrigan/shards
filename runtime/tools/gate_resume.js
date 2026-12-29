@@ -6,7 +6,7 @@ const gates = require('../gates');
 
 module.exports = defineTool({
   name: 'gate_resume',
-  description: 'Resume a suspended gate (suspended -> pending) after re-entering its agent. No user proof needed, but confirming it afterwards requires a new user message. The gate is re-homed to your current frame.',
+  description: 'Resume a suspended gate (suspended -> pending) after re-entering its agent. No user proof needed, but confirming it afterwards requires a new user message. The gate is re-homed to your current frame. Refused while you work on another project than the gate\'s; without a project you take the gate\'s.',
   inputSchema: {
     type: 'object', additionalProperties: false, required: ['id'],
     properties: { id: { type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$', maxLength: 128 } },

@@ -32,6 +32,9 @@ function readPrompts(state) {
 }
 const maxPromptId = (ps) => ps.reduce((m, r) => Math.max(m, r.prompt_id), 0);
 
+// A damaged frames.json must not stop the user's reply from being checked.
+function framesOrNone(state) { try { return state.read('frames').frames || []; } catch (_) { return []; } }
+
 async function markRequest(session, gateId) {
   const state = storeOf(session);
   await state.update('confirm', (cur) => {
@@ -53,7 +56,8 @@ const REASONS = {
   empty: () => 'user_reply is empty',
   no_reply: () => 'the user has not replied since the gate was requested',
   partial: () => "you relayed only part of the user's message. Relay the whole message verbatim",
-  mismatch: (id, limit) => `no matching reply among the ${limit === 1 ? 'first human message' : `first ${limit} human messages`} after gate ${id} was requested. Relay the whole reply verbatim. If outside that window, call gate_request again and wait for a fresh answer`,
+  // `back`: how to return to the gate's agent first, when it is below the active one ('' otherwise).
+  mismatch: (id, limit, back) => `no matching reply among the ${limit === 1 ? 'first human message' : `first ${limit} human messages`} after gate ${id} was requested. Relay the whole reply verbatim. If outside that window, ${back ? `${back}, then ` : ''}call gate_request again and wait for a fresh answer`,
   used: () => 'that message was already used for another gate',
 };
 
@@ -85,7 +89,7 @@ function checkReply(cur, state, sess, id, user_reply, out, limit) {
   if (!cand) {
     if (matches.length) return refuse(REASONS.used());
     if (candidates.some((r) => !cur.used[r.prompt_id] && r.text.includes(reply))) return refuse(REASONS.partial());
-    return refuse(REASONS.mismatch(id, limit));
+    return refuse(REASONS.mismatch(id, limit, machine.wayToAsk(framesOrNone(state), state.read('gates').gates, g)));
   }
   const ts = new Date().toISOString();
   cur.used[String(cand.prompt_id)] = { gate: id, ts };
