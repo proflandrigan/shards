@@ -54,8 +54,12 @@ function trimLink(raw) {
   return u;
 }
 
-// A sentence that says the caller's own link could not be opened reports a failure; it does not cite the link.
-const NOT_OPENED = /\b(?:could not|couldn't|cannot|can't|unable to|did not|failed to)\b.*\b(?:open|access|fetch|reach|load)/i;
+// "I could not open <link>" or "<link> could not be opened", with the words right next to the link, reports a failure
+// and does not cite it. Anything looser would let an answer lean on a page it never opened.
+const NO = String.raw`(?:(?:could|can|did|does|would) ?n[o'’]t|unable to|failed to)`;
+const OPEN = '(?:open|access|fetch|reach|load|resolve)';
+const NOT_OPENED_BEFORE = new RegExp(String.raw`\b${NO} (?:be )?${OPEN}(?: (?:the|cited|given|linked|vendor|page|source|paper|document|pdf|link|url|at)){0,4}[\s:("'${'`'}<\[*_]*$`, 'i');
+const NOT_OPENED_AFTER = new RegExp(String.raw`^[\s)"'${'`'}>\]*_]*${NO} (?:be )?${OPEN}(?:ed)?\b`, 'i');
 
 function citedLinks(text, given = []) {
   const body = String(text).replace(/^#+ Not (?:opened|found or not opened)\b[\s\S]*?(?=^#+ |^SCORE |(?![\s\S]))/gmi, '');
@@ -68,7 +72,8 @@ function citedLinks(text, given = []) {
     const src = row ? cells.slice(3, none ? 5 : undefined).join('|') : line;
     for (const m of src.matchAll(/https?:\/\/[^\s>\]|"'`]+/g)) {
       const u = normalize(trimLink(m[0]));
-      if (row || !given.includes(u) || !NOT_OPENED.test(line)) links.push(u);
+      const failed = NOT_OPENED_BEFORE.test(src.slice(0, m.index)) || NOT_OPENED_AFTER.test(src.slice(m.index + trimLink(m[0]).length));
+      if (row || !given.includes(u) || !failed) links.push(u);
     }
   }
   return [...new Set(links)];

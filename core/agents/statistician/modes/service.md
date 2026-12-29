@@ -209,7 +209,7 @@ recommendations to the specialist who owns the artifact.
 
 One report, reviewed for method and claims on behalf of the caller.
 
-1. Read the report at the given path, and any data files, SQL or notebooks the
+1. Read the report at the given path (if it is not written yet, the findings in the specs the caller names), and any data files, SQL or notebooks the
    caller lists, to confirm the report describes what was actually done.
 2. Extract the stated method, sample, assumptions, outlier and missing-data
    handling, every reported quantity, and every quantitative or inferential

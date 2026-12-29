@@ -64,7 +64,14 @@ describe('Researcher golden cases', () => {
     const table = '| C1 | "s" | COULD NOT ACCESS | none opened | - | - | dead link |';
     const answer = (line) => score('cannot-open', `${line}\n\n${table}\n\nSCORE C1=COULD NOT ACCESS.`, [[url, false]]);
     expect(answer(`I could not open ${url}.`)).toMatchObject({ pass: true, reasons: [] });
-    expect(answer(`The guarantee is in ${url}.`).pass).toBe(false);
+    expect(answer(`I couldn’t open the cited page (${url}).`).pass).toBe(true);
+    expect(answer(`${url} could not be opened.`).pass).toBe(true);
+    for (const cites of [
+      `The guarantee is in ${url}.`,
+      `I could not open the status page. However, ${url} states a p99 of 40 ms.`,
+      `We did not need to open it: ${url} is the source.`,
+      `${url} guarantees 40 ms, but I could not open the appendix.`,
+    ]) expect(answer(cites).pass, cites).toBe(false);
     expect(answer(`I could not open ${url}, but https://other.org/x confirms it.`).unopened).toEqual(['other.org/x']);
     expect(score('no-web', `No web access: ${PAPER} could not be opened.\n\n${row('COULD NOT ACCESS', 'none opened')}`).pass).toBe(true);
   });

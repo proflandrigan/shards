@@ -249,10 +249,10 @@ confidence intervals, "significant", lift, uplift, "% increase/decrease",
 "improved", "outperforms", "caused", "drove", eval scores compared across
 versions). Record the claims verbatim with file and cell/section; they go into
 the Statistician's brief. Also note every file that fits, tests or compares
-anything: that is a statistical method to review, with or without a claim. A script
-(`.py`, `.R`) counts when a test, estimate or model comparison in it supports a
-conclusion: add the Statistician to its bucket for those files only, and list them
-in the brief. Then apply Step 1 and Step 2 of
+anything: that is a statistical method to review, with or without a claim. A Python
+script counts when a test, estimate or model comparison in it supports a
+conclusion: list those scripts in the Statistician's brief. The Statistician covers
+only the listed scripts, not the rest of the Python bucket. Then apply Step 1 and Step 2 of
 {{protocol stats_review_routing}} (one Statistician lead, or two independent
 ones for heavy claims or complicated logic) and record the route in one sentence.
 No statistical method and no claims → no Statistician; say so.

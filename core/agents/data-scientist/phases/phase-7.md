@@ -120,7 +120,7 @@ data-modeller context in specs]. Please review the method as executed and whethe
 each claim follows from the evidence.
 ```
 
-Apply {{protocol reviewer_verdict}}. Fix BLOCKED and NEEDS REVISION findings in the report (reword the claim to what the evidence supports, add intervals or caveats). A Statistician NEEDS REVISION needs no gate of its own: list its fixes in the code-review re-gate if one is pending, otherwise in the Syn brief. Resubmit once on BLOCKED, and append the review to project-specs.md. Show OFFENDS notes to the user as non-blocking style notes.
+Apply {{protocol reviewer_verdict}}. Fix BLOCKED and NEEDS REVISION findings in project-specs.md, and in the report if it is already written (reword the claim to what the evidence supports, add intervals or caveats). A Statistician NEEDS REVISION needs no gate of its own: list its fixes in the code-review re-gate if one is pending, otherwise in the Syn brief. Resubmit once on BLOCKED, and append the review to project-specs.md. Show OFFENDS notes to the user as non-blocking style notes.
 
 ---
 
@@ -155,7 +155,8 @@ Then:
    Include: executive summary, background, methodology, key findings,
    recommendations with confidence levels, caveats, and next steps.
    State findings as the Statistician's review left them. A claim it did not see
-   goes back to it first, per {{protocol stats_review_routing}}.
+   gets a new review of that claim first (not a resubmission), per
+   {{protocol stats_review_routing}}.
    If the report goes to stakeholders outside the team, ask report-or-spec and
    PDF / HTML / Markdown, and wait for the answer before you go on to step 2.
    Then deliver it in the stakeholder style, with
