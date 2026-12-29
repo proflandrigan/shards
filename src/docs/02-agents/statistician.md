@@ -54,7 +54,7 @@ Declares no reviewers, because consults never nest. In the phase files:
 - [ML Engineer](ml-engineer.md): phase 4 evaluation plan and phase 6 evaluation results.
 - [Researcher](researcher.md): Write mode, when a report draws its own statistical conclusion.
 - [AI Engineer](ai-engineer.md): phase 4 evaluation framework and phase 7 Review 3.
-- [Applied ML Scientist](applied-ml-scientist.md), [Deep Learning Engineer](deep-learning-engineer.md), [ML Engineer](ml-engineer.md), [AI Engineer](ai-engineer.md): review mode; the Applied ML Scientist also in phase 3 when the evaluation uses inference.
+- [Applied ML Scientist](applied-ml-scientist.md), [Deep Learning Engineer](deep-learning-engineer.md), [ML Engineer](ml-engineer.md), [AI Engineer](ai-engineer.md): iterate and review modes; the Applied ML Scientist also in phase 3 when the evaluation uses inference.
 - [Syn](syn.md): brainstorm consults it through the `advise` entry; PM, fixer, free-form and panel review modes route statistical questions to it.
 
 ## Output directory

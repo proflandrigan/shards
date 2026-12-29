@@ -5,7 +5,7 @@ An agent can be activated in three ways, plus a build pattern that uses the thir
 | Mode | What happens | Gates | Depth |
 |---|---|---|---|
 | **Switch** | The agent's persona becomes the active frame on a session stack. You talk to it directly. | Owns them until it returns. | The main session. |
-| **Consult** | An isolated subagent answers one question and returns a verdict. | Never holds gates. | One level. A consult entry cannot consult, switch or fan out. A reviewer's lead can, see Review leads. |
+| **Consult** | An isolated subagent answers one question and returns a verdict, or evidence from the Researcher. | Never holds gates. | One level. A consult entry cannot consult, switch or fan out. A reviewer's lead can, see Review leads. |
 | **Fan-out** | The lead launches parallel workers under a lease, one slice each. | Never hold gates. | Workers and verifiers never delegate. |
 
 ## Switch
