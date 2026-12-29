@@ -33,7 +33,7 @@ function readPrompts(state) {
 const maxPromptId = (ps) => ps.reduce((m, r) => Math.max(m, r.prompt_id), 0);
 
 // A damaged frames.json must not stop the user's reply from being checked.
-function framesOrNone(state) { try { return require('../stack').readFrames(state); } catch (_) { return []; } }
+function framesOrNone(state) { try { return state.read('frames').frames || []; } catch (_) { return []; } }
 
 async function markRequest(session, gateId) {
   const state = storeOf(session);

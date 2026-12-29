@@ -67,7 +67,7 @@ All state lives under the project root:
 Notes on what the code does today:
 
 - Session keys must match `[A-Za-z0-9._-]+`, be at most 128 characters, and must not contain `..`.
-- Missing files read as defaults. A file that exists but does not parse throws `Corrupt state file ... Refusing to overwrite`. The store never overwrites corrupt state.
+- Missing files read as defaults. A file that exists but does not parse, or a `frames.json` or `gates.json` with the wrong shape, throws `Corrupt state file ... Refusing to overwrite`. The store never overwrites corrupt state.
 - `frames.json` is written by `activate` (switch), `return` and `load_phase` (which sets `phase` and `track` on the top frame), through `runtime/stack.js` and under the same lock. `gates.json` is written only by the gate machine (`gate_request`, `node cli/shards.js gates confirm`; see `docs/gates.md`). `shards_status`, the header, `pendingGatesFor` and `load_phase` read it.
 - `global.json` is part of the layout (`update(name, fn, false)` targets it), but nothing in this slice reads or writes it.
 

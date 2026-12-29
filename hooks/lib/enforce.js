@@ -1,6 +1,7 @@
 'use strict';
 // PreToolUse enforcement (E11.6 + E5.9 lease scheduling). Runtime state only; never reads the host's
-// session log. Returns {deny: reason} to block the call, or null. Fail-open: callers catch errors.
+// session log. Returns {deny: reason} to block the call, or null. Callers catch errors: the call is
+// then denied while a gate is pending or gates.json is unreadable (holdOnError), and goes ahead otherwise.
 //
 // Rules (write/exec tools only: Write, Edit, MultiEdit, NotebookEdit, Bash writes):
 //  1. caller agent_id bound to a slice of an active lease: heartbeat the lease; writes allowed only
@@ -142,20 +143,14 @@ function operatorCommandGuard(n, state, hasGates, env) {
   return { deny: 'shards: the operator gate commands (confirm-cli.js, shards gates confirm/force-close) are for the user to run in their own terminal, not for an agent; running one would confirm your own gate. Ask the user to reply in chat and relay it with gate_confirm, or ask them to run the command themselves (in Claude Code they can type `! <command>`).' };
 }
 
-// Throws when gates.json is corrupt or not {gates: {...}}: it then cannot prove that no gate is pending.
-function readGates(state) {
-  const cur = state.read('gates');
-  const plain = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
-  if (!plain(cur) || (cur.gates !== undefined && !plain(cur.gates))) throw new Error(`Corrupt state file ${state.file('gates')}: not a gates object`);
-  return cur.gates || {};
-}
-
 // Why a write/exec call must stay blocked when the rules above failed with `err`, or null when no gate is pending.
 // Any failure counts (a corrupt leases.json, a lock timeout): a call that could not be checked never passes a gate.
 function holdOnError(state, err) {
   const why = String((err && err.message) || err).split('\n')[0];
+  let frames = [];
+  try { frames = state.read('frames').frames || []; } catch (_) { /* any pending gate counts */ }
   let g;
-  try { g = Object.values(readGates(state)).find((x) => x && x.status === 'pending'); } catch (e) {
+  try { g = require('../../runtime/gates/machine').pendingOnStack({ root: state.root, sessionKey: state.sessionKey, state }, frames); } catch (e) {
     return `shards: gate state could not be read (${String(e.message).split('\n')[0]}); blocking this call until it is fixed. Repair or delete the session's gates.json under .shards/state/, or set SHARDS_GATE_ENFORCE=0 to bypass.`;
   }
   return g ? `shards: gate ${g.id} is pending${g.agent ? ` for ${g.agent}` : ''} and this call could not be checked (${why}); write/exec tools are blocked until the gate is confirmed.` : null;
@@ -168,7 +163,9 @@ async function externalWriteGuard(n, state, root, env) {
   if (gr.isShardsTool(tool)) return null;
   const policy = gr.loadPolicy(root);
   if (!policy.writeTools.length || !gr.isWriteTool(policy, tool)) return null;
-  const r = gr.evaluateWrite({ toolInput: n.toolInput, gatesById: state.read('gates').gates || {}, policy });
+  let gatesById;
+  try { gatesById = state.read('gates').gates || {}; } catch (e) { return { deny: `shards: external write ${tool} refused: gate state could not be read (${String(e.message).split('\n')[0]}). Repair or delete the session's gates.json, or set SHARDS_GATE_ENFORCE=0.` }; }
+  const r = gr.evaluateWrite({ toolInput: n.toolInput, gatesById, policy });
   if (r.allow) return null;
   try { await require('../../runtime/gates/operator').logViolation(root, { tool, session: n.sessionId || null, kind: `external_write_${r.kind}`, reason: r.reason, ...(r.gates && r.gates.length ? { gate: r.gates.join(',') } : {}) }); } catch (_) { /* best effort */ }
   const msg = `shards: external write ${tool} refused: ${r.reason}.`;
@@ -256,12 +253,12 @@ async function enforceRules(n, root, env) {
   if (bound) return boundBashAllow(n, w, bound, session, now, env); // exec only (tests, scripts): bound workers keep working
   if (hasGates) {
     // An unreadable gates.json cannot prove no gate is pending: fail closed (write/exec calls only).
-    try { readGates(state); } catch (e) {
+    try { state.read('gates'); } catch (e) {
       return { deny: `shards: gate state could not be read (${String(e.message).split('\n')[0]}); write/exec tools are blocked until it is repaired (fix or delete the session's gates.json, or set SHARDS_GATE_ENFORCE=0)` };
     }
     const machine = require('../../runtime/gates/machine');
     let frames = []; let broken = '';
-    try { frames = require('../../runtime/stack').readFrames(state); } catch (e) {
+    try { frames = state.read('frames').frames || []; } catch (e) {
       broken = `. The agent stack could not be read either (${String(e.message).split('\n')[0]})`;
     }
     const g = machine.pendingOnStack(session, frames);

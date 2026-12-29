@@ -156,7 +156,7 @@ Any caller, ahead of rules 1 and 3: while a gate is pending or suspended, a Bash
 
 `SHARDS_GATE_ENFORCE=0` turns off every deny in rules 1 and 3, the operator-command deny and the claim refusal. Binding still records when it succeeds.
 
-Fail-open. An exception in the enforcement step is logged to `<root>/.shards/state/hook-errors.log`, and the call goes ahead. The hook exits 0 in all cases. One exception: an error while binding a `fanout_claim` (including a state I/O error) is turned into a deny, unless `SHARDS_GATE_ENFORCE=0`.
+Internal errors. An exception in the enforcement step is logged to `<root>/.shards/state/hook-errors.log`, and the call goes ahead, unless it is a write or exec call while a gate is pending or `gates.json` is unreadable: then it is denied. The hook exits 0 in all cases. Also, an error while binding a `fanout_claim` (including a state I/O error) is turned into a deny, unless `SHARDS_GATE_ENFORCE=0`.
 
 Codex. Codex 0.169.0 sends `agent_id` and `agent_type` on PreToolUse inside a subagent (live-verified payload, compat CX-6), and the hook fires (CX-7), so Codex workers bind through `fanout_claim` like Claude workers. The Codex binding path itself is unit-tested only; a live Codex fan-out run is still open.
 

@@ -5,7 +5,7 @@
 const path = require('path');
 const { StateStore } = require('../state/store');
 const { operatorConfirmLines } = require('./confirm-command');
-const { parkedElsewhere, readFrames } = require('../stack');
+const { parkedElsewhere } = require('../stack');
 
 const KINDS = ['phase', 'final', 'execute', 'handoff', 'checkpoint', 'confirm'];
 const ADVANCING_KINDS = ['phase', 'final', 'execute', 'handoff'];
@@ -53,25 +53,27 @@ function returnsTo(frames, frameId) {
 function wayBack(frames, gatesObj, frameId) {
   const back = returnsTo(frames, frameId);
   if (!back) return '';
-  const above = frames.slice(frames.findIndex((f) => f.id === frameId) + 1).map((f) => f.id);
-  const first = Object.values(gatesObj || {}).filter((g) => g && g.status === 'pending' && above.includes(g.frame)).map((g) => g.id);
-  return `${first.length ? `resolve or suspend ${first.join(', ')}, ` : ''}${back}`;
+  return `${settleFirst(frames.slice(frames.findIndex((f) => f.id === frameId) + 1), gatesObj)}${back}`;
+}
+function settleFirst(popped, gatesObj) {
+  const first = Object.values(gatesObj || {}).filter((g) => g && g.status === 'pending' && popped.some((f) => f.id === g.frame)).map((g) => g.id);
+  return first.length ? `resolve or suspend ${first.join(', ')}, ` : '';
 }
 
 // The switch that makes the gate's agent and project active; '' when they already are.
-function toOwner(frames, g) {
+function toOwner(frames, gatesObj, g) {
   if (!g.agent) return ''; // gates.json from before agents were recorded
   const top = frames[frames.length - 1];
   const sameAgent = !!top && top.agent === g.agent;
   if (sameAgent && (!g.project || !top.project || top.project === g.project)) return '';
-  const leave = sameAgent ? `call return${frames.length === 1 ? ' with pop_base=true' : ''}, then ` : ''; // activate refuses the active agent
+  const leave = sameAgent ? `${settleFirst([top], gatesObj)}call return${frames.length === 1 ? ' with pop_base=true' : ''}, then ` : ''; // activate refuses the active agent
   return `${leave}activate ${g.agent} (mode=switch)${g.project ? ` with project="${g.project}"` : ''}`;
 }
 
 // What to do before gate_request can ask the user about a pending gate again; '' when it works from here. The
 // gate's frame is off the stack only when frames.json was lost: gate_request then moves the gate to the new frame.
 function wayToAsk(frames, gatesObj, g) {
-  return frames.some((f) => f.id === g.frame) ? wayBack(frames, gatesObj, g.frame) : toOwner(frames, g);
+  return frames.some((f) => f.id === g.frame) ? wayBack(frames, gatesObj, g.frame) : toOwner(frames, gatesObj, g);
 }
 
 async function requestGate(session, req) {
@@ -98,8 +100,8 @@ async function requestGate(session, req) {
       && ((req.plan_run && existing.plan_run !== req.plan_run) || (req.revision && existing.revision !== req.revision)));
     if (existing && !same && (existing.status === 'pending' || existing.status === 'suspended')) {
       const onStack = state.read('frames').frames || [];
-      // A pending gate's frame is still on the stack. A suspended one's may be gone, its id reused by another frame.
-      const back = existing.status === 'pending' ? wayBack(onStack, gates, existing.frame) : '';
+      // A suspended gate's frame may be gone, its id reused by another frame.
+      const back = wayBack(onStack, gates, existing.frame);
       const parked = existing.agent !== frame.agent || parkedElsewhere(existing, frame);
       const how = existing.status === 'suspended' ? (parked ? `to resume it, ${wayToProject(onStack, gates, existing)}` : 'call gate_resume first') : back ? `it belongs to a frame below you on the stack: ${back}, then gate_request there to ask the user again` : 'resolve it or use a different gate id';
       throw new Error(`gate ${id} is already ${existing.status} for ${existing.agent}${existing.project ? ` (project ${existing.project})` : ''}; ${how}`);
@@ -183,11 +185,11 @@ function pendingOnStack(session, frames) {
 
 // Refuse to start workers while a gate on the stack is pending: they would write past it (fanout_start, task_dispatch).
 function refuseWhilePending(session, what, action) {
-  const frames = readFrames(storeOf(session));
+  const frames = storeOf(session).read('frames').frames || [];
   const p = pendingOnStack(session, frames);
   if (!p) return;
   const lost = !frames.some((f) => f.id === p.frame);
-  const back = lost ? toOwner(frames, p) : returnsTo(frames, p.frame);
+  const back = lost ? toOwner(frames, null, p) : returnsTo(frames, p.frame);
   const who = lost ? `${p.agent || 'an agent'}, no longer on the stack,` : back ? `${p.agent}, below the active frame,` : 'the active frame';
   throw new Error(`${what} refused: ${who} has a pending gate (${p.id}). Resolve the pending gate before ${action}.${back ? ` The user can confirm it from here; if their reply is refused as too late, ${back} and call gate_request again.` : ''}`);
 }
@@ -303,7 +305,8 @@ function wayToProject(frames, gatesObj, g) {
   const own = frames.find((f) => f.id === g.frame && f.agent === g.agent && f.project === g.project);
   const back = own ? wayBack(frames, gatesObj, own.id) : '';
   if (back) return `${back}, then gate_resume`;
-  return `${toOwner(frames, g)}, then gate_resume`;
+  const to = toOwner(frames, gatesObj, g);
+  return to ? `${to}, then gate_resume` : `call gate_resume, which makes ${g.project} your project`;
 }
 // `frame`: re-home the gate to that frame in the same update, refusing if it already has an open gate or works on
 // another project (the gate would count for, and be re-requested in, the wrong one).

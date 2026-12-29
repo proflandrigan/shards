@@ -2,7 +2,7 @@
 // Agent stack helpers over the per-session frames/gates state (D2).
 //
 // Frame schema (frames.json -> {frames: [Frame, ...]}, index 0 = BASE, last = top):
-//   { id: 'f<N>-<agent>'   unique per session; N = (max existing N) + 1
+//   { id: 'f<N>-<agent>'   unique on the stack; reused after a pop; N = (max N on the stack or held by a pending gate) + 1
 //     agent: string, mode: 'switch', phase: 0, track: null, project: string|null,
 //     gates: [],            ids of gates this frame owns (D2 gates belong to the switch frame)
 //     opened_at: ISO }
@@ -43,23 +43,17 @@ function gatesWithStatus(gatesObj, frames, status) {
 const pendingGatesFor = (gatesObj, frames) => gatesWithStatus(gatesObj, frames, 'pending');
 const suspendedGatesFor = (gatesObj, frames) => gatesWithStatus(gatesObj, frames, 'suspended');
 
-// The stack, or an error naming the file when frames.json is corrupt or not a list of frames (missing = empty).
-function readFrames(state) {
-  const cur = state.read('frames');
-  const list = cur && typeof cur === 'object' ? (cur.frames === undefined ? [] : cur.frames) : null;
-  if (!Array.isArray(list) || list.some((f) => !f || typeof f !== 'object')) {
-    throw new Error(`Corrupt state file ${state.file('frames')}: not a list of frames. Refusing to overwrite; fix or delete it.`);
-  }
-  return list;
-}
-
 async function pushFrame(state, fields) {
   let created;
   await state.update('frames', (cur) => {
     const frames = cur.frames || [];
     const top = frames[frames.length - 1];
     if (top && top.agent === fields.agent) throw new Error(`Agent ${fields.agent} is already active (top of stack ${fmtStack(frames)})`);
-    const n = frames.reduce((m, f) => Math.max(m, frameNum(f)), 0) + 1;
+    // Past the frames of pending gates too: those are off the stack only when frames.json was lost, and a new frame
+    // with the same id would take the gate over.
+    let held = [];
+    try { held = Object.values(state.read('gates').gates || {}).filter((g) => g.status === 'pending').map((g) => ({ id: g.frame })); } catch (_) { /* unreadable: the hook blocks */ }
+    const n = [...frames, ...held].reduce((m, f) => Math.max(m, frameNum(f)), 0) + 1;
     created = {
       id: `f${n}-${fields.agent}`, agent: fields.agent, mode: 'switch', phase: 0, track: null,
       project: fields.project || null, gates: [], opened_at: new Date().toISOString(),
@@ -103,4 +97,4 @@ async function popFrames(state, { to, popBase } = {}) {
   return { popped, frames: remaining };
 }
 
-module.exports = { pushFrame, popFrames, pendingGatesFor, suspendedGatesFor, parkedElsewhere, readFrames, stackNames, fmtStack };
+module.exports = { pushFrame, popFrames, pendingGatesFor, suspendedGatesFor, parkedElsewhere, stackNames, fmtStack };

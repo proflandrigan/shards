@@ -41,7 +41,7 @@ function headerInfoFromStore(store) {
   try { info.version = store.getVersion(); } catch (_) { /* ignore */ }
   try {
     let frames = [];
-    try { frames = require('./stack').readFrames(store); } catch (_) { /* damaged: still show a pending gate */ }
+    try { frames = store.read('frames').frames || []; } catch (_) { /* damaged: still show a pending gate */ }
     const top = frames[frames.length - 1];
     if (top) {
       info.agent = top.agent || '-';

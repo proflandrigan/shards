@@ -89,6 +89,33 @@ describe('a pending gate with a lost or damaged frames.json', () => {
     damage('frames', '{');
     expect((await relay('approved')).text).toContain('call gate_request again');
   });
+  for (const [name, text] of Object.entries({ ...LOST, ...CORRUPT })) {
+    it(`starts no workers: ${name}`, async () => {
+      damage('frames', text);
+      const f = await call('fanout_start', { agent: 'data-engineer', slices: [{ id: 'a', paths: ['a'], acceptance: 'ok' }] });
+      const t = await call('task_dispatch', { ids: ['a'] });
+      for (const r of [f, t]) { expect(r.err).toBe(true); expect(r.text).toMatch(name in LOST ? /data-analyst, no longer on the stack, has a pending gate/ : /Corrupt state file .*frames\.json/); }
+      expect(f.text).toContain(`gate=${ID}`); // the header still shows it
+    });
+  }
+  for (const [name, text] of Object.entries(CORRUPT)) {
+    it(`the stack tools name the damaged file: ${name}`, async () => {
+      damage('frames', text);
+      for (const r of [await call('activate', { agent: 'researcher', mode: 'switch' }), await call('return'), await ask()]) {
+        expect(r.err).toBe(true);
+        expect(r.text).toMatch(/Corrupt state file .*frames\.json/);
+      }
+    });
+  }
+  it('the same agent in another project does not take over the gate; the way back works', async () => {
+    damage('frames', null);
+    await call('activate', { agent: 'data-analyst', mode: 'switch', project: 'ltv' });
+    const way = 'call return with pop_base=true, then activate data-analyst (mode=switch) with project="churn"';
+    expect((await write()).permissionDecisionReason).toContain(`${way} and call gate_request again`);
+    expect((await call('return', { pop_base: true })).err).toBe(false);
+    await call('activate', { agent: 'data-analyst', mode: 'switch', project: 'churn' });
+    expect((await ask()).text).toContain('already_pending');
+  });
   it('does not block when no gate is pending', async () => {
     await G.confirmGate({ root, sessionKey: KEY, state: st }, ID, { decision: 'confirmed', proof: { tier: 'test' } });
     for (const text of [...Object.values(CORRUPT), null]) { if (text === null) damage('frames', null); else damage('frames', text); expect(await write()).toBeNull(); }
@@ -101,8 +128,27 @@ describe('a pending gate with other damaged state', () => {
     const d = await write();
     expect(d && d.permissionDecision).toBe('deny');
     expect(d.permissionDecisionReason).toContain(ID);
+    expect(await hook('Read', { file_path: path.join(root, 'x.txt') })).toBeNull();
   });
-  for (const [name, text] of Object.entries({ 'null': 'null', 'gates not an object': '{"gates": "x"}', 'a list': '[]' })) {
+  it('the block names the nearest gate, like the header, when the check itself fails', async () => {
+    await call('activate', { agent: 'data-scientist', mode: 'switch', project: 'ltv' });
+    const r = await call('gate_request', { id: 'data-scientist-phase-1', kind: 'phase', phase: 1, summary: 's', record_ref: 'shards/ltv/project-specs.md' });
+    expect(r.err, r.text).toBe(false);
+    damage('leases', '{');
+    expect((await write()).permissionDecisionReason).toContain('gate data-scientist-phase-1 is pending');
+  });
+  it('an unreadable gates.json does not let a declared external write through', async () => {
+    fs.writeFileSync(path.join(root, 'shards.config.yaml'), 'guardrails:\n  write_tools: [mcp__tracker__create_issue]\n');
+    const ext = () => hook('mcp__tracker__create_issue', { title: 't' });
+    expect((await ext()).permissionDecision).toBe('ask');
+    for (const text of ['{', '', 'null', '{"gates": "x"}']) {
+      damage('gates', text);
+      const d = await ext();
+      expect(d && d.permissionDecision, text).toBe('deny');
+      expect(d.permissionDecisionReason).toContain('gates.json');
+    }
+  });
+  for (const [name, text] of Object.entries({ 'a null gate': '{"gates": {"g": null}}', 'a gate without a status': '{"gates": {"g": {"id": "g"}}}', 'null': 'null', 'gates not an object': '{"gates": "x"}', 'a list': '[]' })) {
     it(`a gates.json that parses but is malformed blocks writes, not reads: ${name}`, async () => {
       damage('gates', text);
       const d = await write();
