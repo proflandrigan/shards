@@ -69,7 +69,7 @@ function citedLinks(text, given = []) {
     const cells = line.split('|');
     // In a row without a result from a source, the last column only says where the run looked.
     const none = row && /NOT FOUND|COULD NOT ACCESS/.test(cells[3] || '');
-    const src = row ? cells.slice(3, none ? 5 : undefined).join('|') : line;
+    const src = row ? cells.slice(3, none ? 7 : undefined).join('|') : line;
     for (const m of src.matchAll(/https?:\/\/[^\s>\]|"'`]+/g)) {
       const u = normalize(trimLink(m[0]));
       const failed = NOT_OPENED_BEFORE.test(src.slice(0, m.index)) || NOT_OPENED_AFTER.test(src.slice(m.index + trimLink(m[0]).length));

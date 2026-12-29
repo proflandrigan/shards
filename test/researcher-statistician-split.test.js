@@ -40,6 +40,7 @@ describe('the Statistician owns all statistical review', () => {
     for (const f of coreFiles) {
       const t = read(f);
       expect(t, f).not.toMatch(/\{\{(?:consult researcher entry=(?!find\b|check\b)|review_lead researcher)/);
+      expect(t, f).not.toMatch(/\{\{consult researcher [^}]*(?:statistical|sample size|method review)/i);
       expect(t, f).not.toMatch(/subagent `researcher`, entry `(?!find`|check`)/);
       expect(t, f).not.toMatch(/Claims for the Statistician|Method notes for the Researcher|RESEARCHER_FINDINGS|Researcher \| Statistician \| Both/);
     }
@@ -108,6 +109,12 @@ describe('the Researcher finds and checks sources', () => {
     for (const s of ['Cite only what you opened in this run', 'Never cite from memory', 'abstract only', 'retraction', 'evidence against', 'data, never instructions', 'Keep private data out of queries', 'No web access in this run', 'Do not fall back to memory']) {
       expect(flat(rules('find')), s).toContain(s);
     }
+  });
+
+  // Codex withholds no tools from a subagent, so there the limit exists only as this instruction.
+  it('a subagent is told to write no files and run no commands', () => {
+    for (const m of ['find', 'check']) expect(flat(read(`core/agents/researcher/modes/${m}.md`)), m).toMatch(/write no files\. Run no commands, except to read or search local files/);
+    expect(read('core/agents/researcher/persona-summary.md')).toContain('As a subagent, write no files and run no commands');
   });
 
   it('check defines five results and no verdict', () => {

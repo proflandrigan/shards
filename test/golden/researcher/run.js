@@ -42,7 +42,7 @@ function runCase(c, o) {
     let out = '';
     let failure = null;
     const child = spawn('claude', argsFor(c, o.pluginDir), { cwd: dir, stdio: ['ignore', 'pipe', 'ignore'] });
-    const timer = setTimeout(() => { failure = `timed out after ${o.timeoutMs} ms`; child.kill('SIGKILL'); }, o.timeoutMs);
+    const timer = setTimeout(() => { failure = `timed out after ${o.timeoutMs} ms`; child.kill('SIGKILL'); child.stdout.destroy(); }, o.timeoutMs);
     child.stdout.setEncoding('utf8').on('data', (d) => { out += d; });
     child.on('error', (e) => { failure = e.message; });
     child.on('close', (code) => {

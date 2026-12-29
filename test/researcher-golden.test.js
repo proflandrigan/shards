@@ -94,6 +94,7 @@ describe('Researcher golden cases', () => {
     const failed = (source) => `| C1 | "s" | COULD NOT ACCESS | ${source} | - | - | failed: https://x.invalid/a.pdf |`;
     expect(citedLinks(failed('none opened'))).toEqual([]);
     expect(citedLinks(failed('https://x.invalid/a.pdf'))).toEqual(['x.invalid/a.pdf']);
+    expect(citedLinks('| C1 | "s" | NOT FOUND | none opened | - | it exists at https://made-up.example | searched the journal |')).toEqual(['made-up.example']);
     expect(citedLinks('| C1 | "s" | SUPPORTED | https://a.org/x | - | - | see https://c.org/y |')).toEqual(['a.org/x', 'c.org/y']);
   });
 

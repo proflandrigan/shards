@@ -300,8 +300,9 @@ ask:
 
 > Allow reviewers to run code for this panel? Default is no. If yes, name the exact
 > commands they may run (for example `python -m pytest <path> -q`). Agent count
-> estimate: one review lead per specialist on the panel (N leads), up to 4 verifiers
-> per lead, 16 in the run.
+> estimate: one review lead per specialist on the panel, two for the Statistician when
+> two independent reviews are due (N leads), up to 4 verifiers per specialist, 16 in
+> the run.
 
 Record the answer in the Phase 1 section as `**Code execution:** approved — allowed
 commands: <list>` or `not approved`. That line goes into every lead brief, so the
