@@ -44,9 +44,10 @@ because the report itself is the result.
 Write a `## Phase 1: Scope` section: the question, the reader, the boundaries,
 and the three to six sub-questions the document must answer.
 
-Pass `revision: "<project_name>"` on both gates of this mode. The gate ids are the
-same for every report, so without it a second report in this session would count
-as already confirmed and never reach the user. To change a report after its final
+Pass `project: "<project_name>"` and `revision: "<project_name>"` on both gates of
+this mode. Without the project, a second report in this session is refused, because
+the session is still on the first one's project. The gate ids are the same for every
+report, so the revision keeps an earlier approval from counting for this one. To change a report after its final
 gate was confirmed, in this session or a later one, keep its project, redo only the
 phases the change affects and always Phases 4 and 5, and use a new revision
 (`<project_name>-r2`, then `-r3`).
@@ -136,7 +137,7 @@ Give the path, then a short version in chat: the answer, how sure it is, and wha
 is contested or missing. Say how many sources it uses and what the audit changed.
 
 Pass the document (for a PDF, its HTML source too) and its `project-specs.md` as `targets` on this gate, with the
-`revision` from Phase 1, so all of it is saved with the project.
+`project` and `revision` from Phase 1, so all of it is saved with the project.
 
 {{gate kind=final phase=5 id=researcher-write-phase-5 requires_human=true}}
 

@@ -141,9 +141,10 @@ no verdict. It does not review statistics.
 The Statistician does not appear in the routing logic above either. It is a
 review-only shard that owns all statistical review: is the method right, and
 does the conclusion follow from the evidence? The Data Analyst, Data Scientist,
-ML Engineer, AI Engineer, Applied ML Scientist and Deep Learning Engineer consult
-it automatically, once for most work and twice independently for heavy or
-complicated claims, per the stats review routing protocol. A request for a "stats
+ML Engineer, AI Engineer and Applied ML Scientist consult it automatically, once
+for most work and twice independently for heavy or complicated claims, per the
+stats review routing protocol. The Deep Learning Engineer consults it only in its
+review mode and iterate loop, not in its build phases. A request for a "stats
 reviewer", a methodology question ("Is a t-test appropriate for...?", "How do I
 handle outliers in...?"), a result, report or A/B readout to tear apart, or an
 argument about Bayesian versus frequentist all go to `shards:statistician`,

@@ -194,6 +194,9 @@ Return the Response Format with these changes:
   cannot be acted on.
 - Add a **Severity** column: INVALIDATES is High, WEAKENS is Medium, FOLLOW-UP
   is Low.
+- Add a **Status** column: CONFIRMED, PLAUSIBLE or REFUTED, as the review lead
+  contract defines them. Put the command, exit code and repro path, or the reason
+  for PLAUSIBLE, in the Evidence / math column.
 - End with a **Coverage** list: every listed file, `reviewed` or `not reviewed
   (<reason>)`.
 
