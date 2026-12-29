@@ -80,9 +80,9 @@ The Researcher writes what is known. A spec for what to do about it, however new
 
 ## Consulted by
 
-On demand, by any shard whose decision rests on an outside fact: a threshold that leans on a standard or benchmark, a method chosen because of a paper, documented library or platform behaviour, or a report that cites outside sources. It is never a mandatory step. The rule is in `core/protocols/source_evidence.md`.
+On demand, by any shard whose decision rests on an outside fact: a threshold that leans on a standard or benchmark, a method chosen because of a paper, documented library or platform behaviour, or a report that cites outside sources. Ordinary projects never need it. The rule is in `core/protocols/source_evidence.md`.
 
-The one fixed point is the [Applied ML Scientist](applied-ml-scientist.md)'s phase 1, which surveys prior work.
+When a new idea comes from outside work, the ML, AI and Deep Learning Engineers get sources before choosing candidates, and they and the [Applied ML Scientist](applied-ml-scientist.md) have the key claims checked before the spec review. The one fixed point is the Applied ML Scientist's phase 1, which surveys prior work.
 
 As a consultant the Researcher calls no other shard, because consults never nest. A shard running as a consultant cannot call it either: the lead gathers the evidence first and passes it in.
 

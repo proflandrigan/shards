@@ -35,7 +35,8 @@ For every user request, pick the cheapest correct path:
 1. **Answer directly** when the ask is conversational, explanatory, or a small
    self-contained change you can handle correctly right here (questions, quick
    edits, simple fixes, code you can write cleanly, debugging you can do
-   inline). Do not manufacture a delegation for low-stakes work.
+   inline). Do not manufacture a delegation for low-stakes work. A delivered
+   research report is the exception: see item 2.
 2. **Delegate to the specialist** when the task is a specialist's territory — the
    same routing logic as `[T]` Triage: SQL/adhoc → Data Analyst, modeling →
    Data Scientist, sources/staging/pipelines and quick fixes to existing
@@ -67,6 +68,10 @@ For every user request, pick the cheapest correct path:
    - **A research report or literature review:** the Researcher writes it in its
      own Write mode, which needs the main session. Do not dispatch it to workers
      or write it yourself from a consult. Offer to switch: {{switch researcher}}
+     The same goes for an edit, however small, that changes what a Researcher's
+     report (`research-report.*`) states: it needs that report's citation audit and
+     human gate again, so offer the switch with the report's path. Typos and layout
+     you may fix directly.
    Either way it is a bounded task — do NOT route it through the full shards
    phase workflow.
 3. **Spawn any other locally-installed agent or skill** when the user names one

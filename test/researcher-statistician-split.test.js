@@ -79,6 +79,13 @@ describe('one review or two', () => {
 
   it('claims changed after Syn\'s review go back to the Statistician, for every agent', () => {
     expect(flat(read('core/protocols/syn_review_resolution.md')).match(/changed? results or claims the Statistician had reviewed, repeat that review/g)).toHaveLength(2);
+    const callers = coreFiles.filter((f) => read(f).includes('{{consult syn entry=final_review'));
+    expect(callers.length).toBeGreaterThan(5);
+    for (const f of callers) expect(read(f), f).toContain('{{protocol syn_review_resolution}}');
+  });
+
+  it('neither Fixer nor Free Form changes what a delivered research report states', () => {
+    for (const m of ['fixer', 'free_form']) expect(flat(read(`core/agents/syn/modes/${m}.md`)), m).toMatch(/`research-report\.\*`\) states[.:] ?It needs that report's citation audit and human gate again/i);
   });
 
   it('the ML Engineer claim review row survives the validation parser', () => {
