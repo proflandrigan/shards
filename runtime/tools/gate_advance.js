@@ -29,6 +29,7 @@ module.exports = defineTool({
     if (!v.ok) throw new Error(v.reason);
     const { entry: done, commit } = await gates.confirmGate(session, args.id, { decision: 'confirmed', proof: v.proof, ...(args.note ? { note: args.note } : {}) });
     const c = commit || done.commit || null;
-    return both(`Gate ${done.id} confirmed by the user (host prompt). Continue with the next phase.`, { result: 'confirmed', gate_id: done.id, status: 'confirmed', commit: c });
+    const skipped = gates.skippedCommitWarning({ ...done, commit: c });
+    return both(`Gate ${done.id} confirmed by the user (host prompt). Continue with the next phase.${skipped ? `\n${skipped}` : ''}`, { result: 'confirmed', gate_id: done.id, status: 'confirmed', commit: c });
   },
 });

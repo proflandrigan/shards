@@ -67,7 +67,7 @@ All state lives under the project root:
 Notes on what the code does today:
 
 - Session keys must match `[A-Za-z0-9._-]+`, be at most 128 characters, and must not contain `..`.
-- Missing files read as defaults. A file that exists but does not parse throws `Corrupt state file ... Refusing to overwrite`. The store never overwrites corrupt state.
+- Missing files read as defaults. A file that exists but does not parse, or a `frames.json` or `gates.json` with the wrong shape, throws `Corrupt state file ... Refusing to overwrite`. The store never overwrites corrupt state.
 - `frames.json` is written by `activate` (switch), `return` and `load_phase` (which sets `phase` and `track` on the top frame), through `runtime/stack.js` and under the same lock. `gates.json` is written only by the gate machine (`gate_request`, `node cli/shards.js gates confirm`; see `docs/gates.md`). `shards_status`, the header, `pendingGatesFor` and `load_phase` read it.
 - `global.json` is part of the layout (`update(name, fn, false)` targets it), but nothing in this slice reads or writes it.
 
@@ -125,7 +125,7 @@ Fields:
 | `v12` | `session.json` `version` (monotonic, see section 3) |
 | `agent` | `agent` of the top frame in `frames.json`, or `-` |
 | `ph` | `phase` of the top frame, or `-` |
-| `gate` | id of a pending gate in `gates.json` that belongs to the top frame, or `-` |
+| `gate` | id of a pending gate in `gates.json` that belongs to the top frame, else to a frame below it, or `-` |
 | `q` | number of queued external copies in `copies.json` (`runtime/copies`, written by `copy_report`; see `docs/config.md`). `0` when none. ` stuck=N` is appended only when N copies are stuck after 5 attempts. |
 
 Rules:

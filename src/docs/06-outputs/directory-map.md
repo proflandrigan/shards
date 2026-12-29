@@ -58,7 +58,7 @@ Shards keeps its own state under `<root>/.shards/`. It is runtime state, not del
 | `.shards/state/handshake/` | SessionStart handshake files (pruned after 24 hours). |
 | `.shards/state/git-pending.json` | Gate commits waiting to replay. |
 | `.shards/state/gate-operator.log.jsonl` | Operator gate confirms and force-closes. |
-| `.shards/state/hook-errors.log` | Hook errors (hooks fail open). |
+| `.shards/state/hook-errors.log` | Hook errors. After one, the call goes ahead, except a write or exec call while a gate is pending or unreadable. |
 | `.shards/sessions/INDEX.json` | The durable session index; see [sessions](../05-commands/sessions.md). |
 | `.shards/events.jsonl` | Artifact events appended by `artifact_emit`, read by Studio. |
 | `.shards/content/` | Skill content from `shards install --project`. |

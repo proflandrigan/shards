@@ -22,7 +22,7 @@ function dispatchProblems(ids, tasks, byId) {
 
 module.exports = defineTool({
   name: 'task_dispatch',
-  description: 'Dispatch ready tasks. Each id must be pending (or failed with attempts < 3, for a retry; the card then carries `feedback`), have all depends_on done, and not be paused; otherwise the whole call is refused and nothing is dispatched. Opens a lease on each non-inline task\'s owned_paths and returns one task card per id. Hand each card to a worker subagent (card.entry_file says what the worker reads first); the worker returns task-result JSON; pass it to task_report. Inline cards (inline:true) are done by you directly and hold no lease. When the user has mapped the tier of a card under `tiers`, a first-attempt card carries `tier` and `model`; start the worker on that model if your host allows it (a retry card carries `tier` only). Workstream leads under PM mode: pass the same `scope` you gave tasks_set (given by the lead contract); omit otherwise.',
+  description: 'Dispatch ready tasks. Each id must be pending (or failed with attempts < 3, for a retry; the card then carries `feedback`), have all depends_on done, and not be paused; otherwise the whole call is refused and nothing is dispatched. Also refused while any agent on the stack has a pending gate. Opens a lease on each non-inline task\'s owned_paths and returns one task card per id. Hand each card to a worker subagent (card.entry_file says what the worker reads first); the worker returns task-result JSON; pass it to task_report. Inline cards (inline:true) are done by you directly and hold no lease. When the user has mapped the tier of a card under `tiers`, a first-attempt card carries `tier` and `model`; start the worker on that model if your host allows it (a retry card carries `tier` only). Workstream leads under PM mode: pass the same `scope` you gave tasks_set (given by the lead contract); omit otherwise.',
   inputSchema: {
     type: 'object',
     additionalProperties: false,
@@ -32,13 +32,14 @@ module.exports = defineTool({
   async handler(args, ctx) {
     if (!ctx.sessionKey || !ctx.state) throw new Error('task_dispatch requires a resolved session');
     const scope = T.normalizeScope(args.scope);
+    const session = { root: ctx.root, sessionKey: ctx.sessionKey, state: ctx.state };
+    require('../gates').refuseWhilePending(session, 'task_dispatch', 'dispatching tasks');
     const st0 = T.readTasksState(ctx.state, scope);
     if (!st0.manifest) throw new Error('task_dispatch: no task manifest registered. Call tasks_set first.');
     const byId = new Map(st0.manifest.tasks.map((t) => [t.id, t]));
     const problems = dispatchProblems(args.ids, st0.tasks, byId);
     if (problems.length) throw new Error(`task_dispatch refused; nothing was dispatched:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
 
-    const session = { root: ctx.root, sessionKey: ctx.sessionKey, state: ctx.state };
     const leases = require('../leases');
     const opened = [];
     const leaseIds = {};

@@ -5,6 +5,7 @@
 const path = require('path');
 const { StateStore } = require('../state/store');
 const { operatorConfirmLines } = require('./confirm-command');
+const { parkedElsewhere } = require('../stack');
 
 const KINDS = ['phase', 'final', 'execute', 'handoff', 'checkpoint', 'confirm'];
 const ADVANCING_KINDS = ['phase', 'final', 'execute', 'handoff'];
@@ -37,6 +38,44 @@ function sameScope(entry, scope) {
     && (!entry.track || !scope.track || entry.track === scope.track);
 }
 
+// How to get back to a frame below the top one; '' when it is the top or not on the stack. Counted, because
+// return(to=<agent>) stops at the topmost frame of that agent.
+function returnsTo(frames, frameId) {
+  const list = frames || [];
+  const i = list.findIndex((f) => f.id === frameId);
+  const n = list.length - 1 - i;
+  if (i < 0 || n < 1) return '';
+  return n === 1 ? 'call return once' : `call return ${n} times`;
+}
+
+// returnsTo, plus the gates above that must be settled first: `return` is refused while a frame it pops has a
+// pending gate of its own.
+function wayBack(frames, gatesObj, frameId) {
+  const back = returnsTo(frames, frameId);
+  if (!back) return '';
+  return `${settleFirst(frames.slice(frames.findIndex((f) => f.id === frameId) + 1), gatesObj)}${back}`;
+}
+function settleFirst(popped, gatesObj) {
+  const first = Object.values(gatesObj || {}).filter((g) => g && g.status === 'pending' && popped.some((f) => f.id === g.frame)).map((g) => g.id);
+  return first.length ? `resolve or suspend ${first.join(', ')}, ` : '';
+}
+
+// The switch that makes the gate's agent and project active; '' when they already are.
+function toOwner(frames, gatesObj, g) {
+  if (!g.agent) return ''; // gates.json from before agents were recorded
+  const top = frames[frames.length - 1];
+  const sameAgent = !!top && top.agent === g.agent;
+  if (sameAgent && (!g.project || !top.project || top.project === g.project)) return '';
+  const leave = sameAgent ? `${settleFirst([top], gatesObj)}call return${frames.length === 1 ? ' with pop_base=true' : ''}, then ` : ''; // activate refuses the active agent
+  return `${leave}activate ${g.agent} (mode=switch)${g.project ? ` with project="${g.project}"` : ''}`;
+}
+
+// What to do before gate_request can ask the user about a pending gate again; '' when it works from here. The
+// gate's frame is off the stack only when frames.json was lost: gate_request then moves the gate to the new frame.
+function wayToAsk(frames, gatesObj, g) {
+  return frames.some((f) => f.id === g.frame) ? wayBack(frames, gatesObj, g.frame) : toOwner(frames, gatesObj, g);
+}
+
 async function requestGate(session, req) {
   const { frame, id, kind } = req || {};
   if (!frame || !frame.id) throw new Error('requestGate requires a frame object with an id');
@@ -46,19 +85,29 @@ async function requestGate(session, req) {
   let result; let entry;
   await state.update('gates', (cur) => {
     const gates = cur.gates = cur.gates || {};
+    // `move`: this request also sets the frame's project (runtime/project.js). Same update, so a refusal undoes it.
+    if (req.move) require('../project').moveGates(gates, req.move.from, req.move.project);
     let existing = gates[id];
     const project = req.project !== undefined ? req.project : (frame.project || null);
     const track = req.track !== undefined ? req.track : (frame.track || null);
     // Phase gate ids (`<agent>-phase-N`) repeat across runs: a closed gate only counts for the same
     // agent/project/track. Otherwise the id starts over as a fresh gate (old one kept in `previous`).
     let previous;
+    // Lost stack: a pending gate without a project takes the requesting frame's, like a resumed one.
+    if (existing && existing.status === 'pending' && !existing.project && project && existing.agent === frame.agent
+      && !(state.read('frames').frames || []).some((f) => f.id === existing.frame)) { existing.project = project; existing.project_adopted = true; }
     const same = existing && sameScope(existing, { agent: frame.agent, project, track });
     // A plan approval is per run: a confirmed gate re-requested for a different run starts over.
     // So is an approval of one revision of a record.
     const runChanged = !!(existing && same && existing.status === 'confirmed'
       && ((req.plan_run && existing.plan_run !== req.plan_run) || (req.revision && existing.revision !== req.revision)));
     if (existing && !same && (existing.status === 'pending' || existing.status === 'suspended')) {
-      throw new Error(`gate ${id} is already ${existing.status} for ${existing.agent}${existing.project ? ` (project ${existing.project})` : ''}; resolve it or use a different gate id`);
+      const onStack = state.read('frames').frames || [];
+      // A suspended gate's frame may be gone, its id reused by another frame.
+      const back = wayBack(onStack, gates, existing.frame);
+      const parked = existing.agent !== frame.agent || parkedElsewhere(existing, frame);
+      const how = existing.status === 'suspended' ? (parked ? `to resume it, ${wayToProject(onStack, gates, existing)}` : 'call gate_resume first') : back ? `it belongs to a frame below you on the stack: ${back}, then gate_request there to ask the user again` : 'resolve it or use a different gate id';
+      throw new Error(`gate ${id} is already ${existing.status} for ${existing.agent}${existing.project ? ` (project ${existing.project})` : ''}; ${how}`);
     }
     if (existing && existing.status === 'confirmed' && same && !runChanged) { result = 'already_confirmed'; entry = existing; return cur; }
     if (existing && (!same || runChanged)) {
@@ -67,11 +116,11 @@ async function requestGate(session, req) {
       existing = null;
     }
     if (existing && existing.status === 'suspended') throw new Error(`gate ${id} is suspended; resume it first`);
-    const other = Object.values(gates).find((g) => g && g.id !== id && g.frame === frame.id && (g.status === 'pending' || g.status === 'suspended'));
+    const other = Object.values(gates).find((g) => g && g.id !== id && g.frame === frame.id && (g.status === 'pending' || g.status === 'suspended') && !parkedElsewhere(g, frame));
     if (other) throw new Error(`Frame ${frame.id} already has ${other.status} gate ${other.id}; resolve it before requesting ${id}`);
     const ts = now();
     const stack = (state.read('frames').frames || []).map((f) => f.id);
-    const rehome = (e) => { if (e.frame !== frame.id && !stack.includes(e.frame)) e.frame = frame.id; };
+    const rehome = (e) => { if (e.frame !== frame.id && !stack.includes(e.frame)) { e.frame = frame.id; e.homed_at = ts; } };
     if (existing && existing.status === 'pending') {
       rehome(existing);
       if (req.summary !== undefined) existing.summary = req.summary;
@@ -87,6 +136,7 @@ async function requestGate(session, req) {
       transition(existing, 'pending');
       // Reopened from a (possibly dead) frame: it belongs to the requesting frame now.
       existing.frame = frame.id; existing.agent = frame.agent;
+      delete existing.homed_at; // requested_at below is newer
       Object.assign(existing, {
         summary: req.summary !== undefined ? req.summary : existing.summary,
         record_ref: req.record_ref !== undefined ? req.record_ref : existing.record_ref,
@@ -123,6 +173,28 @@ function getGate(session, id) { const g = storeOf(session).read('gates').gates |
 function listGates(session) { return Object.values(storeOf(session).read('gates').gates || {}); }
 function pendingForFrame(session, frameId) {
   return listGates(session).find((g) => g && g.frame === frameId && g.status === 'pending') || null;
+}
+
+// The pending gate that governs a stack: the top frame's own, else the nearest one below. Switching to another
+// agent never lifts a gate the user has not answered (issue #73). Nor does losing the stack: `return` never pops a
+// frame with a pending gate, so a pending gate of no frame on it means frames.json was lost or reset.
+function pendingOnStack(session, frames) {
+  for (let i = (frames || []).length - 1; i >= 0; i--) {
+    const g = pendingForFrame(session, frames[i].id);
+    if (g) return g;
+  }
+  return listGates(session).find((g) => g && g.status === 'pending') || null;
+}
+
+// Refuse to start workers while a gate on the stack is pending: they would write past it (fanout_start, task_dispatch).
+function refuseWhilePending(session, what, action) {
+  const frames = storeOf(session).read('frames').frames || [];
+  const p = pendingOnStack(session, frames);
+  if (!p) return;
+  const lost = !frames.some((f) => f.id === p.frame);
+  const back = lost ? toOwner(frames, null, p) : returnsTo(frames, p.frame);
+  const who = lost ? `${p.agent || 'an agent'}, no longer on the stack,` : back ? `${p.agent}, below the active frame,` : 'the active frame';
+  throw new Error(`${what} refused: ${who} has a pending gate (${p.id}). Resolve the pending gate before ${action}.${back ? ` The user can confirm it from here; if their reply is refused as too late, ${back} and call gate_request again.` : ''}`);
 }
 
 function defaultResolveOutputDirs(root, entry, session) {
@@ -231,13 +303,34 @@ async function setSuspension(session, id, proof, from, to, what, check) {
   return entry;
 }
 const suspendGate = (s, id, { proof } = {}) => setSuspension(s, id, proof, 'pending', 'suspended', 'suspendGate');
-// `frame`: re-home the gate to that frame in the same update, refusing if it already has an open gate.
+// How to reach the project of a suspended gate from the active frame (resumeGate refusal, activate note).
+function wayToProject(frames, gatesObj, g) {
+  const own = frames.find((f) => f.id === g.frame && f.agent === g.agent && f.project === g.project);
+  const back = own ? wayBack(frames, gatesObj, own.id) : '';
+  if (back) return `${back}, then gate_resume`;
+  const to = toOwner(frames, gatesObj, g);
+  return to ? `${to}, then gate_resume` : `call gate_resume, which makes ${g.project} your project`;
+}
+// `frame`: re-home the gate to that frame in the same update, refusing if it already has an open gate or works on
+// another project (the gate would count for, and be re-requested in, the wrong one).
 const resumeGate = async (s, id, { proof, frame } = {}) => {
+  let adopt = null;
   const entry = await setSuspension(s, id, proof, 'suspended', 'pending', 'resumeGate', frame ? (g, all) => {
-    const other = Object.values(all).find((o) => o && o.id !== id && o.frame === frame && (o.status === 'pending' || o.status === 'suspended'));
+    const frames = storeOf(s).read('frames').frames || [];
+    const f = frames.find((x) => x.id === frame);
+    const target = f && { ...f, project: f.project || g.project }; // the project the frame has once this gate is resumed
+    const other = Object.values(all).find((o) => o && o.id !== id && o.frame === frame && (o.status === 'pending' || o.status === 'suspended') && !parkedElsewhere(o, target));
     if (other) throw new Error(`Frame ${frame} already has ${other.status} gate ${other.id}; resolve it before resuming ${id}`);
-    g.frame = frame;
+    if (f && f.project && g.project && f.project !== g.project) {
+      throw new Error(`Gate ${id} belongs to project ${g.project}, but the active project is ${f.project}. To resume it, ${wayToProject(frames, all, g)}.`);
+    }
+    // A frame without a project works on the gate's from here on, with the gates it already had.
+    if (f && !f.project && g.project) { require('../project').moveGates(all, f, g.project); adopt = { frame: f, project: g.project }; }
+    g.frame = frame; g.homed_at = now();
+    // A gate requested before the project was known takes the project of the frame it returns to.
+    if (f && f.project && !g.project) { g.project = f.project; g.project_adopted = true; }
   } : undefined);
+  if (adopt) await require('../project').saveFrameProject(storeOf(s), adopt.frame, adopt.project);
   // E11.5: a chat reply sent while suspended can never confirm; move the high-water mark.
   await require('./tier3').markRequest(s, id);
   return entry;
@@ -264,8 +357,19 @@ function formatConfirmedMessage(entry) {
   let what;
   if (c.outcome === 'in_progress') what = 'commit in progress';
   else if (c.sha) what = String(c.sha).slice(0, 7);
+  else if (c.outcome === 'skipped') what = 'nothing committed';
   else what = 'commit_pending';
-  return `Gate ${entry.id} already confirmed (${what}), continue.`;
+  const warning = skippedCommitWarning(entry);
+  return `Gate ${entry.id} already confirmed (${what}), continue.${warning ? `\n${warning}` : ''}`;
+}
+
+// A confirmed gate whose commit was skipped only because no project is known. '' for every other outcome.
+function skippedCommitWarning(entry) {
+  const c = (entry && entry.commit) || {};
+  if (c.outcome !== 'skipped' || c.reason !== 'no_output_dirs' || !require('../project').needsProject(entry.agent)) return '';
+  // Adopted later (runtime/project.js): the project is known now.
+  if (entry.project) return `WARNING: nothing was committed for gate ${entry.id}, because it was confirmed before the project was known. The next gate you commit covers the whole project folder.`;
+  return `WARNING: nothing was committed for gate ${entry.id}, because no project is set. Tell the user, and pass project="<name>" on your next gate_request: its commit then covers the whole project folder.`;
 }
 
 function describeInterimConfirm(gateId, sessionKey, { root } = {}) {
@@ -282,6 +386,6 @@ function confirmedGates(session) {
 }
 
 module.exports = {
-  KINDS, ADVANCING_KINDS, sameScope, defaultResolveOutputDirs, requestGate, getGate, listGates, pendingForFrame, confirmGate,
-  suspendGate, resumeGate, forceCloseGate, FORCE_CLOSABLE, formatConfirmedMessage, describeInterimConfirm, confirmedGates,
+  KINDS, ADVANCING_KINDS, sameScope, defaultResolveOutputDirs, requestGate, getGate, listGates, pendingForFrame, pendingOnStack, refuseWhilePending, returnsTo, wayBack, wayToAsk, confirmGate,
+  suspendGate, resumeGate, wayToProject, forceCloseGate, FORCE_CLOSABLE, formatConfirmedMessage, skippedCommitWarning, describeInterimConfirm, confirmedGates,
 };

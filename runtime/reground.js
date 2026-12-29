@@ -59,7 +59,7 @@ function buildReground(ctx) {
   for (const g of open) {
     const hint = g.status === 'pending'
       ? 'wait for the user; do NOT re-request confirmed gates'
-      : 'suspended; it resumes when its frame returns to the top; do NOT re-request confirmed gates';
+      : 'suspended; call gate_resume once its agent is active on its project; do NOT re-request confirmed gates';
     lines.push(`  - ${g.id} (${g.status}, kind ${g.kind}, phase ${g.phase}) -> ${hint}`);
   }
   lines.push('Copy queue: (empty)');

@@ -41,6 +41,16 @@ const DEFAULTS = {
   copies: () => ({ copies: {} }),
 };
 
+// What is wrong with a parsed state file, or ''. Gates decide what is blocked, so frames.json and gates.json are
+// checked entry by entry: a malformed one must read as corrupt, never as "no gate pending".
+const isObject = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+function shapeProblem(name, v) {
+  if (!v || typeof v !== 'object') return 'not a JSON object';
+  if (name === 'frames' && (!isObject(v) || (v.frames !== undefined && !(Array.isArray(v.frames) && v.frames.every(isObject))))) return 'not a list of frames';
+  if (name === 'gates' && (!isObject(v) || (v.gates !== undefined && !(isObject(v.gates) && Object.values(v.gates).every((g) => isObject(g) && typeof g.status === 'string'))))) return 'not a set of gates';
+  return '';
+}
+
 function sleepSync(ms) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); }
 
 function atomicWrite(file, text) {
@@ -93,9 +103,10 @@ class StateStore {
       if (e.code === 'ENOENT') return this._defaultFor(name);
       throw e;
     }
-    try { return JSON.parse(text); } catch (e) {
-      throw new Error(`Corrupt state file ${file}: ${e.message}. Refusing to overwrite; fix or delete it.`);
-    }
+    let value; let problem;
+    try { value = JSON.parse(text); problem = shapeProblem(name, value); } catch (e) { problem = e.message; }
+    if (problem) throw new Error(`Corrupt state file ${file}: ${problem}. Refusing to overwrite; fix or delete it.`);
+    return value;
   }
 
   read(name, sessionScoped = true) {

@@ -1,6 +1,7 @@
 'use strict';
 // PreToolUse enforcement (E11.6 + E5.9 lease scheduling). Runtime state only; never reads the host's
-// session log. Returns {deny: reason} to block the call, or null. Fail-open: callers catch errors.
+// session log. Returns {deny: reason} to block the call, or null. Callers catch errors: the call is
+// then denied while a gate is pending or gates.json is unreadable (holdOnError), and goes ahead otherwise.
 //
 // Rules (write/exec tools only: Write, Edit, MultiEdit, NotebookEdit, Bash writes):
 //  1. caller agent_id bound to a slice of an active lease: heartbeat the lease; writes allowed only
@@ -12,7 +13,7 @@
 //     naming a confirmed gate, else Claude gets an `ask` (the human's yes is the explicit confirmation) and
 //     Codex a deny; raw query results are always denied. Applies to every caller, ahead of the other rules.
 //  3. unbound callers (lead, unleased subagent): denied while the
-//     active frame has a pending gate (writes and exec: scripts, package scripts, notebook execution), and
+//     active frame, or any frame below it, has a pending gate, or a pending gate's frame was lost with frames.json (writes and exec: scripts, package scripts, notebook execution), and
 //     denied writes into an active fan-out lease's slice paths. A write whose target can't be
 //     determined (cd, sh -c, eval, find -exec, ...) while a fan-out lease is active: Claude `ask`, Codex deny.
 //  Bound workers: exec-only calls (python x.py, npm test) are not write-checked; unknown-target writes are denied.
@@ -142,11 +143,17 @@ function operatorCommandGuard(n, state, hasGates, env) {
   return { deny: 'shards: the operator gate commands (confirm-cli.js, shards gates confirm/force-close) are for the user to run in their own terminal, not for an agent; running one would confirm your own gate. Ask the user to reply in chat and relay it with gate_confirm, or ask them to run the command themselves (in Claude Code they can type `! <command>`).' };
 }
 
-function pendingGate(session) {
-  const frames = session.state.read('frames').frames || [];
-  const top = frames[frames.length - 1];
-  if (!top) return null;
-  return require('../../runtime/gates/machine').pendingForFrame(session, top.id);
+// Why a write/exec call must stay blocked when the rules above failed with `err`, or null when no gate is pending.
+// Any failure counts (a corrupt leases.json, a lock timeout): a call that could not be checked never passes a gate.
+function holdOnError(state, err) {
+  const why = String((err && err.message) || err).split('\n')[0];
+  let frames = [];
+  try { frames = state.read('frames').frames || []; } catch (_) { /* any pending gate counts */ }
+  let g;
+  try { g = require('../../runtime/gates/machine').pendingOnStack({ root: state.root, sessionKey: state.sessionKey, state }, frames); } catch (e) {
+    return `shards: gate state could not be read (${String(e.message).split('\n')[0]}); blocking this call until it is fixed. Repair or delete the session's gates.json under .shards/state/, or set SHARDS_GATE_ENFORCE=0 to bypass.`;
+  }
+  return g ? `shards: gate ${g.id} is pending${g.agent ? ` for ${g.agent}` : ''} and this call could not be checked (${why}); write/exec tools are blocked until the gate is confirmed.` : null;
 }
 
 async function externalWriteGuard(n, state, root, env) {
@@ -156,7 +163,9 @@ async function externalWriteGuard(n, state, root, env) {
   if (gr.isShardsTool(tool)) return null;
   const policy = gr.loadPolicy(root);
   if (!policy.writeTools.length || !gr.isWriteTool(policy, tool)) return null;
-  const r = gr.evaluateWrite({ toolInput: n.toolInput, gatesById: state.read('gates').gates || {}, policy });
+  let gatesById;
+  try { gatesById = state.read('gates').gates || {}; } catch (e) { return { deny: `shards: external write ${tool} refused: gate state could not be read (${String(e.message).split('\n')[0]}). Repair or delete the session's gates.json, or set SHARDS_GATE_ENFORCE=0.` }; }
+  const r = gr.evaluateWrite({ toolInput: n.toolInput, gatesById, policy });
   if (r.allow) return null;
   try { await require('../../runtime/gates/operator').logViolation(root, { tool, session: n.sessionId || null, kind: `external_write_${r.kind}`, reason: r.reason, ...(r.gates && r.gates.length ? { gate: r.gates.join(',') } : {}) }); } catch (_) { /* best effort */ }
   const msg = `shards: external write ${tool} refused: ${r.reason}.`;
@@ -247,10 +256,17 @@ async function enforceRules(n, root, env) {
     try { state.read('gates'); } catch (e) {
       return { deny: `shards: gate state could not be read (${String(e.message).split('\n')[0]}); write/exec tools are blocked until it is repaired (fix or delete the session's gates.json, or set SHARDS_GATE_ENFORCE=0)` };
     }
-    const g = pendingGate(session);
+    const machine = require('../../runtime/gates/machine');
+    let frames = []; let broken = '';
+    try { frames = state.read('frames').frames || []; } catch (e) {
+      broken = `. The agent stack could not be read either (${String(e.message).split('\n')[0]})`;
+    }
+    const g = machine.pendingOnStack(session, frames);
     if (g) {
+      const back = broken ? '' : frames.some((f) => f.id === g.frame) ? machine.returnsTo(frames, g.frame) : machine.wayToAsk(frames, null, g);
+      const below = back ? `. The user can confirm it from here; if their reply is refused as too late, ${back} and call gate_request again` : '';
       const tgt = w.paths.length ? ` (target: ${w.paths.map((p) => path.relative(root, p) || p).join(', ')})` : '';
-      return { deny: `shards: gate ${g.id} is pending; write/exec tools are blocked until it is confirmed${tgt} (a subagent needs a fanout_claim lease binding to keep working)` };
+      return { deny: `shards: gate ${g.id} is pending${g.agent ? ` for ${g.agent}` : ''}; write/exec tools are blocked until it is confirmed${tgt} (a subagent needs a fanout_claim lease binding to keep working)${below}${broken}` };
     }
   }
   if (hasLeases && w.write) {
@@ -283,4 +299,4 @@ function allowOutput(reason) {
   return JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'allow', permissionDecisionReason: reason } });
 }
 
-module.exports = { enforce, subagentGuard, denyOutput, askOutput, allowOutput, CLAIM_RE, isOperatorGateCommand };
+module.exports = { enforce, holdOnError, subagentGuard, denyOutput, askOutput, allowOutput, CLAIM_RE, isOperatorGateCommand };

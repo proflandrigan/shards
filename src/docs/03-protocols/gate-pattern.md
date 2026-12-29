@@ -12,7 +12,7 @@ In v2 a gate is a tool call, not text in a document (ADR 0008). Every phase ends
 
 1. The specialist writes its decisions to the phase section of `project-specs.md`.
 2. It reads the section back to you.
-3. It calls `gate_request` (`id`, `kind`, `phase`, `summary`, `record_ref`, optional `validates` and `evidence`) and stops.
+3. It calls `gate_request` (`id`, `kind`, `phase`, `summary`, `record_ref`, optional `validates`, `evidence`, `targets` and `project`) and stops. An agent you started directly takes its project from the folder of `record_ref` (`shards/<project>/`) or from `project`; the gate commits that folder.
 4. It waits. The agent has no tool that confirms its own gate. Only a human confirms.
 
 `load_phase` refuses to serve phase N until the gate for phase N-1 is confirmed, so the chain holds on every host, including hosts without hooks. A gate belongs to the switched-in agent frame that opened it (see [Activation Modes](activation-modes.md)). Consult and fan-out workers never hold gates. A frame cannot `return` while it has a pending gate, unless the gate is suspended.

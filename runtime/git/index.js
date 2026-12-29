@@ -582,7 +582,8 @@ function entryMatches(g, rec) {
   if (!g || g.id !== rec.gate) return false;
   if (rec.agent && g.agent && g.agent !== rec.agent) return false;
   if (!Object.prototype.hasOwnProperty.call(rec, 'project')) return true;
-  if ((g.project || null) !== (rec.project || null)) return false;
+  // A gate confirmed before its frame had a project takes the project later (runtime/project.js).
+  if ((g.project || null) !== (rec.project || null) && !(g.project_adopted && !rec.project)) return false;
   return !g.track || !rec.track || g.track === rec.track;
 }
 
