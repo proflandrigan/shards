@@ -40,20 +40,20 @@ function headerInfoFromStore(store) {
   const info = { version: 0, agent: '-', phase: '-', gate: '-', queued: 0, stuck: 0 };
   try { info.version = store.getVersion(); } catch (_) { /* ignore */ }
   try {
-    const frames = store.read('frames').frames || [];
+    let frames = [];
+    try { frames = require('./stack').readFrames(store); } catch (_) { /* damaged: still show a pending gate */ }
     const top = frames[frames.length - 1];
     if (top) {
       info.agent = top.agent || '-';
       info.phase = top.phase === undefined ? '-' : top.phase;
-      const gates = store.read('gates').gates || {};
-      const pending = Object.entries(gates).filter(([, g]) => g && g.status === 'pending');
-      // Nearest frame first, like pendingOnStack, so the header and the block message name the same gate. A gate
-      // lower on the stack still blocks writes. Entries off the stack (older state) show only when there is none.
-      let hit;
-      for (let k = frames.length - 1; k >= 0 && !hit; k--) hit = pending.find(([, g]) => g.frame === frames[k].id);
-      hit = hit || pending.find(([, g]) => g.frame === undefined || g.agent === top.agent);
-      if (hit) info.gate = hit[1].id || hit[0];
     }
+    const gates = store.read('gates').gates || {};
+    const pending = Object.entries(gates).filter(([, g]) => g && g.status === 'pending');
+    // Nearest frame first, then any, like pendingOnStack, so the header and the block message name the same gate.
+    let hit;
+    for (let k = frames.length - 1; k >= 0 && !hit; k--) hit = pending.find(([, g]) => g.frame === frames[k].id);
+    hit = hit || pending[0];
+    if (hit) info.gate = hit[1].id || hit[0];
   } catch (_) { /* ignore */ }
   try { const c = require('./copies').counts(store); info.queued = c.queued; info.stuck = c.stuck; } catch (_) { /* ignore */ }
   return info;

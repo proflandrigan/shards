@@ -43,6 +43,16 @@ function gatesWithStatus(gatesObj, frames, status) {
 const pendingGatesFor = (gatesObj, frames) => gatesWithStatus(gatesObj, frames, 'pending');
 const suspendedGatesFor = (gatesObj, frames) => gatesWithStatus(gatesObj, frames, 'suspended');
 
+// The stack, or an error naming the file when frames.json is corrupt or not a list of frames (missing = empty).
+function readFrames(state) {
+  const cur = state.read('frames');
+  const list = cur && typeof cur === 'object' ? (cur.frames === undefined ? [] : cur.frames) : null;
+  if (!Array.isArray(list) || list.some((f) => !f || typeof f !== 'object')) {
+    throw new Error(`Corrupt state file ${state.file('frames')}: not a list of frames. Refusing to overwrite; fix or delete it.`);
+  }
+  return list;
+}
+
 async function pushFrame(state, fields) {
   let created;
   await state.update('frames', (cur) => {
@@ -93,4 +103,4 @@ async function popFrames(state, { to, popBase } = {}) {
   return { popped, frames: remaining };
 }
 
-module.exports = { pushFrame, popFrames, pendingGatesFor, suspendedGatesFor, parkedElsewhere, stackNames, fmtStack };
+module.exports = { pushFrame, popFrames, pendingGatesFor, suspendedGatesFor, parkedElsewhere, readFrames, stackNames, fmtStack };

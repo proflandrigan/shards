@@ -32,6 +32,9 @@ function readPrompts(state) {
 }
 const maxPromptId = (ps) => ps.reduce((m, r) => Math.max(m, r.prompt_id), 0);
 
+// A damaged frames.json must not stop the user's reply from being checked.
+function framesOrNone(state) { try { return require('../stack').readFrames(state); } catch (_) { return []; } }
+
 async function markRequest(session, gateId) {
   const state = storeOf(session);
   await state.update('confirm', (cur) => {
@@ -86,7 +89,7 @@ function checkReply(cur, state, sess, id, user_reply, out, limit) {
   if (!cand) {
     if (matches.length) return refuse(REASONS.used());
     if (candidates.some((r) => !cur.used[r.prompt_id] && r.text.includes(reply))) return refuse(REASONS.partial());
-    return refuse(REASONS.mismatch(id, limit, machine.wayBack(state.read('frames').frames || [], state.read('gates').gates, g.frame)));
+    return refuse(REASONS.mismatch(id, limit, machine.wayToAsk(framesOrNone(state), state.read('gates').gates, g)));
   }
   const ts = new Date().toISOString();
   cur.used[String(cand.prompt_id)] = { gate: id, ts };
