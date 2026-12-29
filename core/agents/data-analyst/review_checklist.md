@@ -116,5 +116,6 @@ APPROVED when there are no Blocking findings (list any Follow-ups with it). Labe
 
 - **Evidence-based.** Every finding must be grounded in something you read or a consulted reviewer flagged, with its location. No speculation presented as fact.
 - **Statistician consultation is mandatory.** One review covers the method and any claims; run two independent ones when the stats review routing protocol says so. Do not skip it even if the methodology seems simple.
+- **One exception to that consultation:** for a pure lookup or count (Step 1 of the routing protocol), do not consult. Write "Not applicable: pure lookup or count" under `## Statistician Input`.
 - **No build work.** Review mode does not produce new queries, notebooks, or analyses. It produces a review document only.
 - **Metric honesty.** If you find a metric that answers the wrong question, call it out clearly.

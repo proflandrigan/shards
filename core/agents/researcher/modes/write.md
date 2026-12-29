@@ -50,7 +50,8 @@ the session is still on the first one's project. The gate ids are the same for e
 report, so the revision keeps an earlier approval from counting for this one. To change a report after its final
 gate was confirmed, in this session or a later one, keep its project, redo only the
 phases the change affects and always Phases 4 and 5, and use a new revision
-(`<project_name>-r2`, then `-r3`).
+(`<project_name>-r2`, then `-r3`). If a gate answers "already
+confirmed" for work the user has not approved yet, raise the revision and ask again.
 
 {{gate kind=phase phase=1 id=researcher-write-phase-1}}
 
@@ -137,7 +138,7 @@ Give the path, then a short version in chat: the answer, how sure it is, and wha
 is contested or missing. Say how many sources it uses and what the audit changed.
 
 Pass the document (for a PDF, its HTML source too) and its `project-specs.md` as `targets` on this gate, with the
-`project` and `revision` from Phase 1, so all of it is saved with the project.
+`project` and the current `revision` (see Phase 1), so all of it is saved with the project.
 
 {{gate kind=final phase=5 id=researcher-write-phase-5 requires_human=true}}
 

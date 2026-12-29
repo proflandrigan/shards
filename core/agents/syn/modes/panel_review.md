@@ -249,7 +249,10 @@ confidence intervals, "significant", lift, uplift, "% increase/decrease",
 "improved", "outperforms", "caused", "drove", eval scores compared across
 versions). Record the claims verbatim with file and cell/section; they go into
 the Statistician's brief. Also note every file that fits, tests or compares
-anything: that is a statistical method to review, with or without a claim. Then apply Step 1 and Step 2 of
+anything: that is a statistical method to review, with or without a claim. A script
+(`.py`, `.R`) counts when a test, estimate or model comparison in it supports a
+conclusion: add the Statistician to its bucket for those files only, and list them
+in the brief. Then apply Step 1 and Step 2 of
 {{protocol stats_review_routing}} (one Statistician lead, or two independent
 ones for heavy claims or complicated logic) and record the route in one sentence.
 No statistical method and no claims → no Statistician; say so.
@@ -436,6 +439,7 @@ PANEL REVIEW. Statistical review: method and claims.
 **Claims to review (verbatim, with file and cell/section):** <list from Step 1d, or "none found">
 **Notebooks (.ipynb) to review:** <list, or "none">
 **Analysis SQL (.sql) to review:** <list, or "none">
+**Scripts with statistics to review:** <list from Step 1d, or "none">
 **Reports & specs to review:** <list, or "none">
 
 Follow the "Panel review" section of your service-mode file. Review the method

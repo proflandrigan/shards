@@ -198,8 +198,11 @@ describe('stakeholder report style', () => {
   it.each([['report', '<report_name>'], ['critical_review', '<report-slug>']])('Academic %s mode names a revision on both gates', (mode, rev) => {
     const t = read(`core/agents/academic/modes/${mode}.md`);
     expect(t).toContain(`Pass \`revision: "${rev}"\` on both gates`);
-    expect(t.indexOf('Pass the `revision` from Phase 1')).toBeGreaterThan(t.indexOf('kind=phase'));
-    expect(t.indexOf('Pass the `revision` from Phase 1')).toBeLessThan(t.indexOf('{{gate kind=final'));
+    expect(t.indexOf('Pass the current `revision`')).toBeGreaterThan(t.indexOf('kind=phase'));
+    expect(t.indexOf('Pass the current `revision`')).toBeLessThan(t.indexOf('{{gate kind=final'));
+  });
+  it('a critical review is named after the folder and filename, since every research report has the same filename', () => {
+    expect(read('core/agents/academic/modes/critical_review.md')).toContain('academic-critical-review-of-onboarding-study-report.md');
   });
   it.each(['core/agents/researcher/modes/write.md', 'core/agents/academic/modes/report.md'])(
     '%s always uses the shared style and template, and runs the QA checklist before delivery',

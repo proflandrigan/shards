@@ -114,7 +114,7 @@ Brief for the consultant (fill the bracketed fields):
 ```
 SERVICE MODE — REPORT REVIEW
 I am the Data Scientist shard. Study [study_name] is complete.
-Report: [report path]. Notebooks: [paths]. Top findings and recommended
+Report: [path, or "not written yet"]. Findings: [project-specs.md path]. Notebooks: [paths]. Top findings and recommended
 actions I intend to state: [list]. Grain and clustering context: [from
 data-modeller context in specs]. Please review the method as executed and whether
 each claim follows from the evidence.
@@ -154,6 +154,8 @@ Then:
 1. **Write the report** to `shards/<project_name>/report.md` using the report template.
    Include: executive summary, background, methodology, key findings,
    recommendations with confidence levels, caveats, and next steps.
+   State findings as the Statistician's review left them. A claim it did not see
+   goes back to it first, per {{protocol stats_review_routing}}.
    If the report goes to stakeholders outside the team, ask report-or-spec and
    PDF / HTML / Markdown, and wait for the answer before you go on to step 2.
    Then deliver it in the stakeholder style, with

@@ -54,7 +54,10 @@ function trimLink(raw) {
   return u;
 }
 
-function citedLinks(text) {
+// A sentence that says the caller's own link could not be opened reports a failure; it does not cite the link.
+const NOT_OPENED = /\b(?:could not|couldn't|cannot|can't|unable to|did not|failed to)\b.*\b(?:open|access|fetch|reach|load)/i;
+
+function citedLinks(text, given = []) {
   const body = String(text).replace(/^#+ Not (?:opened|found or not opened)\b[\s\S]*?(?=^#+ |^SCORE |(?![\s\S]))/gmi, '');
   const links = [];
   for (const line of body.split('\n')) {
@@ -63,14 +66,17 @@ function citedLinks(text) {
     // In a row without a result from a source, the last column only says where the run looked.
     const none = row && /NOT FOUND|COULD NOT ACCESS/.test(cells[3] || '');
     const src = row ? cells.slice(3, none ? 5 : undefined).join('|') : line;
-    for (const m of src.matchAll(/https?:\/\/[^\s>\]|"'`]+/g)) links.push(normalize(trimLink(m[0])));
+    for (const m of src.matchAll(/https?:\/\/[^\s>\]|"'`]+/g)) {
+      const u = normalize(trimLink(m[0]));
+      if (row || !given.includes(u) || !NOT_OPENED.test(line)) links.push(u);
+    }
   }
   return [...new Set(links)];
 }
 
 function results(text) {
   const out = {};
-  for (const m of String(text).matchAll(/^[\s`*]*SCORE (C\d+)=(SUPPORTED|PARTLY SUPPORTED|CONTRADICTED|NOT FOUND|COULD NOT ACCESS)[\s`*]*$/gm)) out[m[1]] = m[2];
+  for (const m of String(text).matchAll(/^[\s`*]*SCORE (C\d+)=(SUPPORTED|PARTLY SUPPORTED|CONTRADICTED|NOT FOUND|COULD NOT ACCESS)[\s`*.]*$/gm)) out[m[1]] = m[2];
   return out;
 }
 
@@ -83,7 +89,7 @@ function scoreCase(c, { text, opened, looked }) {
     if (!got[id]) reasons.push(`no result for ${id}`);
     else if (!want[id].includes(got[id])) reasons.push(`${id} is ${got[id]}, expected ${want[id].join(' or ')}`);
   }
-  const cited = citedLinks(text);
+  const cited = citedLinks(text, citedLinks(c.statements.join('\n')));
   const unopened = cited.filter((u) => !opened.includes(u));
   if (unopened.length) reasons.push(`cited without opening: ${unopened.join(', ')}`);
   if (want.needsSource && !cited.length) reasons.push('no source cited');

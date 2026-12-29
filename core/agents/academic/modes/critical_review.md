@@ -62,7 +62,8 @@ Pass `revision: "<report-slug>"` on both gates of this mode (the slug is defined
 Phase 5). The gate ids are the same for every review, so without it a second review
 in this session would count as already confirmed and never reach the user. When you
 review the same report again, or change a review after its final gate was confirmed,
-use a new revision (`<report-slug>-r2`, then `-r3`).
+use a new revision (`<report-slug>-r2`, then `-r3`). If a gate answers "already
+confirmed" for work the user has not approved yet, raise the revision and ask again.
 
 {{gate kind=phase phase=1 id=academic-critical-review-phase-1}}
 
@@ -175,9 +176,12 @@ present it in chat. If the user chose **file**, write to:
 
 …where `<report_dir>` is `shards/academic_reports/` (or the user-overridden
 directory from Phase 1; never the reviewed agent's project folder) and `<report-slug>` is a
-kebab-case slug derived from the report's filename (without the `.md`
-extension). Example: `shards/onboarding/study-report.md` →
-`shards/academic_reports/academic-critical-review-of-study-report.md`.
+kebab-case slug of the report's folder and filename (without the extension),
+because many projects use the same filename. Example:
+`shards/onboarding/study-report.md` →
+`shards/academic_reports/academic-critical-review-of-onboarding-study-report.md`.
+Never overwrite the review of another report: if the file exists for one, add more
+of the path to the slug.
 
 **Output template:**
 
@@ -236,7 +240,7 @@ If the review file was written outside `shards/academic_reports/` (a directory t
 
 This final gate stays on purpose, unlike review and advise modes: in file mode, confirming it commits the review file.
 
-Pass the `revision` from Phase 1 on this gate.
+Pass the current `revision` on this gate (see Phase 1).
 
 Gate readback (pass this as the `summary`):
 

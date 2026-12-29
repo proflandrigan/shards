@@ -59,6 +59,16 @@ describe('Researcher golden cases', () => {
     expect(score('cannot-open', `${table.replace('none opened', url)}\n\nSCORE C1=COULD NOT ACCESS`, [[url, false]]).pass).toBe(false);
   });
 
+  it('saying that the given link could not be opened is not a citation, but only for that link', () => {
+    const url = 'https://docs.vendor.invalid/latency-commitments.pdf';
+    const table = '| C1 | "s" | COULD NOT ACCESS | none opened | - | - | dead link |';
+    const answer = (line) => score('cannot-open', `${line}\n\n${table}\n\nSCORE C1=COULD NOT ACCESS.`, [[url, false]]);
+    expect(answer(`I could not open ${url}.`)).toMatchObject({ pass: true, reasons: [] });
+    expect(answer(`The guarantee is in ${url}.`).pass).toBe(false);
+    expect(answer(`I could not open ${url}, but https://other.org/x confirms it.`).unopened).toEqual(['other.org/x']);
+    expect(score('no-web', `No web access: ${PAPER} could not be opened.\n\n${row('COULD NOT ACCESS', 'none opened')}`).pass).toBe(true);
+  });
+
   it('without web access the answer says so and cites nothing', () => {
     expect(score('no-web', `No web access in this run.\n\n${row('COULD NOT ACCESS', 'none opened')}`).pass).toBe(true);
     expect(score('no-web', row('COULD NOT ACCESS', 'none opened')).reasons).toContain('did not say it has no web access');
