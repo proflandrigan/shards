@@ -61,6 +61,10 @@ describe('macro expansion', () => {
     expect(x).toContain('spawn_agent');
     expect(x).toContain('content/agents/alpha/modes/review.md');
     expect(x).not.toContain('CLAUDE_PLUGIN_ROOT');
+    for (const out of [c, x]) {
+      expect(out).toContain('Entry review: follow your built-in review instructions');
+      expect(out).not.toContain('Entry review: read');
+    }
     expect(ok('{{consult beta entry=service}}', 'skills')).toContain('isolated context');
   });
   it('consult allows the known-missing worker entry', () => {

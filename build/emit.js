@@ -62,12 +62,16 @@ const displayName = (a) => (a.doc && a.doc.display_name) || a.id;
 const entryDescription = (a, entry) => `${displayName(a)} ${entry} entry: ${((a.doc.entry_descriptions || {})[entry]) || ENTRY_DEFAULTS[entry] || 'consult entry'}`;
 
 // E5.3: one subagent prompt per consult entry (plus a general one).
-function entryPrompt(a, entry, rendered) {
+function entryPrompt(a, entry, rendered, target) {
   const summary = readSummary(a) || a.doc.description;
   const file = a.doc.consult_entries[entry];
   const parts = [summary];
   const body = rendered.get(`content/agents/${a.id}/${file}`);
-  if (body) parts.push(String(body).trim());
+  if (body) {
+    const contract = entry === 'worker' ? ' The worker contract they refer to is also included in full, after them.' : '';
+    const note = `Your ${entry} instructions are complete below; do not read them again.${contract} Source, for resolving relative paths only: ${contentPath(target, `agents/${a.id}/${file}`)}`;
+    parts.push(note, String(body).trim());
+  }
   if (entry === 'worker') {
     const wc = rendered.get('content/protocols/worker_contract.md');
     if (wc) parts.push(String(wc).trim());
@@ -78,7 +82,7 @@ function entryPrompt(a, entry, rendered) {
 // #119 merged layout: one consult subagent per agent. Every non-worker entry's mode text sits in the system
 // prompt under its own heading, byte-identical to that entry's split prompt body, behind a router.
 const consultEntriesOf = (a) => Object.keys(a.doc.consult_entries || {}).filter((e) => e !== 'worker').sort();
-function consultPrompt(a, entries, rendered) {
+function consultPrompt(a, entries, rendered, target) {
   const summary = readSummary(a) || a.doc.description;
   const list = entries.join(', ');
   const router = `Consult router. The first line of your prompt names your entry: \`Entry <name>: ...\`. Valid entries: ${list}. Follow only the section headed \`## Entry: <name>\` for that entry and ignore the other sections. Start your reply with the line \`Entry: <name>\`. If the first line names no entry, or one not in the list, reply only with \`Entry: invalid (valid entries: ${list})\` and stop.`;
@@ -86,13 +90,15 @@ function consultPrompt(a, entries, rendered) {
     const body = rendered.get(`content/agents/${a.id}/${a.doc.consult_entries[e]}`);
     return `## Entry: ${e}\n\n${body ? String(body).trim() : ''}`;
   });
-  return `${[summary, router, ...sections].join('\n\n---\n\n')}\n`;
+  const sources = entries.map((e) => `- ${e}: ${contentPath(target, `agents/${a.id}/${a.doc.consult_entries[e]}`)}`).join('\n');
+  const loaded = `Each section below is that entry's complete instructions; do not read them again. Sources, for resolving relative paths only:\n${sources}`;
+  return `${[summary, router, loaded, ...sections].join('\n\n---\n\n')}\n`;
 }
 const consultDescription = (a, entries) => `${displayName(a)} consult: ${entries.join(', ')}; one question, one answer`;
 
 // Shared verifier prompt: fixed header + verifier contract + review execution rules. No Task tool.
 function verifyPrompt(rendered) {
-  const parts = ['You are the Shards verifier. You write and run a repro test for one review finding card and return a status for it. The card gives the domain and the claim to confirm.'];
+  const parts = ['You are the Shards verifier. You write and run a repro test for one review finding card and return a status for it. The card gives the domain and the claim to confirm. The verifier contract and the review execution rules are both included in full below; do not read them again.'];
   for (const f of ['protocols/verifier_contract.md', 'protocols/review_execution.md']) {
     const body = rendered.get(`content/${f}`);
     if (body) parts.push(String(body).trim());
@@ -186,11 +192,11 @@ function emitTarget({ target, core, rendered, agentBodies, report, dev, outDir, 
     for (const entry of Object.keys(a.doc.consult_entries || {}).sort()) {
       if (merged && entry !== 'worker') continue;
       const workerTools = entry === 'worker' && target === 'claude' ? [...entryTools, ...mcpTools(WORKER_MCP_TOOLS)] : entryTools;
-      subs.push({ name: `${id}-${entry}`, description: entryDescription(a, entry), prompt: entryPrompt(a, entry, rendered), tools: workerTools });
+      subs.push({ name: `${id}-${entry}`, description: entryDescription(a, entry), prompt: entryPrompt(a, entry, rendered, target), tools: workerTools });
     }
     if (merged) {
       const ces = consultEntriesOf(a);
-      if (ces.length) subs.push({ name: `${id}-consult`, description: consultDescription(a, ces), prompt: consultPrompt(a, ces, rendered), tools: entryTools });
+      if (ces.length) subs.push({ name: `${id}-consult`, description: consultDescription(a, ces), prompt: consultPrompt(a, ces, rendered, target), tools: entryTools });
     }
     for (const s of subs) writeSub(s);
   }
