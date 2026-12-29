@@ -70,12 +70,13 @@ Append both reviews to project-specs.md under a combined `Code Review` heading.
 **Statistical review still current?** Always check this, even when the sign-off
 below is skipped. Take the first case that fits:
 
-1. The results or claims changed since the latest Statistician review recorded in
-   Phase 6 or 6.5 (for example a code-review fix moved the metrics), or a required
-   one is missing: repeat the Phase 6 Statistician claim review on the current
+1. The results or claims changed since the latest Statistician review recorded in any
+   phase, this one included (for example a code-review fix moved the metrics; rewording
+   a claim as that review asked is not a change), or no required review ran: repeat the Phase 6 Statistician claim review on the current
    claims, routed again.
 2. The claims are unchanged and had one review, but now need two: run only the
-   second one, as an independent fresh instance with the Phase 6 brief.
+   second one, as an independent fresh instance with the Phase 6 brief. Skip this if the
+   record says it cannot run on this host.
 3. Otherwise reuse the recorded review.
 
 To route, ask now, if you do not know, whether the report will go outside the team or
@@ -100,7 +101,7 @@ If Phase 4 or Phase 6 consulted AMS, always run this final sign-off. If both
 skipped AMS, skip this too and state: "Skipping AMS final sign-off — standard
 methodology, no prior AMS consultations."
 
-Before this consult, collect the context the reviewer needs, because it cannot consult further: data-modeller context (grain, entities, relationships) via {{consult data-modeller entry=review task="Grain and relationships for the methodology review"}} and the statistical input, which is the latest recorded Statistician review (see the check above; do not consult the Statistician again here). Include both in the task of the consult below.
+Before this consult, collect the context the reviewer needs, because it cannot consult further: data-modeller context (grain, entities, relationships) via {{consult data-modeller entry=review task="Grain and relationships for the methodology review"}} and the statistical input, which is the current Statistician review, or both when two ran (see the check above; do not consult the Statistician again here). Include both in the task of the consult below.
 
 {{consult applied-ml-scientist entry=review task="Final methodology sign-off for <project_name>"}}
 
