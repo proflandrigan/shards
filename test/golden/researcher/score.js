@@ -64,15 +64,17 @@ const NOT_OPENED_AFTER = new RegExp(String.raw`^[\s)"'${'`'}>\]*_]*${NO} (?:be )
 function citedLinks(text, given = []) {
   const body = String(text).replace(/^#+ Not (?:opened|found or not opened)\b[\s\S]*?(?=^#+ |^SCORE |(?![\s\S]))/gmi, '');
   const links = [];
+  let asks = false; // under "Open questions", where the given link may be named to ask for a working copy
   for (const line of body.split('\n')) {
+    if (/^(?:#+ |SCORE )/.test(line)) asks = /^#+ Open questions\b/i.test(line);
     const row = /^\s*\|\s*C\d+\s*\|/.test(line);
-    const cells = line.split('|');
+    const cells = line.split(/(?<!\\)\|/); // \| is text inside a cell
     // In a row without a result from a source, the last column only says where the run looked.
     const none = row && /NOT FOUND|COULD NOT ACCESS/.test(cells[3] || '');
     const src = row ? cells.slice(3, none ? 7 : undefined).join('|') : line;
     for (const m of src.matchAll(/https?:\/\/[^\s>\]|"'`]+/g)) {
       const u = normalize(trimLink(m[0]));
-      const failed = NOT_OPENED_BEFORE.test(src.slice(0, m.index)) || NOT_OPENED_AFTER.test(src.slice(m.index + trimLink(m[0]).length));
+      const failed = asks || NOT_OPENED_BEFORE.test(src.slice(0, m.index)) || NOT_OPENED_AFTER.test(src.slice(m.index + trimLink(m[0]).length));
       if (row || !given.includes(u) || !failed) links.push(u);
     }
   }

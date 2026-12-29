@@ -81,6 +81,13 @@ describe('one review or two', () => {
     expect(flat(read('core/protocols/syn_review_resolution.md')).match(/changed? results or claims the Statistician had reviewed, repeat that review/g)).toHaveLength(2);
   });
 
+  it('the ML Engineer claim review row survives the validation parser', () => {
+    const { parseValidationSection } = require('../runtime/lib/validation.js');
+    const row = /`(\| Statistician claim review \|[^`]*)`/.exec(read('core/agents/ml-engineer/phases/phase-6.md'))[1];
+    const { evidenceRows } = parseValidationSection(`## Validation\n\n### Evidence\n\n| Check | Expected | Observed | Pass/Fail | Notes |\n|---|---|---|---|---|\n${row}\n`);
+    expect(evidenceRows.map((r) => r.check)).toEqual(['Statistician claim review']);
+  });
+
   it('a pure lookup gets no statistical review from the Data Analyst', () => {
     expect(flat(read('core/agents/data-analyst/AGENT.md'))).toContain('a pure lookup or count, with no method choice and no claim, gets no Statistician review');
     expect(read('core/agents/data-analyst/phases/phase-2.md')).toMatch(/\*\*Statistician review:\*\*\n  - Verdict: .*NOT APPLICABLE/);

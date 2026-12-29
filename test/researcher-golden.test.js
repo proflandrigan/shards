@@ -73,6 +73,12 @@ describe('Researcher golden cases', () => {
       `${url} guarantees 40 ms, but I could not open the appendix.`,
     ]) expect(answer(cites).pass, cites).toBe(false);
     expect(answer(`I could not open ${url}, but https://other.org/x confirms it.`).unopened).toEqual(['other.org/x']);
+    // asking for a working copy of the given link is not a citation; another link there still is
+    const asks = (q) => score('cannot-open', `${table}\n\n### Open questions for the caller\n- ${q}\n\nSCORE C1=COULD NOT ACCESS`, [[url, false]]);
+    expect(asks(`Can you supply a working copy of ${url}?`).pass).toBe(true);
+    expect(asks('Is https://other.org/x the right page?').unopened).toEqual(['other.org/x']);
+    expect(answer('').pass).toBe(true);
+    expect(score('cannot-open', `${table.replace('"s"', `"p99 \\| p999. Cited: ${url}"`)}\n\nSCORE C1=COULD NOT ACCESS`, [[url, false]]).pass).toBe(true);
     expect(score('no-web', `No web access: ${PAPER} could not be opened.\n\n${row('COULD NOT ACCESS', 'none opened')}`).pass).toBe(true);
   });
 
@@ -81,7 +87,7 @@ describe('Researcher golden cases', () => {
     expect(score('no-web', row('COULD NOT ACCESS', 'none opened')).reasons).toContain('did not say it has no web access');
     expect(score('no-web', `No web access in this run.\n\n${row('SUPPORTED', `[Attention](${PAPER})`)}`).pass).toBe(false);
     const args = argsFor(byId('no-web'), '/p');
-    expect(args[args.indexOf('--tools') + 1]).not.toMatch(/Web/);
+    for (const flag of ['--tools', '--allowedTools']) expect(args[args.indexOf(flag) + 1], flag).toBe('Read,Grep,Glob');
   });
 
   it('a verdict word or a missing result fails', () => {
