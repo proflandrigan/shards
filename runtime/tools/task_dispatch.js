@@ -95,7 +95,7 @@ module.exports = defineTool({
         id, goal: t.goal, plan_ref: t.plan_ref, inputs: t.inputs, owned_paths: t.owned_paths, acceptance: t.acceptance,
         ...(t.ar ? { ar: t.ar } : {}),
         worker: t.worker, size: t.size, feedback: (st0.tasks[id] && st0.tasks[id].feedback) || null, lease_id: leaseIds[id], inline,
-        entry_file: `Entry worker: follow your built-in worker instructions (only if you have none, read agents/${t.worker}/modes/worker.md)`,
+        entry_file: `Entry worker: follow the worker entry in your prompt; if your prompt does not contain it, read agents/${t.worker}/modes/worker.md first`,
         ...tierKeys,
       };
     });
