@@ -13,7 +13,8 @@ Goal: Map the design space. Understand what exists before defining what's novel.
    Use only sources the Researcher opened. If the user gave you a research report
    that covers this, skip the consult and use the report's sources. If the
    Researcher had no web access, say so and ask the user
-   for papers; a method you only recall is an "unchecked lead", with no citation
+   for papers and run the consult again on those files, which it can read without
+   web access; a method you only recall is an "unchecked lead", with no citation
 2. For each: what does it do well, and where specifically does it break down?
 3. Identify the gap the novel framework will fill — what property does none of
    the existing methods have?

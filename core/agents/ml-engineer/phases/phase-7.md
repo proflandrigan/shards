@@ -244,7 +244,9 @@ Then:
    - Risks and mitigations
 
    If the report goes to stakeholders outside the team, ask report-or-spec and
-   PDF / HTML / Markdown, and wait for the answer before step 3. Then deliver it in
+   PDF / HTML / Markdown, and wait for the answer before step 3. Claims that leave the
+   team are heavy claims: if only one Statistician review is recorded for them, run the
+   second, independent one before you deliver ({{protocol stats_review_routing}}). Then deliver it in
    the stakeholder style, with `report.md` as the working draft: {{protocol report_style}}. Run
    that protocol's QA checklist yourself before you hand the document over.
 

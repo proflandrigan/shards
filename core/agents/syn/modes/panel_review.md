@@ -465,7 +465,8 @@ and do not name a findings file. Number their slice ids `statistician-1-` and
 `statistician-2-` so they share no scratch directory, and give each a budget of 2
 verifiers, because the runtime counts both against the Statistician's limit of 4.
 Write them as `statistician-findings-1.md` and `statistician-findings-2.md` once
-both have returned. If a size split also applies, split each review the same way, number the slice ids
+both have returned. If a size split also applies, split each review the same way, write
+each part as `statistician-findings-<review>-<part>.md`, number the slice ids
 across all of them, and divide the 4 verifiers over all Statistician leads (1 each
 for four leads; beyond four, name which leads get one).
 
@@ -592,7 +593,8 @@ Once all leads have returned, read all `<output_dir>/findings/*.md` files.
 ### Step 3d: Assign the owning specialist
 
 For each fix-type row:
-- The file is a Researcher's `research-report.*` → `unowned`, whoever raised it.
+- The file is a Researcher's `research-report.*` → `unowned`, whoever raised it. If the row also
+  names another file, split it first: one row for the report, one for the other file with its own owner.
 - One domain reviewer raised it → that reviewer.
 - Several domain reviewers → the one whose lens the issue belongs to (Python
   structure → backend-engineer; front-end structure, accessibility or UX →

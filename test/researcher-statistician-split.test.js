@@ -186,8 +186,15 @@ describe('the Researcher finds and checks sources', () => {
 
   it('a build shard sources a new idea before choosing candidates and checks it before the spec review', () => {
     expect(read('core/protocols/source_evidence.md')).toContain('## When the idea comes from outside work');
-    for (const f of ['ml-engineer/phases/phase-4', 'ai-engineer/phases/phase-3', 'deep-learning-engineer/phases/phase-1']) {
-      expect(read(`core/agents/${f}.md`), f).toMatch(/\*\*New idea from outside work\.\*\* If the idea comes from outside work[^\n]*otherwise skip this\. \{\{protocol source_evidence\}\}/);
+    const candidates = {
+      'ml-engineer/phases/phase-4': '### Step 1 — Draft the design',
+      'ai-engineer/phases/phase-3': '**The Simplicity Ladder**',
+      'deep-learning-engineer/phases/phase-1': '**Assess ≥2 backbone candidates.**',
+    };
+    for (const [f, choice] of Object.entries(candidates)) {
+      const t = read(`core/agents/${f}.md`);
+      expect(t.indexOf(choice), f).toBeGreaterThan(t.indexOf('**New idea from outside work.**'));
+      expect(t, f).toMatch(/\*\*New idea from outside work\.\*\* If the idea comes from outside work[^\n]*otherwise skip this\. \{\{protocol source_evidence\}\}/);
     }
     for (const f of ['ml-engineer/phases/phase-5', 'ai-engineer/phases/phase-5', 'deep-learning-engineer/phases/phase-3', 'applied-ml-scientist/phases/phase-3']) {
       const t = read(`core/agents/${f}.md`);
