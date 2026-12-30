@@ -61,6 +61,10 @@ describe('macro expansion', () => {
     expect(x).toContain('spawn_agent');
     expect(x).toContain('content/agents/alpha/modes/review.md');
     expect(x).not.toContain('CLAUDE_PLUGIN_ROOT');
+    for (const out of [c, x]) {
+      expect(out).toContain('Entry review: follow your built-in review instructions');
+      expect(out).not.toContain('Entry review: read');
+    }
     expect(ok('{{consult beta entry=service}}', 'skills')).toContain('isolated context');
   });
   it('consult allows the known-missing worker entry', () => {
@@ -98,6 +102,11 @@ describe('macro expansion', () => {
     expect(ok('{{protocol validation}}', 'claude')).toContain('content/protocols/validation.md');
     expect(ok('{{template project-specs}}', 'codex')).toContain('content/templates/project-specs.md');
     expect(ok('{{template schema.json}}', 'codex')).toContain('templates/schema.json');
+    for (const target of ['claude', 'codex', 'skills']) {
+      const out = ok('{{protocol validation}}', target);
+      expect(out).toContain('Follow the `validation` protocol (read it now unless its full text is already in your context)');
+      expect(out).toContain('content/protocols/validation.md');
+    }
   });
   it('gate derives id and renders a tool call on all targets', () => {
     for (const [t, name] of [['claude', 'mcp__plugin_shards_shards__gate_request'], ['codex', 'mcp__shards__gate_request'], ['skills', '`gate_request`']]) {

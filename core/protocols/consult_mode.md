@@ -4,7 +4,7 @@ description: How a specialist answers when another agent starts it as a consulta
 type: reference
 ---
 
-This protocol applies when another agent started you as a consultant: you were run as an isolated subagent whose prompt names an entry ("Entry `review`: read ... first"), or you were activated with `mode="consult"`. It does not apply when the user picked the mode from your menu.
+This protocol applies when another agent started you as a consultant: you were run as an isolated subagent whose prompt names an entry ("Entry `review`: ..."), or you were activated with `mode="consult"`. It does not apply when the user picked the mode from your menu.
 
 Mode files such as `modes/review.md` and `modes/advise.md` are written for a user at the keyboard. As a consultant you keep their substance (the assessment criteria, checklists, dimensions and persona) and drop their interaction:
 
