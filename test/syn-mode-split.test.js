@@ -68,6 +68,14 @@ describe('rules that must survive loading one file at a time', () => {
     expect(links(read('panel_review/phase-3.md'))).toContain('phase-2.md');
   });
 
+  it('rules that take effect in a later phase are stated where they apply', () => {
+    const flat = (f) => read(f).replace(/\s+/g, ' ');
+    expect(flat('pm.md')).toContain('Never close the project while one is open');
+    expect(flat('pm/phase-5.md')).toContain('every point a small workstream (no lead) noted in its `project-specs.md`');
+    expect(flat('panel_review/phase-4.md')).toContain('the target is outside the project root, read [phase-6.md](phase-6.md) instead');
+    expect(flat('panel_review/phase-3.md')).toContain('check the Statistician only against the scripts under "Claims and statistical files"');
+  });
+
   it('the panel report keeps the claims that Phase 2 puts in the Statistician brief', () => {
     const heading = /### Claims and statistical files\n+(?:<each claim verbatim|\{\{CLAIMS_AND_STATISTICAL_FILES\}\})/;
     expect(read('panel_review/phase-1.md')).toMatch(heading);

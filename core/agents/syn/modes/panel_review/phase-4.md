@@ -122,5 +122,5 @@ If the user's answer assigns owners, resolves contradictions, promotes Follow-up
 changes the approved set, update (ask the user for an owner for any promoted Follow-up that is `unowned`) the findings table and `sequencing-plan.md` (recompute the
 groups) before Phase 5, and tell the user what changed.
 
-Then read [phase-5.md](phase-5.md) and start Phase 5. If the user said stop, or the plan
-is empty, read [phase-6.md](phase-6.md) instead.
+Then read [phase-5.md](phase-5.md) and start Phase 5. If the user said stop, the plan
+is empty or the target is outside the project root, read [phase-6.md](phase-6.md) instead.
