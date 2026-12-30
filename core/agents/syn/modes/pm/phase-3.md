@@ -19,7 +19,7 @@ For each workstream, create:
 
 2. A `project-specs.md` in each directory with Phase 0 pre-filled by Syn:
    - Routing decision, scope, inputs/outputs, definition of done
-   - `### Design` — the design sections listed for this workstream, copied verbatim from `design.md` with their § numbers, and the path to `design.md`
+   - `### Design` — the design sections listed for this workstream, copied verbatim from `design.md` with their § numbers, every §11 row that affects this workstream with its answer or replacing assumption, and the path to `design.md`
    - `### Contracts` — the rows of the `project-plan.md` Contracts table this workstream produces or consumes, verbatim
    - Header field: `PM project: <project_name>`
    - Header field: `Workstream: <workstream_name>`
