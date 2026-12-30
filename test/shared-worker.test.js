@@ -104,7 +104,10 @@ describe('shared worker template', () => {
       expect(gen).not.toContain('{{protocol validation}}');
       expect(gen).not.toContain('protocols/validation.md');
       expect(gen).toContain('Evidence is measured output, not a claim');
+      expect(gen).toContain('A command that ran without error does not prove the result is correct');
       expect(gen).toContain('A test that would pass against a broken implementation proves nothing');
+      expect(gen).toContain('If something cannot be measured, say what you inspected');
+      expect(gen).toContain('name the dependents you did not check in `open_questions`');
       expect(gen).toContain('Never write it.');
       expect(gen).toContain('validation_checklist.md');
       expect(gen).toContain('do not open the validation protocol it cites');
