@@ -37,7 +37,8 @@ When they return, collect each lease with its own results.
 Fill each brief from the findings table in `<output_dir>/panel-report.md` and the item's
 entry in `sequencing-plan.md`. Verbatim reviewer text comes from `<output_dir>/findings/`,
 and the fix-stage code execution line from the Phase 4 section of `panel-report.md`. For a
-retry, use the revised fix the user agreed to, and record it in `sequencing-plan.md` first.
+retry, the revised fix the user agreed to is the suggested fix, also in place of a verbatim
+recommendation; record it in `sequencing-plan.md` first.
 A merged item (`F2+F3`) carries the issue and fix of every finding in it.
 
 Fix brief for each worker (fill the angle-bracket fields):
