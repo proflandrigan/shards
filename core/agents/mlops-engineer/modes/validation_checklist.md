@@ -125,7 +125,7 @@ Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
 
 **Where each check is applied (deep track).** MLO-01, MLO-02 and MLO-03 need a deployed staging environment, so they are applied in Phase 7 (the staging deployment step), not at the Phase 6 build gate. At the Phase 6 gate, record them as `n/a` with Notes `applied in Phase 7 (staging deploy)`. Every other required check is applied at Phase 6.
 
-Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason. {{protocol validation}}.
+Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason. See `protocols/validation.md` for the n/a convention.
 
 ## Artifacts Expected
 

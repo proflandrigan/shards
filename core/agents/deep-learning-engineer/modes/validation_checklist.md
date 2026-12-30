@@ -119,7 +119,7 @@ Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
 | **deep** | `research` (AR Phase 3 consolidation) | DL-04, DL-09 aggregated across kept iterations, headline metric baseline → final, sealed holdout delta if configured | — | rest |
 | **fixer** | (Mode omitted) | DL-09 + DL-04 diff if the fix touches model outputs | DL-10 | rest |
 
-Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason. {{protocol validation}}.
+Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason. See `protocols/validation.md` for the n/a convention.
 
 ## Artifacts Expected
 

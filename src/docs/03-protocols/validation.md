@@ -16,7 +16,7 @@ Numbers and file paths are harder to hallucinate than prose. The protocol's job 
 
 | Layer | Where it lives | What it does |
 |------|----------------|--------------|
-| **Shared protocol** | `core/protocols/validation.md` | Defines what validation means, the specs-section schema, the evidence-vs-assertion rule, how validation composes with other protocols. Loaded by every specialist via Behavioral Rules. |
+| **Shared protocol** | `core/protocols/validation.md` | Defines what validation means, the specs-section schema, the evidence-vs-assertion rule, how validation composes with other protocols. Loaded by every specialist via Behavioral Rules. Workers do not load it; they get short evidence rules from `core/modes/worker.md`. |
 | **Domain checklist** | `core/agents/<agent>/modes/validation_checklist.md` | Defines *which* checks apply for this agent's work. Stable check IDs (AE-01, ML-03, DS-12, etc.). Track Calibration table picks the required subset per `(Track, Mode)`. |
 | **Runtime enforcement** | `runtime/lib/validation.js`, called by `gate_request` | Parses the last `## Validation` section, checks the schema is complete, and refuses to open the gate if evidence is missing. |
 

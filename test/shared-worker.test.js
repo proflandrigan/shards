@@ -94,4 +94,39 @@ describe('shared worker template', () => {
       expect(gen).not.toContain('{{WORKER_RULES}}');
     }
   });
+
+  it('real core: workers get the short evidence rules, not the lead validation protocol', () => {
+    const core = loadCore(path.resolve('core'));
+    const workers = [...core.agents.values()].filter((a) => a.doc.consult_entries && a.doc.consult_entries.worker);
+    expect(workers.length).toBeGreaterThanOrEqual(13);
+    for (const a of workers) {
+      const gen = a.generated['modes/worker.md'];
+      expect(gen).not.toContain('{{protocol validation}}');
+      expect(gen).not.toContain('protocols/validation.md');
+      expect(gen).toContain('Evidence is measured output, not a claim');
+      expect(gen).toContain('A command that ran without error does not prove the result is correct');
+      expect(gen).toContain('A test that would pass against a broken implementation proves nothing');
+      expect(gen).toContain('If something cannot be measured, say what you inspected');
+      expect(gen).toContain('name the dependents you did not check in `open_questions`');
+      expect(gen).toContain('Never write it.');
+      expect(gen).toContain('validation_checklist.md');
+      expect(gen).toContain('do not open the validation protocol it cites');
+      // The entry sends the worker to its checklist, so that file must not order the full protocol either.
+      const checklist = path.join(a.dir, 'modes/validation_checklist.md');
+      if (fs.existsSync(checklist)) {
+        expect(fs.readFileSync(checklist, 'utf8'), a.doc.id).not.toContain('{{protocol validation}}');
+      }
+    }
+    for (const file of ['protocols/worker_contract.md', 'protocols/engineering_guidelines.md']) {
+      // No read order at all: lead_contract would lead a worker on to the validation protocol.
+      expect(read(path.resolve('core'), file), file).not.toContain('{{protocol ');
+    }
+    for (const file of [
+      'protocols/delegated_build.md',
+      'agents/backend-engineer/modes/build.md',
+      'agents/frontend-engineer/modes/build.md',
+    ]) {
+      expect(read(path.resolve('core'), file)).toContain('{{protocol validation}}');
+    }
+  });
 });

@@ -73,7 +73,7 @@ Data Analyst work is quick-track by default. Deep-track work should escalate to 
 | **quick** | (Mode omitted, or `adhoc`) | DA-01, DA-02, DA-03, DA-04, DA-06 | DA-05 (only if no chart) |
 | **fixer** | (Mode omitted) | DA-01, DA-04 + "what changed, what didn't break" | DA-02, DA-03, DA-05, DA-06 |
 
-Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason. {{protocol validation}}.
+Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason. See `protocols/validation.md` for the n/a convention.
 
 ## Artifacts Expected
 
