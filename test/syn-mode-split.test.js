@@ -91,7 +91,7 @@ describe('rules that must survive loading one file at a time', () => {
   });
 
   it('agreed Phase 0 assumptions reach the design as user decisions, under one marker', () => {
-    expect(read('pm/phase-0.md')).toContain('assumed in Phase 0');
+    expect(read('pm/phase-0.md').replace(/\s+/g, ' ')).toContain('an assumed row is a decision the user made: write it in `design.md` as `Agreed <date>, assumed in Phase 0');
     expect(read('pm/phase-2.md')).toContain('assumed in Phase 0');
   });
 
@@ -100,6 +100,8 @@ describe('rules that must survive loading one file at a time', () => {
     expect(fs.readFileSync(path.join(core, 'protocols/validation.md'), 'utf8')).toContain('Stop and escalate it instead of proceeding');
     const validation = fs.readFileSync(path.join(core, 'protocols/validation.md'), 'utf8');
     expect(validation).toMatch(/run is still going:\*\* `ar_defer` it and continue\. Once the run has ended, present it at the Phase 3 gate/);
+    expect(validation).toMatch(/cannot explain is never `✓`\. Record `✗`/);
+    expect(validation).toMatch(/You talk to the user:\*\* ask before you request the gate/);
     expect(validation).toMatch(/workstream lead:\*\* always name it in your report, also when you deferred it, and return `BLOCKED`/);
     const lead = fs.readFileSync(path.join(core, 'modes/lead.md'), 'utf8').replace(/\s+/g, ' ');
     expect(lead).toContain('A check your track or mode skips also gets an `n/a` row');
