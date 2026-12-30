@@ -1,0 +1,23 @@
+{
+  "files": {
+    "agents/ai-engineer/AGENT.md": 19978,
+    "agents/analytics-engineer/AGENT.md": 19692,
+    "agents/applied-ml-scientist/AGENT.md": 20745,
+    "agents/backend-engineer/AGENT.md": 16677,
+    "agents/bi-engineer/AGENT.md": 16403,
+    "agents/data-analyst/AGENT.md": 17394,
+    "agents/data-analyst/phases/phase-3.md": 16701,
+    "agents/data-modeller/AGENT.md": 18674,
+    "agents/data-scientist/AGENT.md": 17923,
+    "agents/deep-learning-engineer/AGENT.md": 18888,
+    "agents/frontend-engineer/AGENT.md": 20662,
+    "agents/ml-engineer/AGENT.md": 21668,
+    "agents/ml-engineer/phases/phase-6.md": 19337,
+    "agents/mlops-engineer/AGENT.md": 17212,
+    "agents/syn/modes/pr_review.md": 18622,
+    "agents/syn/routing.md": 19294,
+    "protocols/ar_fanout.md": 19186,
+    "protocols/autonomous_research.md": 29530
+  },
+  "total": 1975852
+}

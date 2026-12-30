@@ -1,14 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { modeText } from './syn-mode-files.js';
 
 const core = path.resolve(__dirname, '..', 'core');
 const read = (rel) => fs.readFileSync(path.join(core, rel), 'utf8');
 
 describe('PM mode can task the backend and front-end engineers as workstream leads', () => {
   it('PM mode gives both a workstream directory, not "review only"', () => {
-    const pm = read('agents/syn/modes/pm.md');
-    expect(pm).not.toMatch(/(Backend|Front-end) Engineer: no directory/);
+    const pm = read('agents/syn/modes/pm/phase-3.md');
+    expect(modeText(path.join(core, 'agents/syn'), 'pm')).not.toMatch(/(Backend|Front-end) Engineer: no directory/);
     expect(pm).toMatch(/Backend Engineer: `shards\/<workstream_name>\/`/);
     expect(pm).toMatch(/Front-end Engineer: `shards\/<workstream_name>\/`/);
   });

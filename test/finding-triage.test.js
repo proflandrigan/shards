@@ -3,11 +3,15 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { createRequire } from 'module';
+import { modeText } from './syn-mode-files.js';
 const require = createRequire(import.meta.url);
 const { compile } = require('../build/compile.js');
 const root = path.join(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const slice = (s, a, b) => s.slice(s.indexOf(a), s.indexOf(b));
+const pmFile = (name) => read(`core/agents/syn/modes/pm/${name}.md`);
+const panelPhase = (n) => read(`core/agents/syn/modes/panel_review/phase-${n}.md`);
+const wholePm = () => modeText(path.join(root, 'core/agents/syn'), 'pm');
 let out;
 beforeAll(() => {
   out = fs.mkdtempSync(path.join(os.tmpdir(), 'shards-triage-'));
@@ -23,7 +27,10 @@ const REFERENCING = [
   'core/protocols/review_panel.md',
   'core/protocols/behavioral_rules.md',
   'core/protocols/delegated_build.md',
-  'core/agents/syn/modes/pm.md',
+  'core/agents/syn/modes/pm/phase-1.md',
+  'core/agents/syn/modes/pm/phase-2.md',
+  'core/agents/syn/modes/pm/phase-4.md',
+  'core/agents/syn/modes/pm/phase-5.md',
   'core/agents/syn/modes/final_review.md',
 ];
 
@@ -35,7 +42,10 @@ const RENDERED = [
   'content/protocols/review_panel.md',
   'content/protocols/behavioral_rules.md',
   'content/protocols/delegated_build.md',
-  'content/agents/syn/modes/pm.md',
+  'content/agents/syn/modes/pm/phase-1.md',
+  'content/agents/syn/modes/pm/phase-2.md',
+  'content/agents/syn/modes/pm/phase-4.md',
+  'content/agents/syn/modes/pm/phase-5.md',
   'content/agents/syn/modes/final_review.md',
 ];
 
@@ -98,10 +108,10 @@ describe('reviewers label findings', () => {
 });
 
 describe('PM mode and final review keep scope tight', () => {
-  const pm = read('core/agents/syn/modes/pm.md');
 
   it('Phase 2 names cuts, delivery plan and triage', () => {
-    const p2 = slice(pm, '## Phase 2', '## Phase 3');
+    const p2 = pmFile('phase-2');
+    const pm = wholePm();
     expect(p2).toContain('Also name anything in scope you think could be cut');
     expect(p2).toContain('### Delivery plan');
     expect(p2).toContain('{{protocol finding_triage}}');
@@ -110,19 +120,19 @@ describe('PM mode and final review keep scope tight', () => {
   });
 
   it('Phase 5 has a scope-creep check', () => {
-    const p5 = slice(pm, '## Phase 5', '## Phase 6');
+    const p5 = pmFile('phase-5');
     expect(p5).toContain('Scope-creep check');
     expect(p5).toContain('OVERBUILT');
   });
 
   it('Phase 6 proposes follow-up tickets and one branch per PR', () => {
-    const p6 = slice(pm, '## Phase 6', '## workstreams.json Schema');
+    const p6 = pmFile('phase-6');
     expect(p6).toContain('Proposed follow-up tickets');
     expect(p6).toContain('one branch per PR');
   });
 
   it('workstreams.json schema section shows delivery', () => {
-    const s = slice(pm, '## workstreams.json Schema', '## Context Window Management');
+    const s = pmFile('workstreams_json');
     expect(s).toContain('"delivery": {');
   });
 
@@ -175,18 +185,20 @@ describe('reviewer-side verdict rules follow the Blocking label', () => {
   });
 
   it('panel review briefs and reports carry the Blocking column and keep Follow-ups out of the fix plan', () => {
-    const p = read('core/agents/syn/modes/panel_review.md');
-    expect(p).toContain('| # | Severity | Blocking | Type | Location | Issue | Suggested fix | Overlaps lens | Status | Evidence |');
-    expect(p).toContain('| ID | Severity | Blocking | Type | Status |');
-    expect(p).toContain('{{protocol finding_triage}}');
-    expect(p).toMatch(/DAG over the Blocking fix-type findings/);
-    expect(slice(p, 'Gate readback', '{{gate kind=phase phase=4')).toMatch(/list the Follow-ups .* promote/s);
+    const [p2, p3, p4] = [panelPhase(2), panelPhase(3), panelPhase(4)];
+    expect(p2).toContain('| # | Severity | Blocking | Type | Location | Issue | Suggested fix | Overlaps lens | Status | Evidence |');
+    expect(p3).toContain('| ID | Severity | Blocking | Type | Status |');
+    expect(p3).toContain('{{protocol finding_triage}}');
+    expect(p4).toMatch(/DAG over the Blocking fix-type findings/);
+    expect(slice(p4, 'Gate readback', '{{gate kind=phase phase=4')).toMatch(/list the Follow-ups .* promote/s);
     const t = read('core/templates/panel-report.md');
     expect(t).toContain('| ID | Severity | Blocking | Type | Status |');
     expect(t).toMatch(/^### Follow-ups$/m);
-    expect(slice(p, '## Phase 3 — Coalesced Findings\n\n### Summary', '## Phase 4 — Sequencing Plan')).toMatch(/^### Follow-ups$/m);
-    expect(p).toMatch(/A Follow-up ID in the\s+list promotes it/);
-    expect(p).toMatch(/WEAKENS → Medium and Blocking `yes/);
+    const report = p3.indexOf('## Phase 3 — Coalesced Findings\n\n### Summary');
+    expect(report).toBeGreaterThan(-1);
+    expect(p3.slice(report)).toMatch(/^### Follow-ups$/m);
+    expect(read('core/agents/syn/modes/panel_review.md')).toMatch(/A Follow-up ID in the\s+list promotes it/);
+    expect(p3).toMatch(/WEAKENS → Medium and Blocking `yes/);
     expect(read('core/templates/panel-sequencing-plan.md')).toMatch(/Follow-ups the user did not promote/);
   });
 
@@ -236,13 +248,13 @@ describe('round 5: remaining callers follow triage', () => {
   });
 
   it('PM Phase 5 asks before reverting OVERBUILT work and measures after it', () => {
-    const p5 = slice(read('core/agents/syn/modes/pm.md'), '## Phase 5', '## Phase 6');
+    const p5 = pmFile('phase-5');
     expect(p5.indexOf('**Scope-creep check.**')).toBeLessThan(p5.indexOf('Measure every `design.md` §3'));
     expect(p5).toMatch(/OVERBUILT items to the user in chat .* ask once/s);
   });
 
   it('the Phase 6 gate is raised without knowledge candidates', () => {
-    expect(read('core/agents/syn/modes/pm.md')).toMatch(/Raise this gate even when there are no knowledge candidates/);
+    expect(pmFile('phase-6')).toMatch(/Raise this gate even when there are no knowledge candidates/);
   });
 
   it('non-blocking OVERBUILT is still dropped unless the user keeps it', () => {
@@ -250,13 +262,13 @@ describe('round 5: remaining callers follow triage', () => {
   });
 
   it('panel Phase 4 gate still surfaces snapshot rows', () => {
-    const p = read('core/agents/syn/modes/panel_review.md');
+    const p = panelPhase(4);
     expect(slice(p, 'Gate readback', '{{gate kind=phase phase=4')).toMatch(/`snapshot` rows/);
   });
 });
 describe('round 7: last callers and delivery ownership', () => {
   it('callers that resolve reviews triage first', () => {
-    const pm = read('core/agents/syn/modes/pm.md');
+    const pm = wholePm();
     expect(pm).not.toContain('fix every listed issue in `design.md`');
     expect(read('core/agents/analytics-engineer/phases_quick/phase-2.md')).toContain('{{protocol finding_triage}}');
     expect(read('core/agents/ml-engineer/phases/phase-4.md')).toContain('{{protocol finding_triage}}');
@@ -292,17 +304,16 @@ describe('round 8: reviewer vocabularies agree with triage', () => {
 
 describe('round 9: writeback, delivery re-check and critical review labels', () => {
   it('Jira follow-up tickets need writeback enabled', () => {
-    const pm = read('core/agents/syn/modes/pm.md');
-    expect(pm).toMatch(/When writeback is enabled, also propose follow-up tickets/);
-    expect(pm).toMatch(/came from Jira and writeback is enabled, the proposed follow-up tickets/);
+    expect(pmFile('jira')).toMatch(/When writeback is enabled, also propose follow-up tickets/);
+    expect(pmFile('phase-6')).toMatch(/came from Jira and writeback is enabled, the proposed follow-up tickets/);
   });
 
   it('design review follow-ups are recorded whatever the verdict', () => {
-    expect(read('core/agents/syn/modes/pm.md')).toMatch(/Whatever the verdict, write the review's Follow-ups/);
+    expect(pmFile('phase-1')).toMatch(/Whatever the verdict, write the review's Follow-ups/);
   });
 
   it('cuts and accepted critiques re-check the delivery plan', () => {
-    expect(read('core/agents/syn/modes/pm.md')).toMatch(/re-check the Delivery plan after cuts/);
+    expect(pmFile('phase-2')).toMatch(/re-check the Delivery plan after cuts/);
     expect(read('core/protocols/critic_review.md')).toMatch(/`workstreams.json` and its Delivery plan/);
   });
 
@@ -329,7 +340,7 @@ describe('round 10: advisory consult callers and delivery records', () => {
 
   it('plan drift and Phase 6 keep the delivery plan and records in step', () => {
     expect(read('core/protocols/plan_drift.md')).toMatch(/re-checking the Delivery plan/);
-    expect(read('core/agents/syn/modes/pm.md')).toMatch(/commit these final record changes/);
+    expect(pmFile('phase-6')).toMatch(/commit these final record changes/);
   });
 });
 
@@ -347,14 +358,14 @@ describe('round 11: remaining consult callers and delivery files', () => {
   });
 
   it('scope checks accept the files the delivery plan assigns', () => {
-    expect(read('core/agents/syn/modes/pm.md')).toMatch(/or a file the Delivery plan assigns/);
+    expect(pmFile('phase-5')).toMatch(/or a file the Delivery plan assigns/);
     expect(read('core/agents/syn/modes/final_review.md')).toMatch(/supporting file the delivery plan assigns/);
   });
 });
 
 describe('round 13: workstream follow-ups roll up', () => {
   it('an approved workstream copies its Follow-ups into project-plan.md', () => {
-    expect(slice(read('core/agents/syn/modes/pm.md'), '## Phase 4', '## Phase 5')).toMatch(/copy the rows of the workstream's `project-specs.md` `## Follow-ups` into `project-plan.md`/);
+    expect(pmFile('phase-4')).toMatch(/copy the rows of the workstream's `project-specs.md` `## Follow-ups` into `project-plan.md`/);
   });
 });
 

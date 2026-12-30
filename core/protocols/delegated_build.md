@@ -47,7 +47,7 @@ Before the plan gate, turn the plan just agreed into the task list.
 
 Size the delivery, not just the tasks. A 60-minute card limit still lets a big project land as one PR nobody can review.
 
-**Who does this.** Under PM mode, Syn owns delivery (`pm.md` Phase 2 and Phase 6): a workstream lead skips this section. Outside PM mode, the specialist does it, records the stack as a `### Delivery plan` table in the phase's section of `project-specs.md` beside the `### Task list`, and lists the branch pushes and PRs in its final gate summary.
+**Who does this.** Under PM mode, Syn owns delivery (`modes/pm/phase-2.md` and `modes/pm/phase-6.md`): a workstream lead skips this section. Outside PM mode, the specialist does it, records the stack as a `### Delivery plan` table in the phase's section of `project-specs.md` beside the `### Task list`, and lists the branch pushes and PRs in its final gate summary.
 
 - **When to stack.** Plan delivery as a stack of PRs when the planned change is large. Rough guide: more than about 400 changed lines excluding generated files, more than about 15 files, or more than one workstream that touches production code. Otherwise deliver a single PR.
 - **Each PR is one step.** Every PR in the stack is reviewable on its own, independently testable, and leaves `main` working. A typical order: contracts and schemas, then the data layer, then the service, then the UI or consumer, then cleanup.

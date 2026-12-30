@@ -40,6 +40,7 @@ jobs:
           npm run lint:models
           npm run lint:verdicts
           npm run coupling:ratchet
+          npm run core:size
       - name: Pack check (allow-list, required paths, bin require closure)
         run: npm run pack:check
       - name: Release dry run (pack, install, CLI, MCP smoke; never publishes)

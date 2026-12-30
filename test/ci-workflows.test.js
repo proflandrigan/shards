@@ -34,7 +34,7 @@ describe('GitHub workflows (E9.4)', () => {
     const job = w.jobs.test;
     expect(job.strategy.matrix.os).toEqual(['ubuntu-latest', 'macos-latest', 'windows-latest']);
     const t = stepsText(job);
-    for (const cmd of ['npm run pack:check', 'npm test', 'npm run build:all', 'npm run lint:models', 'npm run lint:verdicts', 'npm run validate:agents', 'npm run coupling:ratchet']) expect(t).toContain(cmd);
+    for (const cmd of ['npm run pack:check', 'npm test', 'npm run build:all', 'npm run lint:models', 'npm run lint:verdicts', 'npm run validate:agents', 'npm run coupling:ratchet', 'npm run core:size']) expect(t).toContain(cmd);
     // every npm script it calls exists
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
     for (const m of t.matchAll(/npm run ([\w:-]+)/g)) expect(pkg.scripts[m[1]], m[1]).toBeTruthy();

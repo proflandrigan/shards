@@ -1,13 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
+import { modeText } from './syn-mode-files.js';
 
 const root = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 describe('PM mode launches workstream leads (issue 89)', () => {
-  const pm = read('core/agents/syn/modes/pm.md');
-  const phase3 = pm.slice(pm.indexOf('## Phase 4'), pm.indexOf('## Phase 5'));
+  const file = (name) => read(`core/agents/syn/modes/pm/${name}.md`);
+  const pm = modeText(path.join(root, 'core/agents/syn'), 'pm');
+  const phase3 = file('phase-4');
+  const p5 = file('phase-5');
 
   it('Phase 4 (Execution) uses {{lead and no {{fanout', () => {
     expect(phase3).toContain('{{lead ');
@@ -21,7 +24,6 @@ describe('PM mode launches workstream leads (issue 89)', () => {
     expect(phase3).not.toContain('Execute all phases');
     expect(phase3).toContain('scope=<workstream dir>');
     expect(phase3).toContain('nobody runs it again');
-    const p5 = pm.slice(pm.indexOf('## Phase 5'), pm.indexOf('## Phase 6'));
     expect(p5).toContain('Do not re-run contract checks that passed at handoff');
     expect(p5).not.toContain('Does every contract in');
   });
@@ -38,7 +40,7 @@ describe('PM mode launches workstream leads (issue 89)', () => {
 
   it('a lead taking over a small workstream keeps its cards, and externally blocked work does not stop the review', () => {
     expect(phase3).toContain('`tasks_set` drops any card the new manifest leaves out');
-    expect(pm).toContain('If the only workstreams left are blocked on something outside this session');
+    expect(p5).toContain('If the only workstreams left are blocked on something outside this session');
   });
 
   it('a lead executes what was written, gives workers the component specs and records checks it could not run', () => {
@@ -50,14 +52,14 @@ describe('PM mode launches workstream leads (issue 89)', () => {
     expect(lead).toContain('gets an `n/a` row with the reason');
     expect(lead).toContain('first run each with a row limit');
     expect(phase3).toContain('you still run what was built and write its answer or findings file');
-    expect(pm.slice(pm.indexOf('## Phase 5'), pm.indexOf('## Phase 6'))).toContain('**Analytics Engineer** for SQL queries');
+    expect(p5).toContain('**Analytics Engineer** for SQL queries');
   });
 
   it('a resumed lead keeps verified cards, and Analytics Engineer SQL still gets an independent review', () => {
     expect(read('core/protocols/lead_contract.md')).toContain('register only the cards that remain');
-    expect(pm).toContain('say in its brief that it is resuming');
-    expect(pm).toContain('start at item 5 (Resume)');
-    expect(pm.slice(pm.indexOf('## Phase 5'), pm.indexOf('## Phase 6'))).toContain('for joins and grain in the SQL an Analytics Engineer workstream built');
+    expect(file('resume')).toContain('say in its brief that it is resuming');
+    expect(read('core/agents/syn/modes/pm.md')).toContain('**An existing PM project of any kind:** read [pm/resume.md](pm/resume.md) first');
+    expect(p5).toContain('for joins and grain in the SQL an Analytics Engineer workstream built');
   });
 
   it('pm.md no longer fans out specialist copies', () => {

@@ -6,12 +6,12 @@ import path from 'path';
 // These gates are where the user approves a plan, a fix list or a fork before files are written: they must stay human.
 const ROOT = path.resolve(__dirname, '..');
 const HUMAN_GATES = {
-  'core/agents/syn/modes/pm.md': 'syn-pm-phase-0',
-  'core/agents/syn/modes/pm.md#1': 'syn-pm-phase-1',
-  'core/agents/syn/modes/pm.md#2': 'syn-pm-phase-2',
+  'core/agents/syn/modes/pm/phase-0.md': 'syn-pm-phase-0',
+  'core/agents/syn/modes/pm/phase-1.md': 'syn-pm-phase-1',
+  'core/agents/syn/modes/pm/phase-2.md': 'syn-pm-phase-2',
   'core/agents/syn/modes/fixer.md': 'syn-fixer-phase-0',
-  'core/agents/syn/modes/panel_review.md': 'syn-panel-review-phase-4',
-  'core/agents/syn/modes/panel_review.md#1': 'syn-panel-review-phase-1',
+  'core/agents/syn/modes/panel_review/phase-4.md': 'syn-panel-review-phase-4',
+  'core/agents/syn/modes/panel_review/phase-1.md': 'syn-panel-review-phase-1',
   'core/agents/syn/modes/epic_plan.md': 'syn-epic-plan-phase-5',
   'core/agents/backend-engineer/modes/clean.md': 'backend-engineer-clean-phase-3',
   'core/agents/frontend-engineer/modes/clean.md': 'frontend-engineer-clean-phase-3',
@@ -21,7 +21,7 @@ const HUMAN_GATES = {
 describe('approval gates stay human under advisory', () => {
   for (const [file, id] of Object.entries(HUMAN_GATES)) {
     it(`${id} is requires_human`, () => {
-      const line = fs.readFileSync(path.join(ROOT, file.split('#')[0]), 'utf8').split('\n').find((l) => l.includes(`id=${id}`) && l.includes('{{gate'));
+      const line = fs.readFileSync(path.join(ROOT, file), 'utf8').split('\n').find((l) => l.includes(`id=${id}`) && l.includes('{{gate'));
       expect(line, `${file}: no gate ${id}`).toBeTruthy();
       expect(line).toMatch(/requires_human=true/);
     });

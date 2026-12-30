@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { modeText } from './syn-mode-files.js';
 
 const require = createRequire(import.meta.url);
 const { compile } = require('../build/compile.js');
@@ -107,10 +108,10 @@ describe.each(['claude', 'codex', 'skills'])('final spec review build wiring on 
     expect(review).toContain('checked only if its Final spec review record says `Ready for approval: Yes`');
     expect(review).toContain('Sections the brief lists as changed since approval are not checked yet');
     expect(review).toContain('a missing decider in §3 or non-goal in §4 is not a finding');
-    const pm = content('agents/syn/modes/pm.md');
+    const pm = content('agents/syn/modes/pm/phase-2.md');
     expect(pm).toContain('If `design.md` has no such record');
     expect(pm).toContain('correct any recorded evidence it makes wrong in `design.md` and the plan and have the affected sections rechecked');
-    expect(pm).toContain('only after every later-build check at the end of Phase 2: statuses, edits since the reviewed revision, drift, and the final spec review unless the plan\'s record says `Ready for approval: Yes` for the current revision');
+    expect(content('agents/syn/modes/pm/resume.md')).toContain('only after every later-build check at the end of Phase 2: statuses, edits since the reviewed revision, drift, and the final spec review unless the plan\'s record says `Ready for approval: Yes` for the current revision');
   });
 
   it('a recheck is bounded and can settle a rejected finding', () => {
@@ -129,7 +130,7 @@ describe.each(['claude', 'codex', 'skills'])('final spec review build wiring on 
 
   it('a later build checks the spec itself for edits, and an empty review record is not a finding', () => {
     expect(content('protocols/spec_only.md')).toContain('get it reviewed and approved as "Revise it" says before you build');
-    expect(content('agents/syn/modes/pm.md')).toContain('edits since the reviewed revision that no review covers and that change more than wording');
+    expect(content('agents/syn/modes/pm/phase-2.md')).toContain('edits since the reviewed revision that no review covers and that change more than wording');
     expect(content('agents/syn/modes/design_review.md')).toContain('they are filled in after your answer');
   });
 
@@ -177,12 +178,14 @@ describe('final spec review in the sources', () => {
   };
 
   it('PM mode reviews before both plan gates, also on the short path', () => {
-    const pm = read('agents/syn/modes/pm.md');
-    for (const [from, to, id] of [
-      ['## Phase 1 — ', '## Phase 2 — ', 'syn-pm-phase-1'],
-      ['## Phase 2 — ', '## Phase 3 — ', 'syn-pm-phase-2'],
+    const phase1 = read('agents/syn/modes/pm/phase-1.md');
+    const phase2 = read('agents/syn/modes/pm/phase-2.md');
+    const jira = read('agents/syn/modes/pm/jira.md');
+    for (const [section, heading, id] of [
+      [phase1, '## Phase 1 — ', 'syn-pm-phase-1'],
+      [phase2, '## Phase 2 — ', 'syn-pm-phase-2'],
     ]) {
-      const section = slice(pm, from, to);
+      expect(section.startsWith(heading), heading).toBe(true);
       const review = section.indexOf('{{protocol spec_review}}');
       expect(review, id).toBeGreaterThan(-1);
       const consult = section.indexOf('{{consult syn entry=design_review');
@@ -190,11 +193,11 @@ describe('final spec review in the sources', () => {
       expect(section.indexOf(`id=${id}`), id).toBeGreaterThan(consult);
       expect(section.slice(0, section.indexOf(`id=${id}`)), id).toMatch(/Request (?:it|the gate below) only when the review record says `Ready for approval: Yes`/);
     }
-    expect(slice(pm, '**Short path**', '**Full path**')).toMatch(/Do not skip the final spec review.*with both reviewers reading `design.md` and `project-plan.md` as one revision/);
-    expect(slice(pm, '**Short path**', '**Full path**')).toContain('Copy each open question callout from `epic.md`');
-    expect(slice(pm, '### Step 3 — Write and self-check', '### Step 4 — ')).toContain('Never pick one silently');
-    expect(pm).not.toContain('pick one reading and write it');
-    expect(slice(pm, '## Phase 2 — ', '## Phase 3 — ')).toContain('Name in both briefs, with the path to `design.md`, every section of it changed since that review, by decomposition or by a hand edit');
+    expect(slice(jira, '**Short path**', '**Full path**')).toMatch(/Do not skip the final spec review.*with both reviewers reading `design.md` and `project-plan.md` as one revision/);
+    expect(slice(jira, '**Short path**', '**Full path**')).toContain('Copy each open question callout from `epic.md`');
+    expect(slice(phase1, '### Step 3 — Write and self-check', '### Step 4 — ')).toContain('Never pick one silently');
+    expect(flatten(modeText(path.join(ROOT, 'core/agents/syn'), 'pm'))).not.toContain('pick one reading and write it');
+    expect(phase2).toContain('Name in both briefs, with the path to `design.md`, every section of it changed since that review, by decomposition or by a hand edit');
   });
 
   it('Epic Planning reuses checked facts and accepts a legacy spec', () => {
@@ -209,7 +212,7 @@ describe('final spec review in the sources', () => {
     expect(later).toContain('do not repeat discovery, planning or the final spec review of an unchanged spec');
     expect(later).toContain('If the spec has no review record that says `Ready for approval: Yes` for the current revision');
     expect(later).toContain('get the changed spec approved as "Revise it" says before you build');
-    expect(read('agents/syn/modes/pm.md')).toContain('If the plan has no final spec review record that says `Ready for approval: Yes` for the current revision, run or finish that review first');
+    expect(read('agents/syn/modes/pm/phase-2.md')).toContain('If the plan has no final spec review record that says `Ready for approval: Yes` for the current revision, run or finish that review first');
   });
 
   it('an edit made after the review is not approved by confirming the gate', () => {
@@ -225,7 +228,7 @@ describe('final spec review in the sources', () => {
   });
 
   it('an unanswered question holds the work it names when workstreams are scheduled', () => {
-    const scheduling = slice(read('agents/syn/modes/pm.md'), '**1. Scheduling.**', '**2. Small workstreams');
+    const scheduling = slice(read('agents/syn/modes/pm/phase-4.md'), '**1. Scheduling.**', '**2. Small workstreams');
     expect(scheduling).toContain('Work is not ready while a question it depends on is open');
     expect(scheduling).toContain('hold the entire workstream: mark it `blocked`');
     expect(scheduling).toContain('A question needed only in a later phase holds nothing yet: ask it when that phase starts');

@@ -1,8 +1,8 @@
 # BI Engineer Validation Checklist
 
-Applied at the end of any phase that creates or modifies a dashboard, report, or interactive visualization (Streamlit, Dash, Altair, Plotly, Superset, Grafana, Metabase, etc.). Results render into the `## Validation` section of `project-specs.md` per `protocols/validation.md`.
+Applied at the end of any phase that creates or modifies a dashboard, report, or interactive visualization (Streamlit, Dash, Altair, Plotly, Superset, Grafana, Metabase, etc.). Format and rules: `protocols/validation.md`.
 
-Check IDs (BI-01 through BI-08) are stable. BI validation centers on one question: **does what the user sees match the underlying data, under every interaction path?** A beautiful dashboard showing subtly wrong numbers is worse than no dashboard.
+Check IDs BI-01 to BI-08 are stable. Central question: **does what the user sees match the underlying data, under every interaction path?**
 
 ## BI-01 — Chart-Data Alignment
 
@@ -61,7 +61,7 @@ The dashboard loads and responds to interaction within the spec's budget.
 Minimum accessibility standards met for common use.
 
 - Color palettes are color-blind-safe (use viridis, ColorBrewer palettes, or equivalent; avoid red-green-only encoding for semantic meaning).
-- Charts have titles, axis labels, and units — no "chart1.png" mystery plots.
+- Charts have titles, axis labels, and units.
 - Alt-text or screen-reader descriptions provided for static-export charts (reports, PDFs).
 - Font size and contrast adequate for the deployment context (boardroom screen vs phone).
 
@@ -91,16 +91,12 @@ The target user has actually used the dashboard to answer the question it was bu
 
 ## Track Calibration
 
-Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
-
 | Track | Mode | Required | Recommended | Skippable |
 |-------|------|----------|-------------|-----------|
 | **deep** | `greenfield` (new dashboard) | BI-01, BI-02, BI-04, BI-06, BI-08 | BI-03, BI-05, BI-07 | — |
 | **deep** | `iteration` (modify existing) | BI-01 (for changed charts), BI-02 (for changed filters), BI-05, BI-08 | BI-04, BI-06, BI-07 | BI-03 (if cross-filter behavior unchanged) |
 | **quick** | `design-only` (chart design description, no data access) | BI-01 replaced by "design intent matches spec question" | BI-06 | rest (no executable dashboard produced) |
 | **fixer** | (Mode omitted) | BI-01 for the fixed chart + "what changed, what didn't break" | BI-02 if filters touched | rest |
-
-Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason. See `protocols/validation.md` for the n/a convention.
 
 ## Artifacts Expected
 
@@ -120,5 +116,4 @@ Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/
 
 - **BI-01 chart-data misalignment that can't be resolved** — stop. A wrong number on a dashboard is worse than no dashboard. Consult Analytics Engineer on the underlying model.
 - **BI-08 stakeholder can't answer the question with the dashboard** — fundamental design problem; reopen the design phase, do not ship.
-- **BI-04 edge cases produce misleading output** (e.g., empty state renders a plausible-looking zero chart) — fix before shipping; users will act on it.
-- **Any check produces a result the agent cannot explain.** Record as `✗` and surface in Open Issues.
+- **BI-04 edge cases produce misleading output** (e.g., empty state renders a plausible-looking zero chart) — fix before shipping.

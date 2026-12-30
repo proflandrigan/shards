@@ -1,8 +1,8 @@
 # Data Engineer Validation Checklist
 
-Applied at the end of any phase that creates or modifies a data pipeline, dbt model, staging layer, source ingestion, or warehouse infrastructure. Results render into the `## Validation` section of `project-specs.md` per `protocols/validation.md`.
+Applied at the end of any phase that creates or modifies a data pipeline, dbt model, staging layer, source ingestion, or warehouse infrastructure. Format and rules: `protocols/validation.md`.
 
-Check IDs (DE-01 through DE-09) are stable. Data Engineering validation is pipeline-mechanic focused: contract adherence, re-run correctness, recovery behavior — not the semantic meaning of the data (that's Analytics Engineer territory).
+Check IDs DE-01 to DE-09 are stable. Focus on pipeline mechanics: contract adherence, re-run correctness, recovery behavior — not the data's semantic meaning (Analytics Engineer territory).
 
 ## DE-01 — Schema Contract
 
@@ -103,16 +103,12 @@ Logging, metrics, and alerting necessary to operate the pipeline are in place.
 
 ## Track Calibration
 
-Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
-
 | Track | Mode | Required | Recommended | Skippable |
 |-------|------|----------|-------------|-----------|
 | **deep** | `greenfield` (new pipeline/source) | DE-01, DE-02, DE-03, DE-04, DE-05, DE-06, DE-08, DE-09 | DE-07 | — |
 | **deep** | `iteration` (modify existing) | DE-01, DE-02, DE-03, DE-06, DE-08 | DE-04, DE-05, DE-07, DE-09 | — |
 | **quick** | `fix` (bug fix or small change) | DE-01, DE-03, DE-08 | DE-02, DE-06 | rest |
 | **fixer** | (Mode omitted) | DE-03 + DE-08 + "what changed, what didn't break" | DE-01 | rest |
-
-Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason. See `protocols/validation.md` for the n/a convention.
 
 ## Artifacts Expected
 
@@ -133,4 +129,4 @@ Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/
 - **DE-02 parity failures that can't be resolved** — consult Analytics Engineer on the incremental logic; the issue may be semantic not mechanical.
 - **DE-06 cycle or broken lineage** — stop and consult Data Modeller; the entity design may be broken.
 - **DE-04 backfill produces different data than full refresh** — the pipeline has non-determinism; investigate before shipping.
-- **DE-01 breaking schema changes with active downstream consumers** — coordinate with consumers before shipping; don't unilaterally break contracts.
+- **DE-01 breaking schema changes with active downstream consumers** — coordinate with consumers before shipping.

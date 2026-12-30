@@ -22,4 +22,4 @@ When the user asks for status (`[S]`):
    - Assigned specialist
    - Current status
    - Last phase completed
-5. Ask the user which project or workstream they want to continue. For a PM project, continue it in [PM mode](pm.md): its item 5 (Resume) says how. For a standalone project whose Status is `Spec complete`, see "Building an approved spec" in [routing.md](../routing.md)
+5. Ask the user which project or workstream they want to continue. For a PM project, continue it in [PM mode](pm.md): [pm/resume.md](pm/resume.md) says how. For a standalone project whose Status is `Spec complete`, see "Building an approved spec" in [routing.md](../routing.md)

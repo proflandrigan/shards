@@ -50,7 +50,7 @@ describe.each(['claude', 'codex', 'skills'])('Epic Planning build wiring on %s',
         const agent = fs.readFileSync(path.join(out, `content/agents/${id}/AGENT.md`), 'utf8');
         expect(agent, id).toMatch(/a task from an `epic\.md`[^\n]*protocols\/jira_issue\.md/);
       }
-      const pm = flat('modes/pm.md');
+      const pm = flat('modes/pm/jira.md');
       expect(pm).toContain('`Epic task` header');
       expect(pm).toContain('Starting from an `epic.md`');
       expect(pm).toContain('skip every Jira read');

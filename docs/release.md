@@ -145,7 +145,7 @@ Triggers: push of a `v*` tag, or `workflow_dispatch`. Default permissions are `c
 
 | Job | Runs | Does |
 |---|---|---|
-| `verify` | always | checks the tag equals `v<version>`, runs tests, lints, coupling ratchet, `npm run pack:check`, `npm run release:dry-run` |
+| `verify` | always | checks the tag equals `v<version>`, runs tests, lints, coupling ratchet, core size check, `npm run pack:check`, `npm run release:dry-run` |
 | `build` | after verify | builds claude (`--marketplace`), codex and skills; packs and pack-checks both npm tarballs; archives each target; uploads `release-packages` and `plugin-tree` artifacts |
 | `github-release` | tags only, `contents: write` | `gh release create` with all archives and tarballs attached (pre-release if the tag has a `-` suffix) |
 | `marketplace-branch` | tags, or dispatch with `push_marketplace: true`; `contents: write` | force-pushes the plugin tree to the `marketplace` branch |
@@ -215,4 +215,4 @@ gemini mcp add -s project shards node <abs>/runtime/server.js
 ```
 
 The npm packages are not published yet; until they are, use a repo checkout (`node <repo>/cli/shards.js install --project` and `<repo>/runtime/server.js`).
-- `.github/workflows/ci.yml` runs tests, lints, build and the coupling ratchet on ubuntu/macos/windows for PRs. `.github/workflows/nightly.yml` runs `scripts/nightly-golden.js` (offline dry-run always; live `claude -p` only when `ANTHROPIC_API_KEY` is set; `codex exec` job only when repo variable `SHARDS_NIGHTLY_CODEX=true`) and publishes scores as artifacts plus a run summary. Neither workflow has run yet (OPEN: needs the repo pushed, secrets and API budget).
+- `.github/workflows/ci.yml` runs tests, lints, build, the coupling ratchet and the core size check on ubuntu/macos/windows for PRs. The size check (`npm run core:size`) fails when `core/` grows more than 0.5% over `scripts/core-size-baseline.json`, a large prompt grows more than 2%, or a new prompt passes 16 KB. Trim the text, or accept the growth with `node scripts/core-size.js --update --allow-growth` and say why in the PR; after trimming, lower the baseline with `--update`. `.github/workflows/nightly.yml` runs `scripts/nightly-golden.js` (offline dry-run always; live `claude -p` only when `ANTHROPIC_API_KEY` is set; `codex exec` job only when repo variable `SHARDS_NIGHTLY_CODEX=true`) and publishes scores as artifacts plus a run summary. Neither workflow has run yet (OPEN: needs the repo pushed, secrets and API budget).
