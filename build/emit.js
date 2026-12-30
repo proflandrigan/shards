@@ -68,7 +68,7 @@ function entryPrompt(a, entry, rendered, target) {
   const parts = [summary];
   const body = rendered.get(`content/agents/${a.id}/${file}`);
   if (body) {
-    const contract = entry === 'worker' ? ' The worker contract they refer to is also included in full, after them.' : '';
+    const contract = entry === 'worker' ? ' The worker contract is also included in full, after them: where they say to read the `worker_contract` protocol, use that copy and do not open the file.' : '';
     const note = `Your ${entry} instructions are complete below; do not read them again.${contract} Source, for resolving relative paths only: ${contentPath(target, `agents/${a.id}/${file}`)}`;
     parts.push(note, String(body).trim());
   }
@@ -98,7 +98,7 @@ const consultDescription = (a, entries) => `${displayName(a)} consult: ${entries
 
 // Shared verifier prompt: fixed header + verifier contract + review execution rules. No Task tool.
 function verifyPrompt(rendered) {
-  const parts = ['You are the Shards verifier. You write and run a repro test for one review finding card and return a status for it. The card gives the domain and the claim to confirm. The verifier contract and the review execution rules are both included in full below; do not read them again.'];
+  const parts = ['You are the Shards verifier. You write and run a repro test for one review finding card and return a status for it. The card gives the domain and the claim to confirm. The verifier contract and the review execution rules are both included in full below; do not read them again. Where the contract says to read the `review_execution` protocol, use the copy below and do not open the file.'];
   for (const f of ['protocols/verifier_contract.md', 'protocols/review_execution.md']) {
     const body = rendered.get(`content/${f}`);
     if (body) parts.push(String(body).trim());

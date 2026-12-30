@@ -54,7 +54,14 @@ describe('subagents are not told to read text already in their prompt (#143)', (
 
   it('delegate text points workers at their built-in instructions', () => {
     for (const name of EMBEDDING) {
-      expect(contentFiles(dirs[name]).some((f) => read(f).includes('Entry worker: follow your built-in worker instructions')), name).toBe(true);
+      // "followed by the card JSON" is delegate-only text; fanout launch lines say "plus its card".
+      const texts = contentFiles(dirs[name]).map((f) => read(f)).filter((t) => t.includes('followed by the card JSON'));
+      expect(texts.length, name).toBeGreaterThan(0);
+      for (const t of texts) {
+        const total = t.split('followed by the card JSON').length - 1;
+        const builtIn = t.match(/"Entry worker: follow your built-in worker instructions \(only if you have none, read [^"]+\)" followed by the card JSON/g) || [];
+        expect(builtIn.length, name).toBe(total);
+      }
     }
   });
 
@@ -63,12 +70,19 @@ describe('subagents are not told to read text already in their prompt (#143)', (
   });
 
   it('split entry prompts say their instructions are already loaded and name the source', () => {
-    for (const a of agents) {
-      for (const [entry, file] of Object.entries(a.doc.consult_entries || {})) {
-        const body = read(dirs.split, 'agents', `${a.id}-${entry}.md`);
-        expect(body, `${a.id} ${entry}`).toContain('instructions are complete below; do not read them again');
-        expect(body, `${a.id} ${entry}`).toContain(`content/agents/${a.id}/${file}`);
-        if (entry === 'worker') expect(body, `${a.id} ${entry}`).toContain('The worker contract they refer to is also included in full');
+    const layouts = [
+      ['claude', (n) => read(dirs.split, 'agents', `${n}.md`), '${CLAUDE_PLUGIN_ROOT}/content'],
+      ['codex', (n) => read(dirs.codex, '.codex', 'agents', `${n}.toml`), 'content'],
+    ];
+    for (const [target, prompt, root] of layouts) {
+      for (const a of agents) {
+        for (const [entry, file] of Object.entries(a.doc.consult_entries || {})) {
+          const body = prompt(`${a.id}-${entry}`);
+          const label = `${target} ${a.id} ${entry}`;
+          expect(body, label).toContain('instructions are complete below; do not read them again');
+          expect(body, label).toContain(`Source, for resolving relative paths only: ${root}/agents/${a.id}/${file}`);
+          if (entry === 'worker') expect(body, label).toContain('where they say to read the `worker_contract` protocol, use that copy and do not open the file');
+        }
       }
     }
   });
@@ -78,6 +92,7 @@ describe('subagents are not told to read text already in their prompt (#143)', (
       const entries = consultEntriesOf(a);
       if (!entries.length) continue;
       const body = read(dirs.merged, 'agents', `${a.id}-consult.md`);
+      expect(body, a.id).toContain("Each section below is that entry's complete instructions; do not read them again.");
       for (const e of entries) {
         expect(body).toContain(`- ${e}: \${CLAUDE_PLUGIN_ROOT}/content/agents/${a.id}/${a.doc.consult_entries[e]}`);
       }
@@ -85,7 +100,10 @@ describe('subagents are not told to read text already in their prompt (#143)', (
   });
 
   it('the shared verifier says both of its documents are included', () => {
-    expect(read(dirs.split, 'agents', 'verify.md')).toContain('both included in full below');
+    for (const body of [read(dirs.split, 'agents', 'verify.md'), read(dirs.codex, '.codex', 'agents', 'verify.toml')]) {
+      expect(body).toContain('both included in full below; do not read them again');
+      expect(body).toContain('Where the contract says to read the `review_execution` protocol, use the copy below');
+    }
   });
 
   it('lead launch lines still name their files', () => {
