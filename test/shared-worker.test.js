@@ -115,7 +115,8 @@ describe('shared worker template', () => {
       }
     }
     for (const file of ['protocols/worker_contract.md', 'protocols/engineering_guidelines.md']) {
-      expect(read(path.resolve('core'), file)).not.toContain('{{protocol validation}}');
+      // No read order at all: lead_contract would lead a worker on to the validation protocol.
+      expect(read(path.resolve('core'), file), file).not.toContain('{{protocol ');
     }
     for (const file of [
       'protocols/delegated_build.md',
