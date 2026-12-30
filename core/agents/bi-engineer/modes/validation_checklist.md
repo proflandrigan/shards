@@ -100,7 +100,7 @@ Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
 | **quick** | `design-only` (chart design description, no data access) | BI-01 replaced by "design intent matches spec question" | BI-06 | rest (no executable dashboard produced) |
 | **fixer** | (Mode omitted) | BI-01 for the fixed chart + "what changed, what didn't break" | BI-02 if filters touched | rest |
 
-Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason. {{protocol validation}}.
+Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason. See `protocols/validation.md` for the n/a convention.
 
 ## Artifacts Expected
 

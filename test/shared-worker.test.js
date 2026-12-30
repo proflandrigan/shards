@@ -107,6 +107,15 @@ describe('shared worker template', () => {
       expect(gen).toContain('A test that would pass against a broken implementation proves nothing');
       expect(gen).toContain('Never write it.');
       expect(gen).toContain('validation_checklist.md');
+      expect(gen).toContain('do not open the validation protocol it cites');
+      // The entry sends the worker to its checklist, so that file must not order the full protocol either.
+      const checklist = path.join(a.dir, 'modes/validation_checklist.md');
+      if (fs.existsSync(checklist)) {
+        expect(fs.readFileSync(checklist, 'utf8'), a.doc.id).not.toContain('{{protocol validation}}');
+      }
+    }
+    for (const file of ['protocols/worker_contract.md', 'protocols/engineering_guidelines.md']) {
+      expect(read(path.resolve('core'), file)).not.toContain('{{protocol validation}}');
     }
     for (const file of [
       'protocols/delegated_build.md',
