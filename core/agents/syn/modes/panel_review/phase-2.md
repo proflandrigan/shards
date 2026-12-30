@@ -5,6 +5,10 @@ parallel. Findings will appear as each returns."*
 
 ### Dispatch plan
 
+The file lists in the briefs come from Step 1b of [phase-1.md](phase-1.md) (buckets and
+exclusions). If they are no longer in your context, rebuild them with that step, not from
+the bucket names.
+
 Before the first lead starts, follow {{protocol review_panel}} section 2: when code
 execution is approved, run
 `review_snapshot(action="start", run_id, paths=<the reviewed paths>)`. When

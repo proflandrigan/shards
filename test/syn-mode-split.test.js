@@ -71,6 +71,8 @@ describe('rules that must survive loading one file at a time', () => {
   it('rules that take effect in a later phase are stated where they apply', () => {
     const flat = (f) => read(f).replace(/\s+/g, ' ');
     expect(flat('pm.md')).toContain('Never close the project while one is open');
+    expect(flat('pm/phase-2.md')).toContain('must differ from the parent project name and from the reserved names');
+    for (const f of ['phase-2.md', 'phase-3.md']) expect(flat(`panel_review/${f}`)).toContain('Step 1b of [phase-1.md](phase-1.md)');
     expect(flat('pm/phase-5.md')).toContain('every point a small workstream (no lead) noted in its `project-specs.md`');
     expect(flat('panel_review/phase-4.md')).toContain('the target is outside the project root, read [phase-6.md](phase-6.md) instead');
     expect(flat('panel_review/phase-3.md')).toContain('check the Statistician only against the scripts under "Claims and statistical files"');

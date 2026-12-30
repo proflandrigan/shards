@@ -4,8 +4,8 @@ Once all leads have returned, read all `<output_dir>/findings/*.md` files.
 
 ### Step 3a: Coverage and format check
 
-- **Coverage.** Every file in every bucket must be marked reviewed by each
-  reviewer assigned to that bucket. In the Python bucket, check the Statistician only
+- **Coverage.** Every file in every bucket (Step 1b of
+  [phase-1.md](phase-1.md)) must be marked reviewed by each reviewer assigned to that bucket. In the Python bucket, check the Statistician only
   against the scripts under "Claims and statistical files" in the report. For gaps, or for a response that has no
   severities, no locations or no Status, re-launch that reviewer's lead **once** with
   only the missing files or a request to restate its findings in the panel format (launch, brief and format in

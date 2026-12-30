@@ -20,7 +20,7 @@ Probe into:
 
 For each workstream define:
 
-- **Workstream name** (short label)
+- **Workstream name** (short label; it becomes the directory `shards/<workstream_name>/`, so it must differ from the parent project name and from the reserved names `brainstorm`, `fixes`, `panels` and `academic_reports`. An MLOps workstream's directory is `shards/<model workstream>/mlops/`)
 - **Specialist** (which shard owns it). Any of the 11 build specialists, plus
   the **Backend Engineer** for a Python service or API workstream (FastAPI,
   Pydantic contracts, service modules) and the **Front-end Engineer** for a UI
