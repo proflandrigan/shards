@@ -34,6 +34,9 @@ Start every owner's fan-out for the group first, then launch **all** workers of
 the group in a single message, giving each its card plus the fix brief below.
 When they return, collect each lease with its own results.
 
+Fill each brief from the findings table in `<output_dir>/panel-report.md` and the item's
+entry in `sequencing-plan.md`. Verbatim reviewer text comes from `<output_dir>/findings/`.
+
 Fix brief for each worker (fill the angle-bracket fields):
 
 ```

@@ -8,7 +8,7 @@ reported as outstanding), and give the user the report with the blocked work lis
 each waits for. Then end your turn with the project still `executing`, so it can
 be resumed. After a resume, review the newly finished workstreams and their seams
 with the rest, not everything again. Phase 6 waits until the blocked work is
-done or the user drops it: log dropped work in `## Plan changes`, remove it from
+done or the user drops it: log dropped work in `## Plan changes`, mark a question in `design.md` §11 that only it needed as dropped, remove it from
 `workstreams.json`, and treat the remaining workstreams as all of them. Ask the
 user in the same message about each workstream that depends on it: drop it too, or
 change its inputs so it can start.

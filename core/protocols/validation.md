@@ -89,7 +89,11 @@ Examples:
 
 Every check a checklist lists still gets a row. A skipped or inapplicable one is `n/a` with the reason in Notes (e.g. `skipped for track=quick`), so the audit trail shows what was chosen to skip.
 
-A check whose result you cannot explain is never `✓`. Stop and escalate it instead of proceeding: record `✗`, surface it in Open Issues, and do not request the gate until it is explained or the user has decided. On an unattended autonomous run, record it the same way, then `ar_defer` it and continue.
+A check whose result you cannot explain is never `✓`. Record `✗` and surface it in Open Issues. Stop and escalate it instead of proceeding, in the way your role allows:
+
+- **You talk to the user:** ask before you request the gate, and request it once the result is explained or the user has decided.
+- **You are a workstream lead:** name it in your report, and return `BLOCKED` if the result cannot stand without it.
+- **An unattended autonomous run is still going:** `ar_defer` it and continue. Once the run has ended, present it at the Phase 3 gate instead.
 
 Unresolved checks ("I'm not sure if this passed") are not a valid Pass/Fail state. Mark them `✗` in the row and move the unresolved question to Open Issues — validation uncertainty is a project state, not an evidence state.
 

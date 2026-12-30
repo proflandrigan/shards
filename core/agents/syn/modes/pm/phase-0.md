@@ -47,7 +47,7 @@ With the core set, do not ask about the other rows. Fill each one yourself as
 only choices the user can accept or change. A fact about existing data or systems is not an
 assumption: check it in Step 1, or ask. If a row has no safe assumption, ask about it. If the project turns out not to be small, in
 this phase or a later one, switch to the full set and cover the rows you assumed before
-the next gate.
+the next gate (in a phase with no gate, at once).
 
 Phase 0 cannot close until every item in the set is
 either answered or explicitly marked `N/A` with the user's agreement and a
