@@ -70,9 +70,11 @@ describe('rules that must survive loading one file at a time', () => {
 
   it('rules that take effect in a later phase are stated where they apply', () => {
     const flat = (f) => read(f).replace(/\s+/g, ' ');
-    expect(flat('pm.md')).toMatch(/Never close the project while one is open: get an answer, or the user's yes to drop the question/);
+    expect(flat('pm.md')).toMatch(/Never close the project while one is open: get an answer, or the user's yes to drop the question and the assumption to go on with instead\. Record either in §11; both release the work the question held/);
     expect(flat('pm/phase-2.md')).toContain('must differ from the parent project name and from the reserved names');
     for (const f of ['phase-2.md', 'phase-3.md']) expect(flat(`panel_review/${f}`)).toContain('Step 1b of [phase-1.md](phase-1.md)');
+    expect(flat('panel_review/phase-4.md')).toContain('Record the fix-stage code execution answer in the Phase 4 section of `panel-report.md`');
+    expect(flat('panel_review/phase-5.md')).toContain('the fix-stage code execution line from the Phase 4 section of `panel-report.md`');
     expect(flat('panel_review/phase-5.md')).toContain('Verbatim reviewer text comes from `<output_dir>/findings/`');
     expect(flat('pm/phase-5.md')).toContain('every point a small workstream (no lead) noted in its `project-specs.md`');
     expect(flat('panel_review/phase-4.md')).toContain('the target is outside the project root, read [phase-6.md](phase-6.md) instead');
@@ -96,7 +98,7 @@ describe('rules that must survive loading one file at a time', () => {
     expect(fs.readFileSync(path.join(core, 'protocols/validation.md'), 'utf8')).toContain('Stop and escalate it instead of proceeding');
     const validation = fs.readFileSync(path.join(core, 'protocols/validation.md'), 'utf8');
     expect(validation).toMatch(/run is still going:\*\* `ar_defer` it and continue\. Once the run has ended, present it at the Phase 3 gate/);
-    expect(validation).toMatch(/workstream lead:\*\* name it in your report, and return `BLOCKED`/);
+    expect(validation).toMatch(/workstream lead:\*\* always name it in your report, also when you deferred it, and return `BLOCKED`/);
     const lead = fs.readFileSync(path.join(core, 'modes/lead.md'), 'utf8').replace(/\s+/g, ' ');
     expect(lead).toContain('A check your track or mode skips also gets an `n/a` row');
     expect(lead).toContain('A result you cannot explain is never `✓`');

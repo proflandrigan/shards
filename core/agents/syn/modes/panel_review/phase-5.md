@@ -35,7 +35,10 @@ the group in a single message, giving each its card plus the fix brief below.
 When they return, collect each lease with its own results.
 
 Fill each brief from the findings table in `<output_dir>/panel-report.md` and the item's
-entry in `sequencing-plan.md`. Verbatim reviewer text comes from `<output_dir>/findings/`.
+entry in `sequencing-plan.md`. Verbatim reviewer text comes from `<output_dir>/findings/`,
+and the fix-stage code execution line from the Phase 4 section of `panel-report.md`. For a
+retry, use the revised fix the user agreed to, and record it in `sequencing-plan.md` first.
+A merged item (`F2+F3`) carries the issue and fix of every finding in it.
 
 Fix brief for each worker (fill the angle-bracket fields):
 
@@ -63,7 +66,7 @@ the reason in summary. Put the before/after of each changed hunk and the
 acceptance output in findings.
 ```
 
-For a fix raised by a lens-only reviewer, replace the Issue and Suggested fix
+For a finding raised by a lens-only reviewer, replace its Issue and Suggested fix
 lines with the reviewer's finding and recommendation **verbatim**, introduced as
 "The Statistician (statistical review shard) flagged a methodological issue",
 "The Statistician (statistical review shard) found this claim is not supported;
