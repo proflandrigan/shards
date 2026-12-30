@@ -62,6 +62,11 @@ describe('core size check', () => {
     write('agents/new.md', 'n'.repeat(16385));
     expect(check(base).problems.map((p) => p.metric)).toEqual(['agents/new.md']);
   });
+  it('exits 1 when core/ grows past slack', () => {
+    expect(cli('--update')).toBe(0);
+    write('agents/big.md', 'a'.repeat(30000));
+    expect(cli()).toBe(1);
+  });
   it('passes when shrinking, including a file leaving the large list', () => {
     const base = measure(core);
     write('agents/big.md', 'a');

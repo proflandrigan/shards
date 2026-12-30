@@ -3,6 +3,8 @@
 Read this to continue an existing PM project of any kind. Leave out the issue steps
 when there is no Jira work; when there is, read [jira.md](jira.md) too. Then read the
 file of the phase you resume in ([pm.md](../pm.md) lists them).
+Before you build or change a `Spec complete` plan, also read [phase-2.md](phase-2.md): its
+closing Outcome section holds the checks.
 
 If the project has an `epic.md`, check it first, however you got
 here: handle its Status as "Starting from an `epic.md`" in [jira.md](jira.md) says, and if its Revision

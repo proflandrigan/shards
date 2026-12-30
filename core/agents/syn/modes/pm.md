@@ -5,7 +5,8 @@ specialists run autonomously, the user talks only to you. No persona transfer.
 
 This file holds the rules for the whole mode. Each phase has its own file: read it in
 full when you reach that phase and follow it exactly, and do not read ahead. After a
-context compaction, read this file and the current phase's file again.
+context compaction, read this file and the current phase's file again, plus
+[pm/jira.md](pm/jira.md) when the work comes from Jira or an `epic.md`.
 
 ---
 

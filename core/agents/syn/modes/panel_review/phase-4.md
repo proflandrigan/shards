@@ -98,6 +98,9 @@ group counts and a pointer to `sequencing-plan.md`.
 
 Gate readback (pass this as the `summary`): read the coalesced findings and the
 sequencing plan back to the user. Then:
+- if the target is outside the project root, say that fixes cannot be applied from this session (go to
+  Phase 6 with `Fixes applied: 0`, or restart from a root that contains the target), and do not ask the
+  two fix questions below;
 - list `unowned` findings in the plan (Blocking or promoted) and ask the user to assign a specialist or skip them.
   Findings on a Researcher's `research-report.*` are never assigned or promoted: list them under Unowned findings, and
   suggest `shards:researcher` (`[WR]`) with the report's path and these findings;

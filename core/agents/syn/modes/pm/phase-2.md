@@ -76,6 +76,8 @@ Phase 2 gate is Syn's decision, logged in `project-plan.md`.
 maps to at least one workstream, every §9 handoff that crosses workstreams has
 a contract, and every success criterion in §3 is owned by a workstream's
 definition of done or by the Phase 5 integration review. Fix any gap now.
+If `design.md` has `Assumed` answers and the plan no longer passes the small-project
+test of [phase-0.md](phase-0.md) Step 2, cover those rows before this gate.
 
 ### Delivery plan
 
