@@ -69,7 +69,10 @@ describe('rules that must survive loading one file at a time', () => {
   });
 
   it('the panel report keeps the claims that Phase 2 puts in the Statistician brief', () => {
-    expect(read('panel_review/phase-1.md')).toContain('### Claims and statistical files');
+    const heading = /### Claims and statistical files\n+(?:<each claim verbatim|\{\{CLAIMS_AND_STATISTICAL_FILES\}\})/;
+    expect(read('panel_review/phase-1.md')).toMatch(heading);
+    expect(fs.readFileSync(path.resolve(MODES, '../../../templates/panel-report.md'), 'utf8')).toMatch(heading);
+    expect(read('panel_review/phase-2.md').replace(/\s+/g, ' ')).toContain('"Claims and statistical files" in `panel-report.md`: copy them from there into the brief');
   });
 
   it('agreed Phase 0 assumptions reach the design as user decisions, under one marker', () => {
@@ -80,6 +83,8 @@ describe('rules that must survive loading one file at a time', () => {
   it('an unexplained check result stops the gate, and a lead records skipped checks', () => {
     const core = path.resolve(MODES, '../../..');
     expect(fs.readFileSync(path.join(core, 'protocols/validation.md'), 'utf8')).toContain('Stop and escalate it instead of proceeding');
-    expect(fs.readFileSync(path.join(core, 'modes/lead.md'), 'utf8')).toContain('A check your track or mode skips also gets an `n/a` row');
+    const lead = fs.readFileSync(path.join(core, 'modes/lead.md'), 'utf8').replace(/\s+/g, ' ');
+    expect(lead).toContain('A check your track or mode skips also gets an `n/a` row');
+    expect(lead).toContain('A result you cannot explain is never `✓`');
   });
 });

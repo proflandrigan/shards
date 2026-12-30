@@ -106,7 +106,8 @@ covering the same questions for every SQL file and notebook query in scope."*
 
 ### Statistician lead (wave 2)
 
-Only when Step 1d found a statistical method or claims.
+Only when Step 1d found a statistical method or claims. They are recorded under
+"Claims and statistical files" in `panel-report.md`: copy them from there into the brief.
 
 {{review_lead statistician task="Panel review of statistics for <dirname>"}}
 
@@ -121,10 +122,10 @@ PANEL REVIEW. Statistical review: method and claims.
 **Content tags declared by user:** <tag list>
 **Project context:** <one-paragraph summary>
 **Data-modeller context (grain, entities, clustering):** <from wave 1, or "not collected — no data artifacts">
-**Claims to review (verbatim, with file and cell/section):** <list from Step 1d, or "none found">
+**Claims to review (verbatim, with file and cell/section):** <list from the report, or "none found">
 **Notebooks (.ipynb) to review:** <list, or "none">
 **Analysis SQL (.sql) to review:** <list, or "none">
-**Scripts with statistics to review:** <list from Step 1d, or "none">
+**Scripts with statistics to review:** <list from the report, or "none">
 **Reports & specs to review:** <list, or "none">
 
 Follow the "Panel review" section of your service-mode file. Review the method

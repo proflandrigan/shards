@@ -110,7 +110,9 @@ Create `shards/<project_name>/` (never a reserved name: `brainstorm`, `fixes`, `
    agreed intent statement, verbatim), §2 Users and decisions, §3 Success
    criteria, §4 Scope, §5 Constraints, §6 Existing context, §10 Risks (the
    ones raised so far), §11 Open questions and §12 First concrete milestone.
-   Set Status to `draft`. Leave §7–§9 and §13 for Phase 1.
+   Set Status to `draft`. Leave §7–§9 and §13 for Phase 1, except that an agreed
+   assumed row on components (§8) or integration points (§9) goes there as its one line,
+   for Phase 1 to work out with the user.
 2. Write `project-plan.md` from the template at `templates/project-plan.md`.
    Fill `{{PROJECT_NAME}}`, `{{DATE}}` and `{{PROJECT_SCOPE}}` (one paragraph
    pointing at `design.md`). Set Status to `Design`. Set `{{OUTCOME}}` to Spec or Build: {{protocol spec_only}} Leave the other
