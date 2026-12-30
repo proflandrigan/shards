@@ -41,7 +41,7 @@ Entries abbreviated with a leading `-` are `<id>` plus the suffix (e.g. `analyti
 
 `merged` folds every non-worker entry of an agent into one `<id>-consult` subagent. `<id>-worker` and the general `<id>` stay. The merged prompt is the persona summary, a router and every entry's mode text under `## Entry: <name>`. The router tells the subagent that the first line of the prompt names its entry, to follow only `## Entry: <name>`, and to start its reply with `Entry: <name>`; an unknown entry gets the reply `Entry: invalid (...)`. The consult macro tells the caller that the reply starts with `Entry: <entry>` and to run the consult once more with the same prompt if it does not.
 
-Each entry's text under `## Entry: <name>` is byte-identical to that build's rendered mode file `content/agents/<id>/<file>`, the file the caller tells the consult to read (`test/consult-layout.test.js`). The mode files' own consult macros render per layout, so in a merged build they name `-consult` subagents; the consult and fanout macros name `<id>-consult` there.
+Each entry's text under `## Entry: <name>` is byte-identical to that build's rendered mode file `content/agents/<id>/<file>`, the file the launch text names as a fallback (`test/consult-layout.test.js`). The prompt also lists each entry's source path and says not to read it again. The mode files' own consult macros render per layout, so in a merged build they name `-consult` subagents; the consult and fanout macros name `<id>-consult` there.
 
 A merged build writes `SHARDS_CONSULT_LAYOUT=merged` into the plugin `.mcp.json` env so `list_agents` reports `<id>-consult` names. Codex installs (`shards install --codex`) do not get the env var, so `list_agents` there reports split names.
 

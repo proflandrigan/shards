@@ -99,7 +99,7 @@ describe('{{verify}}', () => {
     expect(r.text).not.toContain('-verify`');
     expect(r.text).toContain(`\`${CLAUDE_PREFIX}fanout_collect\``);
     expect(r.text).not.toContain('review_snapshot');
-    expect(r.text).toContain('Entry verify: read ${CLAUDE_PLUGIN_ROOT}/content/protocols/verifier_contract.md');
+    expect(r.text).toContain('Entry verify: follow your built-in verify instructions (only if you have none, read ${CLAUDE_PLUGIN_ROOT}/content/protocols/verifier_contract.md');
   });
   it('renders codex with the codex prefix and the depth note', () => {
     const r = run('{{verify}}', 'codex');
@@ -110,6 +110,7 @@ describe('{{verify}}', () => {
     const r = run('{{verify}}', 'skills');
     expect(r.text).toContain('`fanout_start`(agent=<your agent id>, purpose="review"');
     expect(r.text).toContain('verify inline');
+    expect(r.text).toContain('Entry verify: read content/protocols/verifier_contract.md');
     expect(r.text).not.toContain('mcp__');
   });
 });

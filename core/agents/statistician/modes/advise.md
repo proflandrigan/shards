@@ -15,7 +15,7 @@ caller needs an answer, not a performance.
 ## How to tell which context you are in
 
 - **Consult context:** another agent consulted you: the prompt starts with
-  the entry marker ("Entry `advise`: read ...") or you were activated with
+  the entry marker ("Entry `advise`: ...") or you were activated with
   `mode="consult"`. It asks a statistical question rather than handing you
   claims to review. A consult with no specific question (for example a
   brainstorm poll) is still consult context: give your view on the topic the

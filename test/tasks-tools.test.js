@@ -83,7 +83,7 @@ describe('dispatch / report / status', () => {
     const r = await call('task_dispatch', { ids: ['a', 'c'] });
     expect(r.isError).toBeFalsy();
     const cs = cards(r);
-    expect(cs.find((c) => c.id === 'a')).toMatchObject({ inline: false, owned_paths: ['out/a/'], worker: 'bi-engineer', entry_file: 'Entry worker: read agents/bi-engineer/modes/worker.md first' });
+    expect(cs.find((c) => c.id === 'a')).toMatchObject({ inline: false, owned_paths: ['out/a/'], worker: 'bi-engineer', entry_file: 'Entry worker: follow the worker entry in your prompt; if your prompt does not contain it, read agents/bi-engineer/modes/worker.md first' });
     expect(cs.find((c) => c.id === 'c')).toMatchObject({ inline: true, lease_id: null });
     const active = leases.listActive(sess());
     expect(active).toHaveLength(1);
