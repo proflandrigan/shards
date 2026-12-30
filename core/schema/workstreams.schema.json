@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://shards.dev/schema/workstreams.schema.json",
   "title": "Shards PM workstreams.json",
-  "description": "Syn PM mode project state (core/agents/syn/modes/pm.md, workstreams.json Schema). Permissive except for the optional delivery block.",
+  "description": "Syn PM mode project state (core/agents/syn/modes/pm/workstreams_json.md). Permissive except for the optional delivery block.",
   "type": "object",
   "required": ["project", "type", "status", "workstreams"],
   "properties": {

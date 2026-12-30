@@ -92,8 +92,8 @@ describe('one review or two', () => {
     expect(syn('modes/fixer.md')).toContain('do not take a crack at it here even if the user says proceed');
     expect(syn('modes/free_form.md')).toMatch(/Never persona-transfer, except to the Researcher's Write mode/);
     expect(syn('modes/pr_review.md')).toMatch(/`research-report\.\*` states gets no owner and `no change:/);
-    const panel = syn('modes/panel_review.md');
-    expect(panel).toContain('gets the same reviewers as the other reports, but no one on the panel fixes it');
+    expect(syn('modes/panel_review/phase-1.md')).toContain('gets the same reviewers as the other reports, but no one on the panel fixes it');
+    const panel = syn('modes/panel_review/phase-4.md');
     expect(panel).toMatch(/fix-dependency DAG over the Blocking fix-type findings \([^)]*not findings on a Researcher's `research-report\.\*`\)/);
     expect(panel).toContain('are never assigned or promoted');
   });

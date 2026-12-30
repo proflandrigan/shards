@@ -38,3 +38,5 @@ jobs:
         run: npm run pack:check
       - name: Coupling ratchet
         run: npm run coupling:ratchet
+      - name: Core size check (growth in core/ is deliberate)
+        run: npm run core:size

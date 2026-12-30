@@ -1,8 +1,8 @@
 # MLOps Engineer Validation Checklist
 
-Applied at the end of any phase that deploys, retrains, or modifies the operational infrastructure of an ML or AI system — model serving, training pipelines, feature stores, monitoring, retraining triggers. Results render into the `## Validation` section of `project-specs.md` per `protocols/validation.md`.
+Applied at the end of any phase that deploys, retrains, or modifies the operational infrastructure of an ML or AI system — model serving, training pipelines, feature stores, monitoring, retraining triggers. Format and rules: `protocols/validation.md`.
 
-Check IDs (MLO-01 through MLO-10) are stable. MLOps validation is about **operational readiness**: can this system run unattended, detect when it's broken, and recover without a human in the loop?
+Check IDs MLO-01 to MLO-10 are stable. The question is **operational readiness**: can this system run unattended, detect when it's broken, and recover without a human in the loop?
 
 ## MLO-01 — Deployment Smoke Test
 
@@ -113,8 +113,6 @@ The deployed artifact has complete lineage recorded in the model registry.
 
 ## Track Calibration
 
-Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
-
 | Track | Mode | Required | Recommended | Skippable |
 |-------|------|----------|-------------|-----------|
 | **deep** | `greenfield` (new service) | MLO-01, MLO-02, MLO-03, MLO-04, MLO-08, MLO-09, MLO-10 | MLO-05, MLO-06, MLO-07 | — |
@@ -124,8 +122,6 @@ Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
 | **fixer** | (Mode omitted) | MLO-01 + MLO-02 rehearsal + "what changed, what didn't break" | — | rest |
 
 **Where each check is applied (deep track).** MLO-01, MLO-02 and MLO-03 need a deployed staging environment, so they are applied in Phase 7 (the staging deployment step), not at the Phase 6 build gate. At the Phase 6 gate, record them as `n/a` with Notes `applied in Phase 7 (staging deploy)`. Every other required check is applied at Phase 6.
-
-Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason. See `protocols/validation.md` for the n/a convention.
 
 ## Artifacts Expected
 
@@ -145,8 +141,7 @@ Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/
 ## When to Escalate
 
 - **MLO-01 smoke test fails on any sample** — do not promote; the deployment is broken.
-- **MLO-02 rollback rehearsal fails or exceeds RTO** — do not deploy without a working rollback. Rollback is the safety net.
+- **MLO-02 rollback rehearsal fails or exceeds RTO** — do not deploy without a working rollback.
 - **MLO-03 alerts don't fire under fault injection** — monitoring is theater; fix before shipping.
 - **MLO-08 security findings (secrets in images, PII in logs, unauthenticated endpoints)** — hard stop. Consult Academic / security review.
 - **MLO-06 feature parity disagreement** — do not ship; this will cause silent prediction errors in production.
-- **Any check produces a result the agent cannot explain.** Record as `✗` and surface in Open Issues.

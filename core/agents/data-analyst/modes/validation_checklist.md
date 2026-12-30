@@ -1,8 +1,8 @@
 # Data Analyst Validation Checklist
 
-Applied at the end of any adhoc analysis that produces a number, table, chart, or claim stakeholders will act on. Results render into the `## Validation` section of `project-specs.md` per `protocols/validation.md`.
+Applied at the end of any adhoc analysis that produces a number, table, chart, or claim stakeholders will act on. Format and rules: `protocols/validation.md`.
 
-Data Analyst work is quick-track by nature. This checklist is deliberately short — six checks, most land in Observed as a single measured value.
+Quick-track by nature: six checks, most with a single measured value in Observed.
 
 ## DA-01 — Query Executes & Row Count Sanity
 
@@ -15,7 +15,7 @@ The query runs to completion and returns a row count consistent with expectation
 
 ## DA-02 — Aggregation Correctness
 
-If the analysis aggregates, the aggregation is correct — totals tie out, grain collapses are intentional, no double-counting.
+If the analysis aggregates: totals tie out, grain collapses are intentional, no double-counting.
 
 - Spot-check: sum of a breakdown equals the aggregate total (or the gap is explained).
 - No implicit join fan-out inflating numbers. See `protocols/join_path.md` if joins are involved.
@@ -54,7 +54,7 @@ Every number stated in the summary or chat reply is traceable to a specific quer
 
 ## DA-06 — Open Questions Flagged
 
-Any data gaps, caveats, or uncertainty that shape the answer are explicitly surfaced to the user — not buried.
+Data gaps, caveats, or uncertainty that shape the answer are explicitly surfaced to the user.
 
 - Known data quality issues affecting the analysis (late-arriving data, schema changes, missing segment).
 - Ambiguity in the question where the answer depends on interpretation.
@@ -72,8 +72,6 @@ Data Analyst work is quick-track by default. Deep-track work should escalate to 
 |-------|------|----------|-----------|
 | **quick** | (Mode omitted, or `adhoc`) | DA-01, DA-02, DA-03, DA-04, DA-06 | DA-05 (only if no chart) |
 | **fixer** | (Mode omitted) | DA-01, DA-04 + "what changed, what didn't break" | DA-02, DA-03, DA-05, DA-06 |
-
-Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason. See `protocols/validation.md` for the n/a convention.
 
 ## Artifacts Expected
 

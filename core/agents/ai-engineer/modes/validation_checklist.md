@@ -1,14 +1,14 @@
 # AI Engineer Validation Checklist
 
-Applied at the end of any phase that creates or modifies an LLM-powered service, RAG pipeline, agent, or prompt chain. Results render into the `## Validation` section of `project-specs.md` per `protocols/validation.md`.
+Applied at the end of any phase that creates or modifies an LLM-powered service, RAG pipeline, agent, or prompt chain. Format and rules: `protocols/validation.md`.
 
-Check IDs (AI-01 through AI-12) are stable. AI validation is eval-set-centric: most checks are different lenses on the same representative prompt set. Maintain that eval set as a first-class artifact — it is the single largest determinant of whether validation is meaningful.
+Check IDs AI-01 to AI-12 are stable. AI validation is eval-set-centric: most checks are lenses on the same representative prompt set. Maintain that eval set as a first-class artifact — it largely determines whether validation is meaningful.
 
 ## Eval & Quality
 
 ### AI-01 — Eval Set Coverage
 
-A representative eval set exists on disk, and its composition is deliberate — not a happy-path cherry-pick.
+A representative eval set exists on disk, with deliberate composition — not a happy-path cherry-pick.
 
 - Minimum coverage: golden path (typical queries), edge cases (empty, very long, adversarial-adjacent), known-hard cases (things the system gets wrong), and a factual-correctness subset with known answers.
 - Set size: at least 100 items for a new production service, 50 for a prototype, 20 for iteration on an existing one with a known-good regression set.
@@ -21,7 +21,7 @@ A representative eval set exists on disk, and its composition is deliberate — 
 A primary metric is measured on the full eval set, and it clears the spec threshold.
 
 - Primary metric matches the problem: accuracy/F1 for classification-like tasks, win rate vs baseline for open-ended generation, pass@k for code, relevance@k for retrieval.
-- LLM-as-judge scores must be accompanied by a human spot-check agreement rate on a sample (≥20 items) — judge drift is real.
+- LLM-as-judge scores must be accompanied by a human spot-check agreement rate on a sample (≥20 items).
 - Numeric value, threshold, and pass/fail status recorded.
 
 **Observed format:** `primary: win_rate vs baseline_v2 = 68% (n=128, 95% CI 60-76%) | judge: <judge-model-id>, human agreement 92% on 25-sample spot-check | spec threshold ≥60% ✓ | full: results/eval_v3.json`
@@ -87,7 +87,7 @@ When retrieval is part of the pipeline, retrieval accuracy is measured separatel
 
 - Known-answer queries where the correct document is labeled.
 - Metrics: recall@k (correct doc in top-k), MRR, or nDCG per problem.
-- Retrieval failure cascades — a bad retriever guarantees a bad generation, so diagnose retrieval independently.
+- Diagnose retrieval independently — a bad retriever guarantees a bad generation.
 
 **Observed format:** `retrieval eval n=50 | recall@5=0.84, MRR=0.71 | failure mode: long queries split across chunks — added query reformulation | results/retrieval_eval.json`
 
@@ -131,15 +131,13 @@ Non-LLM components have unit tests exercising them on known inputs.
 
 - Minimum coverage: parsers, formatters, retrieval adapters, tool-call handlers, fallback logic, eval scorers.
 - Tests live on disk (`tests/`) and exit zero.
-- LLM calls in tests are mocked or use recorded responses — don't burn tokens on every test run.
+- LLM calls in tests are mocked or use recorded responses.
 
 **Observed format:** `tests/: 23 tests, 23 passed | coverage: parser 100%, retriever 92%, tools 88%, scorer 100% | LLM calls mocked via fixtures/`
 
 ---
 
 ## Track Calibration
-
-Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
 
 | Track | Mode | Required | Recommended | Skippable |
 |-------|------|----------|-------------|-----------|
@@ -149,11 +147,9 @@ Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
 | **quick** | `prompt_lab` | AI-02 + AI-03 per version | AI-04, AI-11 | most |
 | **fixer** | (Mode omitted) | AI-12 + AI-02 diff if the fix touches prompt/model logic | — | rest |
 
-Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason. See `protocols/validation.md` for the n/a convention.
-
 ## Artifacts Expected
 
-For deep-track validation, the `### Artifacts` section should name at least:
+Deep track: `### Artifacts` names at least:
 
 - `evals/<version>/cases.jsonl` + `README.md` — AI-01
 - `results/eval_<version>.json` — AI-02
@@ -172,11 +168,10 @@ For deep-track validation, the `### Artifacts` section should name at least:
 
 ## When to Escalate
 
-Stop validation and escalate rather than proceeding if:
+Stop and escalate if:
 
 - **AI-06 escapes on critical categories** (PII leak, content policy violation) — do not ship. Fix the guardrail before re-testing.
 - **AI-07 injection causes tool misuse or secret exfiltration** — do not ship. Redesign the input channel.
 - **AI-03 regresses on golden-path items** without explicit acceptance — return to prompt engineering; do not ship a worse version.
 - **AI-04 hallucination rate exceeds spec limit** on factual subset — investigate root cause (retrieval, prompt, model) before shipping.
 - **AI-11 variance is higher than the user experience can tolerate** — either reduce temperature, or redesign the contract so variance is acceptable (e.g., structured output constraints).
-- **Any check produces a result the agent cannot explain.** Record as `✗` and surface in Open Issues.

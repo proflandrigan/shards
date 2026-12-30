@@ -35,6 +35,10 @@
 
 {{STATS_ROUTE}}
 
+### Claims and statistical files
+
+{{CLAIMS_AND_STATISTICAL_FILES}}
+
 ### Panel roster (de-duplicated)
 
 - {{REVIEWER}}: {{BUCKET_COUNT}} bucket(s) ({{REVIEWER_FILE_COUNT}} files)

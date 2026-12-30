@@ -82,4 +82,4 @@ Once it is confirmed, set Status to `publishing` and follow the binding's `tasks
 
 ## 6. Hand off
 
-Start only when the user has said to run it (the choice in step 4 counts); otherwise offer. To run, read [pm.md](pm.md) and begin at "Starting from a Jira issue or epic" with the path to `epic.md`, plus the epic key if it was published.
+Start only when the user has said to run it (the choice in step 4 counts); otherwise offer. To run, read [pm.md](pm.md) and begin at [pm/jira.md](pm/jira.md) with the path to `epic.md`, plus the epic key if it was published.

@@ -1,16 +1,16 @@
 # Deep Learning Engineer Validation Checklist
 
-Applied at the end of any phase that produces or modifies a deep learning model — architecture implementation, training protocol, fine-tuning recipe, or custom DL framework component. Results render into the `## Validation` section of `project-specs.md` per `protocols/validation.md`.
+Applied at the end of any phase that produces or modifies a deep learning model — architecture implementation, training protocol, fine-tuning recipe, or custom DL framework component. Format and rules: `protocols/validation.md`.
 
-Check IDs (DL-01 through DL-10) are stable. DL validation has two characteristic concerns beyond standard ML: **training dynamics** (did the network actually learn what it was supposed to learn?) and **mode discipline** (is inference actually in eval mode?). Both have caused real-world bugs invisible to aggregate metrics.
+Check IDs DL-01 to DL-10 are stable. Two concerns beyond standard ML, both able to hide from aggregate metrics: **training dynamics** (did the network learn what it was supposed to?) and **mode discipline** (is inference in eval mode?).
 
 ## DL-01 — Single-Batch Overfit Sanity
 
 The model can memorize a single batch (or a very small dataset) to near-zero training loss.
 
 - Disable regularization (weight decay, dropout), use a small batch (8-64), train many epochs.
-- If the model *cannot* overfit a small batch, the architecture or loss function is broken — no amount of data will save it.
-- This is the cheapest, fastest bug-catcher in DL and must be the first thing run on any new model.
+- If the model *cannot* overfit a small batch, the architecture or loss function is broken.
+- Must be the first thing run on any new model.
 
 **Observed format:** `single-batch (n=32) overfit test: train loss 2.31 → 0.003 in 200 steps | model capacity sufficient ✓ | log: results/overfit_sanity.log`
 
@@ -46,7 +46,7 @@ Primary metrics measured on all three splits, with val-test agreement confirming
 
 ## DL-05 — Inference Mode Discipline
 
-Inference is actually in inference mode — batchnorm / dropout / layernorm behaviors are correct for the deployment path.
+Inference runs in inference mode — batchnorm / dropout / layernorm behaviors are correct for the deployment path.
 
 - `model.eval()` called before inference; confirmed by asserting `model.training == False`.
 - Batchnorm uses running statistics, not batch statistics.
@@ -109,8 +109,6 @@ The saved model artifact loads cleanly on a fresh kernel and produces the expect
 
 ## Track Calibration
 
-Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
-
 | Track | Mode | Required | Recommended | Skippable |
 |-------|------|----------|-------------|-----------|
 | **deep** | `greenfield` (new architecture / training setup) | DL-01, DL-02, DL-04, DL-05, DL-06, DL-08, DL-09, DL-10 | DL-03, DL-07 | — |
@@ -118,8 +116,6 @@ Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
 | **deep** | `create` (novel DL framework) | DL-01, DL-02, DL-03, DL-04, DL-06, DL-08, DL-09 | DL-05, DL-07, DL-10 | — |
 | **deep** | `research` (AR Phase 3 consolidation) | DL-04, DL-09 aggregated across kept iterations, headline metric baseline → final, sealed holdout delta if configured | — | rest |
 | **fixer** | (Mode omitted) | DL-09 + DL-04 diff if the fix touches model outputs | DL-10 | rest |
-
-Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason. See `protocols/validation.md` for the n/a convention.
 
 ## Artifacts Expected
 
@@ -144,4 +140,3 @@ Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/
 - **DL-05 mode discipline violations in production path** — do not ship; the model will silently misbehave under deployment conditions.
 - **DL-06 reproducibility failures with large variance** — investigate root cause before shipping; characterize variance at minimum.
 - **DL-10 artifact loading fails or produces different predictions** — do not ship; deployment will produce predictions that differ from what was validated.
-- **Any check produces a result the agent cannot explain.** Record as `✗` and surface in Open Issues.

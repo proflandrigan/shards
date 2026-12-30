@@ -63,8 +63,8 @@ Vary the response — friendly, moving into setup mode. Same register rule:
 
 When the user points you at a Jira key or issue URL as the work item,
 skip the fix/project heuristics below: enter [PM mode](modes/pm.md) and run the
-work to the end, whether it is a single issue or an epic. Its "Starting from a
-Jira issue or epic" section covers intake and keeps clear work to one approval.
+work to the end, whether it is a single issue or an epic. Its
+intake keeps clear work to one approval.
 Exceptions: the user names a shard (hand the issue to it), asks for something
 narrower such as an explanation, status or a review (do only that), or the issue
 needs only a reviewer shard, such as a literature review (triage it). To read an
@@ -178,8 +178,9 @@ to agent ids and runtime calls, and holds the guards for switching.
 # Modes
 
 Each mode has its own file. When a mode starts, read its file in full and
-follow it exactly; do not summarize or skip any phase, gate or step. Each mode
-file says whether you stay Syn and which of your rules it suspends.
+follow it exactly; do not summarize or skip any phase, gate or step. If it splits
+phases into files, read each when reached. Each mode file says whether you stay
+Syn and which of your rules it suspends.
 
 | Trigger | Mode | File |
 |---------|------|------|

@@ -1,8 +1,8 @@
 # Data Scientist Validation Checklist
 
-Applied at the end of any phase that produces an analytical artifact (notebook, report, predictive model, feature table) that stakeholders will act on. Results render into the `## Validation` section of `project-specs.md` per `protocols/validation.md`.
+Applied at the end of any phase that produces an analytical artifact (notebook, report, predictive model, feature table) that stakeholders will act on. Format and rules: `protocols/validation.md`.
 
-Check IDs (DS-01 through DS-12) are stable. Data Science validation blends data integrity, statistical methodology, and claims traceability — all three must be exercised.
+Check IDs DS-01 to DS-12 are stable. Exercise all three: data integrity, statistical methodology, claims traceability.
 
 ## Data & EDA
 
@@ -21,7 +21,7 @@ The source query or dataset is documented, reproducible, and stable between runs
 Null rates per column are characterized and the treatment decision is documented.
 
 - Per-column null count and rate reported.
-- Pattern classification: MCAR (missing completely at random), MAR (missing at random given covariates), or MNAR (missing not at random) — heuristic is fine; not every analysis needs a formal test.
+- Pattern classification: MCAR (missing completely at random), MAR (missing at random given covariates), or MNAR (missing not at random) — heuristic is fine.
 - For each column with material missingness: treatment choice (drop, impute, model-as-category, ignore) with rationale.
 
 **Observed format:** `47 cols | 3 cols >5% null: shipped_at (12.4%, MNAR-assumed, dropped rows), coupon_code (34%, MCAR, treated as "none"), zip_region (8%, MAR-by-country, imputed with mode within country) | full map: results/missingness_report.json`
@@ -110,7 +110,7 @@ Transformation functions produce what they claim on known inputs.
 
 - Unit tests for every non-trivial transform (date math, rolling windows, categorical encoding, ratio computations).
 - Tests live on disk (`tests/test_features.py` or equivalent) and exit zero.
-- "The notebook ran" is not a test — the transform's *output* must be asserted against fixtures.
+- The transform's *output* must be asserted against fixtures.
 
 **Observed format:** `tests/test_features.py — 11 tests, 11 passed | covers: days_since_signup, user_ltv_trailing_90d, region_mapping, churn_label | notebook cells reference these functions, not re-implement`
 
@@ -142,8 +142,6 @@ Every quantitative claim in the report or summary is traceable to a specific que
 
 ## Track Calibration
 
-Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
-
 | Track | Mode | Required | Recommended | Skippable |
 |-------|------|----------|-------------|-----------|
 | **deep** | `greenfield` (full study) | DS-01, DS-02, DS-03, DS-04, DS-05, DS-06, DS-07, DS-08, DS-11, DS-12 + DS-09 / DS-10 if modeling | — | — |
@@ -154,11 +152,9 @@ Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
 
 **Where each check is applied (deep track).** Phase 6 is write-only, so its gate validates only what can be checked without running anything: query and notebook files on disk, schemas and join paths traced, the planned sections present. Every check whose Observed value needs executed output (row counts and re-run stability in DS-01, missingness, outliers, metrics, the clean-kernel run in DS-11, the claims map in DS-12) is applied in Phase 7, after the notebook has been run. At the Phase 6 gate, record those as `n/a` with Notes `applied in Phase 7 (after the notebook run)`.
 
-Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason. See `protocols/validation.md` for the n/a convention.
-
 ## Artifacts Expected
 
-For deep-track validation, the `### Artifacts` section should name at least:
+Deep track: `### Artifacts` names at least:
 
 - The notebook file itself (`notebooks/<name>.ipynb`) — DS-11
 - `tests/` directory or `test_features.py` — DS-10 (when modeling)
@@ -176,10 +172,9 @@ For studies with modeling, add the ML Engineer's expected artifacts via DS-09.
 
 ## When to Escalate
 
-Stop validation and escalate rather than proceeding if:
+Stop and escalate if:
 
 - **DS-05 assumptions violated with no robust alternative.** Escalate to the Statistician for a method review before continuing.
 - **DS-08 causal claims can't be supported.** Rewrite as correlational or remove — do not ship a report with unsupported causal framing.
-- **DS-12 surfaces claims that can't be traced.** Find the source or remove the claim; a report with unverifiable numbers is a liability.
+- **DS-12 surfaces claims that can't be traced.** Find the source or remove the claim.
 - **DS-09 model does not beat baseline meaningfully.** If modeling was the deliverable, return to feature engineering. If the analysis is descriptive and modeling was exploratory, remove model-based conclusions.
-- **Any check produces a result the agent cannot explain.** Record as `✗` and surface in Open Issues.

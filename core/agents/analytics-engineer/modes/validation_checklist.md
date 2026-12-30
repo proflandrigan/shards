@@ -1,8 +1,8 @@
 # Analytics Engineer Validation Checklist
 
-Applied at the end of any phase that creates or modifies a consumer mart, intermediate model, or macro with data-shaping logic. Results render into the `## Validation` section of `project-specs.md` per `protocols/validation.md`.
+Applied at the end of any phase that creates or modifies a consumer mart, intermediate model, or macro with data-shaping logic. Format and rules: `protocols/validation.md`.
 
-Check IDs (AE-01 through AE-09) are stable — reference them in the evidence table so coverage is auditable over time.
+Check IDs AE-01 to AE-09 are stable.
 
 ## AE-01 — Field Completeness
 
@@ -109,13 +109,10 @@ Run the subset of checks appropriate to the track. Mode is optional for AE — t
 | **quick** | AE-01, AE-02, AE-03, AE-08 | AE-05, AE-07 | AE-04, AE-06, AE-09 |
 | **fixer** | AE-02, AE-03 + "what changed, what didn't break" paragraph | AE-07 | rest |
 
-Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason (e.g., `skipped for track=quick`, or `n/a — materialized=view`). The audit trail must show *what was chosen to skip*, not an implicit gap. See `protocols/validation.md` for the n/a convention.
-
 ## When to Escalate
 
-Stop validation and escalate rather than proceeding if:
+Stop and escalate if:
 
 - AE-03 fails (grain broken) — model is fundamentally wrong, do not ship.
 - AE-06 surfaces unexpected fan-out — re-run the join-path protocol, likely a Data Modeller consultation.
 - AE-07 surfaces a downstream break that is not trivially fixable — escalate to the owning team before closing the gate.
-- Any check produces a result the agent cannot explain — do not mark ✓. Record as `?` and surface in Open Issues.

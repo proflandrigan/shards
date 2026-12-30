@@ -1,10 +1,10 @@
 # ML Engineer Validation Checklist
 
-Applied at the end of any phase that trains, retrains, or modifies a model, its feature pipeline, or its inference path. Results render into the `## Validation` section of `project-specs.md` per `protocols/validation.md`.
+Applied at the end of any phase that trains, retrains, or modifies a model, its feature pipeline, or its inference path. Format and rules: `protocols/validation.md`.
 
-Check IDs (ML-01 through ML-12) are stable — reference them in the evidence table so coverage is auditable over time.
+Check IDs ML-01 to ML-12 are stable.
 
-ML validation produces more plot and dump artifacts than typical analytics work. The Evidence table carries headline measurements; full metric dumps, confusion matrices, reliability diagrams, and loss curves belong in `### Artifacts`.
+The Evidence table carries headline measurements; full metric dumps, confusion matrices, reliability diagrams, and loss curves belong in `### Artifacts`.
 
 ## Data & Feature Integrity
 
@@ -13,7 +13,7 @@ ML validation produces more plot and dump artifacts than typical analytics work.
 All expected features are present with correct types, and feature names match what the inference path expects.
 
 - Feature list comes from the spec or (for iteration) the prior model's feature manifest.
-- Verify types — a float-coded category and a true float behave very differently.
+- Verify types (a float-coded category is not a true float).
 - Training-time feature set == inference-time feature set, exactly. Any extras or gaps are a bug.
 
 **Observed format:** `features: 47 expected, 47 present, types matched | diff vs prior: +2 (user_tenure_days, device_class), -0`
@@ -133,7 +133,6 @@ Transforms, feature engineering, and the inference path have unit tests that exe
 
 - Minimum coverage: every transform function, the inference wrapper's happy path, and at least one edge case (missing feature, unseen category, null input).
 - Tests live on disk (`tests/test_<component>.py`) and exit zero on the runner.
-- "The notebook ran without error" is not a test.
 
 **Observed format:** `tests/: 14 tests, 14 passed | coverage on src/model/: 87% (transforms 100%, inference 92%, training 68%) | key edge cases: unseen_category, null_feature_vector, empty_batch`
 
@@ -141,7 +140,7 @@ Transforms, feature engineering, and the inference path have unit tests that exe
 
 ## Track Calibration
 
-Rows are indexed by `(Track, Mode)` per `protocols/validation.md`. Declare both on the `## Validation` section; Mode selects the row within the Track.
+Declare both Track and Mode on the `## Validation` section.
 
 | Track | Mode | Required | Recommended | Skippable |
 |-------|------|----------|-------------|-----------|
@@ -150,13 +149,11 @@ Rows are indexed by `(Track, Mode)` per `protocols/validation.md`. Declare both 
 | **deep** | `research` (AR Phase 3 consolidation) | ML-06, ML-12 aggregated across kept iterations, headline metric baseline → final, sealed holdout delta if configured | — | rest |
 | **fixer** | (none; Mode omitted) | ML-12 + "what changed, what didn't break" + ML-06 diff if the fix touches model outputs | — | rest |
 
-Any skipped check must still appear in the evidence table with `Pass/Fail: n/a` and a Notes cell explaining why (e.g., `skipped for track=fixer — see shared protocol`). The audit trail must show *what was chosen to skip*, not an implicit gap.
-
-For checks that are genuinely not applicable to the model type (e.g., ML-08 calibration on a regression model, ML-09 inference parity when the pipeline module is literally shared between training and serving), use `Pass/Fail: n/a` with the reason in Notes — no "skipped" phrasing needed.
+Checks that do not apply to the model type (e.g., ML-08 calibration on a regression model, ML-09 inference parity when the pipeline module is literally shared between training and serving) are `n/a` with the reason — no "skipped" phrasing needed.
 
 ## Artifacts Expected
 
-For deep-track validation, the `### Artifacts` section should name at least:
+Deep track: `### Artifacts` names at least:
 
 - `tests/` directory or specific test file(s) — ML-12
 - `results/eval_metrics.json` (or equivalent) — ML-06
@@ -175,11 +172,10 @@ For iteration, include a diff artifact: `results/diff_vs_<prior_version>.md` sum
 
 ## When to Escalate
 
-Stop validation and escalate rather than proceeding if:
+Stop and escalate if:
 
 - **ML-04 fails** — target leakage detected. Do not ship. Re-examine feature engineering with the Applied ML Scientist or Data Scientist.
 - **ML-05 fails** — model does not beat baseline by the required margin. The work is not ready; return to feature engineering or modeling approach.
 - **ML-07 fails catastrophically on a protected or high-stakes slice** — escalate to Academic for ethical review before proceeding. This is a stop condition even if aggregate metrics look good.
 - **ML-09 fails** — offline/online feature skew. Escalate to MLOps before shipping; this model will misbehave in production.
 - **ML-11 cannot be achieved** — non-reproducible training runs with large metric variance. Investigate before shipping; seed discipline, data ordering, or a genuinely unstable training setup.
-- **Any check produces a result the agent cannot explain** — do not mark ✓. Record as `?` in Notes and surface in Open Issues (the evidence row's Pass/Fail must be ✗ per the protocol; `?` is not accepted there).

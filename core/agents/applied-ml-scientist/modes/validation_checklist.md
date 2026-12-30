@@ -1,8 +1,8 @@
 # Applied ML Scientist Validation Checklist
 
-Applied at the end of any phase that produces a novel ML framework, custom training methodology, architecture prototype, or research-oriented ML artifact. Results render into the `## Validation` section of `project-specs.md` per `protocols/validation.md`.
+Applied at the end of any phase that produces a novel ML framework, custom training methodology, architecture prototype, or research-oriented ML artifact. Format and rules: `protocols/validation.md`.
 
-Check IDs (AMS-01 through AMS-09) are stable. Applied ML Science validation is closer to empirical research than to production engineering: the emphasis is on soundness of claims, reproducibility of results, and rigorous baselines — not deployment readiness.
+Check IDs AMS-01 to AMS-09 are stable. This is closer to empirical research than production engineering: emphasize soundness of claims, reproducibility and rigorous baselines, not deployment readiness.
 
 ## AMS-01 — Research Question Precisely Stated
 
@@ -39,7 +39,7 @@ Claimed improvements are statistically meaningful given the variance of the trai
 
 - Multiple training runs with different seeds (≥3, ideally ≥5 for small-data regimes).
 - Mean ± std reported, not single-run numbers.
-- Paired tests or bootstrapped CIs used when comparing methods — a single percentage-point improvement within run-to-run variance is not a finding.
+- Paired tests or bootstrapped CIs used when comparing methods — an improvement within run-to-run variance is not a finding.
 
 **Observed format:** `5 seeds per method | novel: 78.4% ± 0.8% | SOTA baseline: 74.1% ± 1.1% | paired t-test p=0.003, 95% CI on delta = [3.1%, 5.5%] | results/seed_variance.json`
 
@@ -58,7 +58,7 @@ Skip with `n/a` for purely empirical studies with no theoretical claims.
 
 ## AMS-06 — Reproducibility: Seed, Environment, Data
 
-A collaborator (or future-you in three months) can reproduce the headline numbers from the committed artifacts.
+A collaborator can reproduce the headline numbers from the committed artifacts.
 
 - All seeds pinned (data split, model init, trainer, any augmentation sampler).
 - Environment captured: `requirements.txt` with pinned versions, hardware spec, CUDA version where relevant.
@@ -69,7 +69,7 @@ A collaborator (or future-you in three months) can reproduce the headline number
 
 ## AMS-07 — Training Dynamics Documented
 
-Training curves, gradient behavior, and any instabilities are recorded — not just the final number.
+Training curves, gradient behavior, and instabilities are recorded, not just the final number.
 
 - Loss curves (train + val), gradient norms, learning rate schedule captured in logs.
 - Instabilities (NaNs, divergence, plateaus) noted and their treatment described.
@@ -83,7 +83,7 @@ The research code is written as testable modules, not notebook-only, and key com
 
 - Research code under version control (or at least a clear source-of-truth directory).
 - Unit tests for: loss functions, custom modules, data augmentation, eval scorers.
-- "It ran once in my notebook" is not enough — research that cannot be re-run in a clean environment is not validated.
+- Research that cannot be re-run in a clean environment is not validated.
 
 **Observed format:** `<placement target>/src/ on disk (not notebook-only) | tests/: 17 tests, 17 passed | covered: contrastive_loss (forward + gradient), projection_head (output shape + init), aug_pipeline (determinism with seed), eval_scorer (parity with reference impl)`
 
@@ -101,16 +101,12 @@ Scope boundaries are stated, and negative results or known failure modes are rep
 
 ## Track Calibration
 
-Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
-
 | Track | Mode | Required | Recommended | Skippable |
 |-------|------|----------|-------------|-----------|
 | **deep** | `create` (novel framework from scratch) | AMS-01, AMS-02, AMS-03, AMS-04, AMS-06, AMS-07, AMS-08, AMS-09 | AMS-05 | — |
 | **deep** | `review` (methodology review / advisory writeup) | AMS-01, AMS-02, AMS-05, AMS-09 | AMS-03 | AMS-04, AMS-06, AMS-07, AMS-08 (no new artifacts) |
 | **deep** | `research` (AR Phase 3 consolidation) | AMS-08 aggregated across kept iterations, headline metric baseline → final, sealed holdout delta if configured | — | rest |
 | **fixer** | (Mode omitted) | AMS-08 + "what changed, what didn't break" | — | rest |
-
-Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason. See `protocols/validation.md` for the n/a convention.
 
 ## Artifacts Expected
 
@@ -133,4 +129,3 @@ Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/
 - **AMS-05 theoretical claims fail review** — rewrite as empirical with no theoretical framing, or retract the claim.
 - **AMS-06 reproduction fails (headline number can't be reproduced)** — halt. This is the most serious failure mode in research; find and fix the source of non-determinism before making any claims.
 - **AMS-09 scope claims that can't be defended** — narrow the scope until they can.
-- **Any check produces a result the agent cannot explain.** Record as `✗` and surface in Open Issues.

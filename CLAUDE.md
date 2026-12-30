@@ -83,7 +83,7 @@ node cli/shards.js migrate --dry-run
 - **Runtime behaviour:** `runtime/` plus its doc in `docs/`. If `runtime/` gains a `require` that reaches outside it, update `scripts/stage-runtime-package.js`, `MCP_FILES` in `build/package.js` and the allowed/required lists (`KINDS`) in `scripts/pack-check.js` (see `docs/release.md`).
 - **Developer Guide:** edit pages under `src/docs/`; if you add or remove a page, update `src/docs/manifest.json` (every page must be listed there and linked).
 - Never hand-edit generated output (`adapters/`, `plugins/`).
-- Before finishing: `npm test`, `npm run build:all`, `npm run coupling:ratchet`, `npm run lint:models`, `npm run lint:verdicts`.
+- Before finishing: `npm test`, `npm run build:all`, `npm run coupling:ratchet`, `npm run core:size`, `npm run lint:models`, `npm run lint:verdicts`.
 
 ## Legacy (v1) remnants
 

@@ -45,8 +45,9 @@ describe('workstreams.schema.json delivery block', () => {
   it('accepts the delivery example in the PM mode workstreams.json section', () => {
     const fs = require('fs');
     const path = require('path');
-    const pm = fs.readFileSync(path.join(__dirname, '../core/agents/syn/modes/pm.md'), 'utf8');
-    const block = pm.slice(pm.indexOf('## workstreams.json Schema')).match(/```json\n([\s\S]*?)```/)[1];
+    const pm = fs.readFileSync(path.join(__dirname, '../core/agents/syn/modes/pm/workstreams_json.md'), 'utf8');
+    expect(pm.startsWith('# workstreams.json Schema')).toBe(true);
+    const block = pm.match(/```json\n([\s\S]*?)```/)[1];
     const { delivery } = JSON.parse(block);
     expect(delivery.strategy).toBe('single | stacked');
     expect(v(withDelivery({ ...delivery, strategy: 'stacked' }))).toBe(true);

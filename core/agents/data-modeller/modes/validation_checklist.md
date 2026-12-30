@@ -1,8 +1,8 @@
 # Data Modeller Validation Checklist
 
-Applied at the end of any phase that produces or modifies a logical or physical data model — entity-relationship diagrams, grain specifications, key designs, SCD strategies, conformed dimensions. Results render into the `## Validation` section of `project-specs.md` per `protocols/validation.md`.
+Applied at the end of any phase that produces or modifies a logical or physical data model — entity-relationship diagrams, grain specifications, key designs, SCD strategies, conformed dimensions. Format and rules: `protocols/validation.md`.
 
-Data Modeller validation is **structural**, not executable. Most evidence takes the form of "I walked through the design with X and confirmed Y" rather than numeric measurements. Record the walkthroughs explicitly — they are the evidence.
+Data Modeller validation is **structural**, not executable. Most evidence is "I walked through the design with X and confirmed Y" rather than numbers. Record the walkthroughs explicitly — they are the evidence.
 
 ## DM-01 — Grain Declared Per Entity
 
@@ -90,8 +90,6 @@ The model has been walked through with the teams that will consume it.
 
 ## Track Calibration
 
-Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
-
 | Track | Mode | Required | Recommended | Skippable |
 |-------|------|----------|-------------|-----------|
 | **deep** | `greenfield` (full new domain) | DM-01, DM-02, DM-03, DM-04, DM-05, DM-06, DM-07, DM-08 | — | — |
@@ -101,8 +99,6 @@ Rows are indexed by `(Track, Mode)` per `protocols/validation.md`.
 | **fixer** | (Mode omitted) | DM-08 mini-walkthrough with the one affected consumer | — | rest |
 
 Note: quick `explore` Mode is **not** validation-eligible in the artifact sense — it produces handoff context, not a model. Use `Pass/Fail: n/a (mode=explore, no new artifacts)` where needed.
-
-Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/a` and a Notes cell giving the reason.
 
 ## Artifacts Expected
 
@@ -122,4 +118,3 @@ Any skipped or inapplicable check must still appear as a row with `Pass/Fail: n/
 - **DM-02 M:M relationships that resist resolution** — the domain itself may be modeled wrong; consult Syn for re-framing.
 - **DM-06 near-conformed dimensions that can't be reconciled** — escalate to Analytics Engineer and the owning consumer teams before proceeding.
 - **DM-08 stakeholder disagreement that can't be resolved in-session** — do not close; hold the gate until the disagreement is surfaced to the user.
-- **Any check produces a result the agent cannot explain.** Record as `✗` and surface in Open Issues.

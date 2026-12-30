@@ -4,6 +4,8 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
+import { modeText } from './syn-mode-files.js';
+
 const require = createRequire(import.meta.url);
 
 const root = path.resolve(__dirname, '..');
@@ -11,7 +13,8 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const slice = (s, a, b) => s.slice(s.indexOf(a), s.indexOf(b));
 
 describe('PM mode intent discovery and design phase', () => {
-  const pm = read('core/agents/syn/modes/pm.md');
+  const pm = modeText(path.join(root, 'core/agents/syn'), 'pm');
+  const phase = (n) => read(`core/agents/syn/modes/pm/phase-${n}.md`);
 
   it('phases run 0 to 6 in order', () => {
     const nums = [...pm.matchAll(/^## Phase (\d+) — /gm)].map((m) => Number(m[1]));
@@ -33,7 +36,7 @@ describe('PM mode intent discovery and design phase', () => {
   });
 
   it('Phase 0 has a hard coverage list and no exchange count', () => {
-    const p0 = slice(pm, '## Phase 0', '## Phase 1');
+    const p0 = phase(0);
     expect(p0).toContain('Coverage list (hard requirement)');
     expect(p0).toContain('Look before asking');
     for (const item of [
@@ -48,7 +51,7 @@ describe('PM mode intent discovery and design phase', () => {
   });
 
   it('Phase 1 designs, reviews in a clean context and waits for a human', () => {
-    const p1 = slice(pm, '## Phase 1', '## Phase 2');
+    const p1 = phase(1);
     expect(p1).toContain('Propose approaches');
     expect(p1).toContain('one section at a time');
     expect(p1).toContain('{{consult syn entry=design_review');
@@ -60,7 +63,7 @@ describe('PM mode intent discovery and design phase', () => {
   });
 
   it('Phase 2 writes contracts and runs both reviewers', () => {
-    const p2 = slice(pm, '## Phase 2', '## Phase 3');
+    const p2 = phase(2);
     expect(p2).toContain('### Contracts');
     expect(p2).toContain('{{protocol spec_review}}');
     expect(p2).toContain('{{consult syn entry=design_review');

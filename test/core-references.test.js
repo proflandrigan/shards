@@ -22,7 +22,7 @@ function eachLine(fn) {
 
 describe('core references', () => {
   it('plain-text references to modes/protocols/templates/phase files resolve', () => {
-    const re = /(?:\.\.\/)*(?:core\/)?(?:agents\/[a-z-]+\/)?(?:modes|protocols|templates|phases(?:_quick|_deep)?)\/[A-Za-z0-9_.-]+\.(?:md|json)|\bphase-\d+(?:-\d+)*\.md/g;
+    const re = /(?:\.\.\/)*(?:core\/)?(?:agents\/[a-z-]+\/)?(?:(?:modes|protocols|templates|phases(?:_quick|_deep)?)\/(?:(?:pm|panel_review)\/)?|(?:pm|panel_review)\/)[A-Za-z0-9_.-]+\.(?:md|json)|\bphase-\d+(?:-\d+)*\.md/g;
     const bad = [];
     eachLine((f, where, line) => {
       const parts = path.relative(CORE, f).split(path.sep);
@@ -79,9 +79,9 @@ describe('core references', () => {
     }
     expect(fs.readFileSync(path.join(CORE, 'agents/syn/routing.md'), 'utf8')).toContain('shards/<project_name>/');
     let seen = 0;
-    for (const [, top] of fs.readFileSync(path.join(CORE, 'agents/syn/modes/pm.md'), 'utf8').matchAll(/^ {3}- [A-Z][A-Za-z ]+?: `([a-z_]+)\/<workstream_name>\//gm)) {
+    for (const [, top] of fs.readFileSync(path.join(CORE, 'agents/syn/modes/pm/phase-3.md'), 'utf8').matchAll(/^ {3}- [A-Z][A-Za-z ]+?: `([a-z_]+)\/<workstream_name>\//gm)) {
       seen++;
-      if (top !== 'shards') bad.push(`pm.md: ${top}/`);
+      if (top !== 'shards') bad.push(`pm/phase-3.md: ${top}/`);
     }
     expect(seen).toBeGreaterThan(0);
     expect(bad).toEqual([]);

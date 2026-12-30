@@ -15,7 +15,7 @@ describe.each(['claude', 'codex', 'skills'])('Jira work in PM mode on %s', (targ
       const syn = path.join(out, 'content/agents/syn');
       const flat = (rel) => fs.readFileSync(path.join(syn, rel), 'utf8').replace(/\s+/g, ' ');
       const agent = flat('AGENT.md');
-      const pm = flat('modes/pm.md');
+      const resume = flat('modes/pm/resume.md');
 
       // Epic Captain is gone: one route, for issues and epics alike.
       expect(fs.existsSync(path.join(syn, 'modes/epic_captain.md'))).toBe(false);
@@ -23,7 +23,8 @@ describe.each(['claude', 'codex', 'skills'])('Jira work in PM mode on %s', (targ
       expect(agent).toContain('whether it is a single issue or an epic');
       expect(agent).toContain('the user names a shard (hand the issue to it)');
 
-      const jira = pm.slice(pm.indexOf('## Starting from a Jira issue or epic'), pm.indexOf('## Phase 0'));
+      const jira = flat('modes/pm/jira.md');
+      expect(jira.startsWith('# Starting from a Jira issue or epic')).toBe(true);
       expect(jira).toContain('protocols/jira_issue.md');
       expect(jira).toContain('**Short path**');
       expect(jira).toContain('Present the plan at the Phase 2 gate');
@@ -36,13 +37,14 @@ describe.each(['claude', 'codex', 'skills'])('Jira work in PM mode on %s', (targ
       expect(jira).toContain('hold the entire workstream');
       expect(jira).toContain('A verified handoff can satisfy a local dependency');
       expect(jira).toContain('wait for that observed event');
-      expect(jira).toContain('Rejoin a live lead');
-      expect(jira).toContain('without calling `tasks_set` again');
+      expect(resume).toContain('Rejoin a live lead');
+      expect(resume).toContain('without calling `tasks_set` again');
       expect(jira).toContain('Syn asks in chat');
       expect(jira).toContain('protocols/external_writes.md');
       expect(jira).not.toContain('gate_request('); // it reuses the phase gates, it adds none
+      expect(resume).not.toContain('gate_request(');
       // A workstream without a lead still gets the specialist's lead workflow.
-      expect(pm).toContain('`agents/<specialist>/modes/lead.md`');
+      expect(flat('modes/pm/phase-4.md')).toContain('`agents/<specialist>/modes/lead.md`');
     } finally {
       fs.rmSync(out, { recursive: true, force: true });
     }

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { modeText } from './syn-mode-files.js';
 
 const require = createRequire(import.meta.url);
 const { compile } = require('../build/compile.js');
@@ -139,8 +140,8 @@ describe.each(['claude', 'codex', 'skills'])('spec-only outcome build wiring on 
 
     const routing = flatten(content('agents/syn/routing.md'));
     expect(routing).toContain('asks to build or change a project whose');
-    expect(flatten(content('agents/syn/modes/pm.md'))).toContain('request this gate again with a new `revision`');
-    expect(flatten(content('agents/syn/modes/pm.md'))).toContain('without repeating the Phase 1 gate or its status changes');
+    expect(flatten(content('agents/syn/modes/pm/phase-2.md'))).toContain('request this gate again with a new `revision`');
+    expect(flatten(content('agents/syn/modes/pm/phase-2.md'))).toContain('without repeating the Phase 1 gate or its status changes');
     const rule = routing.indexOf('do not triage it again');
     expect(rule).toBeGreaterThan(-1);
     expect(routing.indexOf('# Phase 0 — Intent Discovery')).toBeGreaterThan(rule);
@@ -162,7 +163,7 @@ describe.each(['claude', 'codex', 'skills'])('spec-only outcome build wiring on 
     expect(fixer).toContain('**Plan-only.**');
     expect(fixer).toContain('Change no files');
 
-    const pm = syn('modes/pm.md');
+    const pm = flatten(modeText(path.join(out, 'content/agents/syn'), 'pm'));
     const gate = pm.indexOf('syn-pm-phase-2');
     const stop = pm.indexOf('**Outcome `Spec`:** stop here, with or without Jira');
     expect(gate).toBeGreaterThan(-1);
