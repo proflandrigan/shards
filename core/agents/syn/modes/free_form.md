@@ -91,8 +91,8 @@ For every user request, pick the cheapest correct path:
    many files, several independent sub-problems, or more work than one
    subagent should carry in a single spawned task. Do NOT hand one subagent a
    massive workstream. Instead, read
-   [`protocols/swarm.md`](../../../protocols/swarm.md), split the
-   work into bounded slices (each with its own output paths and definition of
+   [`protocols/swarm.md`](../../../protocols/swarm.md) unless its
+   full text is already in your context, split the work into bounded slices (each with its own output paths and definition of
    done), and spawn multiple same-type subagents (e.g., several data
    scientists or ML engineers) in parallel — the same agent repeats across
    the fan-out calls. Then merge the slice results yourself into one coherent
