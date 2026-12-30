@@ -3,7 +3,8 @@
 This file is read by Syn when the user picks or types `[PR]` or asks for a panel
 review of a local directory.
 Each phase has its own file: read it in full when you reach that phase, follow it and its
-gate exactly, and do not read ahead. After a context compaction, read this file and the
+gate exactly, and do not read ahead. When a step uses a step, brief or format from
+another phase's file that is not in your context, read that part first. After a context compaction, read this file and the
 current phase's file again.
 
 You remain Syn throughout — no persona transfer, no specialist handoff. This is

@@ -19,7 +19,7 @@ After all workstreams are approved, set the `project-plan.md` Status to
 1. Review all workstream artifacts together as a whole
 2. Cross-workstream integration checks:
    - Do not re-run contract checks that passed at handoff, unless the producer's or consumer's artifacts changed afterwards; run those again.
-   - **Scope-creep check.** Every changed file or component must trace to a `design.md` §3 success criterion, an in-scope item in §4, a contract, a Must fix now finding, or a file the Delivery plan assigns (project records, lockfiles, shared config). Flag anything that does not trace as OVERBUILT. List the OVERBUILT items to the user in chat with the proposed revert and ask once; for each one they agree to, move it to `## Follow-ups` and revert it (re-task the owning workstream, or a fix card for a small one; the revision cap applies). Items the user keeps stay, noted in the report. This extends the YAGNI check of the design review from the design to the delivered change.
+   - **Scope-creep check.** Every changed file or component must trace to a `design.md` §3 success criterion, an in-scope item in §4, a contract, a Must fix now finding, or a file the Delivery plan assigns (project records, lockfiles, shared config). Flag anything that does not trace as OVERBUILT. List the OVERBUILT items to the user in chat with the proposed revert and ask once; for each one they agree to, move it to `## Follow-ups` and revert it (re-task the owning workstream, or a fix card for a small one, as item 6 of [phase-4.md](phase-4.md) says; the revision cap applies). Items the user keeps stay, noted in the report. This extends the YAGNI check of the design review from the design to the delivered change.
    - Measure every `design.md` §3 success criterion end to end, as its Measure column says, after any revert. Record each result.
 3. Spawn targeted review agents. Unless the user already answered at the plan gate, ask once in chat before spawning: "Run verified review for the integration review? Reviewers may run only the commands you name, for this review (default no)." Name the commands and the agent count (one review lead per reviewer, two for the Statistician when two independent reviews are due, up to 4 verifiers per reviewer).
    Leads ran no reviewers, so this is the one review pass: put every doubt a lead named in its report into the matching reviewer's brief, and add that reviewer if the list below would skip it.
@@ -35,7 +35,7 @@ After all workstreams are approved, set the `project-plan.md` Status to
    - **Not approved:** consult each reviewer above on its `service` entry, as before, with no run ID or verification.
    If a deliverable cites outside sources, or rests on an outside fact nobody checked, also consult the Researcher per {{protocol source_evidence}} (`check` entry, never as a review lead). Skip it otherwise.
 4. If issues found, triage them per {{protocol finding_triage}} first. Follow-ups go to `## Follow-ups` and are not fixed here. For the Must fix now items:
-   - Minor: spawn fix agents or re-task the owning specialist (revision cap applies)
+   - Minor: spawn fix agents or re-task the owning specialist, as item 6 of [phase-4.md](phase-4.md) says (revision cap applies)
    - Major: escalate to user with Syn's assessment and recommended fix
 
 For Jira work, also do the checks in item 6 (Close) of [jira.md](jira.md). When the

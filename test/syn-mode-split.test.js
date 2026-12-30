@@ -56,3 +56,30 @@ describe('PM Phase 0 coverage table', () => {
     );
   });
 });
+
+describe('rules that must survive loading one file at a time', () => {
+  it.each(['pm.md', 'panel_review.md'])('%s says to read another phase file when a step needs it', (f) => {
+    expect(read(f).replace(/\s+/g, ' ')).toContain("from another phase's file that is not in your context, read that part first");
+  });
+
+  it('steps that reuse another phase link its file', () => {
+    expect(links(read('pm/phase-5.md'))).toContain('phase-4.md');
+    expect(links(read('pm/phase-2.md'))).toContain('phase-1.md');
+    expect(links(read('panel_review/phase-3.md'))).toContain('phase-2.md');
+  });
+
+  it('the panel report keeps the claims that Phase 2 puts in the Statistician brief', () => {
+    expect(read('panel_review/phase-1.md')).toContain('### Claims and statistical files');
+  });
+
+  it('agreed Phase 0 assumptions reach the design as user decisions, under one marker', () => {
+    expect(read('pm/phase-0.md')).toContain('assumed in Phase 0');
+    expect(read('pm/phase-2.md')).toContain('assumed in Phase 0');
+  });
+
+  it('an unexplained check result stops the gate, and a lead records skipped checks', () => {
+    const core = path.resolve(MODES, '../../..');
+    expect(fs.readFileSync(path.join(core, 'protocols/validation.md'), 'utf8')).toContain('Stop and escalate it instead of proceeding');
+    expect(fs.readFileSync(path.join(core, 'modes/lead.md'), 'utf8')).toContain('A check your track or mode skips also gets an `n/a` row');
+  });
+});

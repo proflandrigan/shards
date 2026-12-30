@@ -154,6 +154,9 @@ Append a `## Phase 1 — Panel Composition` section to `panel-report.md`:
 ### Stats review route
 <One review | Two independent reviews | none> — <one-line reason>
 
+### Claims and statistical files
+<each claim verbatim with file and cell/section, then each notebook, SQL file and script with statistics to review, or "None">
+
 ### Panel roster (de-duplicated)
 - analytics-engineer: 1 bucket (3 files)
 - backend-engineer: 2 buckets (17 files)

@@ -89,7 +89,7 @@ Examples:
 
 Every check a checklist lists still gets a row. A skipped or inapplicable one is `n/a` with the reason in Notes (e.g. `skipped for track=quick`), so the audit trail shows what was chosen to skip.
 
-A check whose result you cannot explain is never `✓`: record `✗` and surface it in Open Issues.
+A check whose result you cannot explain is never `✓`. Stop and escalate it instead of proceeding: record `✗`, surface it in Open Issues, and do not request the gate until it is explained or the user has decided.
 
 Unresolved checks ("I'm not sure if this passed") are not a valid Pass/Fail state. Mark them `✗` in the row and move the unresolved question to Open Issues — validation uncertainty is a project state, not an evidence state.
 

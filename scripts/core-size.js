@@ -53,10 +53,11 @@ function compare(baseline, current) {
   return { ok: problems.length === 0, problems, shrunk: current.total < baseline.total };
 }
 
-// Strict (no slack) so that --update cannot bank slack.
-function grew(baseline, current) {
-  return current.total > baseline.total
-    || Object.entries(current.files).some(([p, n]) => !(p in baseline.files) || n > baseline.files[p]);
+// Strict (no slack) so that --update cannot bank slack. Returns what grew.
+function grown(baseline, current) {
+  const out = current.total > baseline.total ? [['total', baseline.total, current.total]] : [];
+  for (const [p, n] of Object.entries(current.files)) if (n > (baseline.files[p] || 0)) out.push([p, baseline.files[p] || 0, n]);
+  return out;
 }
 
 const serialize = ({ total, files }) => `${JSON.stringify({
@@ -91,8 +92,10 @@ function main(argv) {
     return 0;
   }
   if (update) {
-    if (!allowGrowth && grew(baseline, current)) {
-      console.error(`core/ grew (total ${baseline.total} -> ${current.total} bytes); add --allow-growth to accept it.`);
+    const g = grown(baseline, current);
+    if (!allowGrowth && g.length) {
+      console.error('Baseline not updated: these grew. Add --allow-growth to accept it.');
+      for (const [m, from, to] of g) console.error(`  ${m}: ${from} -> ${to} bytes`);
       return 1;
     }
     fs.writeFileSync(baselinePath, serialize(current));

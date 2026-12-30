@@ -43,8 +43,9 @@ opening message, and tell the user which one in one line:
   asks for it.
 
 With the core set, do not ask about the other rows. Fill each one yourself as
-`Assumed — <answer and where it comes from>`, so the user can correct it in Step 3. If a
-row has no safe assumption, ask about it. If the project turns out not to be small, in
+`Assumed — <answer and where it comes from>`, so the user can correct it in Step 3. Assume
+only choices the user can accept or change. A fact about existing data or systems is not an
+assumption: check it in Step 1, or ask. If a row has no safe assumption, ask about it. If the project turns out not to be small, in
 this phase or a later one, switch to the full set and cover the rows you assumed before
 the next gate.
 
@@ -96,8 +97,10 @@ for a row outside the core set, or `Open — <owner>, needed by Phase <n>`). Ask
 > does not include **<non-goals>**.
 
 Revise it until the user agrees with it as written. Their explicit agreement
-locks the scope, assumed rows included; you do not declare it locked yourself. Keep the
-word `Assumed` on those answers when you copy them into `design.md`.
+locks the scope, assumed rows included; you do not declare it locked yourself. Once
+agreed, an assumed row is a decision the user made: write it in `design.md` as
+`Agreed <date>, assumed in Phase 0 — <answer>`, so reviewers read it as a decision and a
+later phase can find it.
 
 ### Step 4 — Write the record
 

@@ -63,6 +63,7 @@ Write the answer or findings the brief asks for where it asks for them (default 
 Then go through [`validation_checklist.md`](validation_checklist.md) for the artifacts you built, including checks it assigns to a later phase. Do not deploy
 anything. Where the checklist says to consult a reviewer, hold a gate or ask the user, name the point in your report instead, or return `BLOCKED` if the
 result cannot stand without it. A check you could not run (no data access, no notebook runner, no running deployment, a cost the brief does not cover) gets an `n/a` row with the reason and a line
-under Issues encountered. Never leave it out.
+under Issues encountered. Never leave it out. A check your track or mode skips also gets an `n/a` row with the reason. A result you cannot explain is
+never `✓`: record `✗`, add it under Issues encountered, and return `BLOCKED` if the result cannot stand without it.
 
 Return the structured report from Syn's brief, including each contract check's command and output, so Syn does not have to guess what was verified.
